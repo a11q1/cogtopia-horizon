@@ -7,13 +7,13 @@
 |---|---|---:|---|
 | Contrat | `crates/cogtopia-physics-api` | 12 | — |
 | S1 — Sable | `crates/sable-core` sur Rapier 0.36 + profil d'intégration | 58 | [`sable.md`](sable.md) |
-| S2 — Simulated | `crates/simulated-core` + warm start | 51 | [`simulated.md`](simulated.md) |
+| S2 — Simulated | `crates/simulated-core` + warm start + hinge motor | 67 | [`simulated.md`](simulated.md) |
 | S3 — Aeronautics | `crates/aeronautics-core` + `spin` | 28 | [`aeronautics.md`](aeronautics.md) |
 | S4 — Offroad | `crates/offroad-core` | 22 | [`offroad.md`](offroad.md) |
 | T1 — Testkit | `crates/cogtopia-testkit` + parité Java | 33 | [`testkit.md`](testkit.md) |
 | K1 — SDK spike | `mods/sable-spike` | `check` + `build` | [`sdk-spike.md`](sdk-spike.md) |
 
-**Total : 204 tests verts** (`cargo test --workspace` sur CT 152), `cargo fmt
+**Total : 220 tests verts** (`cargo test --workspace` sur CT 152), `cargo fmt
 --all --check` et `cargo clippy --workspace --all-targets -D warnings` propres.
 
 ## Correctifs inclus dans ces chiffres
@@ -29,6 +29,8 @@
   `explicit_damping`), défaut bit-identique. Réduit l'erreur de vitesse de
   0,2955 % à 0,1467 % et rend l'impulsion exacte (1,19e-7), sans corriger la
   position (règle Java non symplectique).
+- **Moteur de hinge** : `HingeMotor` (`k=1600`, `d=40`, clamp), cible 0,3 rad
+  exacte, sag 0,039968 rad à k=1600, 100 moteurs en 1,008 ms/pas debug.
 
 ## Résultats d'intégration
 

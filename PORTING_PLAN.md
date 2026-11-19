@@ -238,10 +238,11 @@ deux joueurs et restaurée à l'identique après arrêt brutal.
 
 > État au 2026-11-19 : les trois noyaux (`simulated-core`,
 > `aeronautics-core`, `offroad-core`) sont livrés et testés, avec warm start
-> Simulated (sag 14,22 → 3,56 cm), groupes de collision et sens d'hélice. Le
-> testkit les compose avec Sable (hovercraft et rover) et rejoue une parité
-> Java partielle. La couche mod, les oracles aérodynamiques/roues et la
-> validation en jeu restent entiers. Voir `reports/workstreams/`.
+> Simulated (sag 14,22 → 3,56 cm), moteur de hinge `k=1600/d=40`, groupes de
+> collision et sens d'hélice. Le testkit les compose avec Sable (hovercraft et
+> rover) et rejoue une parité Java partielle. La couche mod, les oracles
+> aérodynamiques/roues et la validation en jeu restent entiers. Voir
+> `reports/workstreams/`.
 
 Ces projets peuvent être empaquetés dans le JAR Aeronautics, mais doivent garder
 des modules et identifiants Horizon explicites.

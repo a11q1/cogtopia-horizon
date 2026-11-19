@@ -14,7 +14,7 @@ use glam::{DQuat, DVec3, IVec3};
 use serde::Serialize;
 use simulated_core::{
     Assembly, AssemblyPlan, ConstraintId, ConstraintKind, ConstraintSolver, ConstraintSpec,
-    ContraptionSource, ControlState, FACE_DIRECTIONS, SimpleContraption,
+    ContraptionSource, ControlState, FACE_DIRECTIONS, HingeMotor, SimpleContraption,
 };
 
 const DT: f64 = DEFAULT_DT;
@@ -104,6 +104,13 @@ impl SimWorld {
 
     fn angular_velocity(&self, id: u32) -> DVec3 {
         self.body(id).state.angular_velocity
+    }
+
+    fn torque(&self, id: u32) -> DVec3 {
+        self.torques
+            .get(&BodyId(id))
+            .copied()
+            .unwrap_or(DVec3::ZERO)
     }
 
     /// One semi-implicit Euler step with scalar inertia, integrated about the
@@ -237,6 +244,19 @@ fn rotation_between(world: &SimWorld, a: u32, b: u32) -> DVec3 {
         vector * 2.0
     } else {
         vector * (2.0 * sine.atan2(q.w) / sine)
+    }
+}
+
+/// Signed twist of body B about a body-A-local axis, in radians.
+fn twist_about(world: &SimWorld, a: u32, b: u32, axis_local: DVec3) -> f64 {
+    let q_rel = world.rotation(a).conjugate() * world.rotation(b);
+    let projected = q_rel.xyz().dot(axis_local);
+    let angle = 2.0 * projected.atan2(q_rel.w);
+    let wrapped = angle.rem_euclid(std::f64::consts::TAU);
+    if wrapped > std::f64::consts::PI {
+        wrapped - std::f64::consts::TAU
+    } else {
+        wrapped
     }
 }
 
@@ -1243,4 +1263,381 @@ fn sixty_four_constraints_solve_under_one_millisecond() {
     }
     println!("64 constraints: best {:.3} ms", best * 1e3);
     assert_below(best, 1e-3, "64-constraint solve cost in seconds");
+}
+
+// ---------------------------------------------------------------------------
+// Hinge motors
+// ---------------------------------------------------------------------------
+
+fn motor_test_assembly() -> Assembly {
+    let mut assembly = Assembly::new(single_block_plan(), BodyId(0));
+    assembly.register_inertia(BodyId(0), INERTIA);
+    assembly.register_inertia(BodyId(1), INERTIA);
+    assembly
+}
+
+fn attach_z_hinge(assembly: &mut Assembly, id: u64) -> bool {
+    assembly.attach(ConstraintSpec::hinge(
+        ConstraintId(id),
+        BodyId(0),
+        BodyId(1),
+        DVec3::ZERO,
+        DVec3::ZERO,
+        DVec3::Z,
+        None,
+    ))
+}
+
+#[test]
+fn hinge_motor_reaches_target_angle_within_one_percent() {
+    const TARGET: f64 = 0.3;
+    let mut world = SimWorld::new();
+    world.add(0, DVec3::ZERO, 0.0, 0.0);
+    world.add(1, DVec3::ZERO, MASS, INERTIA);
+    let mut assembly = motor_test_assembly();
+    assert!(attach_z_hinge(&mut assembly, 1));
+    assert!(assembly.attach_motor(HingeMotor::new(ConstraintId(1), TARGET)));
+
+    for _ in 0..240 {
+        assembly.step(&mut world, DT);
+        world.step(DT);
+    }
+
+    let angle = twist_about(&world, 0, 1, DVec3::Z);
+    let error = (TARGET - angle).abs();
+    println!(
+        "hinge motor target {TARGET} rad: angle {angle:.17e}, error {error:.17e} rad ({:.4} %)",
+        100.0 * error / TARGET
+    );
+    assert_below(error, 0.01 * TARGET, "target-angle error");
+    assert_close(angle, TARGET, 0.01 * TARGET, "target angle");
+}
+
+/// Static sag of one motor under gravity, in radians about the hinge axis.
+///
+/// Body A is static, body B (1 kg, I = 0.25 kg·m²) hangs 0.5 m from the hinge
+/// at `g = 32 m/s²`, so gravity applies 16 N·m about the axis. The motor
+/// balances it at `theta = 16 / (I_eff * k)`.
+fn motor_static_sag(stiffness: f64) -> f64 {
+    let mut world = SimWorld::new();
+    world.set_gravity(DVec3::new(0.0, -32.0, 0.0));
+    world.add(0, DVec3::ZERO, 0.0, 0.0);
+    world.add(1, DVec3::new(0.5, 0.0, 0.0), MASS, INERTIA);
+    let mut assembly = motor_test_assembly();
+    assert!(assembly.attach(ConstraintSpec::hinge(
+        ConstraintId(1),
+        BodyId(0),
+        BodyId(1),
+        DVec3::ZERO,
+        DVec3::new(-0.5, 0.0, 0.0),
+        DVec3::Z,
+        None,
+    )));
+    assert!(assembly.attach_motor(HingeMotor::new(ConstraintId(1), 0.0).with_stiffness(stiffness)));
+    for _ in 0..600 {
+        assembly.step(&mut world, DT);
+        world.step(DT);
+    }
+    twist_about(&world, 0, 1, DVec3::Z)
+}
+
+#[test]
+fn hinge_motor_static_sag_under_gravity_shrinks_with_stiffness() {
+    let sag_1600 = motor_static_sag(simulated_core::SIMULATED_SWIVEL_STIFFNESS).abs();
+    let sag_400 = motor_static_sag(400.0).abs();
+    println!(
+        "hinge motor static sag: k=1600 {sag_1600:.6} rad, k=400 {sag_400:.6} rad, ratio {:.3}",
+        sag_400 / sag_1600
+    );
+    assert!(sag_1600.is_finite(), "sag must stay finite");
+    assert_close(sag_1600, 0.04, 0.002, "static sag at k=1600");
+    assert!(
+        sag_400 > 3.0 * sag_1600,
+        "sag must shrink with stiffness: k=400 {sag_400}, k=1600 {sag_1600}"
+    );
+    assert_below(sag_1600, 0.1, "static sag at the measured swivel stiffness");
+}
+
+#[test]
+fn hinge_motor_torque_is_opposite_and_follows_the_target_sign() {
+    fn first_step_torques(target: f64) -> (DVec3, DVec3) {
+        let mut world = SimWorld::new();
+        world.add(0, DVec3::ZERO, MASS, INERTIA);
+        world.add(1, DVec3::ZERO, MASS, INERTIA);
+        let mut assembly = motor_test_assembly();
+        assert!(attach_z_hinge(&mut assembly, 1));
+        assert!(assembly.attach_motor(HingeMotor::new(ConstraintId(1), target)));
+        assembly.step(&mut world, DT);
+        (world.torque(0), world.torque(1))
+    }
+
+    let (a_pos, b_pos) = first_step_torques(0.4);
+    let (a_neg, b_neg) = first_step_torques(-0.4);
+    // k * target * I_eff = 1600 * 0.4 * 0.125 = 80 N·m.
+    assert_close(b_pos.z, 80.0, 1e-9, "torque on B about +Z");
+    assert_close(a_pos.z, -80.0, 1e-9, "torque on A about +Z");
+    assert_below((a_pos + b_pos).length(), 1e-9, "opposite torques");
+    assert_below(
+        b_pos.length(),
+        simulated_core::DEFAULT_MOTOR_MAX_TORQUE,
+        "torque cap",
+    );
+    assert!(b_neg.z < 0.0 && b_pos.z > 0.0, "sign follows the target");
+    assert_close(b_neg.z, -b_pos.z, 1e-9, "reversed target torque");
+    assert_close(a_neg.z, -a_pos.z, 1e-9, "reversed target reaction");
+}
+
+#[test]
+fn hinge_motor_torque_clamp_saturates() {
+    fn first_step_magnitude(motor: HingeMotor) -> f64 {
+        let mut world = SimWorld::new();
+        world.add(0, DVec3::ZERO, MASS, INERTIA);
+        world.add(1, DVec3::ZERO, MASS, INERTIA);
+        let mut assembly = motor_test_assembly();
+        assert!(attach_z_hinge(&mut assembly, 1));
+        assert!(assembly.attach_motor(motor));
+        assembly.step(&mut world, DT);
+        world.torque(1).length()
+    }
+
+    // 1600 * 1.0 * 0.125 = 200 N·m before the cap.
+    let raw = HingeMotor::new(ConstraintId(1), 1.0).with_max_torque(1.0e6);
+    let capped = HingeMotor::new(ConstraintId(1), 1.0).with_max_torque(0.75);
+    assert_close(first_step_magnitude(raw), 200.0, 1e-9, "unsaturated torque");
+    assert_close(
+        first_step_magnitude(capped),
+        0.75,
+        1e-12,
+        "saturated torque",
+    );
+}
+
+#[test]
+fn hinge_motor_ignores_missing_constraint_body_and_invalid_specs() {
+    fn state() -> BodyState {
+        BodyState {
+            translation: DVec3::ZERO,
+            rotation: DQuat::IDENTITY,
+            linear_velocity: DVec3::ZERO,
+            angular_velocity: DVec3::ZERO,
+            mass: MASS,
+            asleep: false,
+        }
+    }
+
+    // A motor whose constraint does not exist: no lookup, no torque.
+    let mut world = SimWorld::new();
+    world.add(0, DVec3::ZERO, MASS, INERTIA);
+    world.add(1, DVec3::ZERO, MASS, INERTIA);
+    let mut assembly = motor_test_assembly();
+    assembly.motors.push(HingeMotor::new(ConstraintId(42), 0.5));
+    let stats = assembly.step(&mut world, DT);
+    assert_eq!(stats.constraints, 0);
+    assert!(
+        world.torques.is_empty(),
+        "missing constraint must not torque"
+    );
+    assembly.motors.clear();
+
+    // A hinge whose second body is absent from the sink: the solver skips it
+    // and the motor must skip it too.
+    let mut sink = RecordingSink::default().with_body(BodyId(0), state());
+    assert!(attach_z_hinge(&mut assembly, 1));
+    assert!(assembly.attach_motor(HingeMotor::new(ConstraintId(1), 0.5)));
+    assembly.step(&mut sink, DT);
+    assert!(sink.torques.is_empty(), "missing body must not torque");
+
+    // A NaN motor is rejected by attach_motor and inert when pushed by hand.
+    assert!(!assembly.attach_motor(HingeMotor::new(ConstraintId(1), f64::NAN)));
+    assert_no_torque_for_invalid_motors(
+        &mut assembly,
+        &[
+            HingeMotor::new(ConstraintId(1), 0.5).with_stiffness(f64::NAN),
+            HingeMotor::new(ConstraintId(1), 0.5).with_damping(f64::NAN),
+            HingeMotor::new(ConstraintId(1), 0.5).with_max_torque(f64::NAN),
+            HingeMotor::new(ConstraintId(1), f64::INFINITY),
+        ],
+    );
+
+    // A non-finite body pose is skipped instead of producing NaN forces.
+    let mut assembly = motor_test_assembly();
+    assert!(attach_z_hinge(&mut assembly, 1));
+    assert!(assembly.attach_motor(HingeMotor::new(ConstraintId(1), 0.5)));
+    let mut broken = state();
+    broken.rotation = DQuat::from_xyzw(f64::NAN, 0.0, 0.0, 0.0);
+    let mut sink = RecordingSink::default()
+        .with_body(BodyId(0), state())
+        .with_body(BodyId(1), broken);
+    assembly.step(&mut sink, DT);
+    assert!(sink.torques.is_empty(), "non-finite pose must not torque");
+}
+
+/// Push each `motor` by hand (bypassing validation), step, and assert that the
+/// sink receives no torque. Leaves `assembly.motors` empty.
+fn assert_no_torque_for_invalid_motors(assembly: &mut Assembly, motors: &[HingeMotor]) {
+    for motor in motors {
+        assembly.detach_motor(motor.constraint);
+        assembly.motors.push(*motor);
+        let mut sink = RecordingSink::default()
+            .with_body(
+                BodyId(0),
+                BodyState {
+                    translation: DVec3::ZERO,
+                    rotation: DQuat::IDENTITY,
+                    linear_velocity: DVec3::ZERO,
+                    angular_velocity: DVec3::ZERO,
+                    mass: MASS,
+                    asleep: false,
+                },
+            )
+            .with_body(
+                BodyId(1),
+                BodyState {
+                    translation: DVec3::ZERO,
+                    rotation: DQuat::IDENTITY,
+                    linear_velocity: DVec3::ZERO,
+                    angular_velocity: DVec3::ZERO,
+                    mass: MASS,
+                    asleep: false,
+                },
+            );
+        assembly.step(&mut sink, DT);
+        assert!(
+            sink.torques.is_empty(),
+            "invalid motor {:?} must not torque",
+            motor
+        );
+        assembly.motors.clear();
+    }
+}
+
+#[test]
+fn hinge_motor_is_deterministic_and_order_independent() {
+    fn run(reverse: bool) -> (String, String) {
+        let mut world = SimWorld::new();
+        world.add(0, DVec3::ZERO, 1000.0, 250.0);
+        world.add(1, DVec3::new(0.5, 0.02, 0.0), 1000.0, 250.0);
+        world.add(2, DVec3::new(1.0, -0.03, 0.01), 500.0, 125.0);
+        let mut assembly = Assembly::new(single_block_plan(), BodyId(0));
+        assembly.register_inertia(BodyId(0), 250.0);
+        assembly.register_inertia(BodyId(1), 250.0);
+        assembly.register_inertia(BodyId(2), 125.0);
+        let specs = [
+            ConstraintSpec::hinge(
+                ConstraintId(7),
+                BodyId(0),
+                BodyId(1),
+                DVec3::ZERO,
+                DVec3::ZERO,
+                DVec3::Z,
+                None,
+            ),
+            ConstraintSpec::hinge(
+                ConstraintId(3),
+                BodyId(1),
+                BodyId(2),
+                DVec3::ZERO,
+                DVec3::ZERO,
+                DVec3::Y,
+                None,
+            ),
+        ];
+        let motors = [
+            HingeMotor::new(ConstraintId(7), 0.2),
+            HingeMotor::new(ConstraintId(3), -0.15)
+                .with_stiffness(400.0)
+                .with_damping(20.0),
+        ];
+        if reverse {
+            for spec in specs.iter().rev() {
+                assert!(assembly.attach(*spec));
+            }
+            for motor in motors.iter().rev() {
+                assert!(assembly.attach_motor(*motor));
+            }
+        } else {
+            for spec in specs {
+                assert!(assembly.attach(spec));
+            }
+            for motor in motors {
+                assert!(assembly.attach_motor(motor));
+            }
+        }
+
+        let mut trace = Vec::new();
+        for step in 0..120 {
+            assembly.step(&mut world, DT);
+            world.snapshot_trace(step, &mut trace);
+            world.step(DT);
+        }
+        (
+            serde_json::to_string(&trace).expect("trace json"),
+            serde_json::to_string(&assembly.motors).expect("motors json"),
+        )
+    }
+
+    let (trace_a, motors_a) = run(false);
+    let (trace_b, motors_b) = run(false);
+    let (trace_r, motors_r) = run(true);
+    assert_eq!(trace_a, trace_b, "identical runs must match exactly");
+    assert_eq!(
+        trace_a, trace_r,
+        "motor insertion order must not change the trace"
+    );
+    assert_eq!(motors_a, motors_b, "motor json is deterministic");
+    assert_eq!(
+        motors_a, motors_r,
+        "motor insertion order must not change the json"
+    );
+    assert!(motors_a.len() > 10, "expected a real motors trace");
+}
+
+#[test]
+fn one_hundred_hinge_motors_stay_under_a_reasonable_debug_cost() {
+    const MOTORS: u32 = 100;
+    const STEPS: u32 = 30;
+    let mut sink = RecordingSink::default();
+    for id in 0..=MOTORS {
+        sink = sink.with_body(
+            BodyId(id),
+            BodyState {
+                translation: DVec3::new(id as f64 * 0.5, 0.0, 0.0),
+                rotation: DQuat::IDENTITY,
+                linear_velocity: DVec3::ZERO,
+                angular_velocity: DVec3::ZERO,
+                mass: 10.0,
+                asleep: false,
+            },
+        );
+    }
+    let mut assembly = Assembly::new(single_block_plan(), BodyId(0));
+    for id in 0..MOTORS {
+        assert!(assembly.attach(ConstraintSpec::hinge(
+            ConstraintId(id as u64),
+            BodyId(id),
+            BodyId(id + 1),
+            DVec3::new(0.5, 0.0, 0.0),
+            DVec3::ZERO,
+            DVec3::Z,
+            None,
+        )));
+        assert!(assembly.attach_motor(HingeMotor::new(ConstraintId(id as u64), 0.05)));
+    }
+    assert_eq!(assembly.motors().len(), MOTORS as usize);
+
+    let mut best = f64::INFINITY;
+    for _ in 0..3 {
+        let start = Instant::now();
+        for _ in 0..STEPS {
+            let stats = assembly.step(&mut sink, DT);
+            assert_eq!(stats.constraints, MOTORS as usize);
+        }
+        best = best.min(start.elapsed().as_secs_f64());
+    }
+    let per_step_ms = best * 1e3 / STEPS as f64;
+    println!(
+        "100 motors / 100 hinges / 101 bodies: {:.3} ms for {STEPS} steps, {per_step_ms:.3} ms per step (debug)",
+        best * 1e3
+    );
+    assert_below(per_step_ms, 20.0, "per-step cost in ms with 100 motors");
 }

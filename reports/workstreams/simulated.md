@@ -18,11 +18,12 @@ type Create, aucun enregistrement de jeu. `#![forbid(unsafe_code)]`.
 | `src/lib.rs` | 62 | documentation, ré-exports, marqueur de workstream |
 | `src/plan.rs` | 382 | `AssemblyPlan`, `AttachmentPoint`, `BlockPlacement`, masses, faces |
 | `src/constraint.rs` | 254 | `ConstraintId`, `ConstraintKind`, `ConstraintSpec` |
+| `src/motor.rs` | 292 | `HingeMotor`, servo d'angle sur l'axe libre d'un hinge |
 | `src/solver.rs` | 1102 | `ConstraintSolver`, `SolveStats`, lignes de contrainte, cache de warm start |
 | `src/control.rs` | 139 | `ControlState` et bornage |
-| `src/assembly.rs` | 165 | `Assembly` (plan + corps + contraintes + `step`) |
+| `src/assembly.rs` | 471 | `Assembly` (plan + corps + contraintes + moteurs + `step`) |
 | `src/source.rs` | 72 | `ContraptionSource`, `SimpleContraption` |
-| `tests/core.rs` | 1246 | 27 tests d'intégration, monde de test à inertie scalaire, COM décalable et gravité |
+| `tests/core.rs` | 1643 | 34 tests d'intégration, monde de test à inertie scalaire, COM décalable et gravité |
 
 API publique principale :
 
@@ -40,8 +41,12 @@ API publique principale :
   `set_inertia`, `inertia_of`, `solve` renvoyant `SolveStats`, et
   `clear_warm_start`, `forget_constraint`, `warm_start_snapshot`. Le cache
   d'impulsions lui-même est privé et `#[serde(skip)]`.
-- `Assembly { plan, body, constraints, solver }` + `attach`, `detach`,
-  `constraint`, `constraint_ids`, `bodies`, `register_inertia`, `step`.
+- `HingeMotor { constraint, target_angle, stiffness, damping, max_torque }` +
+  `new`, `with_target_angle`, `with_stiffness`, `with_damping`,
+  `with_max_torque`, `is_valid`, `torque`, et `DEFAULT_MOTOR_MAX_TORQUE`.
+- `Assembly { plan, body, constraints, motors, solver }` + `attach`, `detach`,
+  `constraint`, `constraint_ids`, `bodies`, `register_inertia`, `attach_motor`,
+  `detach_motor`, `motors`, `step`.
 - `ControlState { throttle, steer, pitch, roll, yaw, brake }` + `sanitized`,
   `is_finite`, `is_neutral`, `combined`, `neutral`, `forward`.
 - `ContraptionSource { blocks, origin, local_transform }` et
@@ -241,7 +246,7 @@ mod devra fournir la frame, la valider côté serveur et la sérialiser.
 
 ## 6. Tests
 
-**51 tests, 0 ignoré, 0 échec** : 24 tests unitaires dans les modules et 27 tests
+**67 tests, 0 ignoré, 0 échec** : 33 tests unitaires dans les modules et 34 tests
 d'intégration dans `tests/core.rs`. `cargo clippy --all-targets -D warnings` et
 `cargo fmt --check` passent.
 
@@ -350,9 +355,12 @@ par la construction des 384 lignes, pas par les itérations. Il n'y a pas de
    création ; les limites hinge/slider partent de la rotation relative nulle.
    Un `frame_a`/`frame_b` ou un `reference_angle`/`rest_length` est nécessaire
    pour un vrai assemblage Create.
-4. **Pas de moteurs ni de vitesses imposées** : hinge et slider sont passifs.
-   Les roues motrices et les essieux Simulated/Aeronautics devront ajouter un
-   couple via `apply_torque` côté mod, ou une extension du contrat.
+4. **Moteur d'angle de hinge** : `HingeMotor` (§12) ajoute le servo
+   `setMotor` de Simulated sur l'axe libre d'un hinge. Il reste : pas de moteur
+   de slider (le degré libre est une longueur), pas de consigne de vitesse, et
+   le hinge lui-même reste soft. Les roues motrices et les essieux
+   Simulated/Aeronautics peuvent utiliser ce moteur sur un hinge, ou ajouter un
+   couple via `apply_torque` côté mod.
 5. **Repère du corps et COM** (règle du contrat, plus un manque) :
    `BodyState::translation` est l'origine du repère du corps ; le COM se lit via
    `ForceSink::centre_of_mass`, avec repli sur `translation` si le sink ne les
@@ -401,6 +409,12 @@ par la construction des 384 lignes, pas par les itérations. Il n'y a pas de
 - Aucun filtre de collision, aucun dégât, aucun bloc/objet/fluide.
 - Aucune comparaison à l'oracle Java de Simulated 1.3.0 : les tests valident
   des invariants physiques, pas la parité de comportement avec le JAR.
+- Le moteur de hinge est **explicite** (couple calculé sur la pose de début de
+  pas) et n'entre pas dans le warm start ; sa stabilité demande
+  `dt²·k + 2·dt·d < 4`, plus stricte que `k <= 1/dt²` du solveur.
+- Le moteur n'existe que pour les **hinges** ; un slider n'a pas de moteur
+  d'angle (son degré libre est une longueur). L'inertie du moteur est scalaire
+  et réduite entre les deux corps, sans tenseur ni plancher comme le Java.
 
 ## 11. Validation
 
@@ -416,11 +430,12 @@ cd /root/vault/20-projects/cogtopia/horizon
 CT_JOBS=2 tools/ct_test.sh simulated simulated-core
 ```
 
-Résultats : **51 tests** passent en local et sur CT 152, `fmt --check` et
+Résultats : **67 tests** passent en local et sur CT 152, `fmt --check` et
 `clippy -D warnings` propres. Aucun `#[ignore]`, aucun `unsafe`, aucun
 `cargo test --workspace`. Mesures reproduites sur CT 152 : sag warm 3,56 cm,
 sag froid 14,22 cm, vitesse au repos chargé `4,8 × 10⁻¹⁶ m/s`, 64 contraintes
-en 0,75 ms (debug, 0,747–0,790 selon la machine et le run).
+en 0,75 ms (debug, 0,747–0,790 selon la machine et le run), 100 moteurs en
+1,008 ms par pas (§12).
 
 Note : `docs/contract-known-limits.md` contient encore la ligne « solveur soft
 sans warm start … warm start à ajouter ». Elle est périmée ; le coordinateur
@@ -428,3 +443,164 @@ doit la mettre à jour (les docs de tête n'ont pas été touchés par ce
 workstream). Le testkit du hovercraft utilise `k = 10 000`, `d = 200` : son sag
 devrait passer d'environ 2,28 cm à 2,03 cm (prédiction), et ses seuils restent
 tenus, mais l'autre workstream doit rejouer ses tests de trajectoire.
+
+## 12. Moteur d'angle de hinge (`HingeMotor`)
+
+Date : 19 novembre 2026. Le servo du swivel bearing mesuré sur le banc Java
+(`k = 1600 s⁻²`, `d = 40 s⁻¹`, `java-joints.md` §5) agit sur l'**axe libre**
+d'un hinge rotatif. Le solveur Rust n'avait aucun moteur sur cet axe : un
+`Hinge` avec `k = 1600` applique la raideur aux lignes **bloquées**, pas au
+twist. `HingeMotor` comble ce manque sans modifier le `ConstraintSolver` :
+c'est une donnée additive, appliquée **après** la résolution des contraintes.
+
+### 12.1 API
+
+```rust
+pub struct HingeMotor {
+    pub constraint: ConstraintId, // hinge uniquement
+    pub target_angle: f64,        // rad, signé
+    pub stiffness: f64,           // 1/s², défaut 1600
+    pub damping: f64,             // 1/s, défaut 40
+    pub max_torque: f64,          // N·m, défaut 1e6
+}
+
+pub const DEFAULT_MOTOR_MAX_TORQUE: f64 = 1.0e6;
+
+impl HingeMotor {
+    pub fn new(constraint: ConstraintId, target_angle: f64) -> Self;
+    pub fn with_target_angle(self, target_angle: f64) -> Self;
+    pub fn with_stiffness(self, stiffness: f64) -> Self;
+    pub fn with_damping(self, damping: f64) -> Self;
+    pub fn with_max_torque(self, max_torque: f64) -> Self;
+    pub fn is_valid(&self) -> bool;
+    pub fn torque(&self, effective_inertia: f64, angle: f64,
+                  angular_velocity: f64) -> f64;
+}
+```
+
+- `Assembly::attach_motor(spec) -> bool` refuse : valeur non finie, `k`/`d`
+  négatifs, `max_torque <= 0`, id inconnu, contrainte non-hinge, contrainte
+  invalide, ou doublon pour le même hinge. Un seul moteur par hinge.
+- `Assembly::detach_motor(constraint) -> Option<HingeMotor>` ;
+  `Assembly::motors() -> &[HingeMotor]` trié par `ConstraintId` ;
+  `Assembly::detach(id)` retire aussi le moteur de la contrainte.
+- `HingeMotor` est `Serialize`/`Deserialize` (défauts serde pour les quatre
+  champs optionnels). `Assembly` est désormais sérialisable et son champ
+  `motors` est `#[serde(default)]` : un JSON écrit sans moteurs se désérialise
+  toujours, avec une liste vide.
+- Le slider n'est pas couvert : son degré libre est une longueur, pas un angle.
+  Un moteur de longueur serait un second type, pas une variante de celui-ci.
+
+### 12.2 Convention de signe et modèle
+
+Pour un hinge d'axe `axis_local` (repère A) et `q_rel = q_a⁻¹ · q_b` :
+
+```text
+axis_world = normalize(q_a * axis_local)
+angle      = wrap(2 · atan2(dot(q_rel.xyz, axis_local), q_rel.w))   ∈ [-π, π]
+omega      = (ω_b - ω_a) · axis_world
+commande   = k · (target_angle - angle) - d · omega                 (1/s²)
+I_eff      = 1 / (1/I_a + 1/I_b)
+τ          = clamp(I_eff · commande, ±max_torque)                   (N·m)
+apply_torque(b, +τ · axis_world)
+apply_torque(a, -τ · axis_world)
+```
+
+`τ > 0` fait tourner B dans le sens positif autour de `axis_world`, c'est-à-dire
+augmente le twist de `q_a⁻¹ · q_b`. Le couple est un **pur couple** : aucune
+force de translation, et `-τ` sur A. Le facteur `I_eff` est ce qui donne à `k`
+son unité de `1/s²` : Java passe `k·I` à `setMotor`, donc l'accélération
+angulaire vaut `α = k·(target - angle)` et la réponse ne dépend pas de la
+masse. Sans ce facteur, `k` serait en N·m/rad et le modèle ne serait plus celui
+de l'oracle.
+
+Les **cinq autres degrés de liberté restent pilotés par la contrainte** : trois
+translations d'ancres et deux rotations de swing sont toujours des lignes
+ressort-amortisseur `k/d` du `ConstraintSolver`. Le moteur n'ajoute aucune
+ligne, ne durcit rien et n'entre pas dans le warm start. Les `limits` du hinge
+continuent de s'appliquer : la ligne de limite peut ramener le twist en deçà de
+la cible.
+
+Cas dégradés : contrainte absente, contrainte non-hinge, corps absent du sink,
+état non fini, axe nul ou non fini, moteur non valide → aucun couple, aucun
+panic. Un corps statique (`mass <= 0`) a une inertie inverse nulle et ne reçoit
+rien ; si les deux corps sont statiques, le moteur est inerte.
+
+### 12.3 Mesures
+
+Banc : `SimWorld` scalaire des tests, `dt = 1/60`, gravité `-32 m/s²` quand
+indiquée, corps B de 1 kg et `I = 0.25 kg·m²`.
+
+| Mesure | Résultat |
+| --- | ---: |
+| Cible 0,3 rad, hinge libre sans gravité, 240 pas | angle **0,30000000000000000 rad**, erreur **0,0** (valeur f64 exacte, < 1 %) |
+| Sag statique `k=1600`, `d=40`, couple de gravité 16 N·m | **0,039968 rad** (2,29°) |
+| Sag statique `k=400`, `d=40`, même couple | **0,158007 rad** (9,05°), rapport 3,953 |
+| Couple à cible 0,4 rad, `I_eff = 0,125` | **80 N·m** sur B, **-80 N·m** sur A, `|τ| <= 1e6` |
+| Saturation `max_torque = 0,75`, cible 1,0 rad | **0,75 N·m** exactement (200 N·m avant écrêtage) |
+| 100 moteurs + 100 hinges + 101 corps, 30 pas, debug | **30,244 ms** CT 152, **30,6 ms** local, **1,008 / 1,021 ms par pas** |
+
+Le sag suit `θ = τ_g/(I_eff · k)` : 16/(0,25 × 1600) = 0,04 rad prédit,
+0,039968 mesuré ; à `k=400`, 0,16 prédit, 0,158007 mesuré (l'écart vient du
+bras qui tourne de 9°). C'est la même loi que le sag statique Java
+(`θ = τ/(k·I_pin)` : 0,002022 rad mesuré pour `τ = 591,354 N·m` et `I = 177`),
+sur un banc différent : le couple de gravité du banc Rust est 16 N·m, pas 591.
+
+### 12.4 Tests
+
+**67 tests, 0 ignoré, 0 échec** : 33 tests unitaires et 34 tests d'intégration
+(51 avant ce workstream, +16). Les 7 tests d'intégration ajoutés :
+
+| Exigence | Test |
+| --- | --- |
+| cible atteinte à < 1 %, sans gravité | `hinge_motor_reaches_target_angle_within_one_percent` |
+| sag fini et décroissant avec k | `hinge_motor_static_sag_under_gravity_shrinks_with_stiffness` |
+| couples opposés, signe lié à la cible, `\|τ\| <= max` | `hinge_motor_torque_is_opposite_and_follows_the_target_sign` |
+| saturation réelle | `hinge_motor_torque_clamp_saturates` |
+| contrainte/corps manquants, NaN, pose non finie | `hinge_motor_ignores_missing_constraint_body_and_invalid_specs` |
+| déterminisme, ordre d'insertion inversé | `hinge_motor_is_deterministic_and_order_independent` |
+| 100 moteurs en chaîne, coût debug | `one_hundred_hinge_motors_stay_under_a_reasonable_debug_cost` |
+
+Les 9 tests unitaires couvrent le twist signé et son repli à ±π, la validation
+(non fini, négatif, cap nul), l'échelle par l'inertie, l'écrêtage, les défauts
+serde, l'attache (hinge seulement, doublon), le tri par id, le détachement, le
+couple pur et l'aller-retour JSON de l'`Assembly` (dont un JSON sans `motors`).
+
+### 12.5 Ce qui reste différent du servo Java
+
+1. **Hinge soft, pas revolute dur.** Java a un hinge rotatif dur : les cinq
+   autres degrés de liberté sont des contraintes dures, seul le twist est
+   moteur. Notre hinge garde ses cinq lignes bloquées en ressort `k = 400`,
+   `d = 40` : sous charge, les ancres peuvent sag et le swing peut bouger. Le
+   moteur ne corrige que le twist. Pour un swivel réellement verrouillé, il
+   faudrait un hinge dur, ou un `Fixed` (six ressorts) ; le moteur d'angle ne
+   change pas ce point.
+2. **Intégration explicite.** Le couple est calculé sur la pose du début de pas
+   et n'utilise pas le dénominateur implicite du solveur. Il est stable pour
+   les réglages mesurés (`dt²·k + 2·dt·d < 4`, soit 1,78 à `k=1600`, `d=40`,
+   `dt=1/60`), mais la limite est plus stricte que `k <= 1/dt²` et il n'y a pas
+   de plancher d'amortissement numérique comme en Java (~20–30 s⁻¹ à `d=1`).
+3. **Inertie scalaire, sans plancher.** Simulated clampa l'inertie effective de
+   l'axe à `>= 10` avant de passer `k·I` à Sable ; le Rust utilise
+   `I_eff = 1/(1/I_a + 1/I_b)` avec une inertie scalaire par corps. Les unités
+   et le sag statique concordent, pas les effets gyroscopiques ni les corps
+   très légers.
+4. **Échantillonnage.** Le banc Java échantillonne à 0,1 s et ne distingue plus
+   `k` et `d` à `k=1600` ; les tests Rust sont à 1/60 s et la réponse est
+   résolue. La comparaison dynamique directe au transcript Java reste donc
+   limitée, comme documenté dans `java-joints.md` §5.2.
+
+### 12.6 Validation
+
+```sh
+cd /root/vault/20-projects/cogtopia/horizon/crates
+CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=/root/work/target/motor cargo fmt -p simulated-core
+CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=/root/work/target/motor cargo clippy -p simulated-core --all-targets -- -D warnings
+CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=/root/work/target/motor cargo test -p simulated-core
+cd /root/vault/20-projects/cogtopia/horizon && CT_JOBS=4 tools/ct_test.sh motor simulated-core
+```
+
+`fmt --check` et `clippy -D warnings` propres, 67 tests verts en local et sur
+CT 152. Le champ `motors` de `Assembly` est additif mais un littéral de
+structure exhaustif externe doit maintenant le renseigner (utiliser
+`Assembly::new`, comme pour `warm_start`).

@@ -42,6 +42,7 @@
 mod assembly;
 mod constraint;
 mod control;
+mod motor;
 mod plan;
 mod solver;
 mod source;
@@ -49,6 +50,7 @@ mod source;
 pub use assembly::Assembly;
 pub use constraint::{ConstraintId, ConstraintKind, ConstraintSpec};
 pub use control::{ControlState, clamp_signed, clamp_unit};
+pub use motor::{DEFAULT_MOTOR_MAX_TORQUE, HingeMotor};
 pub use plan::{
     AssemblyPlan, AttachmentPoint, BlockPlacement, DEFAULT_BLOCK_DENSITY, FACE_DIRECTIONS,
 };

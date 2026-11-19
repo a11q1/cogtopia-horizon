@@ -156,6 +156,12 @@ Mesures du 2026-11-19 (`reports/workstreams/java-joints.md`) :
   Rust correct est un `Fixed` à k=1600/d=40, ou un futur moteur de hinge — pas
   un `Hinge` avec k=1600.
 - Constantes ajoutées : `SIMULATED_SWIVEL_STIFFNESS`, `SIMULATED_SWIVEL_DAMPING`.
+- **Moteur de hinge Rust** (`HingeMotor`) : PD sur l'axe libre, couple réduit
+  par l'inertie (`I_eff = 1/(1/I_a + 1/I_b)`), clamp `max_torque`. Cible 0,3 rad
+  atteinte exactement, sag sous charge **0,039968 rad** à k=1600 contre
+  **0,158007 rad** à k=400 (ratio 3,95). 100 moteurs coûtent 1,008 ms/pas en
+  debug. La différence restante avec Java : le hinge Java est un revolute dur,
+  notre hinge garde ses cinq autres lignes en soft k=400/d=40.
 
 ## Ce qui reste à mesurer
 
