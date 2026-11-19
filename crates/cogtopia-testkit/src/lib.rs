@@ -14,14 +14,19 @@
 //!   four wings, while a 12.5 kg cargo hangs from a fixed Simulated constraint;
 //! * [`rover`] drives a 900 kg four-wheeled chassis 5 s at full throttle and
 //!   brakes to a stop on a 128 × 128 static ground;
+//! * [`hinge`] drives a real articulated Sable rig (18 t base + 2 t arm) with a
+//!   Simulated [`HingeMotor`](simulated_core::HingeMotor), and measures the
+//!   target tracking, static sag under gravity, torque saturation and snapshot
+//!   continuation;
 //! * [`java_parity`] replays the Sable 2.0.3 Java oracle measurements (gravity,
 //!   damping, mass table, impulse, inertia, rest) on the same engine.
 //!
-//! The hovercraft and rover also replay 120 steps, snapshot in the middle,
-//! restore into a fresh world and compare the continuation against the
-//! uninterrupted run. [`determinism`] runs each scenario twice in two fresh
-//! worlds and compares the serialised
-//! [`cogtopia_physics_api::WorldSnapshot`] byte for byte.
+//! The hovercraft, rover and hinge rigs also replay 120 steps, snapshot in
+//! the middle, restore into a fresh world and compare the continuation against
+//! the uninterrupted run. Each scenario also runs twice in two fresh worlds and
+//! compares the serialised [`cogtopia_physics_api::WorldSnapshot`] byte for
+//! byte; [`determinism`] bundles the hovercraft and rover entries, and the hinge
+//! report carries its own.
 //!
 //! **Status: test-only engine harness.** It does not register blocks, items or
 //! entities. `java_parity` is the only scenario that makes a numerical parity
@@ -34,6 +39,7 @@ mod error;
 pub mod report;
 
 pub mod determinism;
+pub mod hinge;
 pub mod hovercraft;
 pub mod java_parity;
 pub mod rover;

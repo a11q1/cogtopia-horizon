@@ -62,7 +62,7 @@ testables** dans `crates/`, reliés par le contrat figé `cogtopia-physics-api` 
 rover sur 42,881 m, snapshot/restore sans divergence et deux runs
 byte-identiques.
 
-État au 19 novembre 2026 : **220 tests verts**, `cargo fmt --all --check` et
+État au 19 novembre 2026 : **233 tests verts**, `cargo fmt --all --check` et
 `cargo clippy --workspace --all-targets -D warnings` propres. Ce ne sont
 toujours **pas des mods jouables** : aucun bloc, item, entité, asset, rendu,
 paquet réseau ou sauvegarde de monde n'est enregistré. Le Lot 5 et le Lot 6
