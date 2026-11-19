@@ -16,7 +16,7 @@ and several are client UI replacements. The table says which action applies.
 |---|---|---|---|---|
 | Create | `create-1.21.1-6.0.10.jar` | `create` | Native port, then stable Rust contracts for addons | Partial: native 0.9.0 core; trains, UI, many machines pending |
 | Sable | `sable-neoforge-1.21.1-2.0.3.jar` | `sable` | Deep port: sub-worlds, rigid bodies, collisions, persistence, network | Engine core `sable-core` done (58 tests); mod layer blocked by Horizon API gaps |
-| Create Aeronautics bundle | `create-aeronautics-bundled-1.21.1-1.3.0.jar` | `aeronautics_bundled` | Split into three separate Horizon modules | `simulated-core` (67 tests), `aeronautics-core` (28), `offroad-core` (22); no mod layer |
+| Create Aeronautics bundle | `create-aeronautics-bundled-1.21.1-1.3.0.jar` | `aeronautics_bundled` | Split into three separate Horizon modules | `simulated-core` (73 tests), `aeronautics-core` (28), `offroad-core` (27); no mod layer |
 | Going Nuclear | `goingnuclear-0.512-6.jar` (target stable `0.512-8`) | `goingnuclear` | Separate `goingnuclear` mod: reactor, steam, radiation, UI | Six-group kinetics core only; no playable content |
 
 The bundle contains **Simulated 1.3.0** (assemblies, constraints, controls),
