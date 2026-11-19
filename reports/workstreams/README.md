@@ -92,9 +92,10 @@ mesuré. Il faudrait une règle trapézoïdale/midpoint pour aller plus loin.
 - **Power Grid core** : `crates/powergrid-core` (16 tests) : solveur DC +
   topologie monde. Le mod `powergrid` P2 est branché dessus (connecteur +
   registre de niveau + `/powergrid solve|prune`, 34 tests, 44 128 o).
-- **Mods P0/P1/P2** : `sable:subworld_anchor` (8 tests, 22 314 o),
+- **Mods P0/P1/P2/P3** : `sable:subworld_anchor` (8 tests, 22 314 o),
   `powergrid:connector` (34 tests, 44 128 o), `goingnuclear:reactor_controller`
-  (39 tests, 47 513 o, NBT v3 + cinétique + thermique/vapeur),
+  (50 tests, 57 300 o, NBT v4 + cinétique + thermique/vapeur + turbine
+  numérique),
   `farmersdelight:cooking_pot` (15 tests, 27 952 o, inventaire + timer),
   `storagedrawers:drawer` (19 tests, 31 315 o, 4 slots),
   `appleskin` client HUD (15 tests, 11 474 o), `jade` client overlay
@@ -103,8 +104,8 @@ mesuré. Il faudrait une règle trapézoïdale/midpoint pour aller plus loin.
   `/team` (16 tests, 29 667 o), `cogtopiaclaims` `/claim` (17 tests,
   29 661 o), `cogtopiaquests` `/quest` (16 tests, 24 143 o),
   `cogtopiascripts` 3/16 scripts (16 tests, 21 724 o) ; les treize passent
-  `cargo horizon-mod check` + `build`. Aucune turbine, aucun fluide réel, aucun
-  rayonnement, aucun rendu serveur.
+  `cargo horizon-mod check` + `build`. Aucun bloc turbine, aucun fluide réel,
+  aucun rayonnement, aucun rendu serveur.
 - **Joints Simulated** : `rotary` par défaut rigide (écart 88 µm), servo swivel
   k=1600/d=40 (statique 1652,6, +3,3 %), analogue Rust = `Fixed` k=1600/d=40.
   [`java-joints.md`](java-joints.md).

@@ -81,10 +81,22 @@
 //! temperature and the steam. The temperature is the same value the reactivity
 //! uses, so the feedback loop remains closed. The stage is documented in
 //! `thermal.rs`; it creates no fluid, turbine, radiation or multiblock.
+//!
+//! # Turbine and electric stage
+//!
+//! After the thermal update of every substep, [`Turbine::step`] derives a steam
+//! admission and a no-load speed target from the stored pressure and steam,
+//! integrates the shaft speed with a first-order lag, and computes shaft and
+//! electric power. The turbine is numeric only: it does not create a Create
+//! rotation, a Power Grid connection, a fluid or a second block. It draws
+//! stored steam only in proportion to the commanded load, so the default P3
+//! migration (`load = 0`) leaves the P2 steam behaviour unchanged. The model is
+//! documented in `turbine.rs`.
 
 use std::fmt;
 
 use crate::thermal::Thermal;
+use crate::turbine::Turbine;
 
 /// Delayed-neutron groups.
 pub const DELAYED_GROUPS: usize = 6;
@@ -232,6 +244,8 @@ pub struct Kinetics {
     pub mode: Mode,
     /// Temperature, steam, pressure, coolant, heat rate and efficiency.
     pub thermal: Thermal,
+    /// Shaft speed, shaft/electric power, load and turbine efficiency.
+    pub turbine: Turbine,
 }
 
 impl Kinetics {
@@ -246,6 +260,7 @@ impl Kinetics {
             time: 0.0,
             mode,
             thermal: Thermal::fresh(),
+            turbine: Turbine::fresh(),
         }
     }
 
@@ -284,6 +299,7 @@ impl Kinetics {
         check_range("control_rod", self.control_rod, 0.0, 1.0)?;
         check_range("time", self.time, 0.0, MAX_TIME)?;
         self.thermal = self.thermal.validated()?;
+        self.turbine = self.turbine.validated()?;
 
         self.neutron_flux = normalise_zero(self.neutron_flux);
         for value in &mut self.precursors {
@@ -397,6 +413,11 @@ impl Kinetics {
         // pressure and efficiency are integrated with the same 20 ms step.
         self.thermal
             .step(self.neutron_flux, self.fuel, self.control_rod, h);
+
+        // P3 turbine stage, after the thermal update: pressure and steam drive
+        // the shaft speed, and the commanded load converts shaft power into
+        // electric power. It is numeric only and draws steam only when loaded.
+        self.turbine.step(&mut self.thermal, h);
     }
 
     /// A deterministic, JSON-shaped rendering of the full state. Used by the
@@ -410,7 +431,7 @@ impl Kinetics {
             .collect::<Vec<_>>()
             .join(",");
         format!(
-            "{{\"flux\":{:?},\"precursors\":[{}],\"fuel\":{:?},\"control_rod\":{:?},\"temperature\":{:?},\"steam\":{:?},\"pressure\":{:?},\"coolant\":{:?},\"heat_rate\":{:?},\"efficiency\":{:?},\"time\":{:?},\"mode\":\"{}\"}}",
+            "{{\"flux\":{:?},\"precursors\":[{}],\"fuel\":{:?},\"control_rod\":{:?},\"temperature\":{:?},\"steam\":{:?},\"pressure\":{:?},\"coolant\":{:?},\"heat_rate\":{:?},\"efficiency\":{:?},\"turbine_rpm\":{:?},\"shaft_power_kw\":{:?},\"electric_power_kw\":{:?},\"turbine_load\":{:?},\"turbine_efficiency\":{:?},\"time\":{:?},\"mode\":\"{}\"}}",
             self.neutron_flux,
             precursors,
             self.fuel,
@@ -421,6 +442,11 @@ impl Kinetics {
             self.thermal.coolant,
             self.thermal.heat_rate,
             self.thermal.efficiency,
+            self.turbine.rpm,
+            self.turbine.shaft_power_kw,
+            self.turbine.electric_power_kw,
+            self.turbine.load,
+            self.turbine.efficiency,
             self.time,
             self.mode.as_str(),
         )

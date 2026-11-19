@@ -57,7 +57,7 @@ These addons start only after the relevant Create subsystem is stable.
 | Sable | P0 anchor | 8 | 22,314 B |
 | Polymorph | P0 per-player recipe choices | 12 | 23,596 B |
 | Power Grid | P2 connector + registry + DC solver | 34 | 44,128 B |
-| Going Nuclear | P2 kinetics + thermal/steam | 39 | 47,513 B |
+| Going Nuclear | P3 kinetics + thermal/steam + numeric turbine | 50 | 57,300 B |
 | Farmer's Delight | P0 cooking pot (inventory, heat, timer) | 15 | 27,952 B |
 | Storage Drawers | P0 drawer (4 slots, capacity, lock/void) | 19 | 31,315 B |
 | AppleSkin | P0 client HUD (hunger/saturation) | 15 | 11,474 B |

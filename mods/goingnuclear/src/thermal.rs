@@ -178,6 +178,17 @@ impl Thermal {
         (released, (before - self.pressure).max(0.0))
     }
 
+    /// Draw up to `amount` kilograms of steam for the P3 turbine. The draw is
+    /// clamped to the stored steam and the pressure is recomputed, so the
+    /// turbine can never make either value negative. Returns the drawn mass.
+    /// This removes a lab quantity from the stored number; it moves no fluid.
+    pub fn draw_steam(&mut self, amount: f64) -> f64 {
+        let drawn = clamp_finite(amount, 0.0, self.steam);
+        self.steam = clamp_finite(self.steam - drawn, 0.0, MAX_STEAM);
+        self.update_pressure();
+        drawn
+    }
+
     /// Advance the thermal/steam stage one fixed substep of `h` seconds using
     /// the post-kinetics flux, fuel and rod position.
     pub fn step(&mut self, neutron_flux: f64, fuel: f64, control_rod: f64, h: f64) {

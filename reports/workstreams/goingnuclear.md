@@ -1,11 +1,12 @@
-# Workstream Going Nuclear — contrôleur persistant (P0), cinétique six-groupes (P1), étage thermique/vapeur (P2)
+# Workstream Going Nuclear — contrôleur persistant (P0), cinétique six-groupes (P1), étage thermique/vapeur (P2), étage turbine/électricité numérique (P3)
 
-Dates : 2026-11-19 (P0, P1 et P2)
+Dates : 2026-11-19 (P0, P1, P2 et P3)
 Nœud de build : Proxmox CT 152 `cogtopia-horizon-agents` (`root@10.10.10.60`)
-Projets : `/work/goingnuclear-p0` (P0), `/work/goingnuclear-p1` (P1), `/work/goingnuclear-p2` (P2)
-Statut : **P0, P1 et P2 livrés et validés au niveau SDK/paquet. Le P2 ajoute un
-étage thermique/vapeur dans le même block entity. Aucun fluide réel, aucune
-turbine, aucun rayonnement, aucun multibloc, aucune entité, aucun rendu.**
+Projets : `/work/goingnuclear-p0` (P0), `/work/goingnuclear-p1` (P1), `/work/goingnuclear-p2` (P2), `/work/goingnuclear-p3` (P3)
+Statut : **P0, P1, P2 et P3 livrés et validés au niveau SDK/paquet. Le P3 ajoute
+un étage turbine/électricité numérique dans le même block entity. Aucun fluide
+réel, aucun bloc turbine, aucune rotation Create, aucune connexion Power Grid,
+aucun rayonnement, aucun multibloc, aucune entité, aucun rendu.**
 
 ## Partie I — P0 (livré, conservé)
 
@@ -850,15 +851,422 @@ cargo horizon-mod build
 cargo horizon-mod check target/horizon-mod/goingnuclear.hmod
 ```
 
-## Différences P0 → P1
+## Partie IV — P3 (livré)
 
-| Point | P0 | P1 | P2 |
-| --- | --- | --- | --- |
-| Cinétique | aucune | six groupes, sous-pas 20 ms, 2–3 par tick | inchangée |
-| Étage thermique | aucun | aucun | température, vapeur, pression, coolant, chaleur, efficacité |
-| NBT | version 1, 8 champs | version 2, 10 champs, migration v1 | version 3, 15 champs, migrations v1/v2 |
-| Tick | lecture seule après initialisation | avance et réécrit chaque tick | avance neutronique **et** thermique |
-| Commandes | `info`, `set` | `info`, `set`, `step` | `info`, `set`, `step`, `coolant`, `vent` |
-| Tests | 12 | 27 | 39 |
-| Paquet | 23 887 o, 11 fichiers | 36 519 o, 12 fichiers | 47 513 o, 13 fichiers |
-| Version | 0.1.0 | 0.2.0 | 0.3.0 |
+### IV.1 Résumé
+
+Le P3 étend le contrôleur P2 avec un étage **turbine/générateur numérique**
+dans le même block entity, sans nouveau bloc, sans capability fluide, sans
+rotation Create, sans connexion Power Grid, sans rayonnement et sans rendu.
+`mods/goingnuclear` contient maintenant :
+
+- `src/turbine.rs` : régime, puissance d'arbre, puissance électrique, charge et
+  rendement de turbine, avec les constantes, les équations et les tests ;
+- un `Kinetics::substep` qui exécute la neutronique, puis `Thermal::step`, puis
+  `Turbine::step` avec le même pas fixe de 20 ms ;
+- un NBT v4 (`turbine_rpm`, `shaft_power_kw`, `electric_power_kw`,
+  `turbine_load`, `turbine_efficiency` ajoutés) avec migration v3 → v4 et
+  conservation de la chaîne v2/v1 ;
+- `/goingnuclear turbine <0..1>` en plus de `info`, `set`, `step`, `coolant` et
+  `vent` ;
+- **50 tests** : les 39 tests P0/P1/P2 conservés et adaptés, plus 11 tests P3.
+
+Le P3 ne contient **toujours pas** de fluide réel, de tuyau, de réservoir, de
+bloc turbine, d'arbre Create, de rotation, de générateur physique, de connexion
+Power Grid, de rayonnement, de multibloc, d'entité, de rendu ni de cycle du
+combustible détaillé. La puissance électrique est un `f64` persisté, pas une
+tension, un courant ou un réseau.
+
+### IV.2 Modèle turbine et électricité
+
+L'étage turbine tourne après l'étage thermique dans chaque sous-pas de 20 ms. Il
+lit la pression, la température et la vapeur du état `Thermal`, calcule un débit
+d'admission et une vitesse cible, puis intègre le régime avec un retard du
+premier ordre. Toutes les constantes sont dans `src/turbine.rs`.
+
+| Constante | Valeur |
+| --- | ---: |
+| Régime maximal | `3 600 tr/min` |
+| Débit d'admission par bar | `0,005 kg/s/bar` |
+| Débit maximal dérivé | `10 kg/s` |
+| Référence de disponibilité vapeur | `1 kg` |
+| Régime sans charge par bar | `60 tr/min/bar` |
+| Chute de régime à pleine charge | `10 %` |
+| Constante de temps du régime | `2 s` |
+| Puissance d'arbre par bar et kg/s | `2,0 kW/(bar·kg/s)` |
+| Rendement du générateur | `0,95` |
+| Pression de rendement plein | `40 bar` |
+| Début de pénalité de surpression | `60 bar` |
+| Plancher de pénalité de surpression | `0,2` à `180 bar` |
+| Rendement turbine maximal | `0,45` |
+| Bornes NBT | régime `0..=3 600`, puissances `0..=1e6 kW`, charge `0..=1`, rendement `0..=0,45` |
+
+```text
+steam_factor  = steam / (steam + 1)                         [0..1]
+flow          = min(0.005 * pressure, 10, steam / h) * steam_factor   [kg/s]
+rpm_target    = 60 * pressure * (1 - 0.10 * load) * steam_factor
+rpm          += (rpm_target - rpm) * (1 - exp(-h / 2.0))     [tr/min]
+
+temp_factor     = 0 -> 1 entre 100 et 300 °C,
+                  puis 1 -> 0 entre 300 et 900 °C
+pressure_factor = clamp(pressure / 40, 0, 1)
+overpressure    = 1 sous 60 bar,
+                  puis 1 -> 0,2 entre 60 et 180 bar
+turbine_eta     = 0.45 * temp_factor * pressure_factor * overpressure
+
+shaft_power_kw    = pressure * flow * 2.0 * turbine_eta      [kW]
+electric_power_kw = shaft_power_kw * 0.95 * load             [kW]
+steam_draw        = flow * load * h                          [kg]
+```
+
+Comportement :
+
+- **pression/vapeur → régime** : la cible monte avec la pression et la
+  disponibilité vapeur ; le régime la suit avec une constante de temps de
+  `2 s`, il ne saute pas instantanément ;
+- **charge → électricité** : `load = 0` débraye le générateur, la puissance
+  électrique est nulle et **aucune vapeur n'est prélevée**, mais l'arbre tourne
+  à vide sur la pression stockée ; `load = 1` prélève la part de vapeur et
+  produit `0,95 × puissance d'arbre` ; entre les deux, la courbe de charge
+  fait croître la puissance électrique et chuter légèrement le régime (`10 %`
+  de droop) ;
+- **vapeur nulle** : `steam = 0` donne `steam_factor = 0`, donc `flow = 0`, une
+  cible de régime nulle et une puissance nulle ; le régime déjà acquis retombe
+  vers zéro ;
+- **surpression** : la soupape thermique du P2 continue de décharger la vapeur
+  et de tenir la pression au-dessus de `60 bar` ; le rendement turbine ajoute sa
+  propre pénalité (`1` à `60 bar`, `0,2` à `180 bar`), donc un cœur très chaud
+  et très sec perd aussi son rendement turbine ;
+- **sous-pas fixes** : l'intégration utilise `h = 0,02 s`, sans RNG ni horloge ;
+  toutes les valeurs sont finies et bornées, un `NaN` intermédiaire est remplacé
+  par la borne basse ;
+- **pas de fluide** : `flow` est un nombre dérivé, et la vapeur prélevée est
+  retirée du compteur `steam` uniquement quand la charge est non nulle ; aucun
+  tuyau, réservoir, capability fluide ou bloc turbine n'existe ;
+- **pas de rotation Create ni Power Grid** : le régime est un `f64` persisté,
+  pas un axe cinétique ; la puissance électrique est un `f64`, pas une
+  connexion, une tension ou un courant.
+
+Le couplage est séquentiel dans le sous-pas : neutronique → thermique (dont la
+soupape) → turbine. Le retour de la turbine sur le thermique est le prélèvement
+de vapeur, appliqué après le calcul de puissance du sous-pas ; le sous-pas
+suivant voit la pression et la vapeur réduites. Ce retard d'un sous-pas est
+négligeable et déterministe.
+
+### IV.3 NBT v4 et migrations
+
+| Champ | Type NBT | Contrainte |
+| --- | --- | --- |
+| `version` | `Int` | `4` ; `1`, `2` et `3` acceptés et migrés |
+| `reactor_id` | `Long` | `u64` stocké en bits ; `0` accepté |
+| `neutron_flux` | `Double` | fini, `0.0..=1_000_000.0` |
+| `precursors` | `List` de 6 `Double` | chaque valeur finie, `0.0..=1_000_000.0` |
+| `fuel` | `Double` | fini, `0.0..=1.0` |
+| `control_rod` | `Double` | fini, `0.0..=1.0` |
+| `temperature` | `Double` | fini, `0.0..=5_000.0` °C |
+| `steam` | `Double` | fini, `0.0..=10_000.0` kg |
+| `pressure` | `Double` | fini, `0.0..=300.0` bar |
+| `coolant` | `Double` | fini, `0.0..=1.0` |
+| `heat_rate` | `Double` | fini, `0.0..=1.0e9` W |
+| `efficiency` | `Double` | fini, `0.0..=0.35` (thermique) |
+| `turbine_rpm` | `Double` | fini, `0.0..=3_600.0` tr/min |
+| `shaft_power_kw` | `Double` | fini, `0.0..=1.0e6` kW |
+| `electric_power_kw` | `Double` | fini, `0.0..=1.0e6` kW |
+| `turbine_load` | `Double` | fini, `0.0..=1.0` |
+| `turbine_efficiency` | `Double` | fini, `0.0..=0.45` |
+| `time` | `Double` | fini, `0.0..=1.0e12` |
+| `mode` | `String` | exactement `SIMPLE`, `REALISTIC` ou `CHAOS` |
+| `name` | `String` | UTF-16 valide, 64 caractères max |
+
+Migration **v3 → v4** : les cinq champs turbine sont initialisés à zéro
+(`turbine_rpm = 0`, `shaft_power_kw = 0`, `electric_power_kw = 0`,
+`turbine_load = 0`, `turbine_efficiency = 0`) et tous les champs P2 sont
+conservés à l'identique : flux, précurseurs, combustible, barres, température,
+vapeur, pression, coolant, chaleur, efficacité thermique, temps, mode, nom et
+`reactor_id`. Comme `turbine_load = 0`, le contrôleur migré ne prélève aucune
+vapeur : son comportement P2 reste exactement celui d'avant jusqu'à
+`/goingnuclear turbine`.
+
+Migration **v2 → v4** : précurseurs et temps conservés, température conservée,
+`steam = 0`, `pressure = 0`, `heat_rate = 0`, `efficiency = 0`, `coolant = 1`,
+turbine à zéro. Migration **v1 → v4** : la même chaîne, avec en plus les
+précurseurs semés à l'équilibre du flux stocké et `time = 0`. Le tick suivant
+écrit la version 4.
+
+Le décodage reste défensif : version inconnue, type NBT incorrect, champ
+thermique ou turbine manquant, valeur non finie ou hors bornes, mode inconnu,
+liste de précurseurs de mauvaise longueur ou nom trop long produisent un
+`Err(String)`. Aucun indexage avant vérification, aucun `unwrap`, aucun panic.
+Le zéro négatif est normalisé.
+
+### IV.4 Tick et publication
+
+`block_entity_tick` ne change pas de forme :
+
+1. compound vide (placement) → marqueur v4 à `event.pos`, réponse `Changed` ;
+2. payload valide → décodage (v1/v2/v3 acceptés), `advance_tick` (2 ou 3
+   sous-pas de 20 ms), réencodage v4, réponse `Changed` ;
+3. payload invalide → laissé intact, réponse `Unchanged`.
+
+La différence P3 est à l'intérieur du sous-pas : la neutronique met à jour flux,
+précurseurs et combustible, `Thermal::step` calcule chaleur, température, vapeur,
+pression, décharge et efficacité thermique, puis `Turbine::step` calcule le
+régime, la puissance d'arbre, la puissance électrique et le rendement turbine,
+et prélève la vapeur proportionnellement à la charge. Toutes les écritures sont
+`f64` bornées ; un `NaN` intermédiaire est remplacé par la borne basse.
+
+`block_entity_update_tag` publie toujours le payload canonique aux clients à
+l'envoi du chunk ou au changement de bloc. Rien ne le dessine et il n'est pas
+appelé à chaque tick (limite inchangée).
+
+### IV.5 Commandes
+
+| Usage | Niveau | Effet |
+| --- | --- | --- |
+| `/goingnuclear info` | 0 | Affiche l'état sous les pieds |
+| `/goingnuclear info <x> <y> <z>` | 0 | Affiche l'état aux coordonnées |
+| `/goingnuclear set <flux> <fuel> <rod> <temp> [mode]` | 2 | Écrit les valeurs, conserve la turbine |
+| `/goingnuclear step <ticks>` | 2 | Avance de `1..=200` ticks |
+| `/goingnuclear coolant <fraction>` | 2 | Règle le coolant, `0..=1` |
+| `/goingnuclear vent <amount>` | 2 | Décharge jusqu'à `amount` kg, borné au stock |
+| `/goingnuclear turbine <load>` | 2 | Règle la charge électrique, `0..=1` |
+
+`info` imprime désormais le régime, les puissances, la charge et le rendement
+turbine, en plus des valeurs P2 :
+
+```
+reactor at 10 63 5: mode=SIMPLE flux=321.500 rod=0.250 fuel=0.500000 temp=450.00 steam=12.500 pressure=3.25 coolant=0.500 efficiency=0.125 turbine_rpm=2400.0 shaft_kw=12.500 electric_kw=9.500 turbine_load=0.750 turbine_efficiency=0.300 time=12.34s precursors=[...]
+```
+
+`set` conserve tous les champs turbine ; il ne touche que flux, combustible,
+barres, température et mode. Changer le flux resème les précurseurs, réécrire le
+même flux les conserve.
+
+`turbine` valide la charge (`0..=1`, finie) avant tout accès au block entity,
+puis écrit une seule fois le payload. `0` débraye le générateur sans vider la
+vapeur ; `1` demande la pleine charge. Une valeur refusée ne touche jamais le
+chunk. `coolant`, `vent` et `turbine` exigent un joueur, comme `set` et `step`.
+
+### IV.6 Tests
+
+`cargo test` : **50 tests, 0 échec** (39 tests P0/P1/P2 conservés et adaptés,
+11 tests P3).
+
+Nouveaux tests P3 de `src/turbine.rs` :
+
+| Test | Ce qu'il couvre |
+| --- | --- |
+| `steam_pressure_drives_rpm_toward_a_bounded_target` | pression/vapeur → régime qui monte vers une cible bornée et s'y stabilise |
+| `load_scales_electric_power_and_no_load_freewheels` | `load = 0` → `0 kW` mais régime non nul ; `0,5` et `1,0` → puissance électrique croissante et bornée |
+| `zero_steam_stops_rpm_shaft_and_electric_power` | vapeur et pression nulles → régime, arbre et électricité retombent à zéro |
+| `overpressure_relief_holds_pressure_and_drops_efficiency` | surpression → soupape qui tient la pression et rendement turbine qui chute |
+| `efficiency_is_bounded_for_extreme_inputs` | rendement toujours dans `0..=0,45`, y compris NaN, infinis, 0 bar et 5 000 °C |
+| `ten_thousand_substeps_stay_finite` | 10 000 sous-pas complets thermique + turbine : tout reste fini et borné |
+| `turbine_steps_are_deterministic` | deux états identiques → mêmes bits pour régime, puissances, rendement, vapeur et pression |
+| `validation_refuses_non_finite_and_out_of_range_values` | bornes régime/puissances/charge/rendement, `set_load` borné |
+
+Nouveaux tests P3 de `src/lib.rs` :
+
+| Test | Ce qu'il couvre |
+| --- | --- |
+| `nbt_v3_migrates_to_v4_with_safe_turbine_defaults` | v3 → v4 : champs P2 conservés, turbine à zéro, version 4 réécrite |
+| `turbine_command_arguments_are_bounded` | `0`, `0,5`, `1` acceptés ; NaN, ±inf, `-0,1`, `1,1`, manquant, mauvais type refusés |
+| `describe_reports_the_turbine_values` | `info` contient régime, puissances, charge et rendement turbine |
+
+Les tests P0/P1/P2 adaptés couvrent aussi le round-trip NBT v4
+(`nbt_v4_round_trip_keeps_precursors_time_thermal_and_turbine_fields`), les
+migrations v1 → v4 et v2 → v4, les refus de précurseurs/temps/champs
+thermiques/champs turbine, le tick qui avance neutronique, thermique et turbine
+puis publie (`tick_advances_kinetics_thermal_and_turbine_and_publishes_v4`), le
+`set` qui conserve les précurseurs à flux constant, les refus de `step`,
+`coolant` et `vent`, et les douze tests P0. Le test de déterminisme P1 compare
+désormais aussi les champs turbine via `state_json`.
+
+Le `FakeHost` du SDK ne fournit pas de stockage NBT de block entity
+(`block_entity_data`/`replace_data`), donc le chemin succès de
+`set`/`step`/`coolant`/`vent`/`turbine` et la lecture de `info` ne sont pas
+couverts par un faux monde. Le codec, le tick, la publication et les refus sont
+testés ; `replace_data` réel ne l'est qu'au niveau API. C'est une limite du
+double de test, pas du mod.
+
+### IV.7 Validation
+
+Nœud : `cogtopia-horizon-agents` (`root@10.10.10.60`), projet
+`/work/goingnuclear-p3`, SDK repris de `/work/goingnuclear-p2` (jamais poussé
+dans le Vault).
+
+#### `cargo horizon-mod check`
+
+```
+    Checking mod-goingnuclear v0.4.0 (/work/goingnuclear-p3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.26s
+    Checking mod-goingnuclear v0.4.0 (/work/goingnuclear-p3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.26s
+Going Nuclear uses 218 items of the API (2 Part kinds, 1 capability, 50 fields or variants, 2 functions, 8 hooks, 13 hook arguments, 2 macros, 67 methods, 16 traits, 57 types). Made for 0b14f8a.
+`BlockEntityTickEvent`: built field by field (src/lib.rs:1366). A new field in a later game build will break this line.
+`BlockEntityUpdateTagEvent`: built field by field (src/lib.rs:1419). A new field in a later game build will break this line.
+`RegisterCommandsEvent`: built field by field (src/lib.rs:1532). A new field in a later game build will break this line.
+`RunModCommandEvent`: built field by field (src/lib.rs:1611). A new field in a later game build will break this line.
+```
+
+Les passes hôte et `wasm32-unknown-unknown` sont vertes. Les quatre
+constructions champ par champ sont dans les tests ; une addition de champ dans
+un futur build cassera ces lignes, comportement attendu et documenté.
+`cargo fmt --check` et `cargo clippy --all-targets -- -D warnings` sont propres.
+
+#### `cargo test`
+
+```
+running 50 tests
+...
+test result: ok. 50 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+```
+
+#### `cargo horizon-mod build`
+
+```
+SDK 0b14f8a (build 0b14f8acfd97fa2c750e42795249dcc981178ca4) in ./.horizon/sdk
+Built ./target/horizon-mod/goingnuclear.hmod
+```
+
+#### `cargo horizon-mod check target/horizon-mod/goingnuclear.hmod`
+
+```
+goingnuclear 0.4.0 (native-mod, format
+native-1/0b14f8acfd97fa2c750e42795249dcc981178ca4/e59da9094f0c2fdda6c627fe9eff22dec6a906f0,
+for 26.3)
+  57300 bytes, SHA-256 17cac8fabf8c32827e261f778822919a4c1581946ece10a9419a4df7468763b2, unsigned
+  native source: unsandboxed; not executed by the registry check. Compile and test
+  against the exact pinned Horizon and Mixins revisions before review.
+```
+
+#### Paquet
+
+- Taille : **57 300 octets**.
+- SHA-256 : **`17cac8fabf8c32827e261f778822919a4c1581946ece10a9419a4df7468763b2`**.
+- Contenu : `horizon-mod.toml`, `Cargo.toml`, `Cargo.lock`, `README.md`,
+  `src/lib.rs`, `src/kinetics.rs`, `src/thermal.rs`, `src/turbine.rs`, les
+  quatre fichiers `assets/`, le fichier `data/`, `uses.json` — **14 fichiers,
+  225 570 octets décompressés**.
+
+`README.md` est embarqué dans le paquet : le digest ci-dessus est donc celui du
+paquet construit avec le README final. Le README renvoie au présent rapport au
+lieu d'inscrire son propre SHA (référence circulaire).
+
+### IV.8 Points de fonctionnement mesurés
+
+Contrôleur complet, `SIMPLE`, flux initial `2 500`, combustible `1`, barres
+`0,1`, `coolant = 1`, après 200 s (10 000 sous-pas), pour différentes charges
+`/goingnuclear turbine` :
+
+| Charge | Pression | Vapeur | Régime | Arbre | Électricité | Rendement turbine |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0,00 | 30,85 bar | 36,375 kg | 1 809,2 tr/min | 2,479 kW | **0,000 kW** | 0,2676 |
+| 0,25 | 29,32 bar | 34,570 kg | 1 674,4 tr/min | 2,125 kW | 0,505 kW | 0,2544 |
+| 0,50 | 27,92 bar | 32,923 kg | 1 551,8 tr/min | 1,833 kW | 0,871 kW | 0,2423 |
+| 0,75 | 26,64 bar | 31,417 kg | 1 440,0 tr/min | 1,590 kW | **1,133 kW** | 0,2312 |
+| 1,00 | 25,47 bar | 30,034 kg | 1 337,7 tr/min | 1,388 kW | **1,318 kW** | 0,2210 |
+
+Le flux et le combustible sont identiques dans les cinq lignes
+(`flux = 2 265,96`, `fuel = 0,9518`, `temp = 254,25 °C`) : la charge ne change
+que la turbine et le prélèvement de vapeur, pas la neutronique. À `load = 0`, le
+contrôleur conserve exactement la vapeur et la pression P2 et tourne à vide sans
+produire d'électricité. À mesure que la charge augmente, la pression et le
+régime baissent (prélèvement + droop) et la puissance électrique monte jusqu'à
+`1,318 kW` à pleine charge. La puissance d'arbre indiquée est la puissance
+mécanique avant le générateur ; elle peut être non nulle à vide, mais
+`electric_power_kw` reste nulle car le générateur est débrayé.
+
+Un point thermique seul, entrées constantes, `SIMPLE`, flux `2 500`, combustible
+`1`, barres `0,1`, `coolant = 1`, donne toujours l'équilibre P2 : `289,98 °C`,
+`47,49 kg`, `43,01 bar`, efficacité thermique `0,238`. Le rendement turbine
+correspondant à `43,01 bar` et `289,98 °C` vaut `0,427` ; il n'est pas mesuré
+dans le tableau ci-dessus parce que le contrôleur complet a déjà consommé du
+combustible après 200 s.
+
+### IV.9 Ce qui reste bloqué
+
+| Besoin | État dans ce P3 | Conséquence |
+| --- | --- | --- |
+| Cinétique ponctuelle six-groupes | **livrée** | flux, précurseurs, température, barres et combustible évoluent |
+| Étage thermique, vapeur, pression | **livré** | puissance, température, vapeur, pression, soupape et efficacité persistent |
+| Régime, charge, arbre et électricité numériques | **livrés** | la turbine calcule et persiste les cinq champs, la commande règle la charge |
+| Fluide réel, tuyaux, réservoir, capability fluide | absent | la vapeur est un nombre, pas un fluide déplaçable |
+| Bloc turbine, arbre Create, rotation | absent | aucun bloc, aucun axe cinétique, aucun rendu de rotation |
+| Connexion Power Grid, tension, courant | absente | la puissance électrique est un nombre, pas un réseau |
+| Rayonnement, doses, dangers | absent | aucun effet sur les entités ou le terrain |
+| Cycle du combustible, épuisement, rechargement | partiel | `fuel` brûle, mais pas de burnup, xénon, bore ni rechargement |
+| Multibloc, canaux, barres physiques | absent | un seul contrôleur ponctuel, pas de structure |
+| Interface, rendu, sons, alarmes | absent | le client reçoit le NBT, rien ne le dessine |
+| Synchronisation client tick par tick | absente | `block_entity_update_tag` n'est appelé qu'à l'envoi du chunk ou au changement de bloc |
+| Validation en jeu | impossible sur CT 152 | pas de client Horizon ni de `horizon-launcher` |
+| Résolution des ids de contenu à la construction | non prouvée | `minecraft:iron_block` est valide, mais `check` ne le résout pas (gap #5) |
+| Onglet créatif | absent | l'item s'obtient par `/give`, le bloc par `/setblock` |
+
+Le P3 ne compense pas ces manques par des paquets maison, des commandes
+détournées ou un rendu parallèle. Il s'arrête à la brique réellement supportée :
+un contrôleur de données persistant qui exécute une cinétique ponctuelle, un
+étage thermique et un étage turbine numérique.
+
+### IV.10 Limites honnêtes
+
+- **Pas de validation en jeu** : CT 152 n'a ni client Horizon ni
+  `horizon-launcher`. La sortie de `/goingnuclear`, le rendu du bloc et la
+  persistance après redémarrage n'ont pas été exercés dans un monde. `check`
+  valide le paquet et les ids, pas le chargement.
+- **Pas de test du chemin succès avec `FakeHost`** : voir IV.6.
+- **Pas de synchronisation client tick par tick** : voir IV.4.
+- **Chunk sali chaque tick** : le temps change à chaque tick ; l'API n'offre pas
+  de drapeau « sale » séparé.
+- **Décroissance lente** : les groupes retardés gardent un flux non nul longtemps
+  après un arrêt ; c'est le modèle six-groupes, pas un bug.
+- **Vapeur et pression de laboratoire** : kilogrammes et bar simulés dans le
+  NBT, sans capability fluide, tuyau, réservoir ni client de fluide. Le débit
+  turbine est un nombre dérivé ; la vapeur prélevée est retirée du compteur.
+- **Turbine numérique seulement** : aucun bloc turbine, aucun arbre Create,
+  aucune rotation, aucun générateur physique, aucune connexion Power Grid,
+  aucune tension ni courant.
+- **Rendement turbine non exploité par un autre système** : il sert au calcul de
+  la puissance d'arbre et à l'affichage ; rien ne le transmet à un réseau.
+- **`reactor_id` local** : dérivé des coordonnées seules, pas de la dimension ;
+  ce n'est pas un identifiant global ni un lien de multibloc.
+- **Modèle ponctuel** : un seul point de cinétique, pas de cinétique spatiale,
+  de xénon, de bore, de fluide réel, de bloc turbine ni de rayonnement.
+- **Pas de `.horizon`/`target`/`.hmod` dans le Vault** : seuls les sources, le
+  manifeste, les data et les assets y sont.
+- **Toute montée de Nightly** exige `cargo horizon-mod update` puis une
+  revalidation ; le paquet est épinglé à `0b14f8a`.
+
+### IV.11 Reproductibilité
+
+```sh
+cargo install --locked --git https://github.com/horizon-rust/horizon cargo-horizon-mod
+mkdir -p /work/goingnuclear-p3
+# copier source + assets + data + README dans /work/goingnuclear-p3
+cd /work/goingnuclear-p3
+# réutiliser .horizon/sdk du P2 0b14f8a, ou laisser check le télécharger
+cargo horizon-mod check
+cargo test
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo horizon-mod build
+cargo horizon-mod check target/horizon-mod/goingnuclear.hmod
+```
+
+Le premier `cargo horizon-mod check` sans SDK local demande un accès réseau au
+canal Nightly. Le build est refait contre le commit épinglé dans
+`horizon-mod.toml`, pas contre le Nightly courant.
+
+## Différences P0 → P3
+
+| Point | P0 | P1 | P2 | P3 |
+| --- | --- | --- | --- | --- |
+| Cinétique | aucune | six groupes, sous-pas 20 ms, 2–3 par tick | inchangée | inchangée |
+| Étage thermique | aucun | aucun | température, vapeur, pression, coolant, chaleur, efficacité | inchangé |
+| Étage turbine | aucun | aucun | aucun | régime, charge, arbre, électricité, rendement numérique |
+| NBT | version 1, 8 champs | version 2, 10 champs, migration v1 | version 3, 15 champs, migrations v1/v2 | version 4, 20 champs, migrations v1/v2/v3 |
+| Tick | lecture seule après initialisation | avance et réécrit chaque tick | avance neutronique **et** thermique | avance neutronique, thermique **et** turbine |
+| Commandes | `info`, `set` | `info`, `set`, `step` | `info`, `set`, `step`, `coolant`, `vent` | `info`, `set`, `step`, `coolant`, `vent`, `turbine` |
+| Tests | 12 | 27 | 39 | 50 |
+| Paquet | 23 887 o, 11 fichiers | 36 519 o, 12 fichiers | 47 513 o, 13 fichiers | 57 300 o, 14 fichiers |
+| Version | 0.1.0 | 0.2.0 | 0.3.0 | 0.4.0 |

@@ -294,12 +294,12 @@
       "name": "Going Nuclear",
       "family": "energy",
       "priority": 26,
-      "status": "mod-p2-done",
+      "status": "mod-p3-done",
       "depends_on": [
         "powergrid"
       ],
       "license": "private-authorized",
-      "notes": "Kinetics + thermal/steam; turbine/radiation/UI pending"
+      "notes": "P3 kinetics + thermal/steam + numeric turbine/electric, 50 tests, 57,300 B"
     },
     {
       "id": "create_pattern_schematics",
