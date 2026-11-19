@@ -10,6 +10,7 @@ already running. Statuses are honest: `partial`, `blocked`, `decision`,
 | Priority | Mod | P0 target |
 |---:|---|---|
 | 18 | **FTB Teams → Cogtopia Teams** | teams data + `/team` commands, no claims/quests |
+| 19 | **FTB Chunks → Cogtopia Claims** | chunk claims registry + `/claim` commands, no enforcement yet |
 
 ## Next in queue
 

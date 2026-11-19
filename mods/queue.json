@@ -211,7 +211,7 @@
       "name": "FTB Chunks",
       "family": "community",
       "priority": 19,
-      "status": "queued",
+      "status": "in_progress",
       "depends_on": [
         "ftbteams"
       ],
