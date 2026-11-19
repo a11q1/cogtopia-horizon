@@ -201,7 +201,7 @@
       "name": "FTB Teams",
       "family": "community",
       "priority": 18,
-      "status": "queued",
+      "status": "in_progress",
       "depends_on": [],
       "license": "ARR",
       "notes": "Cogtopia reimplementation, no code copy"

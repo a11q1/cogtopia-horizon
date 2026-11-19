@@ -10,6 +10,7 @@ already running. Statuses are honest: `partial`, `blocked`, `decision`,
 | Priority | Mod | P0 target |
 |---:|---|---|
 | 5 | **Gravestone** | grave block entity, inventory/XP snapshot, restore/remove commands |
+| 18 | **FTB Teams → Cogtopia Teams** | teams data + `/team` commands, no claims/quests |
 
 ## Next in queue
 
