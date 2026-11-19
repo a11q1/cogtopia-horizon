@@ -1,0 +1,14 @@
+> sable spawn platform 5 minecraft:stone
+Spawned platform
+
+> sable info @latest
+Expected whitespace to end one argument, but found trailing data
+...le info @latest<--[HERE]
+
+> sable info @all
+Invalid sub-level selector
+
+> sable debug config
+Unknown or incomplete command, see below for error
+...bug config<--[HERE]
+

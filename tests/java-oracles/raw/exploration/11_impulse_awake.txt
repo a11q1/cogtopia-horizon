@@ -1,0 +1,78 @@
+> tick unfreeze
+The game is running normally
+
+> sable paused true
+Set physics paused to be true
+
+> sable remove @n
+Removed sub-level
+
+> sable spawn platform 3 minecraft:stone
+Spawned platform
+
+> sable physics translation @l set 0 400 0
+Set translation of sub-level to 0.0, 400.0, 0.0
+
+> sable paused false
+Set physics paused to be false
+
+> sable info @l
+Found 1 sub-levels:
+787d3af9-7647-4faa-93fd-b826573252df:
+    Position: 0.0 398.63751220703125 0.0
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 98.0
+    Linear Velocity: 0.0 -5.366292953491211 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+> sable physics impulse @l linear 98 0 0
+Applied global linear impulse to sub-level of 98.0, 0.0, 0.0
+
+> sable info @l
+Found 1 sub-levels:
+787d3af9-7647-4faa-93fd-b826573252df:
+    Position: 0.0 398.35467529296875 0.0
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 98.0
+    Linear Velocity: 1.0 -5.889791488647461 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+> tick freeze
+The game is frozen
+
+> sable info @l
+Found 1 sub-levels:
+787d3af9-7647-4faa-93fd-b826573252df:
+    Position: 0.0 398.35467529296875 0.0
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 98.0
+    Linear Velocity: 1.0 -5.889791488647461 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+> tick sprint 1
+The game is sprinting
+
+> sable info @l
+Found 1 sub-levels:
+787d3af9-7647-4faa-93fd-b826573252df:
+    Position: 0.05000000074505806 398.0456848144531 0.0
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 98.0
+    Linear Velocity: 0.9955201148986816 -6.410944938659668 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+> tick sprint 1
+The game is sprinting
+
+> sable info @l
+Found 1 sub-levels:
+787d3af9-7647-4faa-93fd-b826573252df:
+    Position: 0.1493290364742279 397.3496398925781 0.0
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 98.0
+    Linear Velocity: 0.9866204857826233 -7.446258544921875 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+> tick unfreeze
+The game is running normally
+

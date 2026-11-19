@@ -1,0 +1,170 @@
+{
+ "source": {
+  "file": "aeronautics-server.toml",
+  "origin": "config g\u00e9n\u00e9r\u00e9e par le mod (valeurs par d\u00e9faut)",
+  "mod_jar": "dev.eriksonn.aeronautics.aeronautics-neoforge-1.21.1-1.3.0.jar",
+  "mod_jar_sha256": "2059443a3f601e167e6090af0a44ae8b18ca67e46f3a234a4c231f0d46c3979c",
+  "captured_utc": "2026-11-19"
+ },
+ "values": {
+  "physics": {
+   "recoil_magnitude": 0.20000000298023224,
+   "propellerBearingThrust": 0.20000000298023224,
+   "propellerBearingAirflow": 0.05000000074505806,
+   "woodenPropellerThrust": 1.0,
+   "woodenPropellerAirflow": 0.10000000149011612,
+   "andesitePropellerThrust": 1.0,
+   "andesitePropellerAirflow": 0.10000000149011612,
+   "smartPropellerThrust": 1.0,
+   "smartPropellerAirflow": 0.10000000149011612,
+   "hotAirStrength": 1.5,
+   "steamStrength": 1.5
+  },
+  "blocks": {
+   "break_blocks_on_levitite_crystallize": true,
+   "hot_air_burner_max": 500,
+   "hot_air_burner_max_range": 80,
+   "steam_vent_hot_air_amount": 5000,
+   "steam_vent_max_range": 80
+  },
+  "kinetics": {
+   "stressValues": {
+    "v2": {
+     "impact": {
+      "smart_propeller": 4.0,
+      "gyroscopic_propeller_bearing": 2.0,
+      "mounted_potato_cannon": 2.0,
+      "propeller_bearing": 2.0,
+      "andesite_propeller": 4.0,
+      "wooden_propeller": 4.0
+     }
+    }
+   }
+  }
+ },
+ "physics_block_properties": [
+  {
+   "file": "data/aeronautics/physics_block_properties/balloon_drag.json",
+   "namespace": "aeronautics",
+   "name": "balloon_drag",
+   "pack": "dev.eriksonn.aeronautics.aeronautics-neoforge-1.21.1-1.3.0.jar",
+   "priority": 1000,
+   "selector": "#aeronautics:airtight",
+   "properties": {
+    "sable:floating_material": "aeronautics:simple_drag",
+    "sable:floating_scale": 0.33
+   },
+   "overrides": {},
+   "selector_kind": "tag",
+   "expanded_blocks": [
+    "aeronautics:black_envelope",
+    "aeronautics:black_envelope_encased_shaft",
+    "aeronautics:blue_envelope",
+    "aeronautics:blue_envelope_encased_shaft",
+    "aeronautics:brown_envelope",
+    "aeronautics:brown_envelope_encased_shaft",
+    "aeronautics:cyan_envelope",
+    "aeronautics:cyan_envelope_encased_shaft",
+    "aeronautics:gray_envelope",
+    "aeronautics:gray_envelope_encased_shaft",
+    "aeronautics:green_envelope",
+    "aeronautics:green_envelope_encased_shaft",
+    "aeronautics:light_blue_envelope",
+    "aeronautics:light_blue_envelope_encased_shaft",
+    "aeronautics:light_gray_envelope",
+    "aeronautics:light_gray_envelope_encased_shaft",
+    "aeronautics:lime_envelope",
+    "aeronautics:lime_envelope_encased_shaft",
+    "aeronautics:magenta_envelope",
+    "aeronautics:magenta_envelope_encased_shaft",
+    "aeronautics:orange_envelope",
+    "aeronautics:orange_envelope_encased_shaft",
+    "aeronautics:pink_envelope",
+    "aeronautics:pink_envelope_encased_shaft",
+    "aeronautics:purple_envelope",
+    "aeronautics:purple_envelope_encased_shaft",
+    "aeronautics:red_envelope",
+    "aeronautics:red_envelope_encased_shaft",
+    "aeronautics:white_envelope",
+    "aeronautics:white_envelope_encased_shaft",
+    "aeronautics:yellow_envelope",
+    "aeronautics:yellow_envelope_encased_shaft",
+    "minecraft:black_wool",
+    "minecraft:blue_wool",
+    "minecraft:brown_wool",
+    "minecraft:cyan_wool",
+    "minecraft:gray_wool",
+    "minecraft:green_wool",
+    "minecraft:light_blue_wool",
+    "minecraft:light_gray_wool",
+    "minecraft:lime_wool",
+    "minecraft:magenta_wool",
+    "minecraft:orange_wool",
+    "minecraft:pink_wool",
+    "minecraft:purple_wool",
+    "minecraft:red_wool",
+    "minecraft:white_wool",
+    "minecraft:yellow_wool"
+   ],
+   "expanded_count": 48
+  },
+  {
+   "file": "data/aeronautics/physics_block_properties/levitite.json",
+   "namespace": "aeronautics",
+   "name": "levitite",
+   "pack": "dev.eriksonn.aeronautics.aeronautics-neoforge-1.21.1-1.3.0.jar",
+   "priority": 1000,
+   "selector": "#aeronautics:levitite",
+   "properties": {
+    "sable:floating_material": "aeronautics:levitite"
+   },
+   "overrides": {},
+   "selector_kind": "tag",
+   "expanded_blocks": [
+    "aeronautics:levitite",
+    "aeronautics:pearlescent_levitite"
+   ],
+   "expanded_count": 2
+  }
+ ],
+ "floating_materials": {
+  "aeronautics:levitite": {
+   "pack": "dev.eriksonn.aeronautics.aeronautics-neoforge-1.21.1-1.3.0.jar",
+   "values": {
+    "prevent_self_lift": true,
+    "scale_friction_with_gravity": true,
+    "lift_strength": 10,
+    "transition_speed": 3,
+    "slow_vertical_friction": 2,
+    "fast_vertical_friction": 0.1,
+    "slow_horizontal_friction": 1.5,
+    "fast_horizontal_friction": 0.05
+   }
+  },
+  "aeronautics:simple_drag": {
+   "pack": "dev.eriksonn.aeronautics.aeronautics-neoforge-1.21.1-1.3.0.jar",
+   "values": {
+    "scale_with_pressure": true,
+    "lift_strength": 0.0,
+    "fast_vertical_friction": 1.0,
+    "fast_horizontal_friction": 1.0
+   }
+  }
+ },
+ "rust_mapping": {
+  "aeronautics-core::Propeller": {
+   "thrust_coeff": null,
+   "torque_coeff": null,
+   "why": "le JAR n'expose que des multiplicateurs de pouss\u00e9e/airflow (propellerBearingThrust=0.2, woodenPropellerThrust=1.0) ; aucun coefficient C_t/C_q lisible sans d\u00e9compilation ni mesure de pouss\u00e9e."
+  },
+  "aeronautics-core::SEA_LEVEL_AIR_DENSITY": {
+   "jar_value": null,
+   "why": "aucune densit\u00e9 d'air dans les ressources ; valeur de code."
+  },
+  "aeronautics-core::SUBMERGED_DRAG_COEFF": {
+   "jar_value": null,
+   "why": "le mat\u00e9riau flottant aeronautics:simple_drag expose fast_vertical_friction=1.0 et fast_horizontal_friction=1.0, pas un coefficient de tra\u00een\u00e9e unique."
+  },
+  "lift_strength_units": "kpg par m\u00e8tre cube (commentaire du TOML), levitite=10, end_stone=2, simple_drag=0"
+ }
+}

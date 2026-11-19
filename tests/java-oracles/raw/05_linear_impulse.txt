@@ -1,0 +1,3 @@
+{"j_units": 49.0, "v_before": 0.0, "v_after": 0.5, "delta_v": 0.5, "implied_mass": 98.0, "mass_reported": 98.0}
+{"j_units": 98.0, "v_before": 0.0, "v_after": 1.0, "delta_v": 1.0, "implied_mass": 98.0, "mass_reported": 98.0}
+{"j_units": 196.0, "v_before": 0.0, "v_after": 2.0, "delta_v": 2.0, "implied_mass": 98.0, "mass_reported": 98.0}

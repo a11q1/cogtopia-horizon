@@ -1,0 +1,1024 @@
+{
+ "source": {
+  "captured_utc": "2026-11-19",
+  "host": "CT 153 cogtopia-java-oracle (10.10.10.61), 4 vCPU, 12 GiB",
+  "java": "Temurin 21.0.13.1+2 (JRE, /opt/jdk21)",
+  "minecraft": "1.21.1",
+  "neoforge": "21.1.234",
+  "mods_in_mods_dir": 112,
+  "world": {
+   "level-type": "minecraft:flat",
+   "seed": "flat par defaut",
+   "layers": "4x stone + 1x grass_block, surface y=-59"
+  },
+  "jars": {
+   "sable-neoforge-1.21.1-2.0.3.jar": "da6c3b66238586603d1dcaa2afb012d36815fbce0a2d5938fbb2936701d42279",
+   "create-aeronautics-bundled-1.21.1-1.3.0.jar": "482c90e0e6fe72f33fe7abb079e5fda581cd660ee53c38c44448a64283e1044c"
+  },
+  "bundled_jarjar": {
+   "aeronautics": "dev.eriksonn.aeronautics.aeronautics-neoforge-1.21.1-1.3.0.jar",
+   "simulated": "dev.simulated_team.simulated.simulated-neoforge-1.21.1-1.3.0.jar",
+   "offroad": "dev.ryanhcode.offroad.offroad-neoforge-1.21.1-1.3.0.jar",
+   "sable_rapier": "dev.ryanhcode.sable.sable-sable_rapier-1.21.1-2.0.3.jar"
+  },
+  "start_command": "cd /srv/java-oracle && setsid nohup ./start.sh > console.log 2>&1 < /dev/null &",
+  "start_sh": "/opt/jdk21/bin/java @user_jvm_args.txt @libraries/net/neoforged/neoforge/21.1.234/unix_args.txt nogui",
+  "heap": "6 GiB (-Xms6G -Xmx6G)",
+  "ports": {
+   "game": 25568,
+   "rcon": 25575
+  },
+  "server_properties_overrides": {
+   "online-mode": "false",
+   "level-type": "minecraft:flat",
+   "spawn-protection": "0",
+   "max-tick-time": "-1",
+   "view-distance": "6",
+   "difficulty": "peaceful",
+   "enable-rcon": "true",
+   "rcon.port": "25575"
+  }
+ },
+ "server": {
+  "started": true,
+  "run1": {
+   "done_line": "Done (2.376s)! For help, type \"help\"",
+   "boot_s": 53.9
+  },
+  "run2_after_restart": {
+   "done_line": "Done (1.987s)! For help, type \"help\"",
+   "boot_s": 48.2
+  },
+  "log": "console.log sur CT153 (non copie dans le vault : uniquement extrait ici)",
+  "warnings": "aucune dependance manquante ; seuls des ClassNotFoundException de mixins client-side (dist DEDICATED_SERVER) et des conflits de mixin ModernFix/Lithium, sans effet sur le serveur",
+  "log_excerpt": [
+   "[06:02:44] [Server thread/INFO] [minecraft/DedicatedServer]: Done (1.987s)! For help, type \"help\"",
+   "[06:01:59.023] Found mod file \"dev.eriksonn.aeronautics.aeronautics-neoforge-1.21.1-1.3.0.jar\" [parent: create-aeronautics-bundled-1.21.1-1.3.0.jar]",
+   "[06:01:59.023] Found gamelibrary file \"dev.ryanhcode.sable.sable-sable_rapier-1.21.1-2.0.3.jar\" [parent: sable-neoforge-1.21.1-2.0.3.jar]"
+  ]
+ },
+ "commands": {
+  "help": {
+   "help sable": "/sable physics (impulse|rotation|translation)\n/sable spawn (jenga|clone|sphere|schematic|joint_test|slope_test|rope_test|grid|block|platform)\n/sable name (set|clear|get)\n/sable teleport <targets> <destination> [<angle>]\n/sable remove <targets>\n/sable assemble (shatter|area|connected|sphere|cube)\n/sable storage (find_all_sub_levels|find)\n/sable debug (joint|config|udp_test)\n/sable engage_gizmo\n/sable paused [<paused>]\n/sable forceload (add|remove)\n/sable info <sub_level>\n",
+   "help sable physics": "/sable physics impulse <sub_level> (linear|angular)\n/sable physics rotation <sub_level> (add|set)\n/sable physics translation <sub_level> (add|set)\n",
+   "help sable physics impulse": "/sable physics impulse <sub_level> (linear|angular)\n",
+   "help sable spawn": "/sable spawn jenga <height> [<name>]\n/sable spawn clone <sub_level> [<name>]\n/sable spawn sphere <radius> [<block>]\n/sable spawn schematic <name>\n/sable spawn joint_test\n/sable spawn slope_test [<name>]\n/sable spawn rope_test\n/sable spawn grid <sideLength> [<block>]\n/sable spawn block [<block>]\n/sable spawn platform <size> [<block>]\n",
+   "help sable assemble": "/sable assemble shatter (sub_level|connected|sphere|cube|area)\n/sable assemble area <from> <to>\n/sable assemble connected [<from>]\n/sable assemble sphere <radius> [<origin>]\n/sable assemble cube <range> [<origin>]\n",
+   "help sable info": "/sable info <sub_level>\n",
+   "help sable debug": "/sable debug joint add <subLevel1> <subLevel2> rotary <pos1> <pos2> <axis1> <axis2>\n/sable debug config (min_island_size|contact_spring_natural_frequency|contact_spring_damping_ratio|solver_iterations|stabilization_iterations|pgs_iterations|substeps)\n/sable debug udp_test\n"
+  },
+  "selector_tests": {
+   "@l": "No sub-levels found\n",
+   "@n": "No sub-levels found\n",
+   "@a": "Invalid sub-level selector\n",
+   "@all": "Invalid sub-level selector\n"
+  }
+ },
+ "scenarios": {
+  "mass_table": {
+   "protocol": "sable spawn platform 1 <block> (3x3x1 = 9 blocs), lecture Mass",
+   "rows": [
+    {
+     "block": "minecraft:stone",
+     "blocks": 9,
+     "mass": 18.0,
+     "mass_per_block": 2.0
+    },
+    {
+     "block": "minecraft:oak_planks",
+     "blocks": 9,
+     "mass": 4.5,
+     "mass_per_block": 0.5
+    },
+    {
+     "block": "minecraft:iron_block",
+     "blocks": 9,
+     "mass": 36.0,
+     "mass_per_block": 4.0
+    },
+    {
+     "block": "minecraft:slime_block",
+     "blocks": 9,
+     "mass": 9.0,
+     "mass_per_block": 1.0
+    },
+    {
+     "block": "minecraft:dirt",
+     "blocks": 9,
+     "mass": 9.0,
+     "mass_per_block": 1.0
+    },
+    {
+     "block": "minecraft:glass",
+     "blocks": 9,
+     "mass": 9.0,
+     "mass_per_block": 1.0
+    },
+    {
+     "block": "minecraft:bedrock",
+     "blocks": 9,
+     "mass": 9000.0,
+     "mass_per_block": 1000.0
+    },
+    {
+     "block": "minecraft:white_wool",
+     "blocks": 9,
+     "mass": 2.25,
+     "mass_per_block": 0.25
+    },
+    {
+     "block": "minecraft:stone_slab",
+     "blocks": 9,
+     "mass": 9.0,
+     "mass_per_block": 1.0
+    },
+    {
+     "block": "minecraft:oak_fence",
+     "blocks": 9,
+     "mass": 2.25,
+     "mass_per_block": 0.25
+    }
+   ]
+  },
+  "free_fall": {
+   "protocol": "1 bloc de pierre lach\u00e9 de y=3000, 1 tick par mesure via tick freeze + tick sprint 1",
+   "samples": [
+    {
+     "tick1": 0,
+     "tick2": 1,
+     "vy": -0.5475360155105591,
+     "y": 2999.985595703125
+    },
+    {
+     "tick1": 1,
+     "tick2": 3,
+     "vy": -1.6352614164352417,
+     "y": 2999.87451171875
+    },
+    {
+     "tick1": 3,
+     "tick2": 5,
+     "vy": -2.7132606506347656,
+     "y": 2999.655029296875
+    },
+    {
+     "tick1": 5,
+     "tick2": 7,
+     "vy": -3.7816216945648193,
+     "y": 2999.328125
+    },
+    {
+     "tick1": 7,
+     "tick2": 9,
+     "vy": -4.840438365936279,
+     "y": 2998.89453125
+    },
+    {
+     "tick1": 9,
+     "tick2": 11,
+     "vy": -5.889791488647461,
+     "y": 2998.355224609375
+    },
+    {
+     "tick1": 11,
+     "tick2": 13,
+     "vy": -6.9297637939453125,
+     "y": 2997.71142578125
+    },
+    {
+     "tick1": 13,
+     "tick2": 15,
+     "vy": -7.960439205169678,
+     "y": 2996.96337890625
+    },
+    {
+     "tick1": 15,
+     "tick2": 17,
+     "vy": -8.981900215148926,
+     "y": 2996.11279296875
+    },
+    {
+     "tick1": 17,
+     "tick2": 19,
+     "vy": -9.994230270385742,
+     "y": 2995.160400390625
+    },
+    {
+     "tick1": 19,
+     "tick2": 21,
+     "vy": -10.997509956359863,
+     "y": 2994.106689453125
+    },
+    {
+     "tick1": 21,
+     "tick2": 23,
+     "vy": -11.9918212890625,
+     "y": 2992.952880859375
+    },
+    {
+     "tick1": 23,
+     "tick2": 25,
+     "vy": -12.977243423461914,
+     "y": 2991.699951171875
+    },
+    {
+     "tick1": 25,
+     "tick2": 27,
+     "vy": -13.953856468200684,
+     "y": 2990.348876953125
+    },
+    {
+     "tick1": 27,
+     "tick2": 29,
+     "vy": -14.921738624572754,
+     "y": 2988.900146484375
+    },
+    {
+     "tick1": 29,
+     "tick2": 31,
+     "vy": -15.880967140197754,
+     "y": 2987.354736328125
+    },
+    {
+     "tick1": 31,
+     "tick2": 33,
+     "vy": -16.831621170043945,
+     "y": 2985.713623046875
+    },
+    {
+     "tick1": 33,
+     "tick2": 35,
+     "vy": -17.77377700805664,
+     "y": 2983.977783203125
+    },
+    {
+     "tick1": 35,
+     "tick2": 37,
+     "vy": -18.707509994506836,
+     "y": 2982.148193359375
+    },
+    {
+     "tick1": 37,
+     "tick2": 39,
+     "vy": -19.632896423339844,
+     "y": 2980.22509765625
+    },
+    {
+     "tick1": 39,
+     "tick2": 41,
+     "vy": -20.55000877380371,
+     "y": 2978.209716796875
+    },
+    {
+     "tick1": 41,
+     "tick2": 43,
+     "vy": -21.45892333984375,
+     "y": 2976.102783203125
+    },
+    {
+     "tick1": 43,
+     "tick2": 45,
+     "vy": -22.359712600708008,
+     "y": 2973.905029296875
+    },
+    {
+     "tick1": 45,
+     "tick2": 47,
+     "vy": -23.25244903564453,
+     "y": 2971.617431640625
+    },
+    {
+     "tick1": 47,
+     "tick2": 49,
+     "vy": -24.137205123901367,
+     "y": 2969.2412109375
+    }
+   ],
+   "fit": {
+    "g_m_s2": 10.951,
+    "linear_damping_per_s": 0.08962,
+    "residual_rmse": 8.72698e-05,
+    "v_terminal_m_s": 122.19
+   },
+   "notes": "mod\u00e8le discret v' = v*(1-d*dt) + g*dt, dt=1/20 s"
+  },
+  "terminal_velocity": {
+   "protocol": "meme bloc, chute libre ~18 s, echantillons horodates en ticks",
+   "samples": [
+    {
+     "tick": 6758,
+     "y": 3000.0,
+     "vy": -24.137205123901367
+    },
+    {
+     "tick": 6763,
+     "y": 2993.6748046875,
+     "vy": -26.31464385986328
+    },
+    {
+     "tick": 6768,
+     "y": 2986.809326171875,
+     "vy": -28.44374656677246
+    },
+    {
+     "tick": 6773,
+     "y": 2979.4169921875,
+     "vy": -30.52558135986328
+    },
+    {
+     "tick": 6778,
+     "y": 2971.5087890625,
+     "vy": -32.56119918823242
+    },
+    {
+     "tick": 6783,
+     "y": 2963.095947265625,
+     "vy": -34.55162811279297
+    },
+    {
+     "tick": 6788,
+     "y": 2954.18994140625,
+     "vy": -36.49787139892578
+    },
+    {
+     "tick": 6793,
+     "y": 2944.802001953125,
+     "vy": -38.400909423828125
+    },
+    {
+     "tick": 6798,
+     "y": 2934.9423828125,
+     "vy": -40.26169967651367
+    },
+    {
+     "tick": 6803,
+     "y": 2924.62158203125,
+     "vy": -42.08118438720703
+    },
+    {
+     "tick": 6808,
+     "y": 2913.850341796875,
+     "vy": -43.86027526855469
+    },
+    {
+     "tick": 6813,
+     "y": 2902.638427734375,
+     "vy": -45.59986877441406
+    },
+    {
+     "tick": 6818,
+     "y": 2890.99462890625,
+     "vy": -47.300846099853516
+    },
+    {
+     "tick": 6823,
+     "y": 2878.929931640625,
+     "vy": -48.96406173706055
+    },
+    {
+     "tick": 6828,
+     "y": 2866.453125,
+     "vy": -50.59035873413086
+    },
+    {
+     "tick": 6833,
+     "y": 2853.5732421875,
+     "vy": -52.18054962158203
+    },
+    {
+     "tick": 6838,
+     "y": 2840.29931640625,
+     "vy": -53.735435485839844
+    },
+    {
+     "tick": 6843,
+     "y": 2826.639892578125,
+     "vy": -55.25580596923828
+    },
+    {
+     "tick": 6848,
+     "y": 2812.60400390625,
+     "vy": -56.74242401123047
+    },
+    {
+     "tick": 6853,
+     "y": 2798.2001953125,
+     "vy": -58.19603729248047
+    },
+    {
+     "tick": 6858,
+     "y": 2783.43603515625,
+     "vy": -59.61738204956055
+    },
+    {
+     "tick": 6863,
+     "y": 2768.3193359375,
+     "vy": -61.00717544555664
+    },
+    {
+     "tick": 6868,
+     "y": 2752.858154296875,
+     "vy": -62.36611557006836
+    },
+    {
+     "tick": 6873,
+     "y": 2737.060791015625,
+     "vy": -63.69488525390625
+    },
+    {
+     "tick": 6878,
+     "y": 2720.934326171875,
+     "vy": -64.99415588378906
+    },
+    {
+     "tick": 6884,
+     "y": 2701.15771484375,
+     "vy": -66.51526641845703
+    },
+    {
+     "tick": 6889,
+     "y": 2684.331787109375,
+     "vy": -67.7519302368164
+    },
+    {
+     "tick": 6894,
+     "y": 2667.19970703125,
+     "vy": -68.96114349365234
+    },
+    {
+     "tick": 6899,
+     "y": 2649.76806640625,
+     "vy": -70.14350128173828
+    },
+    {
+     "tick": 6904,
+     "y": 2632.04345703125,
+     "vy": -71.29962158203125
+    },
+    {
+     "tick": 6909,
+     "y": 2614.032470703125,
+     "vy": -72.4300765991211
+    },
+    {
+     "tick": 6914,
+     "y": 2595.741455078125,
+     "vy": -73.53543853759766
+    },
+    {
+     "tick": 6919,
+     "y": 2577.1767578125,
+     "vy": -74.61624908447266
+    },
+    {
+     "tick": 6924,
+     "y": 2558.343994140625,
+     "vy": -75.67306518554688
+    },
+    {
+     "tick": 6929,
+     "y": 2539.2490234375,
+     "vy": -76.7064208984375
+    },
+    {
+     "tick": 6934,
+     "y": 2519.898193359375,
+     "vy": -77.71683502197266
+    },
+    {
+     "tick": 6939,
+     "y": 2500.297119140625,
+     "vy": -78.704833984375
+    },
+    {
+     "tick": 6944,
+     "y": 2480.451171875,
+     "vy": -79.6708984375
+    },
+    {
+     "tick": 6949,
+     "y": 2460.36572265625,
+     "vy": -80.61550903320312
+    },
+    {
+     "tick": 6954,
+     "y": 2440.04638671875,
+     "vy": -81.53915405273438
+    },
+    {
+     "tick": 6959,
+     "y": 2419.49853515625,
+     "vy": -82.44229125976562
+    },
+    {
+     "tick": 6964,
+     "y": 2398.727294921875,
+     "vy": -83.32537078857422
+    },
+    {
+     "tick": 6969,
+     "y": 2377.737548828125,
+     "vy": -84.18885040283203
+    },
+    {
+     "tick": 6974,
+     "y": 2356.533203125,
+     "vy": -85.03316497802734
+    },
+    {
+     "tick": 6979,
+     "y": 2335.119384765625,
+     "vy": -85.85873413085938
+    },
+    {
+     "tick": 6984,
+     "y": 2313.5009765625,
+     "vy": -86.66597747802734
+    },
+    {
+     "tick": 6989,
+     "y": 2291.6826171875,
+     "vy": -87.4552993774414
+    },
+    {
+     "tick": 6994,
+     "y": 2269.668701171875,
+     "vy": -88.22709655761719
+    },
+    {
+     "tick": 6999,
+     "y": 2247.463623046875,
+     "vy": -88.98176574707031
+    },
+    {
+     "tick": 7004,
+     "y": 2225.071044921875,
+     "vy": -89.71968841552734
+    },
+    {
+     "tick": 7009,
+     "y": 2202.495361328125,
+     "vy": -90.44121551513672
+    },
+    {
+     "tick": 7014,
+     "y": 2179.74169921875,
+     "vy": -91.14672088623047
+    },
+    {
+     "tick": 7019,
+     "y": 2156.813232421875,
+     "vy": -91.83657836914062
+    },
+    {
+     "tick": 7024,
+     "y": 2133.7138671875,
+     "vy": -92.51111602783203
+    },
+    {
+     "tick": 7029,
+     "y": 2110.44775390625,
+     "vy": -93.17068481445312
+    },
+    {
+     "tick": 7034,
+     "y": 2087.017822265625,
+     "vy": -93.81560516357422
+    },
+    {
+     "tick": 7039,
+     "y": 2063.427734375,
+     "vy": -94.44622039794922
+    },
+    {
+     "tick": 7044,
+     "y": 2039.681884765625,
+     "vy": -95.06282043457031
+    },
+    {
+     "tick": 7049,
+     "y": 2015.782958984375,
+     "vy": -95.66573333740234
+    },
+    {
+     "tick": 7054,
+     "y": 1991.73486328125,
+     "vy": -96.25526428222656
+    },
+    {
+     "tick": 7059,
+     "y": 1967.54052734375,
+     "vy": -96.83171081542969
+    },
+    {
+     "tick": 7064,
+     "y": 1943.2034912109375,
+     "vy": -97.39535522460938
+    },
+    {
+     "tick": 7069,
+     "y": 1918.7266845703125,
+     "vy": -97.94648742675781
+    },
+    {
+     "tick": 7075,
+     "y": 1889.1746826171875,
+     "vy": -98.59172058105469
+    },
+    {
+     "tick": 7080,
+     "y": 1864.401611328125,
+     "vy": -99.11629486083984
+    },
+    {
+     "tick": 7085,
+     "y": 1839.498291015625,
+     "vy": -99.62922668457031
+    },
+    {
+     "tick": 7090,
+     "y": 1814.4678955078125,
+     "vy": -100.13077545166016
+    },
+    {
+     "tick": 7095,
+     "y": 1789.313232421875,
+     "vy": -100.6211929321289
+    },
+    {
+     "tick": 7100,
+     "y": 1764.037109375,
+     "vy": -101.10072326660156
+    },
+    {
+     "tick": 7105,
+     "y": 1738.6422119140625,
+     "vy": -101.56959533691406
+    }
+   ],
+   "observed_min_vy": -101.56959533691406
+  },
+  "linear_impulse": {
+   "protocol": "plateforme 7x7 pierre (49 blocs, mass 98), impulsion centrale +X, lecture immediate",
+   "rows": [
+    {
+     "j_units": 49.0,
+     "v_before": 0.0,
+     "v_after": 0.5,
+     "delta_v": 0.5,
+     "implied_mass": 98.0,
+     "mass_reported": 98.0
+    },
+    {
+     "j_units": 98.0,
+     "v_before": 0.0,
+     "v_after": 1.0,
+     "delta_v": 1.0,
+     "implied_mass": 98.0,
+     "mass_reported": 98.0
+    },
+    {
+     "j_units": 196.0,
+     "v_before": 0.0,
+     "v_after": 2.0,
+     "delta_v": 2.0,
+     "implied_mass": 98.0,
+     "mass_reported": 98.0
+    }
+   ]
+  },
+  "angular_impulse": {
+   "x": {
+    "impulse": [
+     100.0,
+     0.0,
+     0.0
+    ],
+    "omega": [
+     0.2448979765176773,
+     -2.9179267002632514e-08,
+     -2.0372681319713593e-08
+    ],
+    "implied_I_about_axis": 408.333,
+    "mass": 98.0,
+    "omega_after_1_tick": [
+     0.24270875751972198,
+     -2.939202481400116e-08,
+     -2.0193459349115983e-08
+    ]
+   },
+   "y": {
+    "impulse": [
+     0.0,
+     100.0,
+     0.0
+    ],
+    "omega": [
+     -2.9179267002632514e-08,
+     0.12494795769453049,
+     -1.3964131184707185e-08
+    ],
+    "implied_I_about_axis": 800.333,
+    "mass": 98.0,
+    "omega_after_1_tick": [
+     -2.8752790370845105e-08,
+     0.12383098155260086,
+     -1.3839814627658598e-08
+    ]
+   },
+   "z": {
+    "impulse": [
+     0.0,
+     0.0,
+     100.0
+    ],
+    "omega": [
+     -2.0372681319713593e-08,
+     -1.3964131184707185e-08,
+     0.2448980212211609
+    ],
+    "implied_I_about_axis": 408.333,
+    "mass": 98.0,
+    "omega_after_1_tick": [
+     -1.986029118938859e-08,
+     -1.4308983331545733e-08,
+     0.24270883202552795
+    ]
+   },
+   "prediction": {
+    "note": "cube plein 1 m, m=2.0/bloc, 7x7x1: I_x=I_z=408.33, I_y=800.33 (unites mass*bloc^2)",
+    "I_x": 408.3333,
+    "I_y": 800.3333,
+    "I_z": 408.3333
+   }
+  },
+  "centre_of_mass": {
+   "geometry": {
+    "blocks": [
+     [
+      20,
+      -59,
+      20
+     ],
+     [
+      21,
+      -59,
+      20
+     ],
+     [
+      22,
+      -59,
+      20
+     ],
+     [
+      22,
+      -58,
+      20
+     ]
+    ],
+    "predicted_com_block_centres": [
+     21.75,
+     -58.25,
+     20.5
+    ],
+    "predicted_bbox_centre": [
+     21.5,
+     -58.5,
+     20.5
+    ]
+   },
+   "reported": {
+    "position": [
+     21.75,
+     -58.25,
+     20.5
+    ],
+    "orientation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "mass": 8.0,
+    "linear_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "raw": "Found 1 sub-levels:\ne2623130-1509-424b-b759-5febe80b2a83:\n    Position: 21.75 -58.25 20.5\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 8.0\n    Linear Velocity: 0.0 0.0 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+   }
+  },
+  "rest_on_terrain": {
+   "protocol": "plateforme 7x7 posee sur herbe (surface y=-59), 20 ticks de pose puis 600 ticks",
+   "settled": {
+    "position": [
+     -8.34929414850194e-06,
+     -58.50251007080078,
+     -1.7861817468656227e-05
+    ],
+    "linear_velocity": [
+     -3.5062126357843226e-07,
+     -4.910706138616661e-06,
+     -4.094688392797252e-07
+    ],
+    "angular_velocity": [
+     -8.199600642910809e-07,
+     5.498615682241782e-14,
+     7.008932243479649e-07
+    ]
+   },
+   "after_600_ticks": {
+    "position": [
+     -8.027343028516043e-06,
+     -58.50238800048828,
+     -2.3686286567681236e-06
+    ],
+    "linear_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "settling_depth_m": 0.00251,
+   "drift_600_ticks_m": 0.000122
+  },
+  "friction_slide": {
+   "protocol": "plateforme 7x7 pierre sur herbe, impulsion 490 (dv=5 m/s), 8 x 5 ticks",
+   "samples": [
+    {
+     "x": 1.2294461727142334,
+     "vx": 3.2022054195404053
+    },
+    {
+     "x": 1.9255647659301758,
+     "vx": 1.4521719217300415
+    },
+    {
+     "x": 2.1084892749786377,
+     "vx": 2.395427713963727e-07
+    },
+    {
+     "x": 2.1084887981414795,
+     "vx": 2.2993518200564722e-07
+    },
+    {
+     "x": 2.108487606048584,
+     "vx": 1.8569947712876456e-07
+    },
+    {
+     "x": 2.108487606048584,
+     "vx": 2.711554998313659e-07
+    },
+    {
+     "x": 2.108487367630005,
+     "vx": 2.044203171180925e-07
+    },
+    {
+     "x": 2.1084868907928467,
+     "vx": 1.6457970275496336e-07
+    }
+   ],
+   "initial_vx": 5.0
+  },
+  "persistence": {
+   "protocol": "spawn platform 2 stone a y=100, /sable name set, save-all flush, stop, redemarrage complet, /sable info @l",
+   "before_restart": {
+    "position": [
+     0.0,
+     100.0,
+     0.0
+    ],
+    "orientation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "mass": 50.0,
+    "linear_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "name_before": "oracle_tower",
+   "after_restart_raw": "Found 1 sub-levels:\noracle_tower:\n    Position: 0.0 -85.01962280273438 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 50.0\n    Linear Velocity: 0.0 -53.162376403808594 0.0\n    Angular Velocity: 0.0 0.0 0.0\n",
+   "after_restart_name": "oracle_tower",
+   "after_restart_mass": 50.0,
+   "stored_position_from_storage_cmd": [
+    0.0,
+    100.0,
+    0.0
+   ],
+   "stored_world_bounds": [
+    5.0,
+    1.0,
+    5.0
+   ],
+   "verdict": "persiste (nom, masse, position sauvegardee, bornes) ; la physique reprend des le chargement, donc la position live diverge apres le restart"
+  },
+  "fill_assemble_5x1x5": {
+   "protocol": "/fill 10 -55 10 14 -55 14 minecraft:stone puis /sable assemble area 10 -55 10 14 -55 14",
+   "command_note": "la commande reelle est /sable assemble area, pas /sable sub_level assemble",
+   "blocks": 25,
+   "mass": 50.0,
+   "mass_per_block": 2.0,
+   "position": [
+    12.5,
+    -54.5,
+    12.5
+   ],
+   "expected_com": [
+    12.5,
+    -54.5,
+    12.5
+   ]
+  },
+  "restitution_slime": {
+   "protocol": "plateforme 5x5x1 de slime_block (#sable:bouncy, restitution 0.5), chute de y=-30 sur herbe, 1 tick par echantillon",
+   "impact_vy": -22.83021354675293,
+   "rebound_vy": 11.830329895019531,
+   "measured_restitution": 0.5182,
+   "jar_value": 0.5
+  }
+ },
+ "blockers": [],
+ "derived": {
+  "gravity": {
+   "measured_m_s2": 10.951,
+   "rust_default_m_s2": 32.0,
+   "ratio_vs_32": 0.3422,
+   "source": "fit discret sur 25 mesures 1-tick, rmse 8.7e-05"
+  },
+  "linear_damping": {
+   "measured_per_s": 0.08962,
+   "measured_per_tick": 0.004481,
+   "rust_default": 0.0,
+   "terminal_velocity_m_s": 122.19
+  },
+  "mass_scale": {
+   "stone_per_block_units": 2.0,
+   "oak_planks_per_block_units": 0.5,
+   "iron_block_per_block_units": 4.0,
+   "bedrock_per_block_units": 1000.0,
+   "rust_default_density_kg_m3": 1000.0,
+   "note": "sable:mass=1.0 pour un bloc par defaut ; si 1 bloc = 1 m3 et pierre = 2000 kg/m3 alors 1 unite = 1 t. Le runtime ne mesure que le rapport J/dv : l'unite absolue n'est pas prouvee."
+  },
+  "inertia": {
+   "I_x_measured": 408.333,
+   "I_y_measured": 800.333,
+   "I_z_measured": 408.333,
+   "I_x_predicted_cube_model": 408.3333,
+   "I_y_predicted_cube_model": 800.3333,
+   "I_z_predicted_cube_model": 408.3333,
+   "relative_error": 1e-06,
+   "note": "modele cube plein m/12*(a2+b2) + Huygens, identique a MassProperties::from_blocks"
+  },
+  "centre_of_mass": {
+   "measured": [
+    21.75,
+    -58.25,
+    20.5
+   ],
+   "predicted": [
+    21.75,
+    -58.25,
+    20.5
+   ],
+   "absolute_error_m": 0.0
+  },
+  "friction": {
+   "measured_mu_estimate": 0.64,
+   "method": "impulsion 490 -> 5 m/s, deceleration ~7.0 m/s2 (damping inclus)",
+   "rust_default": 0.6
+  },
+  "restitution": {
+   "measured": 0.5182,
+   "jar_value": 0.5
+  }
+ },
+ "limits": [
+  "/sable sub_level assemble n'existe pas : la commande est /sable assemble area|connected|cube|sphere.",
+  "/tick freeze + /tick step n'avancent PAS la physique Sable ; /tick sprint N l'avance de N ticks reels (utilise pour tous les echantillonnages).",
+  "Les impulsions (lineaires et angulaires) sont ignorees par un sub-level endormi ; il faut le reveiller (un tick de chute) avant d'appliquer J.",
+  "/sable debug config <cle> exige une valeur : impossible de lire les reglages solver/substeps sans les modifier.",
+  "Pas de CCD observe : une plateforme 5x5x1 a ~37 m/s traverse le sol plat.",
+  "/sable info Position est le centre de masse, pas l'origine du corps.",
+  "sable:mass est une masse par bloc absolue (toutes faces), pas une densite : une dalle de pierre (mass 1.0, volume 0.5) pese 1.0, pas 0.5."
+ ]
+}

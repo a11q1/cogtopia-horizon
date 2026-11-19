@@ -1,0 +1,57 @@
+> tick unfreeze
+The game is running normally
+
+> tick query
+The game is running normally
+Target tick rate: 20.0 per second.
+Average time per tick: 1.3ms (Target: 50.0ms)
+Percentiles: P50: 0.7ms P95: 2.4ms P99: 35.6ms, sample: 100
+
+> sable paused true
+Set physics paused to be true
+
+> sable physics translation @l set 0 300 0
+Set translation of sub-level to 0.0, 300.0, 0.0
+
+> tick freeze
+The game is frozen
+
+> sable paused false
+Set physics paused to be false
+
+> sable info @l
+Found 1 sub-levels:
+fda9b26d-ea07-4a71-9f19-cd597faa4abc:
+    Position: 0.0 300.0 0.0
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 98.0
+    Linear Velocity: 0.0 -84.73796844482422 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+> tick sprint 100
+The game is sprinting
+
+> sable info @l
+Found 1 sub-levels:
+fda9b26d-ea07-4a71-9f19-cd597faa4abc:
+    Position: -3.9785691114957444E-6 -58.50251770019531 2.762494887065259E-6
+    Orientation: 2.3879161403783655E-7 2.4131145437422674E-7 9.052086369365497E-8 1.0
+    Mass: 98.0
+    Linear Velocity: -3.5689132005245483E-7 -5.1675874601642136E-6 -4.5045419483358273E-7
+    Angular Velocity: -8.973484568741696E-7 8.773227099228426E-14 7.118051712495799E-7
+
+> tick sprint 100
+The game is sprinting
+
+> sable info @l
+Found 1 sub-levels:
+fda9b26d-ea07-4a71-9f19-cd597faa4abc:
+    Position: -4.008378709841054E-6 -58.50251770019531 2.73623550128832E-6
+    Orientation: 2.411492516785074E-7 2.6182476631220197E-7 7.149886016577511E-8 1.0
+    Mass: 98.0
+    Linear Velocity: 0.0 0.0 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+> tick unfreeze
+The game is running normally
+

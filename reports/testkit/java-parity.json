@@ -1,0 +1,790 @@
+{
+  "schema": 1,
+  "scenario": "java_parity",
+  "source": {
+    "oracle_file": "../../tests/java-oracles/sable_runtime.json",
+    "captured_utc": "2026-11-19",
+    "sable_version": "2.0.3",
+    "sable_jar_sha256_prefix": "da6c3b66",
+    "notes": [
+      "Measured on a real Sable 2.0.3 server (CT 153), not synthesised.",
+      "Absolute mass unit is assumed: 1 Sable mass unit = 1 tonne. The runtime measures only J/dv, so only the ratios (stone 2.0, iron 4.0, ...) are proven.",
+      "Terminal velocity g/d = 122.19 m/s; the long run reached 101.57 m/s after 17.35 s."
+    ]
+  },
+  "profiles": [
+    {
+      "name": "sable_2_0_3_java_runtime",
+      "gravity_m_s2": 10.951,
+      "linear_damping_per_s": 0.08962,
+      "stone_mass_per_block_units": 2.0,
+      "stone_density_kg_m3": 2000.0,
+      "note": "Measured by the Java oracle; used by this scenario only."
+    },
+    {
+      "name": "mc_like_engine_default",
+      "gravity_m_s2": 32.0,
+      "linear_damping_per_s": 0.0,
+      "stone_mass_per_block_units": 1.0,
+      "stone_density_kg_m3": 1000.0,
+      "note": "Unchanged default profile of the hovercraft and rover scenarios: contract gravity 32 m/s^2 and 1 000 kg/m^3 per full block."
+    }
+  ],
+  "free_fall": {
+    "integration": {
+      "substeps": 1,
+      "explicit_damping": true,
+      "tick_dt_s": 0.016666666666666666,
+      "internal_step_s": 0.016666666666666666,
+      "rapier_position_step_s": 0.004166666666666667,
+      "damping_recurrence": "v <- v * (1 - d*dt_tick), once per tick, before the internal steps; Rapier damping is 0 and BodyDesc keeps d.",
+      "substep_sweep": [
+        {
+          "substeps": 1,
+          "explicit_damping": false,
+          "max_position_error_m": 0.11376953125,
+          "max_velocity_relative_error": 0.0029545630205538133
+        },
+        {
+          "substeps": 1,
+          "explicit_damping": true,
+          "max_position_error_m": 0.11669921875,
+          "max_velocity_relative_error": 0.0014674297010819572
+        },
+        {
+          "substeps": 2,
+          "explicit_damping": true,
+          "max_position_error_m": 0.14404296875,
+          "max_velocity_relative_error": 0.0014676474206221772
+        },
+        {
+          "substeps": 3,
+          "explicit_damping": true,
+          "max_position_error_m": 0.154541015625,
+          "max_velocity_relative_error": 0.0014671031217716275
+        },
+        {
+          "substeps": 4,
+          "explicit_damping": true,
+          "max_position_error_m": 0.158203125,
+          "max_velocity_relative_error": 0.0014675385608520673
+        },
+        {
+          "substeps": 5,
+          "explicit_damping": true,
+          "max_position_error_m": 0.16162109375,
+          "max_velocity_relative_error": 0.001467756280392287
+        },
+        {
+          "substeps": 6,
+          "explicit_damping": true,
+          "max_position_error_m": 0.163818359375,
+          "max_velocity_relative_error": 0.0014672119815417374
+        },
+        {
+          "substeps": 7,
+          "explicit_damping": true,
+          "max_position_error_m": 0.164306640625,
+          "max_velocity_relative_error": 0.001467756280392287
+        },
+        {
+          "substeps": 8,
+          "explicit_damping": true,
+          "max_position_error_m": 0.169921875,
+          "max_velocity_relative_error": 0.0014668854022314075
+        }
+      ],
+      "note": "Java damping is the explicit recurrence v' = v(1 - d*dt) + g*dt; this profile applies the same recurrence once per 60 Hz tick and lets Rapier integrate only gravity and positions. It removes the implicit-damping bias but not the position-order term."
+    },
+    "java_tick_s": 0.05,
+    "rust_dt_s": 0.016666666666666666,
+    "rust_steps_per_java_tick": 3,
+    "start_y_m": 3000.0,
+    "rust_mass_kg": 1999.9998779296875,
+    "java_mass_kg": 2000.0,
+    "samples": [
+      {
+        "java_tick": 1,
+        "rust_step": 3,
+        "t_s": 0.05,
+        "java_y_m": 2999.985595703125,
+        "rust_y_m": 2999.985107421875,
+        "position_error_m": -0.00048828125,
+        "java_vy_m_s": -0.5475360155105591,
+        "rust_vy_m_s": -0.5467325448989868,
+        "velocity_error_m_s": 0.0008034706115722656,
+        "velocity_relative_error": 0.0014674297010819572
+      },
+      {
+        "java_tick": 3,
+        "rust_step": 9,
+        "t_s": 0.15,
+        "java_y_m": 2999.87451171875,
+        "rust_y_m": 2999.873779296875,
+        "position_error_m": -0.000732421875,
+        "java_vy_m_s": -1.6352614164352417,
+        "rust_vy_m_s": -1.6328692436218262,
+        "velocity_error_m_s": 0.0023921728134155273,
+        "velocity_relative_error": 0.0014628687434149218
+      },
+      {
+        "java_tick": 5,
+        "rust_step": 15,
+        "t_s": 0.24999999999999997,
+        "java_y_m": 2999.655029296875,
+        "rust_y_m": 2999.654541015625,
+        "position_error_m": -0.00048828125,
+        "java_vy_m_s": -2.7132606506347656,
+        "rust_vy_m_s": -2.7093098163604736,
+        "velocity_error_m_s": 0.003950834274291992,
+        "velocity_relative_error": 0.0014561204333124785
+      },
+      {
+        "java_tick": 7,
+        "rust_step": 21,
+        "t_s": 0.35,
+        "java_y_m": 2999.328125,
+        "rust_y_m": 2999.327880859375,
+        "position_error_m": -0.000244140625,
+        "java_vy_m_s": -3.7816216945648193,
+        "rust_vy_m_s": -3.7761402130126953,
+        "velocity_error_m_s": 0.0054814815521240234,
+        "velocity_relative_error": 0.0014495055282770213
+      },
+      {
+        "java_tick": 9,
+        "rust_step": 27,
+        "t_s": 0.44999999999999996,
+        "java_y_m": 2998.89453125,
+        "rust_y_m": 2998.895751953125,
+        "position_error_m": 0.001220703125,
+        "java_vy_m_s": -4.840438365936279,
+        "rust_vy_m_s": -4.833440780639648,
+        "velocity_error_m_s": 0.006997585296630859,
+        "velocity_relative_error": 0.0014456511513244578
+      },
+      {
+        "java_tick": 11,
+        "rust_step": 33,
+        "t_s": 0.55,
+        "java_y_m": 2998.355224609375,
+        "rust_y_m": 2998.358154296875,
+        "position_error_m": 0.0029296875,
+        "java_vy_m_s": -5.889791488647461,
+        "rust_vy_m_s": -5.8812994956970215,
+        "velocity_error_m_s": 0.008491992950439453,
+        "velocity_relative_error": 0.0014418155492953732
+      },
+      {
+        "java_tick": 13,
+        "rust_step": 39,
+        "t_s": 0.6500000000000004,
+        "java_y_m": 2997.71142578125,
+        "rust_y_m": 2997.716064453125,
+        "position_error_m": 0.004638671875,
+        "java_vy_m_s": -6.9297637939453125,
+        "rust_vy_m_s": -6.919802665710449,
+        "velocity_error_m_s": 0.009961128234863281,
+        "velocity_relative_error": 0.001437441236246254
+      },
+      {
+        "java_tick": 15,
+        "rust_step": 45,
+        "t_s": 0.7500000000000007,
+        "java_y_m": 2996.96337890625,
+        "rust_y_m": 2996.97119140625,
+        "position_error_m": 0.0078125,
+        "java_vy_m_s": -7.960439205169678,
+        "rust_vy_m_s": -7.949032783508301,
+        "velocity_error_m_s": 0.011406421661376953,
+        "velocity_relative_error": 0.0014328884835863556
+      },
+      {
+        "java_tick": 17,
+        "rust_step": 51,
+        "t_s": 0.850000000000001,
+        "java_y_m": 2996.11279296875,
+        "rust_y_m": 2996.123291015625,
+        "position_error_m": 0.010498046875,
+        "java_vy_m_s": -8.981900215148926,
+        "rust_vy_m_s": -8.969083786010742,
+        "velocity_error_m_s": 0.012816429138183594,
+        "velocity_relative_error": 0.0014269173372208398
+      },
+      {
+        "java_tick": 19,
+        "rust_step": 57,
+        "t_s": 0.9500000000000013,
+        "java_y_m": 2995.160400390625,
+        "rust_y_m": 2995.174072265625,
+        "position_error_m": 0.013671875,
+        "java_vy_m_s": -9.994230270385742,
+        "rust_vy_m_s": -9.98002815246582,
+        "velocity_error_m_s": 0.014202117919921875,
+        "velocity_relative_error": 0.0014210316888539855
+      },
+      {
+        "java_tick": 21,
+        "rust_step": 63,
+        "t_s": 1.0500000000000012,
+        "java_y_m": 2994.106689453125,
+        "rust_y_m": 2994.12451171875,
+        "position_error_m": 0.017822265625,
+        "java_vy_m_s": -10.997509956359863,
+        "rust_vy_m_s": -10.981945037841797,
+        "velocity_error_m_s": 0.015564918518066406,
+        "velocity_relative_error": 0.0014153129735577287
+      },
+      {
+        "java_tick": 23,
+        "rust_step": 69,
+        "t_s": 1.1500000000000008,
+        "java_y_m": 2992.952880859375,
+        "rust_y_m": 2992.97509765625,
+        "position_error_m": 0.022216796875,
+        "java_vy_m_s": -11.9918212890625,
+        "rust_vy_m_s": -11.9749174118042,
+        "velocity_error_m_s": 0.01690387725830078,
+        "velocity_relative_error": 0.0014096171758095218
+      },
+      {
+        "java_tick": 25,
+        "rust_step": 75,
+        "t_s": 1.2500000000000004,
+        "java_y_m": 2991.699951171875,
+        "rust_y_m": 2991.72705078125,
+        "position_error_m": 0.027099609375,
+        "java_vy_m_s": -12.977243423461914,
+        "rust_vy_m_s": -12.959022521972656,
+        "velocity_error_m_s": 0.018220901489257812,
+        "velocity_relative_error": 0.0014040656320213386
+      },
+      {
+        "java_tick": 27,
+        "rust_step": 81,
+        "t_s": 1.35,
+        "java_y_m": 2990.348876953125,
+        "rust_y_m": 2990.381103515625,
+        "position_error_m": 0.0322265625,
+        "java_vy_m_s": -13.953856468200684,
+        "rust_vy_m_s": -13.934340476989746,
+        "velocity_error_m_s": 0.0195159912109375,
+        "velocity_relative_error": 0.0013986091411655492
+      },
+      {
+        "java_tick": 29,
+        "rust_step": 87,
+        "t_s": 1.4499999999999997,
+        "java_y_m": 2988.900146484375,
+        "rust_y_m": 2988.937744140625,
+        "position_error_m": 0.03759765625,
+        "java_vy_m_s": -14.921738624572754,
+        "rust_vy_m_s": -14.900951385498047,
+        "velocity_error_m_s": 0.02078723907470703,
+        "velocity_relative_error": 0.0013930842509515021
+      },
+      {
+        "java_tick": 31,
+        "rust_step": 93,
+        "t_s": 1.5499999999999994,
+        "java_y_m": 2987.354736328125,
+        "rust_y_m": 2987.398681640625,
+        "position_error_m": 0.0439453125,
+        "java_vy_m_s": -15.880967140197754,
+        "rust_vy_m_s": -15.858930587768555,
+        "velocity_error_m_s": 0.02203655242919922,
+        "velocity_relative_error": 0.001387607708942392
+      },
+      {
+        "java_tick": 33,
+        "rust_step": 99,
+        "t_s": 1.649999999999999,
+        "java_y_m": 2985.713623046875,
+        "rust_y_m": 2985.76416015625,
+        "position_error_m": 0.050537109375,
+        "java_vy_m_s": -16.831621170043945,
+        "rust_vy_m_s": -16.8083553314209,
+        "velocity_error_m_s": 0.023265838623046875,
+        "velocity_relative_error": 0.0013822696214464605
+      },
+      {
+        "java_tick": 35,
+        "rust_step": 105,
+        "t_s": 1.7499999999999987,
+        "java_y_m": 2983.977783203125,
+        "rust_y_m": 2984.03515625,
+        "position_error_m": 0.057373046875,
+        "java_vy_m_s": -17.77377700805664,
+        "rust_vy_m_s": -17.749305725097656,
+        "velocity_error_m_s": 0.024471282958984375,
+        "velocity_relative_error": 0.0013768195104446193
+      },
+      {
+        "java_tick": 37,
+        "rust_step": 111,
+        "t_s": 1.8499999999999983,
+        "java_y_m": 2982.148193359375,
+        "rust_y_m": 2982.21240234375,
+        "position_error_m": 0.064208984375,
+        "java_vy_m_s": -18.707509994506836,
+        "rust_vy_m_s": -18.681852340698242,
+        "velocity_error_m_s": 0.02565765380859375,
+        "velocity_relative_error": 0.0013715162422004699
+      },
+      {
+        "java_tick": 39,
+        "rust_step": 117,
+        "t_s": 1.949999999999998,
+        "java_y_m": 2980.22509765625,
+        "rust_y_m": 2980.297119140625,
+        "position_error_m": 0.072021484375,
+        "java_vy_m_s": -19.632896423339844,
+        "rust_vy_m_s": -19.606075286865234,
+        "velocity_error_m_s": 0.026821136474609375,
+        "velocity_relative_error": 0.0013661324287701155
+      },
+      {
+        "java_tick": 41,
+        "rust_step": 123,
+        "t_s": 2.0499999999999976,
+        "java_y_m": 2978.209716796875,
+        "rust_y_m": 2978.2900390625,
+        "position_error_m": 0.080322265625,
+        "java_vy_m_s": -20.55000877380371,
+        "rust_vy_m_s": -20.522045135498047,
+        "velocity_error_m_s": 0.027963638305664062,
+        "velocity_relative_error": 0.0013607604071347616
+      },
+      {
+        "java_tick": 43,
+        "rust_step": 129,
+        "t_s": 2.1499999999999972,
+        "java_y_m": 2976.102783203125,
+        "rust_y_m": 2976.19189453125,
+        "position_error_m": 0.089111328125,
+        "java_vy_m_s": -21.45892333984375,
+        "rust_vy_m_s": -21.42983627319336,
+        "velocity_error_m_s": 0.029087066650390625,
+        "velocity_relative_error": 0.0013554765162138102
+      },
+      {
+        "java_tick": 45,
+        "rust_step": 135,
+        "t_s": 2.249999999999997,
+        "java_y_m": 2973.905029296875,
+        "rust_y_m": 2974.0029296875,
+        "position_error_m": 0.097900390625,
+        "java_vy_m_s": -22.359712600708008,
+        "rust_vy_m_s": -22.32952117919922,
+        "velocity_error_m_s": 0.030191421508789062,
+        "velocity_relative_error": 0.0013502598198794858
+      },
+      {
+        "java_tick": 47,
+        "rust_step": 141,
+        "t_s": 2.3499999999999965,
+        "java_y_m": 2971.617431640625,
+        "rust_y_m": 2971.724853515625,
+        "position_error_m": 0.107421875,
+        "java_vy_m_s": -23.25244903564453,
+        "rust_vy_m_s": -23.221172332763672,
+        "velocity_error_m_s": 0.031276702880859375,
+        "velocity_relative_error": 0.0013450928473346688
+      },
+      {
+        "java_tick": 49,
+        "rust_step": 147,
+        "t_s": 2.449999999999996,
+        "java_y_m": 2969.2412109375,
+        "rust_y_m": 2969.35791015625,
+        "position_error_m": 0.11669921875,
+        "java_vy_m_s": -24.137205123901367,
+        "rust_vy_m_s": -24.1048641204834,
+        "velocity_error_m_s": 0.03234100341796875,
+        "velocity_relative_error": 0.0013398818650276847
+      }
+    ],
+    "max_position_error_m": 0.11669921875,
+    "rms_position_error_m": 0.05314525891148981,
+    "max_velocity_error_m_s": 0.03234100341796875,
+    "rms_velocity_error_m_s": 0.020008544105502648,
+    "max_velocity_relative_error": 0.0014674297010819572,
+    "drop_m": 30.7587890625,
+    "max_position_error_relative_to_drop": 0.003794012128139188,
+    "position_tolerance_m": 0.005,
+    "velocity_relative_tolerance": 0.01,
+    "rapier_model": {
+      "outer_substeps": 1,
+      "explicit_damping": true,
+      "substeps_per_step": 4,
+      "damping_factor_per_step": 0.9985063333333334,
+      "max_position_error_m": 0.0003922041387340869,
+      "max_velocity_error_m_s": 0.00007606170968088577,
+      "position_tolerance_m": 0.001,
+      "velocity_tolerance_m_s": 0.001,
+      "note": "Pure f64 recurrence of the installed profile: 1 outer step(s) per tick, 4 Rapier position updates each (symplectic at dt/4), and explicit 1 - d*dt damping. It reproduces the real SableWorld samples within f32 quantization, so the free-fall trajectory is understood.",
+      "checks": [
+        {
+          "name": "rapier_model_position",
+          "measured": 0.0003922041387340869,
+          "op": "lt",
+          "limit": 0.001,
+          "passed": true
+        },
+        {
+          "name": "rapier_model_velocity",
+          "measured": 0.00007606170968088577,
+          "op": "lt",
+          "limit": 0.001,
+          "passed": true
+        }
+      ]
+    },
+    "checks": [
+      {
+        "name": "free_fall_position_max",
+        "measured": 0.11669921875,
+        "op": "lt",
+        "limit": 0.005,
+        "passed": false
+      },
+      {
+        "name": "free_fall_velocity_relative_max",
+        "measured": 0.0014674297010819572,
+        "op": "lt",
+        "limit": 0.01,
+        "passed": true
+      }
+    ]
+  },
+  "linear_impulse": {
+    "block_count": 49,
+    "mass_kg": 97999.9921875,
+    "mass_units": 98.0,
+    "impulse_n_s": 98000.0,
+    "java_delta_v_m_s": 1.0,
+    "measured_delta_v_m_s": 1.0000001192092896,
+    "relative_error": 1.1920928955078125e-7,
+    "expected_without_damping_m_s": 1.0000000797193942,
+    "damping_factor_per_tick": 0.9985085610459843,
+    "damping_applied_to_impulse": false,
+    "expected_delta_v_m_s": 1.0000000797193942,
+    "tolerance_relative": 0.005,
+    "note": "Java applies the impulse instantaneously (Rapier apply_impulse) and reads 1.000 m/s. The contract exposes only one-shot forces, so the replay holds J/dt for one step. Under the explicit profile the damping pass runs before the step, so this tick's impulse is undamped and the measured delta-v is J/m; that matches Java better than the implicit default.",
+    "checks": [
+      {
+        "name": "linear_impulse_delta_v_relative",
+        "measured": 1.1920928955078125e-7,
+        "op": "lt",
+        "limit": 0.005,
+        "passed": true
+      },
+      {
+        "name": "linear_impulse_mass_relative",
+        "measured": 7.971938775510204e-8,
+        "op": "lt",
+        "limit": 0.001,
+        "passed": true
+      }
+    ]
+  },
+  "inertia": {
+    "block_count": 49,
+    "mass_kg": 97999.9921875,
+    "mass_expected_kg": 98000.0,
+    "mass_relative_error": 7.971938775510204e-8,
+    "com_local_m": [
+      3.4999992847442627,
+      0.4999998211860657,
+      3.4999988079071045
+    ],
+    "com_expected_local_m": [
+      3.5,
+      0.5,
+      3.5
+    ],
+    "com_error_m": 1.401659967458826e-6,
+    "inertia_kg_m2": [
+      408334.71875,
+      800335.375,
+      408334.78125
+    ],
+    "inertia_mass_units_block2": [
+      408.33471875,
+      800.335375,
+      408.33478125
+    ],
+    "inertia_expected_kg_m2": [
+      408333.3333333333,
+      800333.3333333333,
+      408333.3333333333
+    ],
+    "inertia_expected_mass_units_block2": [
+      408.3333333333333,
+      800.3333333333333,
+      408.3333333333333
+    ],
+    "inertia_relative_errors": [
+      3.3928571429046595e-6,
+      2.551020408260238e-6,
+      3.5459183673944552e-6
+    ],
+    "max_inertia_relative_error": 3.5459183673944552e-6,
+    "asymmetric_mass_kg": 7999.99951171875,
+    "asymmetric_com_world_m": [
+      21.75,
+      -58.25,
+      20.5
+    ],
+    "asymmetric_com_java_world_m": [
+      21.75,
+      -58.25,
+      20.5
+    ],
+    "asymmetric_com_error_m": 0.0,
+    "mass_tolerance_relative": 0.001,
+    "com_tolerance_m": 0.001,
+    "inertia_tolerance_relative": 0.001,
+    "checks": [
+      {
+        "name": "inertia_tensor_relative_max",
+        "measured": 3.5459183673944552e-6,
+        "op": "lt",
+        "limit": 0.001,
+        "passed": true
+      },
+      {
+        "name": "inertia_mass_relative",
+        "measured": 7.971938775510204e-8,
+        "op": "lt",
+        "limit": 0.001,
+        "passed": true
+      },
+      {
+        "name": "inertia_com_platform",
+        "measured": 1.401659967458826e-6,
+        "op": "lt",
+        "limit": 0.001,
+        "passed": true
+      },
+      {
+        "name": "inertia_com_asymmetric",
+        "measured": 0.0,
+        "op": "lt",
+        "limit": 0.001,
+        "passed": true
+      }
+    ]
+  },
+  "rest": {
+    "terrain_surface_y_m": -59.0,
+    "platform_flush_com_y_m": -58.5,
+    "settled": {
+      "rust_step": 60,
+      "java_tick": 20,
+      "t_s": 1.0000000000000013,
+      "y_m": -58.5,
+      "vertical_velocity_m_s": 0.0,
+      "asleep": true
+    },
+    "after_600_ticks": {
+      "rust_step": 1800,
+      "java_tick": 600,
+      "t_s": 29.999999999999577,
+      "y_m": -58.5,
+      "vertical_velocity_m_s": 0.0,
+      "asleep": true
+    },
+    "java_settled_y_m": -58.50251007080078,
+    "java_after_600_ticks_y_m": -58.50238800048828,
+    "penetration_m": 0.0,
+    "java_penetration_m": 0.00251,
+    "penetration_delta_m": 0.00251,
+    "position_error_settled_m": 0.00251007080078125,
+    "position_error_600_ticks_m": 0.00238800048828125,
+    "drift_600_ticks_m": 0.0,
+    "java_drift_600_ticks_m": 0.000122,
+    "non_finite_observations": 0,
+    "position_tolerance_m": 0.005,
+    "drift_tolerance_m": 0.001,
+    "checks": [
+      {
+        "name": "rest_position_settled_vs_java",
+        "measured": 0.00251007080078125,
+        "op": "lt",
+        "limit": 0.005,
+        "passed": true
+      },
+      {
+        "name": "rest_position_600_ticks_vs_java",
+        "measured": 0.00238800048828125,
+        "op": "lt",
+        "limit": 0.005,
+        "passed": true
+      },
+      {
+        "name": "rest_penetration_delta",
+        "measured": 0.00251,
+        "op": "lt",
+        "limit": 0.005,
+        "passed": true
+      },
+      {
+        "name": "rest_drift_600_ticks",
+        "measured": 0.0,
+        "op": "lt",
+        "limit": 0.001,
+        "passed": true
+      },
+      {
+        "name": "rest_non_finite_observations",
+        "measured": 0.0,
+        "op": "le",
+        "limit": 0.0,
+        "passed": true
+      }
+    ]
+  },
+  "residual": {
+    "position_error_m": 0.11669921875,
+    "position_error_relative_to_drop": 0.003794012128139188,
+    "default_profile_position_error_m": 0.11376953125,
+    "position_error_delta_vs_default_m": 0.0029296875,
+    "velocity_bias_integral_m": 0.04242374897003163,
+    "position_error_after_velocity_bias_m": 0.07427546977996838,
+    "position_tolerance_m": 0.005,
+    "position_check_passed": false,
+    "velocity_relative_error": 0.0014674297010819572,
+    "default_profile_velocity_relative_error": 0.0029545630205538133,
+    "velocity_relative_tolerance": 0.01,
+    "velocity_check_passed": true,
+    "explained_causes": [
+      "The opt-in profile (substeps = 1, explicit damping = true) applies Java's recurrence v' = v(1 - d*dt) + g*dt once per 60 Hz tick and sets Rapier damping to 0. That halves the velocity residual: 0.1467 % max instead of 0.2955 %, and the impulse now measures J/m to 1.2e-7 relative.",
+      "The remaining velocity gap is the tick rate itself: Java damps 20 times a second, the profile 60 times. The recurrence is identical, the discretisation is not, which leaves 0.0323 m/s after 2.45 s.",
+      "The position residual does not improve: 116.70 mm against 113.77 mm for the default. Java's samples are not symplectic. A constant position fraction f in y += ((1-f)v_prev + f v_curr)dt fits the 25 samples to 15 mm at f = 0.58, while Rapier integrates symplectically (f = 1) and converges to the continuous solution as the substep shrinks. Java sits below that solution, so every extra substep moves away from it: the measured sweep is 116.70 mm at 1 substep, 158.20 mm at 4, 169.92 mm at 8.",
+      "Rapier's 4 internal solver substeps are unchanged; the pure f64 recurrence of the installed scheme reproduces the shipped samples to f32 quantization (see free_fall.rapier_model), so the Rust side is fully understood.",
+      "f32 at y = 3000 m has a 0.24 mm ULP; it is below the 5 mm tolerance and cannot explain the residual. No contact solver runs in free fall."
+    ],
+    "unexplained": [
+      "The exact Java position rule. The f = 0.58 fit leaves 15 mm unexplained, and the exact order of the position update relative to damping and to the /sable info query is not observable.",
+      "None at the level of our own trajectory: the f64 recurrence of the installed scheme matches the SableWorld samples within 0.4 mm and 7.7e-5 m/s."
+    ],
+    "proposed_fix": [
+      "Absolute position parity needs a different position rule, not more substeps: a trapezoidal/midpoint update (f = 0.5) or an exact replay of the Java tick. Both are outside the two-knob IntegrationProfile and must not be introduced by relaxing the 5 mm check.",
+      "Keep the 5 mm check failed as measured; the defensible statement is relative: 0.38 % of a 30.76 m drop, and 0.147 % in velocity."
+    ]
+  },
+  "checks": [
+    {
+      "name": "free_fall_position_max",
+      "measured": 0.11669921875,
+      "op": "lt",
+      "limit": 0.005,
+      "passed": false
+    },
+    {
+      "name": "free_fall_velocity_relative_max",
+      "measured": 0.0014674297010819572,
+      "op": "lt",
+      "limit": 0.01,
+      "passed": true
+    },
+    {
+      "name": "rapier_model_position",
+      "measured": 0.0003922041387340869,
+      "op": "lt",
+      "limit": 0.001,
+      "passed": true
+    },
+    {
+      "name": "rapier_model_velocity",
+      "measured": 0.00007606170968088577,
+      "op": "lt",
+      "limit": 0.001,
+      "passed": true
+    },
+    {
+      "name": "linear_impulse_delta_v_relative",
+      "measured": 1.1920928955078125e-7,
+      "op": "lt",
+      "limit": 0.005,
+      "passed": true
+    },
+    {
+      "name": "linear_impulse_mass_relative",
+      "measured": 7.971938775510204e-8,
+      "op": "lt",
+      "limit": 0.001,
+      "passed": true
+    },
+    {
+      "name": "inertia_tensor_relative_max",
+      "measured": 3.5459183673944552e-6,
+      "op": "lt",
+      "limit": 0.001,
+      "passed": true
+    },
+    {
+      "name": "inertia_mass_relative",
+      "measured": 7.971938775510204e-8,
+      "op": "lt",
+      "limit": 0.001,
+      "passed": true
+    },
+    {
+      "name": "inertia_com_platform",
+      "measured": 1.401659967458826e-6,
+      "op": "lt",
+      "limit": 0.001,
+      "passed": true
+    },
+    {
+      "name": "inertia_com_asymmetric",
+      "measured": 0.0,
+      "op": "lt",
+      "limit": 0.001,
+      "passed": true
+    },
+    {
+      "name": "rest_position_settled_vs_java",
+      "measured": 0.00251007080078125,
+      "op": "lt",
+      "limit": 0.005,
+      "passed": true
+    },
+    {
+      "name": "rest_position_600_ticks_vs_java",
+      "measured": 0.00238800048828125,
+      "op": "lt",
+      "limit": 0.005,
+      "passed": true
+    },
+    {
+      "name": "rest_penetration_delta",
+      "measured": 0.00251,
+      "op": "lt",
+      "limit": 0.005,
+      "passed": true
+    },
+    {
+      "name": "rest_drift_600_ticks",
+      "measured": 0.0,
+      "op": "lt",
+      "limit": 0.001,
+      "passed": true
+    },
+    {
+      "name": "rest_non_finite_observations",
+      "measured": 0.0,
+      "op": "le",
+      "limit": 0.0,
+      "passed": true
+    }
+  ],
+  "verdict": {
+    "passed": false,
+    "failed": [
+      "free_fall_position_max"
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "completed_at": "2026-11-18T21:58:31Z",
+  "status": "running",
+  "horizon": {
+    "version": "nightly-2026-11-13-9f42064",
+    "revision": "9f42064c11efe7ef3e5ed2baad7ddc2a3b36eea0"
+  },
+  "create": {
+    "version": "0.9.0",
+    "source_revision": "b99cab50ffdccdcc827e54d547b39c81a53efe11",
+    "native_mod_sha256": "bba3606ac2cac5542bed29e439d756476c8fd923cb1e56088ce572c3d467aba7",
+    "power_grid_world_core": true,
+    "going_nuclear_kinetics_core": true
+  },
+  "build": {
+    "launcher": "0.2.69",
+    "profile": "performance",
+    "jobs": 4,
+    "seconds": 396,
+    "engine_path": "/opt/cogtopia-horizon/build/create-server/horizon-engine",
+    "engine_sha256": "e19f6ead6c396bc8cd31fdc3f34720516b6ef69e2e32c933acce735930f00e88"
+  },
+  "server": {
+    "container": 137,
+    "path": "/srv/cogtopia-horizon-create-test",
+    "service": "cogtopia-horizon-create-test.service",
+    "port": 25567,
+    "tailnet_address": "proxmox.tailc83032.ts.net:25567",
+    "world": "create-lab",
+    "online_mode": true,
+    "game_mode": "creative"
+  },
+  "client_ready": {
+    "host": "cachyos-aq0",
+    "instance": "Cogtopia Rust Lab",
+    "instance_id": "cogtopia-rust-lab",
+    "native_version": "native-9f42064-6294dad86912",
+    "client_sha256": "77bf4ecf364c10b4446eadbb6c0651dc0e6af3050c71d2446709e84c42330366",
+    "create_version": "0.9.0",
+    "create_enabled": true,
+    "original_create_jar_sha256": "ef87fe5709f1ba1f5b8bb20a2925b5afb4669e178fd6d8bf10c167759eefe37a",
+    "tailnet_port_open_from_client": true
+  },
+  "verification": {
+    "startup_seconds": 6.206,
+    "tps_idle": 20.0,
+    "mspt_idle": 0.7,
+    "ram_gb_idle": 0.33,
+    "block_states": 37868,
+    "items": 1781,
+    "biomes": 67,
+    "content_mods": 1,
+    "tested_blocks": [
+      "create:creative_motor",
+      "create:shaft",
+      "create:cogwheel",
+      "create:basin"
+    ],
+    "motor_rpm": 16.0,
+    "network_status": "Running",
+    "restart_persistence": true,
+    "tailnet_port_open": true,
+    "earth_baseline_untouched": true,
+    "public_java_server_untouched": true
+  },
+  "pending": [
+    "interactive and graphical checks",
+    "two-client multiplayer checks",
+    "wider Create machine coverage"
+  ]
+}

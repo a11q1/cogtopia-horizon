@@ -1,0 +1,5 @@
+rest ['Position: 21.75 200.0 20.5', 'Linear Velocity: 0.0 0.0 0.0', 'Angular Velocity: 0.0 0.0 0.0']
+after ax=100 ['Position: 21.75 200.0 20.5', 'Linear Velocity: 0.0 0.0 0.0', 'Angular Velocity: 0.0 0.0 0.0']
+after ay=100 ['Position: 21.75 200.0 20.5', 'Linear Velocity: 0.0 0.0 0.0', 'Angular Velocity: 0.0 0.0 0.0']
+after az=100 ['Position: 21.75 200.0 20.5', 'Linear Velocity: 0.0 0.0 0.0', 'Angular Velocity: 0.0 0.0 0.0']
+after ax=800 ['Position: 21.75 200.0 20.5', 'Linear Velocity: 0.0 0.0 0.0', 'Angular Velocity: 0.0 0.0 0.0']

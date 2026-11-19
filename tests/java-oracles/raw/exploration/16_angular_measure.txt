@@ -1,0 +1,78 @@
+> sable physics translation @l set 21.75 200 20.5
+Set translation of sub-level to 21.75, 200.0, 20.5
+
+> sable paused false
+Set physics paused to be false
+
+> sable info @l
+Found 1 sub-levels:
+cd475101-a164-40cc-9852-7770c803caa7:
+    Position: 21.75 200.0 20.5
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 8.0
+    Linear Velocity: 0.0 0.0 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+> sable physics impulse @l angular 100 0 0
+Applied global angular impulse to sub-level of 100.0, 0.0, 0.0
+
+> sable info @l
+Found 1 sub-levels:
+cd475101-a164-40cc-9852-7770c803caa7:
+    Position: 21.75 200.0 20.5
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 8.0
+    Linear Velocity: 0.0 0.0 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+> sable physics impulse @l angular 0 100 0
+Applied global angular impulse to sub-level of 0.0, 100.0, 0.0
+
+> sable info @l
+Found 1 sub-levels:
+cd475101-a164-40cc-9852-7770c803caa7:
+    Position: 21.75 200.0 20.5
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 8.0
+    Linear Velocity: 0.0 0.0 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+> sable physics impulse @l angular 0 0 100
+Applied global angular impulse to sub-level of 0.0, 0.0, 100.0
+
+> sable info @l
+Found 1 sub-levels:
+cd475101-a164-40cc-9852-7770c803caa7:
+    Position: 21.75 200.0 20.5
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 8.0
+    Linear Velocity: 0.0 0.0 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+> tick freeze
+The game is frozen
+
+> sable info @l
+Found 1 sub-levels:
+cd475101-a164-40cc-9852-7770c803caa7:
+    Position: 21.75 200.0 20.5
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 8.0
+    Linear Velocity: 0.0 0.0 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+> tick sprint 1
+The game is sprinting
+
+> sable info @l
+Found 1 sub-levels:
+cd475101-a164-40cc-9852-7770c803caa7:
+    Position: 21.75 199.98548889160156 20.5
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 8.0
+    Linear Velocity: 0.0 -0.5475360155105591 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+> tick unfreeze
+The game is running normally
+

@@ -1,0 +1,21 @@
+[Unit]
+Description=Cogtopia Horizon Earth test server
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=horizon
+Group=horizon
+WorkingDirectory=/srv/cogtopia-horizon-test
+ExecStart=/opt/cogtopia-horizon/releases/nightly-2026-11-13/horizon-server --dir /srv/cogtopia-horizon-test run
+ExecStop=/opt/cogtopia-horizon/releases/nightly-2026-11-13/horizon-server --dir /srv/cogtopia-horizon-test stop
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=180
+TimeoutStopSec=180
+LimitNOFILE=524288
+
+[Install]
+WantedBy=multi-user.target
+

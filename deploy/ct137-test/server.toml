@@ -1,0 +1,66 @@
+# Cogtopia Horizon Earth — isolated CT137 test instance.
+
+[server]
+motd = "Cogtopia Horizon Earth — TEST"
+port = 25566
+bind = ""
+max_players = 10
+online_mode = true
+whitelist = false
+enforce_whitelist = false
+view_distance = 10
+simulation_distance = 8
+max_view_distance = 24
+admin_feedback_to_ops = true
+accept_older_clients = false
+
+[world]
+name = "earth24kdappledforests"
+seed = ""
+game_mode = "creative"
+difficulty = "normal"
+hardcore = false
+
+[properties]
+spawn-protection = 0
+allow-flight = true
+
+[engine]
+path = "/opt/cogtopia-horizon/releases/nightly-2026-11-13/horizon-engine"
+resources = "/srv/cogtopia-horizon-test/resources"
+restart_on_crash = true
+low_memory = false
+parallel_tick = true
+
+# The verified staging copy is the rollback source. Avoid filling CT137 with
+# repeated 11 GiB automatic test backups.
+[backups]
+every = "0"
+keep = 2
+
+[updates]
+keep = 1
+
+[panel]
+bind = "127.0.0.1:8132"
+allow_public = false
+
+[api]
+bind = "127.0.0.1:8133"
+token = ""
+allow_public = false
+
+[transfer]
+enabled = false
+expect_seconds = 10
+max_expect_seconds = 60
+max_expected = 64
+max_freeze_seconds = 30
+max_hold_seconds = 60
+stop_wait_seconds = 10
+
+[discord]
+webhook = ""
+events = ["chat", "join", "leave", "death"]
+enabled = false
+

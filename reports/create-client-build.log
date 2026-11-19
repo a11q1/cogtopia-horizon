@@ -1,0 +1,216 @@
+[ 0:01] First build: the whole game (several minutes) (performance)
+[ 0:01] Downloading Horizon's source at 9f42064
+[ 0:01] Reusing patched game source
+[ 0:03] Checking the mods' crates against Horizon's Cargo.lock
+[ 0:04] Compiling the game (performance): 1 crates, now libc
+[ 0:04] Compiling the game (performance): 9 of 524 crates, now libc
+[ 0:04] Compiling the game (performance): 10 of 524 crates, now libc
+[ 0:04] Compiling the game (performance): 11 of 524 crates, now libc
+[ 0:04] Compiling the game (performance): 12 of 524 crates, now getrandom
+[ 0:04] Compiling the game (performance): 24 of 524 crates, now getrandom
+[ 0:04] Compiling the game (performance): 25 of 524 crates, now rand_core
+[ 0:04] Compiling the game (performance): 35 of 524 crates, now rand_core
+[ 0:04] Compiling the game (performance): 36 of 524 crates, now crypto-common
+[ 0:05] Compiling the game (performance): 42 of 524 crates, now crypto-common
+[ 0:05] Compiling the game (performance): 43 of 524 crates, now digest
+[ 0:05] Compiling the game (performance): 66 of 524 crates, now digest
+[ 0:05] Compiling the game (performance): 67 of 524 crates, now sha2
+[ 0:05] Compiling the game (performance): 93 of 524 crates, now sha2
+[ 0:05] Compiling the game (performance): 94 of 524 crates, now memmap2
+[ 0:05] Compiling the game (performance): 95 of 524 crates, now memmap2
+[ 0:05] Compiling the game (performance): 96 of 524 crates, now horizon-threads
+[ 0:11] Compiling the game (performance): 128 of 524 crates, now horizon-threads
+[ 0:11] Compiling the game (performance): 129 of 524 crates, now horizon-world
+[ 1:37] Compiling the game (performance): 146 of 524 crates, now horizon-world
+[ 1:37] Compiling the game (performance): 147 of 524 crates, now cipher
+[ 1:37] Compiling the game (performance): 149 of 524 crates, now cipher
+[ 1:37] Compiling the game (performance): 150 of 524 crates, now getrandom
+[ 1:37] Compiling the game (performance): 152 of 524 crates, now getrandom
+[ 1:37] Compiling the game (performance): 153 of 524 crates, now aes
+[ 1:38] Compiling the game (performance): 211 of 524 crates, now aes
+[ 1:38] Compiling the game (performance): 212 of 524 crates, now sha1
+[ 1:38] Compiling the game (performance): 214 of 524 crates, now sha1
+[ 1:38] Compiling the game (performance): 215 of 524 crates, now socket2
+[ 1:38] Compiling the game (performance): 216 of 524 crates, now socket2
+[ 1:38] Compiling the game (performance): 217 of 524 crates, now horizon-protocol
+[ 1:58] Compiling the game (performance): 227 of 524 crates, now horizon-protocol
+[ 1:58] Compiling the game (performance): 228 of 524 crates, now ring
+[ 2:00] Compiling the game (performance): 241 of 524 crates, now ring
+[ 2:00] Compiling the game (performance): 242 of 524 crates, now rustls-webpki
+[ 2:01] Compiling the game (performance): 255 of 524 crates, now rustls-webpki
+[ 2:01] Compiling the game (performance): 256 of 524 crates, now parking_lot_core
+[ 2:01] Compiling the game (performance): 256 of 524 crates, now parking_lot_core
+[ 2:01] Compiling the game (performance): 257 of 524 crates, now parking_lot
+[ 2:02] Compiling the game (performance): 267 of 524 crates, now parking_lot
+[ 2:02] Compiling the game (performance): 268 of 524 crates, now rustls
+[ 2:11] Compiling the game (performance): 270 of 524 crates, now rustls
+[ 2:11] Compiling the game (performance): 271 of 524 crates, now ureq
+[ 2:14] Compiling the game (performance): 285 of 524 crates, now ureq
+[ 2:14] Compiling the game (performance): 286 of 524 crates, now horizon-platform
+[ 2:14] Compiling the game (performance): 315 of 524 crates, now horizon-platform
+[ 2:14] Compiling the game (performance): 316 of 524 crates, now getrandom
+[ 2:14] Compiling the game (performance): 316 of 524 crates, now getrandom
+[ 2:14] Compiling the game (performance): 317 of 524 crates, now khronos-egl
+[ 2:14] Compiling the game (performance): 317 of 524 crates, now khronos-egl
+[ 2:14] Compiling the game (performance): 318 of 524 crates, now alsa-sys
+[ 2:14] Compiling the game (performance): 320 of 524 crates, now alsa-sys
+[ 2:14] Compiling the game (performance): 321 of 524 crates, now zip
+[ 2:16] Compiling the game (performance): 341 of 524 crates, now zip
+[ 2:16] Compiling the game (performance): 342 of 524 crates, now wgpu-hal
+[ 2:25] Compiling the game (performance): 342 of 524 crates, now wgpu-hal
+[ 2:25] Compiling the game (performance): 350 of 524 crates, now wgpu-hal
+[ 2:25] Compiling the game (performance): 351 of 524 crates, now inotify-sys
+[ 2:25] Compiling the game (performance): 366 of 524 crates, now inotify-sys
+[ 2:25] Compiling the game (performance): 367 of 524 crates, now inotify-sys
+[ 2:25] Compiling the game (performance): 368 of 524 crates, now x11rb
+[ 2:27] Compiling the game (performance): 368 of 524 crates, now x11rb
+[ 2:27] Compiling the game (performance): 369 of 524 crates, now smithay-client-toolkit
+[ 2:28] Compiling the game (performance): 378 of 524 crates, now smithay-client-toolkit
+[ 2:28] Compiling the game (performance): 380 of 524 crates, now smithay-client-toolkit
+[ 2:28] Compiling the game (performance): 381 of 524 crates, now wgpu-core-deps-windows-linux-android
+[ 2:28] Compiling the game (performance): 383 of 524 crates, now wgpu-core-deps-windows-linux-android
+[ 2:28] Compiling the game (performance): 384 of 524 crates, now horizon-client-core
+[ 2:38] Compiling the game (performance): 384 of 524 crates, now horizon-client-core
+[ 2:38] Compiling the game (performance): 385 of 524 crates, now nix
+[ 2:38] Compiling the game (performance): 385 of 524 crates, now nix
+[ 2:38] Compiling the game (performance): 386 of 524 crates, now libudev-sys
+[ 2:38] Compiling the game (performance): 389 of 524 crates, now libudev-sys
+[ 2:38] Compiling the game (performance): 390 of 524 crates, now os_pipe
+[ 2:38] Compiling the game (performance): 390 of 524 crates, now os_pipe
+[ 2:38] Compiling the game (performance): 391 of 524 crates, now cpal
+[ 2:38] Compiling the game (performance): 395 of 524 crates, now cpal
+[ 2:38] Compiling the game (performance): 398 of 524 crates, now cpal
+[ 2:38] Compiling the game (performance): 399 of 524 crates, now wl-clipboard-rs
+[ 2:41] Compiling the game (performance): 402 of 524 crates, now wl-clipboard-rs
+[ 2:41] Compiling the game (performance): 403 of 524 crates, now wl-clipboard-rs
+[ 2:41] Compiling the game (performance): 407 of 524 crates, now wl-clipboard-rs
+[ 2:41] Compiling the game (performance): 408 of 524 crates, now wgpu-core
+[ 3:00] Compiling the game (performance): 408 of 524 crates, now wgpu-core
+[ 3:00] Compiling the game (performance): 409 of 524 crates, now sctk-adwaita
+[ 3:01] Compiling the game (performance): 410 of 524 crates, now sctk-adwaita
+[ 3:01] Compiling the game (performance): 411 of 524 crates, now alsa
+[ 3:02] Compiling the game (performance): 411 of 524 crates, now alsa
+[ 3:02] Compiling the game (performance): 412 of 524 crates, now x11-dl
+[ 3:05] Compiling the game (performance): 413 of 524 crates, now x11-dl
+[ 3:05] Compiling the game (performance): 414 of 524 crates, now ahash
+[ 3:05] Compiling the game (performance): 414 of 524 crates, now ahash
+[ 3:05] Compiling the game (performance): 416 of 524 crates, now ahash
+[ 3:05] Compiling the game (performance): 417 of 524 crates, now curve25519-dalek
+[ 3:05] Compiling the game (performance): 419 of 524 crates, now curve25519-dalek
+[ 3:05] Compiling the game (performance): 420 of 524 crates, now dasp_sample
+[ 3:05] Compiling the game (performance): 421 of 524 crates, now dasp_sample
+[ 3:05] Compiling the game (performance): 422 of 524 crates, now winit
+[ 3:14] Compiling the game (performance): 426 of 524 crates, now winit
+[ 3:14] Compiling the game (performance): 429 of 524 crates, now winit
+[ 3:14] Compiling the game (performance): 431 of 524 crates, now winit
+[ 3:14] Compiling the game (performance): 432 of 524 crates, now inotify
+[ 3:15] Compiling the game (performance): 432 of 524 crates, now inotify
+[ 3:15] Compiling the game (performance): 433 of 524 crates, now wgpu
+[ 3:20] Compiling the game (performance): 434 of 524 crates, now wgpu
+[ 3:20] Compiling the game (performance): 435 of 524 crates, now wgpu
+[ 3:20] Compiling the game (performance): 436 of 524 crates, now wgpu
+[ 3:20] Compiling the game (performance): 437 of 524 crates, now arboard
+[ 3:21] Compiling the game (performance): 437 of 524 crates, now arboard
+[ 3:21] Compiling the game (performance): 438 of 524 crates, now horizon-shader-api
+[ 3:32] Compiling the game (performance): 441 of 524 crates, now horizon-shader-api
+[ 3:32] Compiling the game (performance): 442 of 524 crates, now hmac
+[ 3:32] Compiling the game (performance): 442 of 524 crates, now hmac
+[ 3:32] Compiling the game (performance): 443 of 524 crates, now universal-hash
+[ 3:32] Compiling the game (performance): 443 of 524 crates, now universal-hash
+[ 3:32] Compiling the game (performance): 444 of 524 crates, now hidapi
+[ 3:32] Compiling the game (performance): 444 of 524 crates, now hidapi
+[ 3:32] Compiling the game (performance): 445 of 524 crates, now curve25519-dalek-derive
+[ 3:32] Compiling the game (performance): 445 of 524 crates, now curve25519-dalek-derive
+[ 3:32] Compiling the game (performance): 446 of 524 crates, now vec_map
+[ 3:32] Compiling the game (performance): 447 of 524 crates, now vec_map
+[ 3:32] Compiling the game (performance): 448 of 524 crates, now uuid
+[ 3:32] Compiling the game (performance): 449 of 524 crates, now uuid
+[ 3:32] Compiling the game (performance): 450 of 524 crates, now opaque-debug
+[ 3:32] Compiling the game (performance): 454 of 524 crates, now opaque-debug
+[ 3:32] Compiling the game (performance): 455 of 524 crates, now gilrs
+[ 3:33] Compiling the game (performance): 455 of 524 crates, now gilrs
+[ 3:33] Compiling the game (performance): 456 of 524 crates, now gilrs
+[ 3:33] Compiling the game (performance): 457 of 524 crates, now poly1305
+[ 3:33] Compiling the game (performance): 457 of 524 crates, now poly1305
+[ 3:33] Compiling the game (performance): 458 of 524 crates, now gilrs-core
+[ 3:35] Compiling the game (performance): 461 of 524 crates, now gilrs-core
+[ 3:35] Compiling the game (performance): 463 of 524 crates, now gilrs-core
+[ 3:35] Compiling the game (performance): 464 of 524 crates, now gilrs-core
+[ 3:35] Compiling the game (performance): 465 of 524 crates, now hkdf
+[ 3:35] Compiling the game (performance): 465 of 524 crates, now hkdf
+[ 3:35] Compiling the game (performance): 466 of 524 crates, now horizon-client-input
+[ 3:39] Compiling the game (performance): 468 of 524 crates, now horizon-client-input
+[ 3:39] Compiling the game (performance): 469 of 524 crates, now horizon-hdr
+[ 3:41] Compiling the game (performance): 469 of 524 crates, now horizon-hdr
+[ 3:41] Compiling the game (performance): 470 of 524 crates, now horizon-telemetry
+[ 3:44] Compiling the game (performance): 471 of 524 crates, now horizon-telemetry
+[ 3:44] Compiling the game (performance): 472 of 524 crates, now horizon-items
+[ 3:55] Compiling the game (performance): 474 of 524 crates, now horizon-items
+[ 3:55] Compiling the game (performance): 475 of 524 crates, now horizon-command
+[ 4:02] Compiling the game (performance): 475 of 524 crates, now horizon-command
+[ 4:02] Compiling the game (performance): 476 of 524 crates, now horizon-shaders
+[ 4:20] Compiling the game (performance): 476 of 524 crates, now horizon-shaders
+[ 4:20] Compiling the game (performance): 477 of 524 crates, now horizon-server-files
+[ 4:22] Compiling the game (performance): 477 of 524 crates, now horizon-server-files
+[ 4:22] Compiling the game (performance): 478 of 524 crates, now chacha20
+[ 4:22] Compiling the game (performance): 478 of 524 crates, now chacha20
+[ 4:22] Compiling the game (performance): 479 of 524 crates, now aead
+[ 4:22] Compiling the game (performance): 481 of 524 crates, now aead
+[ 4:22] Compiling the game (performance): 482 of 524 crates, now fnv
+[ 4:22] Compiling the game (performance): 485 of 524 crates, now fnv
+[ 4:22] Compiling the game (performance): 486 of 524 crates, now horizon-client-render
+[ 6:35] Compiling the game (performance): 487 of 524 crates, now horizon-client-render
+[ 6:35] Compiling the game (performance): 488 of 524 crates, now horizon-client-render
+[ 6:35] Compiling the game (performance): 489 of 524 crates, now horizon-mods
+[ 6:48] Compiling the game (performance): 489 of 524 crates, now horizon-mods
+[ 6:48] Compiling the game (performance): 490 of 524 crates, now chacha20poly1305
+[ 6:48] Compiling the game (performance): 491 of 524 crates, now chacha20poly1305
+[ 6:48] Compiling the game (performance): 492 of 524 crates, now horizon-client
+[ 6:48] Compiling the game (performance): 492 of 524 crates, now horizon-client
+[ 6:48] Compiling the game (performance): 493 of 524 crates, now spake2
+[ 6:49] Compiling the game (performance): 493 of 524 crates, now spake2
+[ 6:49] Compiling the game (performance): 494 of 524 crates, now spake2
+[ 6:49] Compiling the game (performance): 495 of 524 crates, now is-docker
+[ 6:49] Compiling the game (performance): 498 of 524 crates, now is-docker
+[ 6:49] Compiling the game (performance): 499 of 524 crates, now mio
+[ 6:49] Compiling the game (performance): 499 of 524 crates, now mio
+[ 6:49] Compiling the game (performance): 500 of 524 crates, now socket2
+[ 6:50] Compiling the game (performance): 500 of 524 crates, now socket2
+[ 6:50] Compiling the game (performance): 501 of 524 crates, now if-addrs
+[ 6:50] Compiling the game (performance): 501 of 524 crates, now if-addrs
+[ 6:50] Compiling the game (performance): 502 of 524 crates, now horizon-friends
+[ 6:55] Compiling the game (performance): 502 of 524 crates, now horizon-friends
+[ 6:55] Compiling the game (performance): 503 of 524 crates, now horizon-client-lib
+[ 9:29] Compiling the game (performance): 503 of 524 crates, now horizon-client-lib
+[ 9:29] Compiling the game (performance): 504 of 524 crates, now is-wsl
+[ 9:29] Compiling the game (performance): 504 of 524 crates, now is-wsl
+[ 9:29] Compiling the game (performance): 505 of 524 crates, now horizon-dualsense
+[ 9:32] Compiling the game (performance): 505 of 524 crates, now horizon-dualsense
+[ 9:32] Compiling the game (performance): 506 of 524 crates, now horizon-dualsense
+[ 9:32] Compiling the game (performance): 507 of 524 crates, now horizon-chat-filter
+[ 9:34] Compiling the game (performance): 507 of 524 crates, now horizon-chat-filter
+[ 9:34] Compiling the game (performance): 508 of 524 crates, now horizon-cosmetics
+[ 9:38] Compiling the game (performance): 508 of 524 crates, now horizon-cosmetics
+[ 9:38] Compiling the game (performance): 509 of 524 crates, now create-assets
+[15:38] Compiling the game (performance): 509 of 524 crates, now create-assets
+[15:38] Compiling the game (performance): 513 of 524 crates, now create-assets
+[15:38] Compiling the game (performance): 514 of 524 crates, now open
+[15:39] Compiling the game (performance): 514 of 524 crates, now open
+[15:39] Compiling the game (performance): 515 of 524 crates, now horizon-official
+[15:39] Compiling the game (performance): 515 of 524 crates, now horizon-official
+[15:39] Compiling the game (performance): 516 of 524 crates, now horizon-official
+[15:39] Compiling the game (performance): 517 of 524 crates, now horizon-perf-share
+[15:40] Compiling the game (performance): 517 of 524 crates, now horizon-perf-share
+[15:40] Compiling the game (performance): 518 of 524 crates, now horizon-game
+[15:40] Compiling the game (performance): 518 of 524 crates, now horizon-game
+[15:40] Compiling the game (performance): 519 of 524 crates, now horizon-heartbeat
+[15:40] Compiling the game (performance): 519 of 524 crates, now horizon-heartbeat
+[15:40] Compiling the game (performance): 520 of 524 crates, now horizon-official-servers
+[15:41] Compiling the game (performance): 520 of 524 crates, now horizon-official-servers
+[15:41] Compiling the game (performance): 521 of 524 crates, now horizon-discord
+[15:44] Compiling the game (performance): 521 of 524 crates, now horizon-discord
+[15:44] Compiling the game (performance): 522 of 524 crates, now horizon-discord
+[15:44] Compiling the game (performance): 523 of 524 crates, now horizon-discord
+[15:44] Installing the build
+[15:45] Built in 15 min 44 s (performance, first build)
+native-9f42064-47a3e6fedded built and selected for its instance (945 s).

@@ -1,0 +1,75 @@
+CT 154 — /sable joint command discovery (19 Nov 2026)
+Source: RCON transcripts raw/00_probe.jsonl, raw/01_joint_syntax.jsonl, raw/29_final_help.jsonl
+
+help sable
+  /sable physics (impulse|rotation|translation)
+  /sable spawn (jenga|clone|sphere|schematic|joint_test|slope_test|rope_test|grid|block|platform)
+  /sable name (set|clear|get)
+  /sable teleport <targets> <destination> [<angle>]
+  /sable remove <targets>
+  /sable assemble (shatter|area|connected|sphere|cube)
+  /sable storage (find_all_sub_levels|find)
+  /sable debug (joint|config|udp_test)
+  /sable engage_gizmo
+  /sable paused [<paused>]
+  /sable forceload (add|remove)
+  /sable info <sub_level>
+
+help sable debug
+  /sable debug joint add <subLevel1> <subLevel2> rotary <pos1> <pos2> <axis1> <axis2>
+  /sable debug config (min_island_size|contact_spring_natural_frequency|contact_spring_damping_ratio|solver_iterations|stabilization_iterations|pgs_iterations|substeps)
+  /sable debug udp_test
+
+help sable debug joint
+  /sable debug joint add <subLevel1> <subLevel2> rotary <pos1> <pos2> <axis1> <axis2>
+
+help sable physics impulse
+  /sable physics impulse <sub_level> (linear|angular)
+
+Argument grammar, probed with wrong types (exact Brigadier replies):
+  sable debug joint add @n @l rotary
+    -> Unknown or incomplete command
+  sable debug joint add @n @l rotary a
+    -> Expected double
+  sable debug joint add @n @l rotary 0 0
+    -> Incomplete (expected 3 coordinates)
+  sable debug joint add @n @l rotary 0 0 0 0 0 0
+    -> Unknown or incomplete command (axis1 starts here)
+  sable debug joint add @n @l rotary 0 0 0 0 0 0 1 0 0
+    -> Unknown or incomplete command (axis1 needs 3 doubles)
+  => signature: rotary <pos1 x y z> <pos2 x y z> <axis1 x y z> <axis2 x y z>
+
+Only 'rotary' is a valid literal:
+  fixed / hinge / slider / swivel / weld -> Incorrect argument for command
+  rotary -> executes
+
+Sub-level selectors:
+  @l (latest) and @n (nearest) work for the joint arguments.
+  @n[name=joint_a] works for /sable info but resolves to an empty collection for
+  /sable debug joint add, which then prints:
+    Failed to find sub-level for joint
+
+Coordinate-space discovery:
+  World positions were rejected with the generic wrapper:
+    An unexpected error occurred trying to execute that command
+  (the underlying IllegalArgumentException, read locally with javap, is
+   "pos1 does not fall within the plot of the first sub-level in block-coordinates!
+    Double check your coordinate spaces.")
+  The sub-level plot is a 2048-block square in a plot grid whose chunk origin is
+  10000.  A KubeJS probe of getPlot().getBoundingBox() returned, for the two
+  3x1x3 platforms:
+    joint_a plotPos=[10000, 10000] bb=min(20481032,128,20481032) max(20481034,128,20481034)
+    joint_b plotPos=[10000, 10001] bb=min(20481032,128,20483080) max(20481034,128,20483082)
+  The world midpoint (14.5, 200.5, 11.5) maps to plot coordinates
+    (20481036.5, 128.5, 20481033.5) on joint_a
+    (20481030.5, 128.5, 20483081.5) on joint_b
+  and these are the values that the command accepts.
+
+Working command (JS=200, first successful run at world y=-49.5, then at y=200):
+  sable debug joint add @n @l rotary 20481036.5 128.5 20481033.5 20481030.5 128.5 20483081.5 0 1 0 0 1 0
+  -> Successfully created joint
+
+Impulse:
+  sable physics impulse @n linear 180 0 0      -> Applied global linear impulse to joint_a of 180.0, 0.0, 0.0
+  sable physics impulse @n linear 0 0 180      -> Applied global linear impulse to joint_a of 0.0, 0.0, 180.0
+  sable physics impulse @n angular 0 0 200     -> Applied global angular impulse to joint_a of 0.0, 0.0, 200.0

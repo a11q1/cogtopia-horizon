@@ -1,0 +1,49 @@
+> help sable
+/sable physics (impulse|rotation|translation)
+/sable spawn (jenga|clone|sphere|schematic|joint_test|slope_test|rope_test|grid|block|platform)
+/sable name (set|clear|get)
+/sable teleport <targets> <destination> [<angle>]
+/sable remove <targets>
+/sable assemble (shatter|area|connected|sphere|cube)
+/sable storage (find_all_sub_levels|find)
+/sable debug (joint|config|udp_test)
+/sable engage_gizmo
+/sable paused [<paused>]
+/sable forceload (add|remove)
+/sable info <sub_level>
+
+> help sable physics
+/sable physics impulse <sub_level> (linear|angular)
+/sable physics rotation <sub_level> (add|set)
+/sable physics translation <sub_level> (add|set)
+
+> help sable physics impulse
+/sable physics impulse <sub_level> (linear|angular)
+
+> help sable spawn
+/sable spawn jenga <height> [<name>]
+/sable spawn clone <sub_level> [<name>]
+/sable spawn sphere <radius> [<block>]
+/sable spawn schematic <name>
+/sable spawn joint_test
+/sable spawn slope_test [<name>]
+/sable spawn rope_test
+/sable spawn grid <sideLength> [<block>]
+/sable spawn block [<block>]
+/sable spawn platform <size> [<block>]
+
+> help sable assemble
+/sable assemble shatter (sub_level|connected|sphere|cube|area)
+/sable assemble area <from> <to>
+/sable assemble connected [<from>]
+/sable assemble sphere <radius> [<origin>]
+/sable assemble cube <range> [<origin>]
+
+> help sable info
+/sable info <sub_level>
+
+> help sable debug
+/sable debug joint add <subLevel1> <subLevel2> rotary <pos1> <pos2> <axis1> <axis2>
+/sable debug config (min_island_size|contact_spring_natural_frequency|contact_spring_damping_ratio|solver_iterations|stabilization_iterations|pgs_iterations|substeps)
+/sable debug udp_test
+

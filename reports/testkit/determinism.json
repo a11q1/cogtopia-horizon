@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "scenarios": [
+    {
+      "scenario": "hovercraft",
+      "first_steps": 600,
+      "second_steps": 600,
+      "first_fnv1a64": "beb8a7beced74681",
+      "second_fnv1a64": "beb8a7beced74681",
+      "first_bytes": 1805,
+      "second_bytes": 1805,
+      "byte_identical": true
+    },
+    {
+      "scenario": "rover",
+      "first_steps": 342,
+      "second_steps": 342,
+      "first_fnv1a64": "b1dd5f08274dbdd0",
+      "second_fnv1a64": "b1dd5f08274dbdd0",
+      "first_bytes": 1468,
+      "second_bytes": 1468,
+      "byte_identical": true
+    }
+  ],
+  "passed": true
+}

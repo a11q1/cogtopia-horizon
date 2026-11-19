@@ -1,0 +1,72 @@
+# Aeronautics 1.3.0 — inventaire statique (JAR, sans decompilation)
+
+Source : /root/cogtopia-s2-build/mods/create-aeronautics-bundled-1.21.1-1.3.0.jar
+  META-INF/jarjar/dev.eriksonn.aeronautics.aeronautics-neoforge-1.21.1-1.3.0.jar (sha256 2059443a...97c9c)
+  META-INF/jarjar/dev.simulated_team.simulated.simulated-neoforge-1.21.1-1.3.0.jar
+  META-INF/jarjar/dev.ryanhcode.offroad.offroad-neoforge-1.21.1-1.3.0.jar
+Lecture : assets/*/lang/en_us.json, assets/*/blockstates/*.json, data/*/tags/block/*.json,
+data/aeronautics/recipe/*.json. Aucun .class lu, aucune texture copiee.
+
+## Blocs Aeronautics (lang en_us)
+
+block.aeronautics.adjustable_burner            = Hot Air Burner
+block.aeronautics.andesite_propeller           = Andesite Propeller
+block.aeronautics.gyroscopic_propeller_bearing = Gyroscopic Propeller Bearing
+block.aeronautics.levitite                     = Levitite
+block.aeronautics.levitite_blend               = Levitite Blend
+block.aeronautics.pearlescent_levitite         = Pearlescent Levitite
+block.aeronautics.propeller_bearing            = Propeller Bearing
+block.aeronautics.smart_propeller              = Smart Propeller
+block.aeronautics.steam_vent                   = Steam Vent
+block.aeronautics.wooden_propeller             = Wooden Propeller
+entity.aeronautics.propeller_bearing_contraption = Propeller Bearing Contraption
+fluid.aeronautics.levitite_blend               = Levitite Blend
+
+## Blockstates (proprietes observables)
+
+aeronautics:propeller_bearing            -> facing (6 valeurs)            [pas d'axis]
+aeronautics:gyroscopic_propeller_bearing -> facing (6 valeurs)
+aeronautics:wooden_propeller             -> facing (6) + reversed (bool)
+aeronautics:andesite_propeller           -> facing (6) + reversed (bool)
+aeronautics:smart_propeller              -> axis (x|z) + ceiling (bool) + reversed (bool)
+aeronautics:adjustable_burner            -> powered (bool) + variant (fire|soulful)
+aeronautics:levitite                     -> aucun etat
+
+## Sails : ce qui compte reellement
+
+data/aeronautics/tags/block/airtight.json = ["#aeronautics:envelope", "#minecraft:wool"]
+
+Il n'existe AUCUN tag "sail" dans le JAR aeronautics.
+Les blocs d'aile sont :
+  - create:*_sail / create:sail_frame  (#create:windmill_sails)
+  - simulated:*_symmetric_sail         (16 couleurs, blockstate axis x|y|z)
+  - minecraft:*_wool                   (#create:windmill_sails)
+
+Constat runtime (voir aeronautics_propeller.txt) :
+  minecraft:white_wool          -> compte 1 sail quel que soit le nombre => bearing
+                                   refuse de tourner ("not_enough_sails 1.0/2")
+  create:white_sail             -> compte 1 sail par bloc, bearing tourne (Running=1b),
+                                   MAIS poussee exactement nulle
+  simulated:white_symmetric_sail-> bearing tourne ET poussee non nulle  <= seul cas valide
+
+## Config publiee (aeronautics-server.toml, deja dans aeronautics_config.json)
+
+physics.propellerBearingThrust      = 0.2
+physics.propellerBearingAirflow     = 0.05
+physics.wooden/andesite/smartPropellerThrust = 1.0
+physics.wooden/andesite/smartPropellerAirflow= 0.1
+physics.hotAirStrength              = 1.5
+physics.steamStrength               = 1.5
+blocks.hot_air_burner_max           = 500
+blocks.hot_air_burner_max_range     = 80
+stress : propeller_bearing 2.0 SU, wooden_propeller 4.0, andesite_propeller 4.0,
+         smart_propeller 4.0, gyroscopic_propeller_bearing 2.0
+
+## Formule publiee (wiki createaeronautics.miraheze.org/wiki/Propeller_bearing, 2026-09-01)
+
+thrust = v * C_T * (n_sail)^1.5 * (1 - V/airflow) * bar
+airflow = sqrt(n_sail) * v * C_A
+bar     = exp(-0.004 * (y - 63))
+  v = vitesse de rotation, C_T = propellerBearingThrust (0.2), C_A = propellerBearingAirflow (0.05)
+  V = composante de vitesse du sub-level selon la normale de l'helice
+  (la page precise "force in pixelnewtons" : unite non SI, a ne pas prendre au pied de la lettre)

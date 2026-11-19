@@ -1,0 +1,69 @@
+> tick unfreeze
+The game is running normally
+
+> sable paused true
+Set physics paused to be true
+
+> sable remove @l
+Removed sub-level
+
+> fill 20 -59 20 22 -59 20 minecraft:stone
+Successfully filled 3 block(s)
+
+> setblock 22 -58 20 minecraft:stone
+Changed the block at 22, -58, 20
+
+> sable assemble area 20 -59 20 22 -58 20
+Assembled a region 6 blocks to a new sub-level
+
+> sable info @l
+Found 1 sub-levels:
+cd475101-a164-40cc-9852-7770c803caa7:
+    Position: 21.75 -58.25 20.5
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 8.0
+    Linear Velocity: 0.0 0.0 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+> sable physics impulse @l angular 100 0 0
+Applied global angular impulse to sub-level of 100.0, 0.0, 0.0
+
+> sable info @l
+Found 1 sub-levels:
+cd475101-a164-40cc-9852-7770c803caa7:
+    Position: 21.75 -58.25 20.5
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 8.0
+    Linear Velocity: 0.0 0.0 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+> sable physics impulse @l angular 0 100 0
+Applied global angular impulse to sub-level of 0.0, 100.0, 0.0
+
+> sable info @l
+Found 1 sub-levels:
+cd475101-a164-40cc-9852-7770c803caa7:
+    Position: 21.75 -58.25 20.5
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 8.0
+    Linear Velocity: 0.0 0.0 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+> sable physics impulse @l angular 0 0 100
+Applied global angular impulse to sub-level of 0.0, 0.0, 100.0
+
+> sable info @l
+Found 1 sub-levels:
+cd475101-a164-40cc-9852-7770c803caa7:
+    Position: 21.75 -58.25 20.5
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 8.0
+    Linear Velocity: 0.0 0.0 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+> fill 20 -59 20 22 -59 20 air
+No blocks were filled
+
+> setblock 22 -58 20 air
+Could not set the block
+

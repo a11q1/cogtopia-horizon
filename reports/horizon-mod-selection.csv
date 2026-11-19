@@ -1,0 +1,140 @@
+jar,mod_ids,action,group,reason
+AdvancementPlaques-1.21.1-neoforge-1.6.8.jar,advancementplaques,drop,horizon-equivalent,Keep Horizon's native advancement presentation for the first build.
+amendments-neoforge-1.21-2.1.2.jar,amendments,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+appleskin-neoforge-mc1.21-3.0.9.jar,appleskin,keep,client-essentials,Minimal gameplay UI. EMI is visible; JEI is retained only so EMI can consume JEI-only recipe plugins.
+architectury-13.0.8-neoforge.jar,architectury,keep,dependency,Required dependency of a selected gameplay mod.
+ArmorPoser-neoforge-1.21.1-6.2.3.jar,armorposer,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+ash_api-neoforge-21.1.1.jar,ash_api,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+auth-v1.5.1.jar,mr_auth,keep,server-essentials,"Authentication, recipe-conflict handling, death recovery and proximity voice."
+baguettelib-1.21.1-NeoForge-2.0.3.jar,baguettelib,keep,dependency,Required dependency of a selected gameplay mod.
+balm-neoforge-1.21.1-21.0.59.jar,balm,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+BetterF3-11.0.3-NeoForge-1.21.1.jar,betterf3,drop,horizon-equivalent,Use Horizon's native debug HUD while it matures.
+bountiful-neoforge-8.0.0-beta.2.jar,bountiful,drop,duplicate-gameplay,Use FTB Quests as the single quest system.
+caelus-neoforge-7.0.1+1.21.1.jar,caelus,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+carryon-neoforge-1.21.1-2.2.5.8.jar,carryon,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+chat_heads-0.15.2-neoforge-1.21.jar,chat_heads,drop,optional-visual,Cosmetic client feature deferred to keep the first build small.
+cloth-config-15.0.140-neoforge.jar,cloth_config,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+collective-1.21.1-8.32.jar,collective,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+comforts-neoforge-9.0.5+1.21.1.jar,comforts,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+Controlling-neoforge-1.21.1-19.0.5.jar,controlling,drop,horizon-equivalent,Use Horizon's native controls/settings search.
+copperagebackport-neoforge-1.21.1-0.1.4.jar,copperagebackport,drop,horizon-equivalent,Horizon 26.3 already contains the newer vanilla content this backports.
+copycats-3.0.4+mc.1.21.1-neoforge.jar,copycats,defer,optional-decoration,Decorative shape variants are outside the first playable Cogtopia Horizon build.
+coroutil-neoforge-1.21.0-1.3.8.jar,coroutil,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+cosmeticarmorreworkedforked-neoforge-1.21.1-0.0.4.jar,cosmeticarmorreworkedforked,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+CosmeticArmours-1.5.3.1-1.21.1-NeoForge.jar,cosmeticarmoursmod,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+CosmeticWeapons-1.1.0.1-1.21.1-NeoForge.jar,cosmeticweaponsmod,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+Create Encased-1.21.1-1.8.1.jar,createcasing,defer,optional-decoration,Decorative Create casing variants are outside the first playable Cogtopia Horizon build.
+create-1.21.1-6.0.10.jar,create,keep,core-physics,Cogtopia's defining Create/Aeronautics gameplay; Going Nuclear supplies the selected reactor stack.
+create-aeronautics-bundled-1.21.1-1.3.0.jar,aeronautics_bundled,keep,core-physics,Cogtopia's defining Create/Aeronautics gameplay; Going Nuclear supplies the selected reactor stack.
+create-central-kitchen-2.5.0.jar,create_central_kitchen,keep,food,One coherent Farmer's Delight automation stack.
+create-enchantment-industry-2.4.2.jar,create_enchantment_industry,keep,create-machinery,Selected Create extension with a distinct role in the engineering progression.
+create-gunsmithing-1.21.1-1.4.6.jar,cgs,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+create-new-age-1.2.0+neoforge-mc1.21.1.jar,create_new_age,drop,duplicate-gameplay,Use Power Grid for electricity and Going Nuclear for reactors.
+create-shufflefilter-2.1.0-neo.jar,createshufflefilter,keep,create-machinery,Selected Create extension with a distinct role in the engineering progression.
+create-stuff-additions1.21.1_v2.1.4a.jar,create_sa,drop,duplicate-gameplay,Overlapping personal equipment and gadgets; keep the engineering stack focused.
+create_hypertube-0.5.0-ALPHA-NEOFORGE.jar,create_hypertube,drop,duplicate-gameplay,Fast transport overlaps the selected Create railway progression.
+create_jetpack-forge-5.1.2.jar,create_jetpack,drop,duplicate-gameplay,Personal flight bypasses the selected Aeronautics vehicle progression.
+create_jetpack_curios-1.2.0-neoforge-1.21.1.jar,create_jetpack_curios,drop,duplicate-gameplay,Integration for the removed Create Jetpack.
+create_pattern_schematics-2.0.10.jar,create_pattern_schematics,keep,create-machinery,Selected Create extension with a distinct role in the engineering progression.
+create_radar-0.4.9.4-1.21.1.jar,create_radar,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+create_ratatouille-1.21.1-1.3.9-2.jar,ratatouille,drop,duplicate-gameplay,Use Farmer's Delight + Central Kitchen + Slice & Dice as the single food automation stack.
+create_vibrant_vaults-0.3.2.jar,create_vibrant_vaults,drop,duplicate-gameplay,Cosmetic variants of the existing Create item-vault storage.
+create_wet_cardboard-1.0.0.jar,create_wet_cardboard,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+createaddition-1.6.0.jar,createaddition,drop,duplicate-gameplay,Use Power Grid as the single electricity network.
+createbigcannons-5.11.7+mc.1.21.1.jar,createbigcannons,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+createcobblestone-1.4.11+neoforge-1.21.1-140.jar,createcobblestone,drop,duplicate-gameplay,Duplicates vanilla/Create resource-generation contraptions.
+createdeco-2.1.3.jar,createdeco,drop,duplicate-gameplay,Factory decoration is outside the first playable Cogtopia Horizon build.
+createdieselgenerators-1.21.1-1.3.14.jar,createdieselgenerators,drop,duplicate-gameplay,Power generation overlaps the selected Power Grid/Going Nuclear progression.
+CreateDragonsPlus-1.11.2b.jar,create_dragons_plus,keep,create-machinery,Selected Create extension with a distinct role in the engineering progression.
+createliquidfuel-2.1.1-1.21.1.jar,createliquidfuel,drop,duplicate-gameplay,Fuel-power extension only supported the removed parallel generator stack.
+CreateNumismatics-1.0.20+neoforge-mc1.21.1.jar,numismatics,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+createrailwaysnavigator-neoforge-1.21.1-beta-0.9.1-C6.jar,createrailwaysnavigator,keep,create-machinery,Selected Create extension with a distinct role in the engineering progression.
+createtickcontroller-1.21.1-1.0.7.jar,createtickcontroller,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+curios-neoforge-9.5.1+1.21.1.jar,curios,keep,dependency,Required dependency of a selected gameplay mod.
+CustomSkinLoader_Universal-15.0.1.jar,customskinloader-bootstrap,drop,optional-visual,Very low translator coverage; use Horizon's account/skin path.
+cwb-neoforge-3.0.0+mc1.21.jar,cubes_without_borders,drop,horizon-equivalent,Use Horizon's native display/window settings.
+deployer-0.1.2.jar,deployer,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+Design-n-Decor-1.21.1-2.2b.jar,dndecor,defer,optional-decoration,Factory decoration is outside the first playable Cogtopia Horizon build.
+DnDesires-1.21.1-2.3a-BETA.jar,dndesires,defer,optional-decoration,Factory decoration is outside the first playable Cogtopia Horizon build.
+dragonlib-neoforge-1.21.1-beta-3.0.28.jar,dragonlib,keep,dependency,Required dependency of a selected gameplay mod.
+easy-villagers-neoforge-1.21.1-1.1.42.jar,easy_villagers,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+elytraslot-neoforge-9.0.2+1.21.1.jar,elytraslot,drop,duplicate-gameplay,Extra personal-flight slot is outside the Aeronautics-first progression.
+emi-1.1.24+1.21.1+neoforge.jar,emi,keep,client-essentials,Minimal gameplay UI. EMI is visible; JEI is retained only so EMI can consume JEI-only recipe plugins.
+emi_loot-0.7.9+1.21+neoforge.jar,emi_loot,keep,client-essentials,Minimal gameplay UI. EMI is visible; JEI is retained only so EMI can consume JEI-only recipe plugins.
+entity_model_features-3.2.4-1.21-neoforge.jar,entity_model_features,drop,optional-visual,Java entity-model compatibility layer; rendering translation remains risky.
+entity_texture_features_1.21-neoforge-7.1.jar,entity_texture_features,drop,optional-visual,Java entity-texture compatibility layer; rendering translation remains risky.
+entityculling-neoforge-1.10.5-mc1.21.1.jar,entityculling,drop,horizon-equivalent,Java entity-culling optimization replaced by Horizon's renderer.
+extra_gauges-2.1.2.jar,extra_gauges,drop,duplicate-gameplay,Create already supplies the selected speed/stress instrumentation.
+FarmersDelight-1.21.1-1.3.2.jar,farmersdelight,keep,food,One coherent Farmer's Delight automation stack.
+fast-ip-ping-v1.0.11-mc1.21.1-neoforge.jar,fastipping,drop,horizon-equivalent,Launcher/server-list optimization is not useful in the native build.
+ferritecore-7.0.3-neoforge.jar,ferritecore,drop,horizon-equivalent,Java memory optimization is not applicable to the Rust engine.
+framework-neoforge-1.21.1-0.13.11.jar,framework,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+ftb-chunks-neoforge-2101.1.20.jar,ftbchunks,keep,claims-quests,"One coherent FTB stack for teams, claims and the existing quest progression."
+ftb-essentials-neoforge-2101.1.9.jar,ftbessentials,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+ftb-library-neoforge-2101.1.32.jar,ftblibrary,keep,claims-quests,"One coherent FTB stack for teams, claims and the existing quest progression."
+ftb-quests-neoforge-2101.1.27.jar,ftbquests,keep,claims-quests,"One coherent FTB stack for teams, claims and the existing quest progression."
+ftb-teams-neoforge-2101.1.10.jar,ftbteams,keep,claims-quests,"One coherent FTB stack for teams, claims and the existing quest progression."
+fzzy_config-0.7.6+1.21+neoforge.jar,fzzy_config,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+geckolib-neoforge-1.21.1-4.9.1.jar,geckolib,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+goingnuclear-0.512-6.jar,goingnuclear,keep,core-physics,Cogtopia's defining Create/Aeronautics gameplay; Going Nuclear supplies the selected reactor stack.
+gravestone-neoforge-1.21.1-1.0.37.jar,gravestone,keep,server-essentials,"Authentication, recipe-conflict handling, death recovery and proximity voice."
+gravestonecurioscompat-1.21.1-NeoForge-4.0.2.jar,gravestonecurioscompat,keep,server-essentials,"Authentication, recipe-conflict handling, death recovery and proximity voice."
+Iceberg-1.21.1-neoforge-1.3.2.jar,iceberg,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+ImmediatelyFast-NeoForge-1.6.10+1.21.1.jar,immediatelyfast,drop,horizon-equivalent,Java renderer optimization replaced by Horizon's renderer.
+immersive_paintings-neoforge-1.21.1-0.7.8.jar,immersive_paintings,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+inventoryessentials-neoforge-1.21.1-21.1.16.jar,inventoryessentials,drop,horizon-equivalent,Use Horizon's native inventory helpers.
+iris-flywheel-compat-NeoForge-2.4.0.jar,irisflw,drop,horizon-equivalent,"Compatibility bridge for Iris/Flywheel, both outside the curated Horizon path."
+iris-neoforge-1.8.14-beta.1+mc1.21.1.jar,iris,drop,horizon-equivalent,Iris' Java/OpenGL pipeline is not Horizon's shader pipeline.
+Jade-1.21.1-NeoForge-15.10.5.jar,jade,keep,client-essentials,Minimal gameplay UI. EMI is visible; JEI is retained only so EMI can consume JEI-only recipe plugins.
+JadeAddons-1.21.1-NeoForge-6.1.0.jar,jadeaddons,keep,client-essentials,Minimal gameplay UI. EMI is visible; JEI is retained only so EMI can consume JEI-only recipe plugins.
+jei-1.21.1-neoforge-19.27.0.343.jar,jei,keep,client-essentials,Minimal gameplay UI. EMI is visible; JEI is retained only so EMI can consume JEI-only recipe plugins.
+justzoom_neoforge_2.1.0_MC_1.21.1.jar,justzoom,drop,horizon-equivalent,Use Horizon's native zoom mod/extra.
+kambrik-neoforge-8.0.0-beta.2.jar,kambrik,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+konkrete_neoforge_1.9.9_MC_1.21.jar,konkrete,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+kotlinforforge-5.11.0-all.jar,,keep,dependency,Required by Slice & Dice; the audit cannot resolve its language-provider id.
+kubejs-neoforge-2101.7.2-build.368.jar,kubejs,rewrite-native,scripts,Replace the three pack scripts with small native Horizon declarations/hooks.
+lambdynamiclights-4.8.10+1.21.1.jar,lambdynlights,drop,horizon-equivalent,Use Horizon's native dynamic lights.
+LeavesBeGone-v21.1.1-1.21.1-NeoForge.jar,leavesbegone,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+lithium-neoforge-0.15.4+mc1.21.1.jar,lithium,drop,horizon-equivalent,Java game-logic optimization is not applicable to the Rust engine.
+lithostitched-1.7.12-neoforge-21.1.jar,lithostitched,drop,duplicate-gameplay,World-generation library no longer required after Terralith and Tectonic are removed.
+modernfix-neoforge-5.27.14+mc1.21.1.jar,modernfix,drop,horizon-equivalent,Java loading and memory fixes are not applicable to the Rust engine.
+moonlight-neoforge-1.21.1-3.0.20.jar,moonlight,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+notenoughanimations-neoforge-1.12.4-mc1.21.1.jar,notenoughanimations,drop,optional-visual,Optional animation layer excluded from the first build.
+ntgl-1.21.1-3.1.5.jar,ntgl,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+Patchouli-1.21.1-93-NEOFORGE.jar,patchouli,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+Placebo-1.21.1-9.9.1.jar,placebo,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+Platform-neoforge-1.21.1-1.3.3.jar,platform,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+polymorph-neoforge-1.1.0+1.21.1.jar,polymorph,keep,server-essentials,"Authentication, recipe-conflict handling, death recovery and proximity voice."
+powergrid-mc1.21.1-0.5.5.1.jar,powergrid,keep,create-machinery,Selected Create extension with a distinct role in the engineering progression.
+PuzzlesLib-v21.1.52-1.21.1-NeoForge.jar,puzzleslib,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+quickrightclick-1.21.1-1.9.jar,quickrightclick,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+railways-0.2.1+neoforge-mc1.21.1.jar,railways,keep,create-machinery,Selected Create extension with a distinct role in the engineering progression.
+reeses-sodium-options-neoforge-2.2.0+mc1.21.1.jar,reeses_sodium_options,drop,horizon-equivalent,Sodium settings screen without Sodium.
+rhino-2101.2.7-build.85.jar,rhino,rewrite-native,scripts,KubeJS JavaScript runtime; unnecessary after the three scripts are rewritten.
+ritchiesprojectilelib-2.1.2+mc.1.21.1-neoforge.jar,ritchiesprojectilelib,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+sable-neoforge-1.21.1-2.0.3.jar,sable,keep,core-physics,Cogtopia's defining Create/Aeronautics gameplay; Going Nuclear supplies the selected reactor stack.
+Searchables-neoforge-1.21.1-1.0.2.jar,searchables,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+skinlayers3d-neoforge-1.11.2-mc1.21.1.jar,skinlayers3d,drop,optional-visual,Optional player rendering layer excluded from the first build.
+sliceanddice-forge-4.2.4.jar,sliceanddice,keep,food,One coherent Farmer's Delight automation stack.
+sodium-extra-neoforge-0.8.7+mc1.21.1.jar,sodium_extra,drop,horizon-equivalent,Sodium extension without Sodium.
+sodium-neoforge-0.8.12-beta.2+mc1.21.1.jar,sodium,drop,horizon-equivalent,Java renderer replacement superseded by Horizon.
+sophisticatedbackpacks-1.21.1-3.25.64.1933.jar,sophisticatedbackpacks,keep,storage,Storage Drawers is fixed bulk storage; Sophisticated Backpacks is portable storage. Sophisticated Storage is excluded.
+sophisticatedbackpackscreateintegration-1.21.1-0.1.7.119.jar,sophisticatedbackpackscreateintegration,keep,storage,Storage Drawers is fixed bulk storage; Sophisticated Backpacks is portable storage. Sophisticated Storage is excluded.
+sophisticatedcore-1.21.1-1.4.60.2057.jar,sophisticatedcore,keep,storage,Storage Drawers is fixed bulk storage; Sophisticated Backpacks is portable storage. Sophisticated Storage is excluded.
+sophisticatedstorage-1.21.1-1.5.64.1881.jar,sophisticatedstorage,drop,duplicate-gameplay,Use Storage Drawers for fixed bulk storage; keep Sophisticated only for backpacks.
+sophisticatedstoragecreateintegration-1.21.1-0.1.17.132.jar,sophisticatedstoragecreateintegration,drop,duplicate-gameplay,Integration for the removed Sophisticated Storage jar.
+spark-1.10.124-neoforge.jar,spark,drop,horizon-equivalent,Use Horizon's native performance capture and server metrics.
+Stam1oCreateTweaks-1.0.8+1.21.1-Neo.jar,stam1ocreatetweaks,keep,create-machinery,Selected Create extension with a distinct role in the engineering progression.
+storage-drawers-create-compat-1.0.1.jar,mr_storage_drawerscreatecompat,keep,storage,Storage Drawers is fixed bulk storage; Sophisticated Backpacks is portable storage. Sophisticated Storage is excluded.
+StorageDrawers-neoforge-1.21.1-13.11.4.jar,storagedrawers,keep,storage,Storage Drawers is fixed bulk storage; Sophisticated Backpacks is portable storage. Sophisticated Storage is excluded.
+StrawStatues-v21.1.0-1.21.1-NeoForge.jar,strawstatues,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+tectonic-3.0.22-neoforge-21.1.jar,tectonic,drop,duplicate-gameplay,The imported Earth world supplies the terrain shape; Tectonic would only affect newly generated seams.
+TerraBlender-neoforge-1.21.1-4.1.0.8.jar,terrablender,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."
+Terralith_1.21.1_v2.6.2_Neoforge.jar,terralith,drop,duplicate-gameplay,The imported Earth world supplies the terrain and biomes; do not run a second Overworld generator.
+tfmg-1.2.0.jar,tfmg,drop,duplicate-gameplay,Large parallel industrial/power tree; keep Create + Power Grid as the single engineering backbone.
+ToastControl-1.21.1-9.0.1.jar,toastcontrol,drop,horizon-equivalent,Keep Horizon's native toast behaviour for the first build.
+VanillaBackport-neoforge-1.21.1-1.1.7.10.jar,vanillabackport,drop,horizon-equivalent,"Horizon targets Minecraft 26.3, so this 1.21.1 vanilla backport duplicates the engine."
+voicechat-neoforge-1.21.1-2.6.20.jar,voicechat;voicechat_api,keep,server-essentials,"Authentication, recipe-conflict handling, death recovery and proximity voice."
+watut-neoforge-1.21.0-1.2.7.jar,watut,drop,optional-visual,Optional player activity rendering/network layer excluded from the first build.
+xaerominimap-neoforge-1.21.1-26.1.0.jar,xaerominimap,drop,horizon-equivalent,Use Horizon's native minimap instead of translating a second minimap.
+xaeroworldmap-neoforge-1.21.1-1.41.2.jar,xaeroworldmap,defer,optional-or-unproven,"Distinct or uncertain feature, but not required for the first Horizon multiplayer build."

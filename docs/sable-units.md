@@ -1,0 +1,146 @@
+# Unités Sable — mesures Java et profils Rust
+
+État au **2026-11-19**. Les chiffres viennent du labo Java CT 153
+(`sable-neoforge-1.21.1-2.0.3.jar`, NeoForge 21.1.234, MC 1.21.1) et sont
+consignés dans `tests/java-oracles/sable_runtime.json` et
+`reports/workstreams/java-oracle.md`.
+
+## Ce que Sable fait réellement
+
+| Grandeur | Valeur mesurée | Méthode |
+|---|---:|---|
+| Gravité | **10,951 m/s²** | chute libre, 25 mesures à 1 tick, rmse 8,7e-05 |
+| Amortissement linéaire | **0,08962 s⁻¹** (0,448 %/tick) | fit de la chute + décroissance d'impulsion |
+| Vitesse terminale | 122,19 m/s | g/d |
+| Masse pierre | **2,0 unités/bloc** | table runtime 10/10 matériaux |
+| Masse planks | 0,5 unité/bloc | idem |
+| Masse fer | 4,0 unités/bloc | idem |
+| Masse laine | 0,25 unité/bloc | idem |
+| Masse bedrock | 1000 unités/bloc | idem |
+| Masse dalle | 1,0 unité/bloc | idem |
+| Frottement | μ ≈ 0,64 | glissement impulsé, amortissement inclus |
+| Restitution slime | 0,518 | rebond mesuré (valeur JAR 0,5) |
+| Enfoncement au repos | 2,51 mm | plateforme 7×7 sur herbe, 600 ticks |
+| Dérive sur 600 ticks | 0,12 mm | idem |
+
+**`sable:mass` est une masse absolue par bloc, pas un multiplicateur de
+volume.** `sable:volume` sert à la flottabilité/forme, pas à la masse. Le
+modèle cube + Huygens reproduit l'inertie mesurée à 1e-6 :
+`I = (408,333 ; 800,333 ; 408,333)` pour une plateforme 7×7×1 en pierre.
+
+L'unité absolue n'est pas prouvée par le runtime : le rapport
+`J/Δv` donne 98 unités pour 49 blocs de pierre. L'hypothèse de travail
+**1 unité = 1 tonne** donne pierre = 2000 kg/m³, ce qui est plausible et
+compatible avec les forces SI. Elle doit être confirmée par une mesure de
+poussée ou de poids, pas par une déduction.
+
+## Deux profils Rust
+
+| Profil | Gravité | Densité pierre | Amortissement | Usage |
+|---|---:|---:|---:|---|
+| `mc` (actuel) | 32 m/s² | 1000 kg/m³ | 0,05 s⁻¹ | scénarios hovercraft/rover, valeurs MC-like |
+| `sable` (oracle) | 10,951 m/s² | 2000 kg/m³ | 0,08962 s⁻¹ | parité Java, futur mod Sable |
+
+Les constantes `SABLE_GRAVITY_M_S2`, `SABLE_LINEAR_DAMPING_PER_S` et
+`SABLE_STONE_MASS_PER_BLOCK` sont dans `crates/sable-core/src/profiles.rs`.
+**Les défauts existants ne changent pas** : les scénarios actuels restent
+valides dans leur profil, et le profil Sable est explicite.
+
+## Profil d'intégration opt-in
+
+Le schéma d'intégration est séparé des constantes physiques. Il vit dans
+`crates/sable-core/src/integration.rs` :
+
+```rust
+pub struct IntegrationProfile {
+    pub substeps: u32,          // 1..=8, défaut 1
+    pub explicit_damping: bool, // défaut false
+}
+```
+
+| | Défaut | Profil Java explicite |
+| --- | --- | --- |
+| Construction | `SableWorld::new(config)` | `SableWorld::new(config).with_integration(profile)` |
+| Pas Rapier par tick | 1 | `substeps` (livré : 1) |
+| Amortissement | Rapier implicite `v/(1+d·h)` | explicite `v ← v·(1 − d·dt)` avant le tick |
+| `BodyDesc` | source de `d` | source de `d` (jamais muté ; Rapier reçoit 0) |
+| Défaut bit-à-bit | — | oui, snapshot identique |
+
+Le profil par défaut est **bit-à-bit** le comportement historique ; aucun
+`StepConfig` ni littéral de structure n'est modifié. Le profil explicite
+applique la récurrence Java `v' = v(1 − d·dt) + g·dt` une fois par tick de
+1/60 s, sur la vitesse linéaire **et** angulaire, dans l'ordre `BodyId`, sans
+réveiller les corps endormis. Les forces restent one-shot par tick : l'impulsion
+mesurée dans un `advance` ne change pas.
+
+`substeps = 1` est l'optimum **mesuré** de la plage 1..=8 : chaque sous-pas
+supplémentaire rapproche Rapier de la solution continue, alors que les positions
+Java sont 171 mm sous cette solution à t = 2,45 s (voir ci-dessous). Le sweep
+complet est publié dans `reports/testkit/java-parity.json`
+(`free_fall.integration.substep_sweep`).
+
+## Parité Rust — résultats mesurés
+
+Le scénario `java_parity` du testkit rejoue les captures Java. Verdict au
+2026-11-19 : **14 checks sur 15**, l'échec étant la position de chute libre.
+
+| Mesure | Défaut | Profil explicite | Verdict |
+| --- | ---: | ---: | --- |
+| Vitesse de chute (25 échantillons) | 0,2955 % max | **0,1467 % max** | passe |
+| Position de chute | 113,8 mm (RMS 52,0 mm) | **116,7 mm (RMS 53,1 mm)** | **échoue** (seuil 5 mm) |
+| Impulsion 98 000 N·s | Δv = 0,99851 m/s (0,149 %) | **1,00000012 m/s (1,2e-7)** | passe |
+| Inertie 7×7×1 | 3,55e-6 relatif | 3,55e-6 relatif | passe |
+| COM asymétrique | 0,0 m | 0,0 m | passe |
+| Repos sur terrain | 0,0 mm vs Java 2,51 mm | 0,0 mm vs Java 2,51 mm | passe |
+
+Le profil explicite **améliore la vitesse et l'impulsion** mais **aggrave la
+position de 2,93 mm**. Ce n'est pas un réglage : c'est la conséquence de deux
+règles d'intégration différentes. Les positions Java suivent une règle proche du
+trapèze (fraction `f ≈ 0,58` dans `y += ((1−f)v_prev + f v_curr)dt`, ajustement
+à 15 mm), alors que Rapier est symplectique (`f = 1`). La fraction de position
+n'est pas exprimable dans `IntegrationProfile` ; atteindre 5 mm demanderait de
+changer la règle de position, pas d'ajouter des sous-pas.
+
+Décomposition mesurée du résidu de position : avec le profil explicite,
+42,4 mm viennent de l'intégrale du biais de vitesse (Java amortit à 20 Hz, nous
+à 60 Hz) et 74,3 mm du terme de position. Aucun chiffre Java n'est ajusté et le
+seuil de 5 mm reste rouge.
+
+## Conséquences
+
+- Un corps Sable ne tombe pas comme un joueur Minecraft : 10,95 m/s², pas 32.
+  Tout coefficient calibré « à l'œil » sur 32 est faux d'un facteur ~3.
+- La pierre pèse 2 unités, pas 1 : un mur de pierre est deux fois plus lourd
+  qu'un mur de planches à volume égal, pas huit fois.
+- L'amortissement 0,08962 s⁻¹ est significatif : sans lui, une chute de 49
+  ticks diverge de plusieurs centimètres.
+- L'inertie et le COM sont déjà corrects dans `MassProperties::from_blocks` ;
+  c'est la seule partie qui n'a pas besoin d'être recalibrée.
+
+## Aeronautics — poussée et portance (premier passage)
+
+Mesures du 2026-11-19 sur CT 153 (`reports/workstreams/java-aeronautics.md`) :
+
+| Configuration | Résultat |
+|---|---:|
+| 25 `simulated:white_symmetric_sail`, masse 22,0 | T₀ ≈ **2 179 N**, pic mesuré **1 022 N**, saturation **5,42 m/s** |
+| 9 `white_symmetric_sail` | **163 N**, saturation **0,40 m/s** |
+| `create:white_sail` | **0 N** (bearing `Running`, 18 SU, mais `not_enough_sails 1.0/2`) |
+| `aeronautics:*_propeller` / `smart_propeller` | **0 N** malgré le bearing en rotation |
+| Ballon chaud (coque 5×5×5, brûleur alimenté) | **0 N**, le corps tombe |
+| `lift_slope`, `stall_aoa` | **`null`** : aucun bloc d'aile dans le JAR, seules des hélices sont testables |
+
+Le modèle Rust `T = Ct·ρ·n²·D⁴` ne reproduit pas la mesure : la poussée observée
+scale en ≈ `n_sail^2.5`, est **linéaire en ω** et comporte un terme d'avance
+`(1 − V/airflow)`. Un `thrust_coeff` constant ne peut pas représenter les deux
+hélices. Le RPM réel n'était pas observable après assemblage ; un balayage avec
+speedometer + engrenages de rapport connu est en cours. `lift_slope` et
+`stall_aoa` restent non contraints.
+
+## Ce qui reste à mesurer
+
+- Courbe poussée/RPM Aeronautics (speedometer + rapports d'engrenages) ;
+  `lift_slope` et `stall_aoa` restent `null` faute de bloc d'aile.
+- Raideur/amortissement réels des joints Simulated : campagne CT 154 en cours.
+- Comportement Offroad (roues, suspension) : le TOML ne contient que du stress.
+- Confirmation de l'unité absolue de masse par une poussée connue ou une balance.

@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "checks": [
+    "Fresh private headless world started with the native Create engine.",
+    "An ordinarily placed 16 RPM Creative Motor drives a shaft; the Basin exposes 18 slots.",
+    "A real exit/restart restores the motor, shaft speed and Basin inventory shape."
+  ],
+  "scope": "Native headless integration only; no Java comparison, rendering or multiplayer parity.",
+  "scratch": "/home/a11q1/Projets/cogtopia-horizon/upstream/create-horizon/.local/cogtopia-smoke-y_t7jkg7",
+  "first_start": {
+    "shaft_speed": 16.0,
+    "basin_slots": 18
+  },
+  "after_restart": {
+    "shaft_speed": 16.0,
+    "basin_slots": 18
+  },
+  "game_log": "/home/a11q1/Projets/cogtopia-horizon/upstream/create-horizon/.local/cogtopia-smoke-y_t7jkg7/game.log",
+  "transcript": "/home/a11q1/Projets/cogtopia-horizon/upstream/create-horizon/.local/cogtopia-smoke-y_t7jkg7/transcript.json"
+}

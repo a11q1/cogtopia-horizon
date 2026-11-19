@@ -1,0 +1,219 @@
+{
+  "source": {
+    "captured_utc": "2026-11-19",
+    "host": "CT 153 cogtopia-java-oracle (10.10.10.61), 4 vCPU, 12 GiB, Debian 13",
+    "java": "Temurin 21.0.13.1+2 (/opt/jdk21)",
+    "minecraft": "1.21.1",
+    "neoforge": "21.1.234",
+    "mods_in_mods_dir": 112,
+    "jars": {
+      "create-aeronautics-bundled-1.21.1-1.3.0.jar": "482c90e0e6fe72f33fe7abb079e5fda581cd660ee53c38c44448a64283e1044c",
+      "aeronautics (jarjar)": "dev.eriksonn.aeronautics.aeronautics-neoforge-1.21.1-1.3.0.jar",
+      "simulated (jarjar)": "dev.simulated_team.simulated.simulated-neoforge-1.21.1-1.3.0.jar",
+      "create-1.21.1-6.0.10.jar": "create 6.0.10"
+    },
+    "world": {
+      "path": "/srv/java-oracle-aero/world",
+      "note": "monde NEUF, copie de configuration de /srv/java-oracle mais sans son world/ ; le monde de l'oracle Sable (25568/25575) n'a pas ete touche",
+      "level_type": "minecraft:flat (4x stone + 1x grass_block, surface y=-59)",
+      "ports": { "game": 25569, "rcon": 25576 },
+      "start": "cd /srv/java-oracle-aero && setsid nohup ./start.sh > console.log 2>&1 < /dev/null &",
+      "done_line": "Done (2.998s)! For help, type \"help\""
+    },
+    "external_reference": {
+      "url": "https://createaeronautics.miraheze.org/wiki/Propeller_bearing",
+      "revision": "oldid=487, 2026-09-01",
+      "used_for": "formule publiee thrust = v*C_T*n_sail^1.5*(1-V/airflow)*bar ; airflow = sqrt(n_sail)*v*C_A ; bar = exp(-0.004*(y-63))",
+      "caveat": "page maintenue par des joueurs, unite annoncee 'pixelnewtons' ; utilisee comme hypothese de lecture, pas comme verite"
+    }
+  },
+
+  "protocol": {
+    "player": "aucun joueur connecte ; tout passe par RCON (client Python minimal, /root/rcon.py)",
+    "build": "setblock/fill en monde statique, puis /sable assemble area <x0 y0 z0> <x1 y1 z1>",
+    "rig": "plaque 3x3 de minecraft:stone (masse 18.0) + create:creative_motor[facing=east] + create:shaft[axis=x] + aeronautics:propeller_bearing[facing=east] + plan de sails en x+1",
+    "orientation": "axe de poussee +X (facing=east) ; le corps est en chute libre, la gravite n'affecte que Y, donc vx est propre",
+    "time_step": "/tick sprint 1 puis lecture de /sable info @l[name=...] ; dt = 1/20 s",
+    "naming": "/sable name set @l <tag> juste apres l'assemblage ; @l seul resout 'le plus proche de l'origine' et renvoie un ancien sub-level",
+    "rpm_control": "data merge block <motor> {Speed:<rpm>f,ScrollValue:<rpm>} AVANT l'assemblage (le creative motor est create:motor, champs Speed/ScrollValue)",
+    "mass": "/sable info @l -> Mass (unites = somme des sable:mass, validees 10/10 par l'oracle Sable)"
+  },
+
+  "block_ids_discovered": {
+    "aeronautics:propeller_bearing": "Propeller Bearing, blockstate facing (6), BE id aeronautics:propeller_bearing",
+    "aeronautics:gyroscopic_propeller_bearing": "Gyroscopic Propeller Bearing, facing (6)",
+    "aeronautics:wooden_propeller": "Wooden Propeller, facing (6) + reversed",
+    "aeronautics:andesite_propeller": "Andesite Propeller, facing (6) + reversed",
+    "aeronautics:smart_propeller": "Smart Propeller, axis (x|z) + ceiling + reversed",
+    "aeronautics:adjustable_burner": "Hot Air Burner, powered + variant(fire|soulful)",
+    "aeronautics:steam_vent": "Steam Vent",
+    "aeronautics:levitite": "Levitite",
+    "aeronautics:*_envelope": "16 couleurs, #aeronautics:airtight (avec #minecraft:wool)",
+    "simulated:*_symmetric_sail": "16 couleurs, axis (x|y|z) — SEUL bloc d'aile qui produit de la poussee ici",
+    "create:*_sail / create:sail_frame": "#create:windmill_sails — detecte mais poussee nulle"
+  },
+
+  "rows": {
+    "propeller_symmetric_sail_5x5": {
+      "sail_block": "simulated:white_symmetric_sail",
+      "n_sail_blocks": 25,
+      "geometry": "plan 5x5 en x+1 du bearing, axe +X",
+      "mass": 22.0,
+      "bearing_added_stress_su": 10.0,
+      "rpm_setpoint_tested": [32, 64, 128, 256],
+      "rpm_setpoint_effect": "AUCUN : trajectoires bit a bit identiques pour les 4 valeurs",
+      "ticks": [
+        [0,  -0.00082, -3.14061],
+        [1,   0.31631, -4.28980],
+        [2,   0.17563, -5.58176],
+        [3,   1.48851, -5.13032],
+        [4,   3.81171, -5.05179],
+        [5,   4.59427, -5.32388],
+        [6,   4.72686, -7.36584],
+        [7,   4.86999, -8.78379],
+        [8,   5.06905, -10.52178],
+        [9,   5.23096, -12.15938],
+        [10,  5.32353, -13.38211],
+        [11,  5.40583, -15.06662],
+        [12,  5.41792, -16.39106],
+        [13,  5.32506, -18.22474],
+        [14,  5.09000, -20.07634]
+      ],
+      "columns": ["tick", "vx_m_s", "vy_m_s"],
+      "notes": "la poussee est bien selon +X (meme sens que facing). vx plafonne vers 5.42 m/s puis decroit : le corps prend du tangage (w_z passe de +2.37 a -1.08 rad/s) et la poussee bascule."
+    },
+    "propeller_symmetric_sail_3x3": {
+      "sail_block": "simulated:white_symmetric_sail",
+      "n_sail_blocks": 9,
+      "mass": 22.0,
+      "bearing_added_stress_su": 6.0,
+      "rpm_setpoint": 128,
+      "ticks": [
+        [0, -0.00082, -3.14061],
+        [1,  0.36851, -4.32145],
+        [2,  0.40981, -5.71812],
+        [3,  0.39075, -7.76444],
+        [4,  0.37289, -9.27279],
+        [5,  0.39531, -11.27842],
+        [6,  0.52031, -13.25253],
+        [7,  0.68037, -14.68145],
+        [8,  0.93519, -16.50449]
+      ],
+      "columns": ["tick", "vx_m_s", "vy_m_s"],
+      "notes": "vx sature autour de 0.40 m/s des le 2e tick puis remonte lentement (le corps s'incline)."
+    },
+    "propeller_white_sail_3x3": {
+      "sail_block": "create:white_sail[facing=east]",
+      "n_sail_blocks": 9,
+      "mass": 20.5,
+      "bearing_added_stress_su": 18.0,
+      "bearing_running": true,
+      "thrust": 0.0,
+      "ticks": [[0, 0.0, -3.25495], [1, 0.0, -5.37662], [2, 0.0, -6.94300], [3, 0.0, -8.99888], [4, 0.0, -10.51670], [5, 0.0, -12.50884]],
+      "columns": ["tick", "vx_m_s", "vy_m_s"],
+      "notes": "vx EXACTEMENT 0.00000 a chaque tick. Le bearing tourne (Running 1b, Angle qui avance) et consomme 18 SU, mais ne pousse pas. Reproduit avec le gyroscopic_propeller_bearing."
+    },
+    "propeller_symmetric_sail_7x7": {
+      "sail_block": "simulated:white_symmetric_sail",
+      "n_sail_blocks": 49,
+      "bearing_added_stress_su": 14.0,
+      "rpm_setpoint": 128,
+      "rows_file": "raw/aeronautics_propeller.txt §6 (sweep2.log sur la CT)",
+      "notes": "non exploite quantitativement (temps) ; sert a montrer que AddedStress n'est pas proportionnel au nombre de blocs (6 / 10 / 14 SU pour 9 / 25 / 49 blocs)"
+    },
+    "hot_air_balloon": {
+      "envelope": "aeronautics:white_envelope",
+      "shape": "coque creuse 5x5x5 = 98 blocs",
+      "mass": 24.5,
+      "burner": null,
+      "burner_state_tested": {
+        "block": "aeronautics:adjustable_burner",
+        "IsPowered": true,
+        "SignalStrength": 15,
+        "ScrollValue": 500,
+        "hot_air_burner_max_config": 500
+      },
+      "result": "aucune portance. Coque seule : chute, vy -> -15.5 m/s puis remonte a -8.0 m/s (trainee simple_drag). Coque + bruleur alimente (masse 29.0) : chute encore plus franche.",
+      "lift_n": null
+    }
+  },
+
+  "derived": {
+    "thrust_axis": "+X, identique au facing du bearing (vx>0 avec facing=east)",
+    "propeller_5x5": {
+      "peak_acceleration_m_s2": 46.46,
+      "peak_force_n": 1022.0,
+      "peak_method": "dvx/dt entre t=3 et t=4, m=22.0",
+      "fit_T0_n": 2179.0,
+      "fit_airflow_m_s": 4.99,
+      "fit_model": "T(v) = T0 * (1 - v/airflow), moindres carres a 2 points (t3->t4 et t4->t5), m=22.0",
+      "saturation_speed_m_s": 5.42,
+      "assumed_omega_rad_s": 19.96,
+      "assumed_rpm": 190.6,
+      "omega_method": "deduit de la formule publiee airflow = sqrt(n_sail)*omega*C_A avec airflow=4.99, n=25, C_A=0.05",
+      "equivalent_thrust_coeff_range": [0.27, 1.06],
+      "equivalent_thrust_coeff_point": 0.48,
+      "equivalent_thrust_coeff_assumptions": "modele Rust T = Ct*rho*n^2*D^4 ; D=5 m ; rho=0.723 kg/m3 (densite SEA_LEVEL*bar a y=195) ; n en tr/s ; 0.48 si omega=191 tr/min, 0.27 si 256 tr/min, 1.06 si 128 tr/min"
+    },
+    "propeller_3x3": {
+      "first_tick_acceleration_m_s2": 7.39,
+      "first_tick_force_n": 162.6,
+      "saturation_speed_m_s": 0.40,
+      "equivalent_thrust_coeff_point": 0.027,
+      "equivalent_thrust_coeff_assumptions": "meme omega supposee (191 tr/min), D=3 m"
+    },
+    "scaling": {
+      "thrust_vs_n_sail": "T0 passe de 163 N (9 blocs) a 2179 N (25 blocs) : rapport 13.4 pour un rapport de blocs 2.78, soit ~n^2.5 (n^1.5 predit 4.6)",
+      "thrust_vs_diameter": "D passe de 3 a 5 m : D^4 predit 7.7, mesure 13.4 -> le modele Rust en D^4 sous-estime",
+      "thrust_vs_omega": "non mesurable : le creative motor perd sa vitesse au passage sur le sub-level (4 RPM -> trajectoires identiques)",
+      "lift_slope": null,
+      "lift_slope_reason": "aucune surface portante (aile/gouvernail) posee ; les seuls blocs aerodynamiques mesures sont des helices",
+      "stall_aoa": null,
+      "stall_aoa_reason": "idem : pas de balayage d'incidence possible sans bloc d'aile"
+    },
+    "hot_air": {
+      "lift_n": null,
+      "hot_air_strength_config": 1.5,
+      "measured": "aucune portance avec un bruleur a SignalStrength 15 et ScrollValue 500, coque creuse 5x5x5 (98 blocs) ou pleine 3x3x3",
+      "volume_declared": "98 x 0.33 = 32.34 m3 (floating_scale du tag #aeronautics:airtight)"
+    }
+  },
+
+  "blockers": [
+    {
+      "id": "rpm_not_restorable",
+      "severity": "bloquant pour la courbe poussee/RPM",
+      "detail": "Le creative motor porte Speed/ScrollValue dans son NBT avant assemblage (32/64/128/256 verifies par /data get block), mais apres /sable assemble area les trajectoires sont bit a bit identiques pour les 4 valeurs : la vitesse n'est pas restauree sur le sub-level.",
+      "would_need": "un acces /data au block entity DANS le plot du sub-level, ou une source de rotation reglable sans NBT (train d'engrenages de rapport connu), ou /sable qui preserve le reseau cinetique a l'assemblage"
+    },
+    {
+      "id": "no_plot_access",
+      "severity": "bloquant pour l'instrumentation",
+      "detail": "/data get sub_level @l ne renvoie que les 'auxiliary sub-level data' ({} ici) et expose global_plot=10000,10002 ; /data get block n'accepte pas de selecteur de sub-level. Impossible de lire Angle/RotationSpeed/LastException une fois assemble, ni de modifier QueueAssembly.",
+      "would_need": "soit /data get block <plot coords>, soit une commande sable exposant les block entities du plot"
+    },
+    {
+      "id": "wool_sail_count",
+      "severity": "contourne",
+      "detail": "minecraft:*_wool (pourtant dans #create:windmill_sails) est compte 1.0 quel que soit le nombre de blocs -> 'not_enough_sails 1.0/2', le bearing ne tourne jamais. Conforme a l'issue publique #1177 (Create 6.0.10 + Aeronautics 1.3.x).",
+      "would_need": "rien : utiliser simulated:*_symmetric_sail"
+    },
+    {
+      "id": "white_sail_zero_thrust",
+      "severity": "contourne",
+      "detail": "create:white_sail est detecte (Running=1b, AddedStress 18 SU pour 9 blocs) mais la poussee est exactement 0.00000 m/s2. Idem avec le gyroscopic_propeller_bearing.",
+      "would_need": "rien : utiliser simulated:*_symmetric_sail"
+    },
+    {
+      "id": "hot_air_no_lift",
+      "severity": "bloquant pour la mesure de portance ballon",
+      "detail": "bruleur IsPowered=1b / SignalStrength=15 / ScrollValue=500 (max config) : aucune portance, ni coque creuse 5x5x5 (98 blocs) ni coque pleine 3x3x3. Le bloc ne publie aucun champ de gaz chaud (uniquement IsPowered/ScrollValue/SignalStrength).",
+      "would_need": "comprendre la condition de detection du volume de balloon (peut-etre un bloc controleur, ou une coque d'une forme precise) ; a defaut, mesurer la levitite (lift_strength 10 publie)"
+    },
+    {
+      "id": "no_wing_blocks_tested",
+      "severity": "non bloquant, hors temps",
+      "detail": "lift_slope et stall_aoa exigent des blocs d'aile/gouvernail aeronautics, absents de l'inventaire bloc du JAR (le mod n'en publie aucun : seuls propeller/sail/bearing/burner/levitite). Les surfaces portantes viennent de Simulated (symmetric_sail) ou de Create."
+    }
+  ]
+}

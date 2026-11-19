@@ -1,0 +1,94 @@
+Set physics paused to be false
+
+Set translation of sub-level to 0.0, 200.0, 0.0
+
+--- tick 1
+Found 1 sub-levels:
+44308ca7-54b2-4c09-a321-87bf0ecfd41f:
+    Position: 0.0 200.0 0.0
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 98.0
+    Linear Velocity: 0.0 0.0 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+--- tick 2
+Found 1 sub-levels:
+44308ca7-54b2-4c09-a321-87bf0ecfd41f:
+    Position: 0.0 200.0 0.0
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 98.0
+    Linear Velocity: 0.0 0.0 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+--- tick 3
+Found 1 sub-levels:
+44308ca7-54b2-4c09-a321-87bf0ecfd41f:
+    Position: 0.0 200.0 0.0
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 98.0
+    Linear Velocity: 0.0 0.0 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+--- tick 4
+Found 1 sub-levels:
+44308ca7-54b2-4c09-a321-87bf0ecfd41f:
+    Position: 0.0 200.0 0.0
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 98.0
+    Linear Velocity: 0.0 0.0 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+--- tick 5
+Found 1 sub-levels:
+44308ca7-54b2-4c09-a321-87bf0ecfd41f:
+    Position: 0.0 200.0 0.0
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 98.0
+    Linear Velocity: 0.0 0.0 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+--- tick 6
+Found 1 sub-levels:
+44308ca7-54b2-4c09-a321-87bf0ecfd41f:
+    Position: 0.0 200.0 0.0
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 98.0
+    Linear Velocity: 0.0 0.0 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+--- tick 7
+Found 1 sub-levels:
+44308ca7-54b2-4c09-a321-87bf0ecfd41f:
+    Position: 0.0 200.0 0.0
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 98.0
+    Linear Velocity: 0.0 0.0 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+--- tick 8
+Found 1 sub-levels:
+44308ca7-54b2-4c09-a321-87bf0ecfd41f:
+    Position: 0.0 200.0 0.0
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 98.0
+    Linear Velocity: 0.0 0.0 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+--- tick 9
+Found 1 sub-levels:
+44308ca7-54b2-4c09-a321-87bf0ecfd41f:
+    Position: 0.0 200.0 0.0
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 98.0
+    Linear Velocity: 0.0 0.0 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+--- tick 10
+Found 1 sub-levels:
+44308ca7-54b2-4c09-a321-87bf0ecfd41f:
+    Position: 0.0 200.0 0.0
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 98.0
+    Linear Velocity: 0.0 0.0 0.0
+    Angular Velocity: 0.0 0.0 0.0
+

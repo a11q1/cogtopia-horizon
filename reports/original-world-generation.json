@@ -1,0 +1,28 @@
+{
+  "source": "/var/opt/minecraft/crafty/crafty-4/servers/7ec69a82-7c9a-4554-b57f-bfea4f36e058/world/level.dat",
+  "name": "world",
+  "data_version": 3955,
+  "seed": "4818733851555728385",
+  "generate_features": 1,
+  "bonus_chest": 0,
+  "generators": {
+    "minecraft:overworld": {
+      "type": "minecraft:noise",
+      "settings": "minecraft:overworld",
+      "biome_source_type": "minecraft:multi_noise",
+      "biome_source_preset": "minecraft:overworld"
+    },
+    "minecraft:the_nether": {
+      "type": "minecraft:noise",
+      "settings": "minecraft:nether",
+      "biome_source_type": "minecraft:multi_noise",
+      "biome_source_preset": "minecraft:nether"
+    },
+    "minecraft:the_end": {
+      "type": "minecraft:noise",
+      "settings": "minecraft:end",
+      "biome_source_type": "minecraft:the_end",
+      "biome_source_preset": null
+    }
+  }
+}

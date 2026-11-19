@@ -1,0 +1,14 @@
+[
+ {
+  "cmd": "save-all flush",
+  "out": "Saving the game (this may take a moment!)\nSaved the game\n"
+ },
+ {
+  "cmd": "sable storage find_all_sub_levels",
+  "out": "2137241c-39ba-4308-a62f-42eeb624b620:\n    Position: -30.020694732666016 -188.0443878173828 30.50182342529297\n    World Bounds: 3.4012297689914703 x 2.60817863792181 x 1.5545055866241455\n844baac4-a888-4e13-852b-ff3af181c5fd:\n    Position: -0.17717809975147247 -58.500003814697266 0.17611800134181976\n    World Bounds: 5.227956376969814 x 1.000010462069099 x 5.227956883609295\n"
+ },
+ {
+  "cmd": "sable info @l",
+  "out": "Found 1 sub-levels:\n844baac4-a888-4e13-852b-ff3af181c5fd:\n    Position: -0.17717809975147247 -58.500003814697266 0.17611800134181976\n    Orientation: -6.296803007899143E-7 -0.02334693819284439 3.9851852307037916E-7 0.9997274875640869\n    Mass: 25.0\n    Linear Velocity: 0.0 0.0 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+ }
+]

@@ -1,0 +1,2252 @@
+[
+{
+"t": 0.0,
+"cmd": "tick unfreeze",
+"out": "The game is running normally\n"
+},
+{
+"t": 0.001,
+"cmd": "tick rate 20",
+"out": "Set the target tick rate to 20.0 per second\n"
+},
+{
+"t": 0.001,
+"cmd": "sable paused true",
+"out": "Set physics paused to be true\n"
+},
+{
+"t": 0.001,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n65a2f423-d9e1-4d60-9280-b55a21d54ca4:\n    Position: 2.1084749698638916 -58.50224685668945 1.5716870620963164E-5\n    Orientation: 3.219896461814642E-5 3.5097787076665554E-7 8.009441216927371E-7 1.0\n    Mass: 98.0\n    Linear Velocity: 0.0 0.0 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 0.001,
+"cmd": "sable remove @l",
+"out": "Removed sub-level\n"
+},
+{
+"t": 0.002,
+"cmd": "sable info @l",
+"out": "No sub-levels found\n"
+},
+{
+"t": 0.002,
+"cmd": "help sable",
+"out": "/sable physics (impulse|rotation|translation)\n/sable spawn (jenga|clone|sphere|schematic|joint_test|slope_test|rope_test|grid|block|platform)\n/sable name (set|clear|get)\n/sable teleport <targets> <destination> [<angle>]\n/sable remove <targets>\n/sable assemble (shatter|area|connected|sphere|cube)\n/sable storage (find_all_sub_levels|find)\n/sable debug (joint|config|udp_test)\n/sable engage_gizmo\n/sable paused [<paused>]\n/sable forceload (add|remove)\n/sable info <sub_level>\n"
+},
+{
+"t": 0.002,
+"cmd": "help sable physics",
+"out": "/sable physics impulse <sub_level> (linear|angular)\n/sable physics rotation <sub_level> (add|set)\n/sable physics translation <sub_level> (add|set)\n"
+},
+{
+"t": 0.002,
+"cmd": "help sable physics impulse",
+"out": "/sable physics impulse <sub_level> (linear|angular)\n"
+},
+{
+"t": 0.003,
+"cmd": "help sable spawn",
+"out": "/sable spawn jenga <height> [<name>]\n/sable spawn clone <sub_level> [<name>]\n/sable spawn sphere <radius> [<block>]\n/sable spawn schematic <name>\n/sable spawn joint_test\n/sable spawn slope_test [<name>]\n/sable spawn rope_test\n/sable spawn grid <sideLength> [<block>]\n/sable spawn block [<block>]\n/sable spawn platform <size> [<block>]\n"
+},
+{
+"t": 0.003,
+"cmd": "help sable assemble",
+"out": "/sable assemble shatter (sub_level|connected|sphere|cube|area)\n/sable assemble area <from> <to>\n/sable assemble connected [<from>]\n/sable assemble sphere <radius> [<origin>]\n/sable assemble cube <range> [<origin>]\n"
+},
+{
+"t": 0.003,
+"cmd": "help sable info",
+"out": "/sable info <sub_level>\n"
+},
+{
+"t": 0.006,
+"cmd": "help sable debug",
+"out": "/sable debug joint add <subLevel1> <subLevel2> rotary <pos1> <pos2> <axis1> <axis2>\n/sable debug config (min_island_size|contact_spring_natural_frequency|contact_spring_damping_ratio|solver_iterations|stabilization_iterations|pgs_iterations|substeps)\n/sable debug udp_test\n"
+},
+{
+"t": 0.006,
+"cmd": "sable info @l",
+"out": "No sub-levels found\n"
+},
+{
+"t": 0.006,
+"cmd": "sable info @n",
+"out": "No sub-levels found\n"
+},
+{
+"t": 0.007,
+"cmd": "sable info @a",
+"out": "Invalid sub-level selector\n"
+},
+{
+"t": 0.007,
+"cmd": "sable info @all",
+"out": "Invalid sub-level selector\n"
+},
+{
+"t": 0.007,
+"cmd": "tick unfreeze",
+"out": "The game is running normally\n"
+},
+{
+"t": 0.007,
+"cmd": "sable paused true",
+"out": "Set physics paused to be true\n"
+},
+{
+"t": 0.007,
+"cmd": "sable remove @l",
+"out": "No sub-levels found\n"
+},
+{
+"t": 0.01,
+"cmd": "sable spawn platform 1 minecraft:stone",
+"out": "Spawned platform\n"
+},
+{
+"t": 0.01,
+"cmd": "sable physics translation @l set 0 400 0",
+"out": "Set translation of sub-level to 0.0, 400.0, 0.0\n"
+},
+{
+"t": 0.01,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n536c792f-ad91-499c-a210-870d94f26066:\n    Position: 0.0 400.0 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 18.0\n    Linear Velocity: 0.0 0.0 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 0.011,
+"cmd": "sable remove @l",
+"out": "Removed sub-level\n"
+},
+{
+"t": 0.012,
+"cmd": "sable spawn platform 1 minecraft:oak_planks",
+"out": "Spawned platform\n"
+},
+{
+"t": 0.013,
+"cmd": "sable physics translation @l set 0 400 0",
+"out": "Set translation of sub-level to 0.0, 400.0, 0.0\n"
+},
+{
+"t": 0.013,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n4f5d6301-3133-4a6c-bdf8-6ba786269fd9:\n    Position: 0.0 400.0 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 4.5\n    Linear Velocity: 0.0 0.0 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 0.014,
+"cmd": "sable remove @l",
+"out": "Removed sub-level\n"
+},
+{
+"t": 0.015,
+"cmd": "sable spawn platform 1 minecraft:iron_block",
+"out": "Spawned platform\n"
+},
+{
+"t": 0.016,
+"cmd": "sable physics translation @l set 0 400 0",
+"out": "Set translation of sub-level to 0.0, 400.0, 0.0\n"
+},
+{
+"t": 0.016,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\neec3c433-45b9-40fb-9a0d-42ab1ed33eff:\n    Position: 0.0 400.0 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 36.0\n    Linear Velocity: 0.0 0.0 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 0.016,
+"cmd": "sable remove @l",
+"out": "Removed sub-level\n"
+},
+{
+"t": 0.018,
+"cmd": "sable spawn platform 1 minecraft:slime_block",
+"out": "Spawned platform\n"
+},
+{
+"t": 0.018,
+"cmd": "sable physics translation @l set 0 400 0",
+"out": "Set translation of sub-level to 0.0, 400.0, 0.0\n"
+},
+{
+"t": 0.018,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n943974f1-fc05-4348-91b5-1cbf243dde22:\n    Position: 0.0 400.0 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 9.0\n    Linear Velocity: 0.0 0.0 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 0.019,
+"cmd": "sable remove @l",
+"out": "Removed sub-level\n"
+},
+{
+"t": 0.02,
+"cmd": "sable spawn platform 1 minecraft:dirt",
+"out": "Spawned platform\n"
+},
+{
+"t": 0.021,
+"cmd": "sable physics translation @l set 0 400 0",
+"out": "Set translation of sub-level to 0.0, 400.0, 0.0\n"
+},
+{
+"t": 0.021,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n5dff16d5-0a3f-476e-8054-965dbbc6dec0:\n    Position: 0.0 400.0 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 9.0\n    Linear Velocity: 0.0 0.0 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 0.021,
+"cmd": "sable remove @l",
+"out": "Removed sub-level\n"
+},
+{
+"t": 0.023,
+"cmd": "sable spawn platform 1 minecraft:glass",
+"out": "Spawned platform\n"
+},
+{
+"t": 0.023,
+"cmd": "sable physics translation @l set 0 400 0",
+"out": "Set translation of sub-level to 0.0, 400.0, 0.0\n"
+},
+{
+"t": 0.023,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0f650a55-21c3-4407-9904-6793256a74d4:\n    Position: 0.0 400.0 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 9.0\n    Linear Velocity: 0.0 0.0 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 0.023,
+"cmd": "sable remove @l",
+"out": "Removed sub-level\n"
+},
+{
+"t": 0.025,
+"cmd": "sable spawn platform 1 minecraft:bedrock",
+"out": "Spawned platform\n"
+},
+{
+"t": 0.025,
+"cmd": "sable physics translation @l set 0 400 0",
+"out": "Set translation of sub-level to 0.0, 400.0, 0.0\n"
+},
+{
+"t": 0.025,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\nebbc02b7-462a-406e-90a5-80f1c2e7a26f:\n    Position: 0.0 400.0 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 9000.0\n    Linear Velocity: 0.0 0.0 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 0.026,
+"cmd": "sable remove @l",
+"out": "Removed sub-level\n"
+},
+{
+"t": 0.027,
+"cmd": "sable spawn platform 1 minecraft:white_wool",
+"out": "Spawned platform\n"
+},
+{
+"t": 0.028,
+"cmd": "sable physics translation @l set 0 400 0",
+"out": "Set translation of sub-level to 0.0, 400.0, 0.0\n"
+},
+{
+"t": 0.028,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n76f99044-5566-4f46-93cb-e54889f44151:\n    Position: 0.0 400.0 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.25\n    Linear Velocity: 0.0 0.0 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 0.028,
+"cmd": "sable remove @l",
+"out": "Removed sub-level\n"
+},
+{
+"t": 0.03,
+"cmd": "sable spawn platform 1 minecraft:stone_slab",
+"out": "Spawned platform\n"
+},
+{
+"t": 0.03,
+"cmd": "sable physics translation @l set 0 400 0",
+"out": "Set translation of sub-level to 0.0, 400.0, 0.0\n"
+},
+{
+"t": 0.03,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\nb1bb79f3-4f9e-4c5a-92f7-21c6b7621e22:\n    Position: 0.0 400.0 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 9.0\n    Linear Velocity: 0.0 0.0 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 0.031,
+"cmd": "sable remove @l",
+"out": "Removed sub-level\n"
+},
+{
+"t": 0.035,
+"cmd": "sable spawn platform 1 minecraft:oak_fence",
+"out": "Spawned platform\n"
+},
+{
+"t": 0.035,
+"cmd": "sable physics translation @l set 0 400 0",
+"out": "Set translation of sub-level to 0.0, 400.0, 0.0\n"
+},
+{
+"t": 0.035,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\nc66e718a-a374-4ea1-9bd9-69a7d4d3e21a:\n    Position: 0.0 400.0 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.25\n    Linear Velocity: 0.0 0.0 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 0.036,
+"cmd": "sable remove @l",
+"out": "Removed sub-level\n"
+},
+{
+"t": 0.036,
+"cmd": "tick unfreeze",
+"out": "The game is running normally\n"
+},
+{
+"t": 0.036,
+"cmd": "sable paused true",
+"out": "Set physics paused to be true\n"
+},
+{
+"t": 0.036,
+"cmd": "sable remove @l",
+"out": "No sub-levels found\n"
+},
+{
+"t": 0.037,
+"cmd": "sable spawn block minecraft:stone",
+"out": "Spawned block\n"
+},
+{
+"t": 0.037,
+"cmd": "sable physics translation @l set 0 3000 0",
+"out": "Set translation of sub-level to 0.0, 3000.0, 0.0\n"
+},
+{
+"t": 0.037,
+"cmd": "tick freeze",
+"out": "The game is frozen\n"
+},
+{
+"t": 0.038,
+"cmd": "sable paused false",
+"out": "Set physics paused to be false\n"
+},
+{
+"t": 0.038,
+"cmd": "time query gametime",
+"out": "The time is 6709\n"
+},
+{
+"t": 0.038,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 0.189,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2999.985595703125 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -0.5475360155105591 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 0.189,
+"cmd": "time query gametime",
+"out": "The time is 6710\n"
+},
+{
+"t": 0.189,
+"cmd": "time query gametime",
+"out": "The time is 6710\n"
+},
+{
+"t": 0.189,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 0.34,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2999.87451171875 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -1.6352614164352417 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 0.34,
+"cmd": "time query gametime",
+"out": "The time is 6712\n"
+},
+{
+"t": 0.34,
+"cmd": "time query gametime",
+"out": "The time is 6712\n"
+},
+{
+"t": 0.34,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 0.491,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2999.655029296875 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -2.7132606506347656 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 0.491,
+"cmd": "time query gametime",
+"out": "The time is 6714\n"
+},
+{
+"t": 0.491,
+"cmd": "time query gametime",
+"out": "The time is 6714\n"
+},
+{
+"t": 0.492,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 0.642,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2999.328125 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -3.7816216945648193 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 0.642,
+"cmd": "time query gametime",
+"out": "The time is 6716\n"
+},
+{
+"t": 0.643,
+"cmd": "time query gametime",
+"out": "The time is 6716\n"
+},
+{
+"t": 0.643,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 0.793,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2998.89453125 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -4.840438365936279 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 0.794,
+"cmd": "time query gametime",
+"out": "The time is 6718\n"
+},
+{
+"t": 0.794,
+"cmd": "time query gametime",
+"out": "The time is 6718\n"
+},
+{
+"t": 0.794,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 0.945,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2998.355224609375 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -5.889791488647461 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 0.945,
+"cmd": "time query gametime",
+"out": "The time is 6720\n"
+},
+{
+"t": 0.945,
+"cmd": "time query gametime",
+"out": "The time is 6720\n"
+},
+{
+"t": 0.945,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 1.096,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2997.71142578125 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -6.9297637939453125 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 1.096,
+"cmd": "time query gametime",
+"out": "The time is 6722\n"
+},
+{
+"t": 1.096,
+"cmd": "time query gametime",
+"out": "The time is 6722\n"
+},
+{
+"t": 1.097,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 1.247,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2996.96337890625 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -7.960439205169678 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 1.247,
+"cmd": "time query gametime",
+"out": "The time is 6724\n"
+},
+{
+"t": 1.248,
+"cmd": "time query gametime",
+"out": "The time is 6724\n"
+},
+{
+"t": 1.248,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 1.399,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2996.11279296875 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -8.981900215148926 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 1.399,
+"cmd": "time query gametime",
+"out": "The time is 6726\n"
+},
+{
+"t": 1.399,
+"cmd": "time query gametime",
+"out": "The time is 6726\n"
+},
+{
+"t": 1.399,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 1.55,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2995.160400390625 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -9.994230270385742 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 1.55,
+"cmd": "time query gametime",
+"out": "The time is 6728\n"
+},
+{
+"t": 1.55,
+"cmd": "time query gametime",
+"out": "The time is 6728\n"
+},
+{
+"t": 1.55,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 1.701,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2994.106689453125 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -10.997509956359863 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 1.701,
+"cmd": "time query gametime",
+"out": "The time is 6730\n"
+},
+{
+"t": 1.701,
+"cmd": "time query gametime",
+"out": "The time is 6730\n"
+},
+{
+"t": 1.702,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 1.853,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2992.952880859375 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -11.9918212890625 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 1.853,
+"cmd": "time query gametime",
+"out": "The time is 6732\n"
+},
+{
+"t": 1.853,
+"cmd": "time query gametime",
+"out": "The time is 6732\n"
+},
+{
+"t": 1.853,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 2.004,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2991.699951171875 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -12.977243423461914 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 2.004,
+"cmd": "time query gametime",
+"out": "The time is 6734\n"
+},
+{
+"t": 2.004,
+"cmd": "time query gametime",
+"out": "The time is 6734\n"
+},
+{
+"t": 2.004,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 2.155,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2990.348876953125 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -13.953856468200684 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 2.155,
+"cmd": "time query gametime",
+"out": "The time is 6736\n"
+},
+{
+"t": 2.155,
+"cmd": "time query gametime",
+"out": "The time is 6736\n"
+},
+{
+"t": 2.155,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 2.306,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2988.900146484375 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -14.921738624572754 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 2.306,
+"cmd": "time query gametime",
+"out": "The time is 6738\n"
+},
+{
+"t": 2.306,
+"cmd": "time query gametime",
+"out": "The time is 6738\n"
+},
+{
+"t": 2.306,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 2.457,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2987.354736328125 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -15.880967140197754 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 2.457,
+"cmd": "time query gametime",
+"out": "The time is 6740\n"
+},
+{
+"t": 2.457,
+"cmd": "time query gametime",
+"out": "The time is 6740\n"
+},
+{
+"t": 2.457,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 2.608,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2985.713623046875 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -16.831621170043945 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 2.608,
+"cmd": "time query gametime",
+"out": "The time is 6742\n"
+},
+{
+"t": 2.608,
+"cmd": "time query gametime",
+"out": "The time is 6742\n"
+},
+{
+"t": 2.609,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 2.759,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2983.977783203125 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -17.77377700805664 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 2.759,
+"cmd": "time query gametime",
+"out": "The time is 6744\n"
+},
+{
+"t": 2.76,
+"cmd": "time query gametime",
+"out": "The time is 6744\n"
+},
+{
+"t": 2.76,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 2.91,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2982.148193359375 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -18.707509994506836 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 2.911,
+"cmd": "time query gametime",
+"out": "The time is 6746\n"
+},
+{
+"t": 2.911,
+"cmd": "time query gametime",
+"out": "The time is 6746\n"
+},
+{
+"t": 2.911,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 3.061,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2980.22509765625 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -19.632896423339844 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 3.062,
+"cmd": "time query gametime",
+"out": "The time is 6748\n"
+},
+{
+"t": 3.062,
+"cmd": "time query gametime",
+"out": "The time is 6748\n"
+},
+{
+"t": 3.062,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 3.212,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2978.209716796875 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -20.55000877380371 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 3.213,
+"cmd": "time query gametime",
+"out": "The time is 6750\n"
+},
+{
+"t": 3.213,
+"cmd": "time query gametime",
+"out": "The time is 6750\n"
+},
+{
+"t": 3.213,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 3.364,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2976.102783203125 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -21.45892333984375 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 3.364,
+"cmd": "time query gametime",
+"out": "The time is 6752\n"
+},
+{
+"t": 3.364,
+"cmd": "time query gametime",
+"out": "The time is 6752\n"
+},
+{
+"t": 3.364,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 3.515,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2973.905029296875 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -22.359712600708008 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 3.515,
+"cmd": "time query gametime",
+"out": "The time is 6754\n"
+},
+{
+"t": 3.515,
+"cmd": "time query gametime",
+"out": "The time is 6754\n"
+},
+{
+"t": 3.515,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 3.666,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2971.617431640625 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -23.25244903564453 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 3.666,
+"cmd": "time query gametime",
+"out": "The time is 6756\n"
+},
+{
+"t": 3.666,
+"cmd": "time query gametime",
+"out": "The time is 6756\n"
+},
+{
+"t": 3.666,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 3.817,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2969.2412109375 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -24.137205123901367 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 3.817,
+"cmd": "time query gametime",
+"out": "The time is 6758\n"
+},
+{
+"t": 31.62,
+"cmd": "sable physics translation @l set 0 3000 0",
+"out": "Set translation of sub-level to 0.0, 3000.0, 0.0\n"
+},
+{
+"t": 31.62,
+"cmd": "tick unfreeze",
+"out": "The game is running normally\n"
+},
+{
+"t": 31.62,
+"cmd": "time query gametime",
+"out": "The time is 6758\n"
+},
+{
+"t": 31.62,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 3000.0 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -24.137205123901367 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 31.871,
+"cmd": "time query gametime",
+"out": "The time is 6763\n"
+},
+{
+"t": 31.871,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2993.6748046875 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -26.31464385986328 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 32.122,
+"cmd": "time query gametime",
+"out": "The time is 6768\n"
+},
+{
+"t": 32.122,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2986.809326171875 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -28.44374656677246 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 32.373,
+"cmd": "time query gametime",
+"out": "The time is 6773\n"
+},
+{
+"t": 32.373,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2979.4169921875 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -30.52558135986328 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 32.623,
+"cmd": "time query gametime",
+"out": "The time is 6778\n"
+},
+{
+"t": 32.624,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2971.5087890625 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -32.56119918823242 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 32.874,
+"cmd": "time query gametime",
+"out": "The time is 6783\n"
+},
+{
+"t": 32.875,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2963.095947265625 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -34.55162811279297 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 33.125,
+"cmd": "time query gametime",
+"out": "The time is 6788\n"
+},
+{
+"t": 33.126,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2954.18994140625 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -36.49787139892578 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 33.376,
+"cmd": "time query gametime",
+"out": "The time is 6793\n"
+},
+{
+"t": 33.377,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2944.802001953125 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -38.400909423828125 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 33.627,
+"cmd": "time query gametime",
+"out": "The time is 6798\n"
+},
+{
+"t": 33.628,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2934.9423828125 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -40.26169967651367 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 33.878,
+"cmd": "time query gametime",
+"out": "The time is 6803\n"
+},
+{
+"t": 33.878,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2924.62158203125 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -42.08118438720703 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 34.129,
+"cmd": "time query gametime",
+"out": "The time is 6808\n"
+},
+{
+"t": 34.129,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2913.850341796875 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -43.86027526855469 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 34.38,
+"cmd": "time query gametime",
+"out": "The time is 6813\n"
+},
+{
+"t": 34.38,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2902.638427734375 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -45.59986877441406 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 34.631,
+"cmd": "time query gametime",
+"out": "The time is 6818\n"
+},
+{
+"t": 34.631,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2890.99462890625 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -47.300846099853516 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 34.881,
+"cmd": "time query gametime",
+"out": "The time is 6823\n"
+},
+{
+"t": 34.884,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2878.929931640625 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -48.96406173706055 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 35.135,
+"cmd": "time query gametime",
+"out": "The time is 6828\n"
+},
+{
+"t": 35.135,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2866.453125 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -50.59035873413086 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 35.385,
+"cmd": "time query gametime",
+"out": "The time is 6833\n"
+},
+{
+"t": 35.386,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2853.5732421875 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -52.18054962158203 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 35.636,
+"cmd": "time query gametime",
+"out": "The time is 6838\n"
+},
+{
+"t": 35.638,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2840.29931640625 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -53.735435485839844 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 35.889,
+"cmd": "time query gametime",
+"out": "The time is 6843\n"
+},
+{
+"t": 35.889,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2826.639892578125 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -55.25580596923828 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 36.139,
+"cmd": "time query gametime",
+"out": "The time is 6848\n"
+},
+{
+"t": 36.14,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2812.60400390625 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -56.74242401123047 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 36.39,
+"cmd": "time query gametime",
+"out": "The time is 6853\n"
+},
+{
+"t": 36.391,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2798.2001953125 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -58.19603729248047 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 36.641,
+"cmd": "time query gametime",
+"out": "The time is 6858\n"
+},
+{
+"t": 36.642,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2783.43603515625 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -59.61738204956055 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 36.892,
+"cmd": "time query gametime",
+"out": "The time is 6863\n"
+},
+{
+"t": 36.893,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2768.3193359375 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -61.00717544555664 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 37.143,
+"cmd": "time query gametime",
+"out": "The time is 6868\n"
+},
+{
+"t": 37.144,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2752.858154296875 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -62.36611557006836 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 37.394,
+"cmd": "time query gametime",
+"out": "The time is 6873\n"
+},
+{
+"t": 37.394,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2737.060791015625 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -63.69488525390625 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 37.645,
+"cmd": "time query gametime",
+"out": "The time is 6878\n"
+},
+{
+"t": 37.645,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2720.934326171875 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -64.99415588378906 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 37.899,
+"cmd": "time query gametime",
+"out": "The time is 6884\n"
+},
+{
+"t": 37.9,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2701.15771484375 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -66.51526641845703 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 38.15,
+"cmd": "time query gametime",
+"out": "The time is 6889\n"
+},
+{
+"t": 38.151,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2684.331787109375 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -67.7519302368164 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 38.401,
+"cmd": "time query gametime",
+"out": "The time is 6894\n"
+},
+{
+"t": 38.402,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2667.19970703125 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -68.96114349365234 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 38.652,
+"cmd": "time query gametime",
+"out": "The time is 6899\n"
+},
+{
+"t": 38.653,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2649.76806640625 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -70.14350128173828 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 38.903,
+"cmd": "time query gametime",
+"out": "The time is 6904\n"
+},
+{
+"t": 38.903,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2632.04345703125 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -71.29962158203125 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 39.154,
+"cmd": "time query gametime",
+"out": "The time is 6909\n"
+},
+{
+"t": 39.154,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2614.032470703125 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -72.4300765991211 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 39.405,
+"cmd": "time query gametime",
+"out": "The time is 6914\n"
+},
+{
+"t": 39.405,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2595.741455078125 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -73.53543853759766 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 39.657,
+"cmd": "time query gametime",
+"out": "The time is 6919\n"
+},
+{
+"t": 39.658,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2577.1767578125 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -74.61624908447266 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 39.909,
+"cmd": "time query gametime",
+"out": "The time is 6924\n"
+},
+{
+"t": 39.909,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2558.343994140625 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -75.67306518554688 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 40.159,
+"cmd": "time query gametime",
+"out": "The time is 6929\n"
+},
+{
+"t": 40.16,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2539.2490234375 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -76.7064208984375 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 40.41,
+"cmd": "time query gametime",
+"out": "The time is 6934\n"
+},
+{
+"t": 40.411,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2519.898193359375 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -77.71683502197266 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 40.661,
+"cmd": "time query gametime",
+"out": "The time is 6939\n"
+},
+{
+"t": 40.661,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2500.297119140625 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -78.704833984375 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 40.912,
+"cmd": "time query gametime",
+"out": "The time is 6944\n"
+},
+{
+"t": 40.912,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2480.451171875 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -79.6708984375 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 41.162,
+"cmd": "time query gametime",
+"out": "The time is 6949\n"
+},
+{
+"t": 41.163,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2460.36572265625 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -80.61550903320312 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 41.413,
+"cmd": "time query gametime",
+"out": "The time is 6954\n"
+},
+{
+"t": 41.413,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2440.04638671875 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -81.53915405273438 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 41.665,
+"cmd": "time query gametime",
+"out": "The time is 6959\n"
+},
+{
+"t": 41.667,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2419.49853515625 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -82.44229125976562 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 41.918,
+"cmd": "time query gametime",
+"out": "The time is 6964\n"
+},
+{
+"t": 41.918,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2398.727294921875 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -83.32537078857422 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 42.17,
+"cmd": "time query gametime",
+"out": "The time is 6969\n"
+},
+{
+"t": 42.17,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2377.737548828125 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -84.18885040283203 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 42.421,
+"cmd": "time query gametime",
+"out": "The time is 6974\n"
+},
+{
+"t": 42.421,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2356.533203125 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -85.03316497802734 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 42.674,
+"cmd": "time query gametime",
+"out": "The time is 6979\n"
+},
+{
+"t": 42.674,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2335.119384765625 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -85.85873413085938 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 42.925,
+"cmd": "time query gametime",
+"out": "The time is 6984\n"
+},
+{
+"t": 42.925,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2313.5009765625 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -86.66597747802734 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 43.176,
+"cmd": "time query gametime",
+"out": "The time is 6989\n"
+},
+{
+"t": 43.176,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2291.6826171875 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -87.4552993774414 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 43.426,
+"cmd": "time query gametime",
+"out": "The time is 6994\n"
+},
+{
+"t": 43.427,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2269.668701171875 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -88.22709655761719 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 43.677,
+"cmd": "time query gametime",
+"out": "The time is 6999\n"
+},
+{
+"t": 43.678,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2247.463623046875 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -88.98176574707031 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 43.928,
+"cmd": "time query gametime",
+"out": "The time is 7004\n"
+},
+{
+"t": 43.929,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2225.071044921875 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -89.71968841552734 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 44.179,
+"cmd": "time query gametime",
+"out": "The time is 7009\n"
+},
+{
+"t": 44.179,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2202.495361328125 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -90.44121551513672 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 44.431,
+"cmd": "time query gametime",
+"out": "The time is 7014\n"
+},
+{
+"t": 44.432,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2179.74169921875 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -91.14672088623047 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 44.684,
+"cmd": "time query gametime",
+"out": "The time is 7019\n"
+},
+{
+"t": 44.685,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2156.813232421875 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -91.83657836914062 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 44.935,
+"cmd": "time query gametime",
+"out": "The time is 7024\n"
+},
+{
+"t": 44.936,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2133.7138671875 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -92.51111602783203 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 45.187,
+"cmd": "time query gametime",
+"out": "The time is 7029\n"
+},
+{
+"t": 45.187,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2110.44775390625 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -93.17068481445312 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 45.437,
+"cmd": "time query gametime",
+"out": "The time is 7034\n"
+},
+{
+"t": 45.438,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2087.017822265625 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -93.81560516357422 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 45.689,
+"cmd": "time query gametime",
+"out": "The time is 7039\n"
+},
+{
+"t": 45.689,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2063.427734375 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -94.44622039794922 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 45.94,
+"cmd": "time query gametime",
+"out": "The time is 7044\n"
+},
+{
+"t": 45.941,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2039.681884765625 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -95.06282043457031 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 46.191,
+"cmd": "time query gametime",
+"out": "The time is 7049\n"
+},
+{
+"t": 46.192,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 2015.782958984375 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -95.66573333740234 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 46.442,
+"cmd": "time query gametime",
+"out": "The time is 7054\n"
+},
+{
+"t": 46.443,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 1991.73486328125 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -96.25526428222656 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 46.693,
+"cmd": "time query gametime",
+"out": "The time is 7059\n"
+},
+{
+"t": 46.693,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 1967.54052734375 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -96.83171081542969 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 46.945,
+"cmd": "time query gametime",
+"out": "The time is 7064\n"
+},
+{
+"t": 46.946,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 1943.2034912109375 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -97.39535522460938 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 47.197,
+"cmd": "time query gametime",
+"out": "The time is 7069\n"
+},
+{
+"t": 47.198,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 1918.7266845703125 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -97.94648742675781 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 47.449,
+"cmd": "time query gametime",
+"out": "The time is 7075\n"
+},
+{
+"t": 47.45,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 1889.1746826171875 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -98.59172058105469 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 47.7,
+"cmd": "time query gametime",
+"out": "The time is 7080\n"
+},
+{
+"t": 47.701,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 1864.401611328125 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -99.11629486083984 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 47.951,
+"cmd": "time query gametime",
+"out": "The time is 7085\n"
+},
+{
+"t": 47.952,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 1839.498291015625 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -99.62922668457031 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 48.202,
+"cmd": "time query gametime",
+"out": "The time is 7090\n"
+},
+{
+"t": 48.202,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 1814.4678955078125 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -100.13077545166016 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 48.453,
+"cmd": "time query gametime",
+"out": "The time is 7095\n"
+},
+{
+"t": 48.453,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 1789.313232421875 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -100.6211929321289 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 48.704,
+"cmd": "time query gametime",
+"out": "The time is 7100\n"
+},
+{
+"t": 48.704,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 1764.037109375 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -101.10072326660156 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 48.954,
+"cmd": "time query gametime",
+"out": "The time is 7105\n"
+},
+{
+"t": 48.955,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 1738.6422119140625 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -101.56959533691406 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 49.206,
+"cmd": "tick unfreeze",
+"out": "The game is running normally\n"
+},
+{
+"t": 49.207,
+"cmd": "tick rate 20",
+"out": "Set the target tick rate to 20.0 per second\n"
+},
+{
+"t": 49.207,
+"cmd": "sable paused true",
+"out": "Set physics paused to be true\n"
+},
+{
+"t": 49.207,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n0c28c31f-9d90-4af1-8e2e-02956820b196:\n    Position: 0.0 1713.131103515625 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 2.0\n    Linear Velocity: 0.0 -102.02806091308594 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 49.208,
+"cmd": "sable remove @l",
+"out": "Removed sub-level\n"
+},
+{
+"t": 49.208,
+"cmd": "sable info @l",
+"out": "No sub-levels found\n"
+},
+{
+"t": 49.212,
+"cmd": "sable spawn platform 3 minecraft:stone",
+"out": "Spawned platform\n"
+},
+{
+"t": 49.212,
+"cmd": "sable physics translation @l set 0 300.0 0",
+"out": "Set translation of sub-level to 0.0, 300.0, 0.0\n"
+},
+{
+"t": 49.213,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n1eda91e5-29b9-400b-b3de-8d91852cf6e8:\n    Position: 0.0 300.0 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 98.0\n    Linear Velocity: 0.0 0.0 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 49.213,
+"cmd": "tick freeze",
+"out": "The game is frozen\n"
+},
+{
+"t": 49.213,
+"cmd": "sable paused false",
+"out": "Set physics paused to be false\n"
+},
+{
+"t": 49.213,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 49.464,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n1eda91e5-29b9-400b-b3de-8d91852cf6e8:\n    Position: 0.0 299.9855041503906 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 98.0\n    Linear Velocity: 0.0 -0.5475360155105591 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 49.464,
+"cmd": "sable physics impulse @l linear 49.0 0 0",
+"out": "Applied global linear impulse to sub-level of 49.0, 0.0, 0.0\n"
+},
+{
+"t": 49.464,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n1eda91e5-29b9-400b-b3de-8d91852cf6e8:\n    Position: 0.0 299.9855041503906 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 98.0\n    Linear Velocity: 0.5 -0.5475360155105591 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 49.465,
+"cmd": "sable physics impulse @l linear -49.0 0 0",
+"out": "Applied global linear impulse to sub-level of -49.0, 0.0, 0.0\n"
+},
+{
+"t": 49.465,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n1eda91e5-29b9-400b-b3de-8d91852cf6e8:\n    Position: 0.0 299.9855041503906 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 98.0\n    Linear Velocity: 0.0 -0.5475360155105591 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 49.465,
+"cmd": "sable physics impulse @l linear 98.0 0 0",
+"out": "Applied global linear impulse to sub-level of 98.0, 0.0, 0.0\n"
+},
+{
+"t": 49.465,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n1eda91e5-29b9-400b-b3de-8d91852cf6e8:\n    Position: 0.0 299.9855041503906 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 98.0\n    Linear Velocity: 1.0 -0.5475360155105591 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 49.466,
+"cmd": "sable physics impulse @l linear -98.0 0 0",
+"out": "Applied global linear impulse to sub-level of -98.0, 0.0, 0.0\n"
+},
+{
+"t": 49.466,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n1eda91e5-29b9-400b-b3de-8d91852cf6e8:\n    Position: 0.0 299.9855041503906 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 98.0\n    Linear Velocity: 0.0 -0.5475360155105591 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 49.466,
+"cmd": "sable physics impulse @l linear 196.0 0 0",
+"out": "Applied global linear impulse to sub-level of 196.0, 0.0, 0.0\n"
+},
+{
+"t": 49.466,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n1eda91e5-29b9-400b-b3de-8d91852cf6e8:\n    Position: 0.0 299.9855041503906 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 98.0\n    Linear Velocity: 2.0 -0.5475360155105591 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 49.466,
+"cmd": "sable physics impulse @l linear -196.0 0 0",
+"out": "Applied global linear impulse to sub-level of -196.0, 0.0, 0.0\n"
+},
+{
+"t": 49.467,
+"cmd": "tick unfreeze",
+"out": "The game is running normally\n"
+},
+{
+"t": 49.467,
+"cmd": "tick rate 20",
+"out": "Set the target tick rate to 20.0 per second\n"
+},
+{
+"t": 49.467,
+"cmd": "sable paused true",
+"out": "Set physics paused to be true\n"
+},
+{
+"t": 49.468,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n1eda91e5-29b9-400b-b3de-8d91852cf6e8:\n    Position: 0.0 299.9855041503906 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 98.0\n    Linear Velocity: 0.0 -0.5475360155105591 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 49.468,
+"cmd": "sable remove @l",
+"out": "Removed sub-level\n"
+},
+{
+"t": 49.468,
+"cmd": "sable info @l",
+"out": "No sub-levels found\n"
+},
+{
+"t": 49.474,
+"cmd": "sable spawn platform 3 minecraft:stone",
+"out": "Spawned platform\n"
+},
+{
+"t": 49.474,
+"cmd": "sable physics translation @l set 0 300.0 0",
+"out": "Set translation of sub-level to 0.0, 300.0, 0.0\n"
+},
+{
+"t": 49.475,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\ndecd428a-028d-423b-8571-4e58f5ede5c6:\n    Position: 0.0 300.0 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 98.0\n    Linear Velocity: 0.0 0.0 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 49.475,
+"cmd": "tick freeze",
+"out": "The game is frozen\n"
+},
+{
+"t": 49.475,
+"cmd": "sable paused false",
+"out": "Set physics paused to be false\n"
+},
+{
+"t": 49.475,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 49.726,
+"cmd": "sable physics impulse @l angular 100 0 0",
+"out": "Applied global angular impulse to sub-level of 100.0, 0.0, 0.0\n"
+},
+{
+"t": 49.726,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\ndecd428a-028d-423b-8571-4e58f5ede5c6:\n    Position: 0.0 299.943603515625 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 98.0\n    Linear Velocity: 0.0 -1.0926192998886108 0.0\n    Angular Velocity: 0.2448979765176773 -2.9179267002632514E-8 -2.0372681319713593E-8\n"
+},
+{
+"t": 49.726,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 49.977,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\ndecd428a-028d-423b-8571-4e58f5ede5c6:\n    Position: 0.0 299.7781677246094 0.0\n    Orientation: 0.012217169627547264 -1.4735399567200602E-9 -1.0163638819449261E-9 0.9999253749847412\n    Mass: 98.0\n    Linear Velocity: 0.0 -2.175471782684326 0.0\n    Angular Velocity: 0.24270875751972198 -2.939202481400116E-8 -2.0193459349115983E-8\n"
+},
+{
+"t": 49.977,
+"cmd": "tick unfreeze",
+"out": "The game is running normally\n"
+},
+{
+"t": 49.977,
+"cmd": "tick rate 20",
+"out": "Set the target tick rate to 20.0 per second\n"
+},
+{
+"t": 49.977,
+"cmd": "sable paused true",
+"out": "Set physics paused to be true\n"
+},
+{
+"t": 49.978,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\ndecd428a-028d-423b-8571-4e58f5ede5c6:\n    Position: 0.0 299.7781677246094 0.0\n    Orientation: 0.012217169627547264 -1.4735399567200602E-9 -1.0163638819449261E-9 0.9999253749847412\n    Mass: 98.0\n    Linear Velocity: 0.0 -2.175471782684326 0.0\n    Angular Velocity: 0.24270875751972198 -2.939202481400116E-8 -2.0193459349115983E-8\n"
+},
+{
+"t": 49.978,
+"cmd": "sable remove @l",
+"out": "Removed sub-level\n"
+},
+{
+"t": 49.978,
+"cmd": "sable info @l",
+"out": "No sub-levels found\n"
+},
+{
+"t": 49.982,
+"cmd": "sable spawn platform 3 minecraft:stone",
+"out": "Spawned platform\n"
+},
+{
+"t": 49.982,
+"cmd": "sable physics translation @l set 0 300.0 0",
+"out": "Set translation of sub-level to 0.0, 300.0, 0.0\n"
+},
+{
+"t": 49.982,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n5378924f-3dd3-45d5-96d8-1cd96852d3ae:\n    Position: 0.0 300.0 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 98.0\n    Linear Velocity: 0.0 0.0 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 49.982,
+"cmd": "tick freeze",
+"out": "The game is frozen\n"
+},
+{
+"t": 49.982,
+"cmd": "sable paused false",
+"out": "Set physics paused to be false\n"
+},
+{
+"t": 49.983,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 50.233,
+"cmd": "sable physics impulse @l angular 0 100 0",
+"out": "Applied global angular impulse to sub-level of 0.0, 100.0, 0.0\n"
+},
+{
+"t": 50.233,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n5378924f-3dd3-45d5-96d8-1cd96852d3ae:\n    Position: 0.0 299.943603515625 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 98.0\n    Linear Velocity: 0.0 -1.0926192998886108 0.0\n    Angular Velocity: -2.9179267002632514E-8 0.12494795769453049 -1.3964131184707185E-8\n"
+},
+{
+"t": 50.234,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 50.484,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n5378924f-3dd3-45d5-96d8-1cd96852d3ae:\n    Position: 0.0 299.7781677246094 0.0\n    Orientation: -1.4494333511194668E-9 0.006233366206288338 -6.966449639378425E-10 0.999980628490448\n    Mass: 98.0\n    Linear Velocity: 0.0 -2.175471782684326 0.0\n    Angular Velocity: -2.8752790370845105E-8 0.12383098155260086 -1.3839814627658598E-8\n"
+},
+{
+"t": 50.484,
+"cmd": "tick unfreeze",
+"out": "The game is running normally\n"
+},
+{
+"t": 50.485,
+"cmd": "tick rate 20",
+"out": "Set the target tick rate to 20.0 per second\n"
+},
+{
+"t": 50.485,
+"cmd": "sable paused true",
+"out": "Set physics paused to be true\n"
+},
+{
+"t": 50.485,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n5378924f-3dd3-45d5-96d8-1cd96852d3ae:\n    Position: 0.0 299.7781677246094 0.0\n    Orientation: -1.4494333511194668E-9 0.006233366206288338 -6.966449639378425E-10 0.999980628490448\n    Mass: 98.0\n    Linear Velocity: 0.0 -2.175471782684326 0.0\n    Angular Velocity: -2.8752790370845105E-8 0.12383098155260086 -1.3839814627658598E-8\n"
+},
+{
+"t": 50.485,
+"cmd": "sable remove @l",
+"out": "Removed sub-level\n"
+},
+{
+"t": 50.485,
+"cmd": "sable info @l",
+"out": "No sub-levels found\n"
+},
+{
+"t": 50.489,
+"cmd": "sable spawn platform 3 minecraft:stone",
+"out": "Spawned platform\n"
+},
+{
+"t": 50.489,
+"cmd": "sable physics translation @l set 0 300.0 0",
+"out": "Set translation of sub-level to 0.0, 300.0, 0.0\n"
+},
+{
+"t": 50.49,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n7d7f6487-c1aa-431f-b2c0-4fc15a5828ce:\n    Position: 0.0 300.0 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 98.0\n    Linear Velocity: 0.0 0.0 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 50.49,
+"cmd": "tick freeze",
+"out": "The game is frozen\n"
+},
+{
+"t": 50.49,
+"cmd": "sable paused false",
+"out": "Set physics paused to be false\n"
+},
+{
+"t": 50.49,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 50.741,
+"cmd": "sable physics impulse @l angular 0 0 100",
+"out": "Applied global angular impulse to sub-level of 0.0, 0.0, 100.0\n"
+},
+{
+"t": 50.741,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n7d7f6487-c1aa-431f-b2c0-4fc15a5828ce:\n    Position: 0.0 299.943603515625 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 98.0\n    Linear Velocity: 0.0 -1.0926192998886108 0.0\n    Angular Velocity: -2.0372681319713593E-8 -1.3964131184707185E-8 0.2448980212211609\n"
+},
+{
+"t": 50.741,
+"cmd": "tick sprint 1",
+"out": "The game is sprinting\n"
+},
+{
+"t": 50.992,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n7d7f6487-c1aa-431f-b2c0-4fc15a5828ce:\n    Position: 0.0 299.7781677246094 0.0\n    Orientation: -1.003966021428937E-9 -7.144329572383867E-10 0.012217172421514988 0.9999253749847412\n    Mass: 98.0\n    Linear Velocity: 0.0 -2.175471782684326 0.0\n    Angular Velocity: -1.986029118938859E-8 -1.4308983331545733E-8 0.24270883202552795\n"
+},
+{
+"t": 50.992,
+"cmd": "tick unfreeze",
+"out": "The game is running normally\n"
+},
+{
+"t": 50.992,
+"cmd": "tick rate 20",
+"out": "Set the target tick rate to 20.0 per second\n"
+},
+{
+"t": 50.993,
+"cmd": "sable paused true",
+"out": "Set physics paused to be true\n"
+},
+{
+"t": 50.993,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n7d7f6487-c1aa-431f-b2c0-4fc15a5828ce:\n    Position: 0.0 299.7781677246094 0.0\n    Orientation: -1.003966021428937E-9 -7.144329572383867E-10 0.012217172421514988 0.9999253749847412\n    Mass: 98.0\n    Linear Velocity: 0.0 -2.175471782684326 0.0\n    Angular Velocity: -1.986029118938859E-8 -1.4308983331545733E-8 0.24270883202552795\n"
+},
+{
+"t": 50.993,
+"cmd": "sable remove @l",
+"out": "Removed sub-level\n"
+},
+{
+"t": 50.995,
+"cmd": "sable info @l",
+"out": "No sub-levels found\n"
+},
+{
+"t": 50.995,
+"cmd": "fill 20 -59 20 22 -59 20 minecraft:stone",
+"out": "Successfully filled 3 block(s)\n"
+},
+{
+"t": 50.996,
+"cmd": "setblock 22 -58 20 minecraft:stone",
+"out": "Changed the block at 22, -58, 20\n"
+},
+{
+"t": 50.999,
+"cmd": "sable assemble area 20 -59 20 22 -58 20",
+"out": "Assembled a region 6 blocks to a new sub-level\n"
+},
+{
+"t": 51.001,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\ne2623130-1509-424b-b759-5febe80b2a83:\n    Position: 21.75 -58.25 20.5\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 8.0\n    Linear Velocity: 0.0 0.0 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 51.002,
+"cmd": "fill 20 -59 20 22 -59 20 air",
+"out": "No blocks were filled\n"
+},
+{
+"t": 51.002,
+"cmd": "setblock 22 -58 20 air",
+"out": "Could not set the block\n"
+},
+{
+"t": 51.003,
+"cmd": "sable remove @l",
+"out": "Removed sub-level\n"
+},
+{
+"t": 51.003,
+"cmd": "tick unfreeze",
+"out": "The game is running normally\n"
+},
+{
+"t": 51.003,
+"cmd": "tick rate 20",
+"out": "Set the target tick rate to 20.0 per second\n"
+},
+{
+"t": 51.003,
+"cmd": "sable paused true",
+"out": "Set physics paused to be true\n"
+},
+{
+"t": 51.003,
+"cmd": "sable info @l",
+"out": "No sub-levels found\n"
+},
+{
+"t": 51.007,
+"cmd": "sable spawn platform 3 minecraft:stone",
+"out": "Spawned platform\n"
+},
+{
+"t": 51.007,
+"cmd": "sable physics translation @l set 0 -57.0 0",
+"out": "Set translation of sub-level to 0.0, -57.0, 0.0\n"
+},
+{
+"t": 51.007,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\ne365d9fc-3e0c-4bc0-9d4b-36b9bd687acc:\n    Position: 0.0 -57.0 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 98.0\n    Linear Velocity: 0.0 0.0 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 51.007,
+"cmd": "tick freeze",
+"out": "The game is frozen\n"
+},
+{
+"t": 51.007,
+"cmd": "sable paused false",
+"out": "Set physics paused to be false\n"
+},
+{
+"t": 51.008,
+"cmd": "tick sprint 20",
+"out": "The game is sprinting\n"
+},
+{
+"t": 51.509,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\ne365d9fc-3e0c-4bc0-9d4b-36b9bd687acc:\n    Position: -8.34929414850194E-6 -58.50251007080078 -1.7861817468656227E-5\n    Orientation: 2.4775459905868047E-7 -5.47708907561173E-7 3.7208341296945946E-8 1.0\n    Mass: 98.0\n    Linear Velocity: -3.5062126357843226E-7 -4.910706138616661E-6 -4.094688392797252E-7\n    Angular Velocity: -8.199600642910809E-7 5.498615682241782E-14 7.008932243479649E-7\n"
+},
+{
+"t": 51.509,
+"cmd": "tick sprint 600",
+"out": "The game is sprinting\n"
+},
+{
+"t": 53.51,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\ne365d9fc-3e0c-4bc0-9d4b-36b9bd687acc:\n    Position: -8.027343028516043E-6 -58.50238800048828 -2.3686286567681236E-6\n    Orientation: 1.4477390323008876E-5 -4.765309995491407E-7 -3.154925991566415E-7 1.0\n    Mass: 98.0\n    Linear Velocity: 0.0 0.0 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 53.51,
+"cmd": "tick unfreeze",
+"out": "The game is running normally\n"
+},
+{
+"t": 53.51,
+"cmd": "tick rate 20",
+"out": "Set the target tick rate to 20.0 per second\n"
+},
+{
+"t": 53.51,
+"cmd": "sable paused true",
+"out": "Set physics paused to be true\n"
+},
+{
+"t": 53.511,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\ne365d9fc-3e0c-4bc0-9d4b-36b9bd687acc:\n    Position: -8.027343028516043E-6 -58.50238800048828 -2.3686286567681236E-6\n    Orientation: 1.4477390323008876E-5 -4.765309995491407E-7 -3.154925991566415E-7 1.0\n    Mass: 98.0\n    Linear Velocity: 0.0 0.0 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 53.511,
+"cmd": "sable remove @l",
+"out": "Removed sub-level\n"
+},
+{
+"t": 53.511,
+"cmd": "sable info @l",
+"out": "No sub-levels found\n"
+},
+{
+"t": 53.517,
+"cmd": "sable spawn platform 3 minecraft:stone",
+"out": "Spawned platform\n"
+},
+{
+"t": 53.517,
+"cmd": "sable physics translation @l set 0 -57.0 0",
+"out": "Set translation of sub-level to 0.0, -57.0, 0.0\n"
+},
+{
+"t": 53.518,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n2c2f2efb-3196-400e-802b-ff592977368c:\n    Position: 0.0 -57.0 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 98.0\n    Linear Velocity: 0.0 0.0 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 53.518,
+"cmd": "tick freeze",
+"out": "The game is frozen\n"
+},
+{
+"t": 53.518,
+"cmd": "sable paused false",
+"out": "Set physics paused to be false\n"
+},
+{
+"t": 53.518,
+"cmd": "tick sprint 20",
+"out": "The game is sprinting\n"
+},
+{
+"t": 54.019,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n2c2f2efb-3196-400e-802b-ff592977368c:\n    Position: -8.440699275524821E-6 -58.502506256103516 -1.7684356862446293E-5\n    Orientation: 2.173122481963219E-7 -5.32383978679718E-7 1.1444939218563377E-7 1.0\n    Mass: 98.0\n    Linear Velocity: -9.198046768688073E-8 -2.527907099647564E-6 -3.141790045901871E-7\n    Angular Velocity: -6.284282108026673E-7 -5.407432585469857E-14 1.8385695454981033E-7\n"
+},
+{
+"t": 54.019,
+"cmd": "sable physics impulse @l linear 490 0 0",
+"out": "Applied global linear impulse to sub-level of 490.0, 0.0, 0.0\n"
+},
+{
+"t": 54.019,
+"cmd": "tick sprint 5",
+"out": "The game is sprinting\n"
+},
+{
+"t": 54.22,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n2c2f2efb-3196-400e-802b-ff592977368c:\n    Position: 1.2294461727142334 -58.50246810913086 -1.721242006169632E-5\n    Orientation: 4.246153366693761E-6 -2.852735292435682E-7 -1.6472699826408643E-7 1.0\n    Mass: 98.0\n    Linear Velocity: 3.2022054195404053 4.7491803343291394E-6 5.467600203701295E-6\n    Angular Velocity: 9.691169680081657E-7 4.300525322138704E-13 -5.261238698039961E-7\n"
+},
+{
+"t": 54.22,
+"cmd": "tick sprint 5",
+"out": "The game is sprinting\n"
+},
+{
+"t": 54.421,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n2c2f2efb-3196-400e-802b-ff592977368c:\n    Position: 1.9255647659301758 -58.502437591552734 -1.313960638071876E-5\n    Orientation: 8.013204023882281E-6 -3.5196165981687955E-7 -1.2105801943107508E-6 1.0\n    Mass: 98.0\n    Linear Velocity: 1.4521719217300415 3.101083848378039E-6 1.9464248907752335E-5\n    Angular Velocity: 5.683997983396694E-7 2.055763735240787E-13 -3.9999352452468884E-7\n"
+},
+{
+"t": 54.421,
+"cmd": "tick sprint 5",
+"out": "The game is sprinting\n"
+},
+{
+"t": 54.622,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n2c2f2efb-3196-400e-802b-ff592977368c:\n    Position: 2.1084892749786377 -58.50239181518555 -7.789608389430214E-6\n    Orientation: 1.2386473827064037E-5 -1.4615008581131406E-7 -1.5697299886596738E-6 1.0\n    Mass: 98.0\n    Linear Velocity: 2.395427713963727E-7 4.245806849212386E-6 4.3582531361607835E-7\n    Angular Velocity: 8.764710059949721E-7 -1.052343212570861E-9 -4.6220119997997244E-7\n"
+},
+{
+"t": 54.622,
+"cmd": "tick sprint 5",
+"out": "The game is sprinting\n"
+},
+{
+"t": 54.823,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n2c2f2efb-3196-400e-802b-ff592977368c:\n    Position: 2.1084887981414795 -58.50236892700195 -4.169768089923309E-6\n    Orientation: 1.5490584701183252E-5 -1.3170321722100198E-7 -1.2360486607576604E-6 1.0\n    Mass: 98.0\n    Linear Velocity: 2.2993518200564722E-7 3.913912223652005E-6 3.939898078897386E-7\n    Angular Velocity: 7.803981816323358E-7 -5.592160068346175E-10 -4.488019271775556E-7\n"
+},
+{
+"t": 54.823,
+"cmd": "tick sprint 5",
+"out": "The game is sprinting\n"
+},
+{
+"t": 55.023,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n2c2f2efb-3196-400e-802b-ff592977368c:\n    Position: 2.108487606048584 -58.50234603881836 -2.2630450757787912E-7\n    Orientation: 1.86366760317469E-5 -3.4610614818575414E-8 -8.133330311466125E-7 1.0\n    Mass: 98.0\n    Linear Velocity: 1.8569947712876456E-7 4.390587491798215E-6 5.241527674115787E-7\n    Angular Velocity: 1.0404093018223648E-6 -6.375970584837631E-11 -3.622689348503627E-7\n"
+},
+{
+"t": 55.024,
+"cmd": "tick sprint 5",
+"out": "The game is sprinting\n"
+},
+{
+"t": 55.227,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n2c2f2efb-3196-400e-802b-ff592977368c:\n    Position: 2.108487606048584 -58.502323150634766 3.4090787721652305E-6\n    Orientation: 2.1711592125939205E-5 -1.9282033747458627E-8 -4.3426589968476037E-7 1.0\n    Mass: 98.0\n    Linear Velocity: 2.711554998313659E-7 4.7416619963769335E-6 5.286256623548979E-7\n    Angular Velocity: 1.0354707455917378E-6 -9.063650274754309E-9 -4.6694981392647605E-7\n"
+},
+{
+"t": 55.227,
+"cmd": "tick sprint 5",
+"out": "The game is sprinting\n"
+},
+{
+"t": 55.428,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n2c2f2efb-3196-400e-802b-ff592977368c:\n    Position: 2.108487367630005 -58.50230026245117 7.1392655627278145E-6\n    Orientation: 2.5076560632442124E-5 8.555284258804363E-10 -1.1695068025119326E-7 1.0\n    Mass: 98.0\n    Linear Velocity: 2.044203171180925E-7 3.902943717548624E-6 4.120073526792112E-7\n    Angular Velocity: 8.249568281826214E-7 -1.343983247175523E-13 -4.084797353698377E-7\n"
+},
+{
+"t": 55.428,
+"cmd": "tick sprint 5",
+"out": "The game is sprinting\n"
+},
+{
+"t": 55.629,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n2c2f2efb-3196-400e-802b-ff592977368c:\n    Position: 2.1084868907928467 -58.50227737426758 1.0718521480157506E-5\n    Orientation: 2.824698640324641E-5 5.243080636319064E-8 3.006257998094952E-7 1.0\n    Mass: 98.0\n    Linear Velocity: 1.6457970275496336E-7 3.488022684905445E-6 3.933421055535291E-7\n    Angular Velocity: 7.788099196659459E-7 5.813611853207334E-13 -3.290676602318854E-7\n"
+},
+{
+"t": 55.63,
+"cmd": "tick unfreeze",
+"out": "The game is running normally\n"
+},
+{
+"t": 55.63,
+"cmd": "tick rate 20",
+"out": "Set the target tick rate to 20.0 per second\n"
+},
+{
+"t": 55.63,
+"cmd": "sable paused true",
+"out": "Set physics paused to be true\n"
+},
+{
+"t": 55.63,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n2c2f2efb-3196-400e-802b-ff592977368c:\n    Position: 2.1084868907928467 -58.50227737426758 1.0718521480157506E-5\n    Orientation: 2.824698640324641E-5 5.243080636319064E-8 3.006257998094952E-7 1.0\n    Mass: 98.0\n    Linear Velocity: 1.6457970275496336E-7 3.488022684905445E-6 3.933421055535291E-7\n    Angular Velocity: 7.788099196659459E-7 5.813611853207334E-13 -3.290676602318854E-7\n"
+},
+{
+"t": 55.631,
+"cmd": "sable remove @l",
+"out": "Removed sub-level\n"
+},
+{
+"t": 55.631,
+"cmd": "sable info @l",
+"out": "No sub-levels found\n"
+},
+{
+"t": 55.633,
+"cmd": "sable spawn platform 2 minecraft:stone",
+"out": "Spawned platform\n"
+},
+{
+"t": 55.634,
+"cmd": "sable physics translation @l set 0 100.0 0",
+"out": "Set translation of sub-level to 0.0, 100.0, 0.0\n"
+},
+{
+"t": 55.634,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\n5f9bf39a-9dcd-46d5-b03a-077062641008:\n    Position: 0.0 100.0 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 50.0\n    Linear Velocity: 0.0 0.0 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 55.635,
+"cmd": "sable name set @l oracle_tower",
+"out": "Set name of sub-level to oracle_tower\n"
+},
+{
+"t": 55.635,
+"cmd": "sable info @l",
+"out": "Found 1 sub-levels:\noracle_tower:\n    Position: 0.0 100.0 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 50.0\n    Linear Velocity: 0.0 0.0 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+},
+{
+"t": 55.665,
+"cmd": "save-all flush",
+"out": "Saving the game (this may take a moment!)\nSaved the game\n"
+},
+{
+"t": 55.667,
+"cmd": "sable paused true",
+"out": "Set physics paused to be true\n"
+}
+]

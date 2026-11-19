@@ -1,0 +1,102 @@
+# Aeronautics — detection des sails et poussee d'helice (transcript brut)
+# CT 153 cogtopia-java-oracle, monde /srv/java-oracle-aero (neuf), ports 25569/25576
+# Toutes les commandes passent par RCON (voir /root/rcon.py sur la CT).
+# Montage type (axe +X, y=200, z=200) :
+#   (200,200,200) 3x3 stone (plaque) | (201) create:creative_motor[facing=east]
+#   (202) create:shaft[axis=x] | (203) aeronautics:propeller_bearing[facing=east]
+#   (204,y,z) plan de sails
+#   puis/ sable assemble area 200 199 199 204 201 201
+
+## 1. Detection des sails — lecture du block entity AVANT assemblage
+# champs : Angle, LastGenerated, RotationSpeed, Speed, Running, AddedStress, LastException
+
+data get block 203 200 200
+{Angle: 164.85f, Network:{Size:3, Stress:2304.0f, AddedStress:18.0f}, LastGenerated:128.0f,
+ RotationSpeed:27.807465f, Speed:128.0f, Running:1b, ScrollValue:0,
+ id:"aeronautics:propeller_bearing"}                     # create:white_sail 3x3
+
+# Sans sail valide, le bearing publie l'exception Create :
+LastException:{Component:'{"translate":"create.gui.assembly.exception.not_enough_sails",
+                          "with":[1.0,2]}'}
+Running:0b
+
+# Resultat du comptage (with:[trouves,2]) selon le remplissage du plan x=204 :
+minecraft:white_wool    1 bloc                  -> 1.0   Running 0b
+minecraft:white_wool    3x3 (9 blocs)           -> 1.0   Running 0b
+minecraft:white_wool    3x3 + 2e couche x=205   -> 1.0   Running 0b
+minecraft:white_wool    5x5 (25 blocs)          -> 0.0   Running 0b
+minecraft:white_wool    2 blocs separes (dy=-1,+1)-> 0.0 Running 0b
+minecraft:white_wool    couronne 8 blocs        -> 0.0   Running 0b
+create:white_sail       1 bloc                  -> OK    Running 1b
+create:white_sail       3x3 (9 blocs)           -> OK    Running 1b
+create:white_sail       5x5 (25 blocs)          -> OK    Running 1b
+simulated:white_symmetric_sail 3x3              -> OK    Running 1b
+aeronautics:wooden_propeller (plan 3x3)         -> 0.0   Running 0b
+aeronautics:smart_propeller (axis=x)            -> 0.0   Running 0b
+
+# => la laine (pourtant dans #create:windmill_sails) est mal comptee dans ce couple
+#    Create 6.0.10 / Aeronautics 1.3.0 : compteur bloque a 1.0, minimum 2 jamais atteint.
+#    (rapprocher de l'issue publique #1177 "Propeller bearing does not properly detect sails")
+
+## 2. Stress cinetique observe (AddedStress, avant assemblage)
+9 x create:white_sail             -> AddedStress 18.0 SU   (2.0 / bloc)
+9 x simulated:white_symmetric_sail-> AddedStress  6.0 SU
+25 x simulated:white_symmetric_sail-> AddedStress 10.0 SU
+49 x simulated:white_symmetric_sail-> AddedStress 14.0 SU
+Stress reseau = AddedStress x RPM  (ex. 18 x 128 = 2304.0)
+
+## 3. Balayage RPM — plaque 3x3 + 1 create:white_sail, echelle /tick sprint 1
+# Le BE porte bien Speed=32/64/128/256 avant assemblage, MAIS les trajectoires
+# apres assemblage sont bit a bit identiques -> la vitesse du creative motor
+# n'est pas restauree sur le sub-level.
+
+### r32 / r64 / r128 / r256 (create:white_sail, 3x3)
+   t=0 m=20.5 v=(0.00000,-3.25495,0.00000)
+   t=1 m=20.5 v=(0.00000,-5.37662,0.00000)
+   t=2 m=20.5 v=(0.00000,-6.94300,0.00000)
+   t=3 m=20.5 v=(0.00000,-8.99888,0.00000)
+   ... vx reste 0.00000 a tous les ticks, pour les 4 RPM
+# => poussee nulle avec create:white_sail malgre Running=1b.
+
+## 4. Balayage RPM — plan 5x5 simulated:white_symmetric_sail (25 blocs), masse 22.0
+# identique pour rpm 32, 64, 128 et 256 (meme trajectoire a 5 decimales)
+   t=0  m=22.0 v=(-0.00082,-3.14061,0.00000) w=(-0.000,0.000,0.185)
+   t=1  m=22.0 v=( 0.31631,-4.28980,-0.01779) w=(-0.011,-0.009,1.366)
+   t=2  m=22.0 v=( 0.17563,-5.58176,-0.01318) w=(-0.001,-0.001,1.741)
+   t=3  m=22.0 v=( 1.48851,-5.13032, 0.08518) w=( 0.005, 0.028,1.713)
+   t=4  m=22.0 v=( 3.81171,-5.05179,-0.02747) w=( 0.010, 0.000,2.135)
+   t=5  m=22.0 v=( 4.59427,-5.32388, 0.02463) w=(-0.006, 0.001,2.365)
+   t=6  m=22.0 v=( 4.72686,-7.36584, 0.02319) w=(-0.007, 0.000,1.964)
+   t=7  m=22.0 v=( 4.86999,-8.78379, 0.02172) w=(-0.007,-0.002,1.548)
+   t=8  m=22.0 v=( 5.06905,-10.52178,0.01923) w=(-0.007,-0.006,0.866)
+   t=9  m=22.0 v=( 5.23096,-12.15938,0.01655) w=(-0.006,-0.011,0.146)
+   t=10 m=22.0 v=( 5.32353,-13.38211,0.01484) w=(-0.004,-0.015,-0.341)
+   t=11 m=22.0 v=( 5.40583,-15.06662,0.01342) w=(-0.000,-0.020,-0.837)
+   t=12 m=22.0 v=( 5.41792,-16.39106,0.01303) w=( 0.002,-0.022,-1.048)
+   t=13 m=22.0 v=( 5.32506,-18.22474,0.01283) w=( 0.003,-0.021,-1.078)
+   t=14 m=22.0 v=( 5.09000,-20.07634,0.01188) w=( 0.002,-0.017,-0.844)
+
+## 5. Plan 3x3 simulated:white_symmetric_sail (9 blocs), masse 22.0, rpm 128
+   t=0 m=22.0 v=(-0.00082,-3.14061,0.00000) w=(-0.000,0.000,0.185)
+   t=1 m=22.0 v=( 0.36851,-4.32145,-0.06994) w=( 0.304,0.026,1.328)
+   t=2 m=22.0 v=( 0.40981,-5.71812,-0.07685) w=( 0.344,0.055,1.527)
+   t=3 m=22.0 v=( 0.39075,-7.76444,-0.07254) w=( 0.312,0.078,1.554)
+   t=4 m=22.0 v=( 0.37289,-9.27279,-0.06827) w=( 0.284,0.087,1.579)
+   t=5 m=22.0 v=( 0.39531,-11.27842,-0.07284) w=( 0.233,0.102,1.518)
+   t=6 m=22.0 v=( 0.52031,-13.25253,-0.10253) w=( 0.147,0.129,1.285)
+   t=7 m=22.0 v=( 0.68037,-14.68145,-0.14433) w=( 0.052,0.154,0.998)
+   t=8 m=22.0 v=( 0.93519,-16.50449,-0.22036) w=(-0.107,0.177,0.530)
+
+## 6. Plan 7x7 simulated:white_symmetric_sail (49 blocs), rpm 128 : voir sweep2.log
+## 7. Un seul sail (3x3 avec 1 bloc au centre) : AddedStress absent, RotationSpeed 0,
+##    Angle 0 -> le bearing ne tourne pas, vx reste ~0 (derive -0.15 m/s sur 8 ticks).
+
+## 8. Gyroscopic bearing + 3x3 white_sail : trajectoire identique au propeller bearing
+##    + white_sail -> poussee nulle.
+
+## 9. Ordre d'assemblage teste
+  a) motor Speed=128 AVANT /sable assemble area      -> poussee comme ci-dessus
+  b) motor bride par create:clutch + minecraft:daylight_detector (midi=debraie,
+     minuit=embraie), assemblage a midi puis /time set midnight :
+     masse 22.5, vx reste 0.0000 sur 20 ticks (create:white_sail)
+  c) ScrollValue du bearing force a 0 / 1 avant assemblage : pas de difference.

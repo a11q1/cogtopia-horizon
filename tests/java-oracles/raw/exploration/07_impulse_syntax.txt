@@ -1,0 +1,38 @@
+> tick unfreeze
+The game is running normally
+
+> sable paused true
+Set physics paused to be true
+
+> sable remove @n
+Removed sub-level
+
+> sable spawn platform 3 minecraft:stone
+Spawned platform
+
+> sable physics translation @l set 0 300 0
+Set translation of sub-level to 0.0, 300.0, 0.0
+
+> sable physics impulse @l linear 98 0 0
+Applied global linear impulse to sub-level of 98.0, 0.0, 0.0
+
+> sable info @l
+Found 1 sub-levels:
+16af17b2-71b2-4cf8-b50a-b616425d5ede:
+    Position: 0.0 300.0 0.0
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 98.0
+    Linear Velocity: 0.0 0.0 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+> sable physics impulse @l linear 0 0 0
+Applied global linear impulse to sub-level of 0.0, 0.0, 0.0
+
+> sable debug config substeps
+Unknown or incomplete command, see below for error
+...g substeps<--[HERE]
+
+> sable debug config solver_iterations
+Unknown or incomplete command, see below for error
+...iterations<--[HERE]
+

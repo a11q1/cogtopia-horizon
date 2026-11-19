@@ -1,0 +1,75 @@
+{
+  "servers": [
+    {
+      "folder": "/opt/mc-ops/secfix-backup-20260618-sec",
+      "properties": {
+        "difficulty": "normal",
+        "gamemode": "survival",
+        "level-name": "world",
+        "max-players": "30",
+        "motd": "\u00a76Cogtopia \u00a78\u00bb \u00a7aCreate Survival\\n\u00a77Modpack required/requis \u00a78\u00bb \u00a7bplay.sitecreator.shop",
+        "online-mode": "false",
+        "server-port": "25565",
+        "simulation-distance": "10",
+        "view-distance": "16"
+      },
+      "world": "/opt/mc-ops/secfix-backup-20260618-sec/world",
+      "world_present": false,
+      "world_modified": null,
+      "mod_count": 0,
+      "key_mods": []
+    },
+    {
+      "folder": "/var/opt/minecraft/crafty/crafty-4/servers/7ec69a82-7c9a-4554-b57f-bfea4f36e058",
+      "properties": {
+        "difficulty": "normal",
+        "gamemode": "survival",
+        "level-name": "world",
+        "max-players": "30",
+        "motd": "\u00a76Cogtopia \u00a78\u00bb \u00a7aCreate Survival\\n\u00a77Modpack required/requis \u00a78\u00bb \u00a7bplay.sitecreator.shop",
+        "online-mode": "false",
+        "server-port": "25565",
+        "simulation-distance": "5",
+        "view-distance": "8"
+      },
+      "world": "/var/opt/minecraft/crafty/crafty-4/servers/7ec69a82-7c9a-4554-b57f-bfea4f36e058/world",
+      "world_present": true,
+      "world_modified": 1794922443.5237014,
+      "mod_count": 80,
+      "key_mods": [
+        "create-1.21.1-6.0.10.jar",
+        "ftb-chunks-neoforge-2101.1.21.jar",
+        "ftb-library-neoforge-2101.1.34.jar",
+        "ftb-quests-neoforge-2101.1.27.jar",
+        "ftb-teams-neoforge-2101.1.10.jar",
+        "ftb-ultimine-neoforge-2101.1.15.jar",
+        "kubejs-neoforge-2101.7.2-build.348.jar"
+      ]
+    },
+    {
+      "folder": "/var/opt/minecraft/crafty/crafty-4/servers/f7515216-7f54-4edc-8b2d-adbd1ae996af",
+      "properties": {
+        "difficulty": "easy",
+        "gamemode": "survival",
+        "level-name": "world",
+        "max-players": "20",
+        "motd": "\u00a77Bienvenue sur le serveur des \u00a74SIO\u00a721\\!",
+        "online-mode": "true",
+        "server-port": "25566",
+        "simulation-distance": "5",
+        "view-distance": "18"
+      },
+      "world": "/var/opt/minecraft/crafty/crafty-4/servers/f7515216-7f54-4edc-8b2d-adbd1ae996af/world",
+      "world_present": true,
+      "world_modified": 1780757982.4801648,
+      "mod_count": 0,
+      "key_mods": []
+    }
+  ],
+  "java_processes": [
+    {
+      "pid": 706,
+      "cwd": "/var/opt/minecraft/crafty/crafty-4/servers/7ec69a82-7c9a-4554-b57f-bfea4f36e058"
+    }
+  ]
+}

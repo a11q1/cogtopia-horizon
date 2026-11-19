@@ -1,0 +1,430 @@
+# S2 — `simulated-core` : rapport de workstream
+
+Statut : **noyau moteur compilé, testé et déterministe**. Ce n'est pas un mod
+porté : le Lot 6 « Simulated » de `PORTING_PLAN.md` reste non coché (adaptateur
+Create, interaction blocs/objets, démontage, persistance, réseau, passagers).
+Aucune revendication de pourcentage ni de « port terminé ».
+
+Périmètre touché : `crates/simulated-core/**` uniquement. `cogtopia-physics-api`,
+les autres crates, le `Cargo.toml` d'espace et les documents de tête n'ont pas
+été modifiés. Dépendances réelles : `cogtopia-physics-api`, `glam`, `serde`
+(`serde_json` et `approx` restent en `dev-dependencies`). Aucun Rapier, aucun
+type Create, aucun enregistrement de jeu. `#![forbid(unsafe_code)]`.
+
+## 1. Ce qui est livré
+
+| Fichier | Lignes | Contenu |
+| --- | ---: | --- |
+| `src/lib.rs` | 62 | documentation, ré-exports, marqueur de workstream |
+| `src/plan.rs` | 382 | `AssemblyPlan`, `AttachmentPoint`, `BlockPlacement`, masses, faces |
+| `src/constraint.rs` | 254 | `ConstraintId`, `ConstraintKind`, `ConstraintSpec` |
+| `src/solver.rs` | 1102 | `ConstraintSolver`, `SolveStats`, lignes de contrainte, cache de warm start |
+| `src/control.rs` | 139 | `ControlState` et bornage |
+| `src/assembly.rs` | 165 | `Assembly` (plan + corps + contraintes + `step`) |
+| `src/source.rs` | 72 | `ContraptionSource`, `SimpleContraption` |
+| `tests/core.rs` | 1246 | 27 tests d'intégration, monde de test à inertie scalaire, COM décalable et gravité |
+
+API publique principale :
+
+- `AssemblyPlan::from_blocks(origin, blocks, subworld, translation, rotation)` et
+  `from_blocks_with_density`, `from_source`, `with_pose`, `to_body_desc`,
+  `mean_inertia_about_com`, `attachments_of`, `exposed_face_count`, `mass_kg`,
+  `volume`, `contains`, `is_valid`.
+- `AttachmentPoint { block, centre, normal, area }` avec `world_centre` et
+  `world_normal`.
+- `BlockPlacement { block, centre, rotation }`.
+- `ConstraintSpec::{fixed, fixed_at, hinge, slider}` + `with_stiffness`,
+  `with_damping`, `axis`, `limits`, `connects`, `involves`, `is_valid`.
+- `ConstraintSolver { stiffness, damping, max_iterations, position_slop,
+  max_correction_velocity, radius_of_gyration, inertias, warm_start }` +
+  `set_inertia`, `inertia_of`, `solve` renvoyant `SolveStats`, et
+  `clear_warm_start`, `forget_constraint`, `warm_start_snapshot`. Le cache
+  d'impulsions lui-même est privé et `#[serde(skip)]`.
+- `Assembly { plan, body, constraints, solver }` + `attach`, `detach`,
+  `constraint`, `constraint_ids`, `bodies`, `register_inertia`, `step`.
+- `ControlState { throttle, steer, pitch, roll, yaw, brake }` + `sanitized`,
+  `is_finite`, `is_neutral`, `combined`, `neutral`, `forward`.
+- `ContraptionSource { blocks, origin, local_transform }` et
+  `SimpleContraption`.
+- Tout est `Serialize`/`Deserialize` sauf les helpers de trait.
+
+## 2. Géométrie et masse
+
+`from_blocks` trie les blocs par `(x, y, z)` puis déduplique : l'ordre d'entrée
+n'a aucun effet. Chaque bloc unique produit un `BlockCollider::cube`, donc une
+masse de `1000 kg` par bloc plein (densité par défaut) et une inertie exacte par
+`MassProperties::from_blocks` (théorème de Huygens).
+
+Une face sans voisin devient un `AttachmentPoint` : centre sur la face,
+normale sortante entière, aire `1 m²`. L'ordre est contractuel : blocs triés,
+puis `FACE_DIRECTIONS` (`+X, -X, +Y, -Y, +Z, -Z`). Les faces ne sont pas
+fusionnées en rectangles plans ; un mur de 2×2 blocs expose quatre points
+d'attache de 1 m², pas un de 4 m².
+
+Valeurs vérifiées : 1 bloc → 6 faces, 2 blocs adjacents → 10, cube 2×2×2 →
+24 faces et `8000 kg` pour `8 m³`. Un plan vide n'a pas de masse et
+`to_body_desc` renvoie `None`.
+
+`ContraptionSource::local_transform` est appelée une fois par bloc unique et son
+résultat est conservé dans `placements`. Une transformation non finie retombe sur
+le placement identité, sans empoisonner le plan. Les placements tournés ne
+modifient ni l'AABB, ni la masse, ni l'inertie : le contrat gelé ne transporte
+que des boîtes alignées.
+
+## 3. Modèle de contraintes
+
+Chaque contrainte relie deux corps avec une ancre `DVec3` locale à chacun. Les
+axes hinge/slider sont locaux au corps A et normalisés à la construction ; les
+limites sont triées.
+
+| Type | Degrés de liberté bloqués | Degrés libres |
+| --- | --- | --- |
+| `Fixed` | 3 translations + 3 rotations | aucun |
+| `Hinge` | 3 translations + 2 rotations (swing) | twist autour de l'axe |
+| `Slider` | 2 translations radiales + 3 rotations | translation axiale dans les limites |
+
+Le solveur transforme une contrainte en au plus 6 lignes scalaires (3 linéaires,
+3 angulaires). Chaque ligne est un ressort-amortisseur entre les deux points
+d'ancrage monde. Pour une ligne d'axe `n`, d'erreur signée `C` et de vitesse
+relative `v` :
+
+```text
+v_cible = (v - dt·k·C) / (1 + dt·d + dt²·k)
+λ       = (v_cible - v) / k_hard
+k_hard  = 1/m_A + 1/m_B + |r_A×n|²/I_A + |r_B×n|²/I_B
+```
+
+avec `r_A`, `r_B` les bras depuis le centre de masse, `k` la raideur en `1/s²`
+et `d` l'amortissement en `1/s`. `BodyState::translation` est l'origine du repère
+du corps, pas le COM : les ancres restent locales au repère, et les bras sont
+mesurés depuis `ForceSink::centre_of_mass` (repli sur `translation` quand le sink
+ne les distingue pas). `apply_force_at` reçoit le point monde et le backend
+calcule le couple autour du COM. L'amortissement est **implicite** (au
+dénominateur) : il amortit la vitesse *nouvelle* au lieu d'inverser la vitesse
+d'approche comme le ferait un terme `-d·v` explicite. C'est ce point qui a
+stabilisé les cas à grand bras de levier pendant la mise au point.
+
+Les itérations sont des passes de Gauss-Seidel sur les lignes, dans l'ordre
+`(ConstraintId, body_a, body_b)`, avec un cache de vitesse interne au pas. Les
+impulsions accumulées sont converties en forces (`λ/dt`) et appliquées **une
+seule fois par contrainte** : `apply_force_at` sur les deux ancres pour la partie
+linéaire, `apply_torque` pour la partie angulaire. Le solveur n'utilise que
+`state`, `apply_force_at` et `apply_torque` ; il ne touche jamais à
+`apply_force` ni à l'intégration.
+
+Depuis le warm start (§4.1), chaque ligne reçoit en plus l'impulsion accumulée
+de l'étape précédente, amortie par un facteur de fuite. Cette impulsion est un
+terme **feed-forward** : elle s'ajoute au total appliqué mais pas à la vitesse
+de travail, donc la passe de Gauss-Seidel reste exactement le problème froid
+évalué sur l'état courant du sink. Les impulsions totales (feed-forward +
+correction) sont appliquées comme ci-dessus.
+
+Les limites sont des lignes unilatérales « spéculatives » : la vitesse
+d'approche autorisée vaut `(limite - s)/dt`, donc le corps est arrêté dans le
+pas courant au lieu de dépasser d'un pas entier. L'impulsion accumulée est
+bornée au signe légal (`λ ≥ 0` pour un minimum, `λ ≤ 0` pour un maximum), ce qui
+empêche la limite de tirer un corps encore dans sa plage.
+
+## 4. Stabilité
+
+Condition intuitive documentée : `dt·ω ≪ 1` avec `ω = √k`. À 60 Hz
+(`dt = 1/60`), `k = 400` donne `dt·ω = 0.33` ; `k = 3600` donne `1.0`, la
+limite pratique. Le dénominateur implicite repousse la limite mais ne la
+supprime pas, car l'erreur de position est échantillonnée une fois par pas.
+Réglages recommandés : `d ≈ 2√k` (amortissement critique), `k ≤ 1/dt²`,
+`dt·d < 1`.
+
+Valeurs mesurées :
+
+| Mesure | Valeur |
+| --- | ---: |
+| Écart de 0.538 m ramené sous 1 cm | 21 pas (0.35 s) |
+| Écart final après 600 pas | `8.0 × 10⁻⁷ m` |
+| Vitesse et impulsion au repos, 1 000 pas | `< 10⁻⁶` (test) |
+| Limite de slider, dépassement | `≤ 0.28 mm` théorique (`F·dt²/m`), borne de test 1 mm |
+| Limite de hinge, dépassement | `≤ 0.56 mrad` théorique, borne de test 1 mrad |
+| Décalage des ancres de hinge après perturbation | `< 1 mm` |
+
+Sans warm start, une contrainte portante atteint un équilibre où le biais
+positionnel compense la charge. Sous gravité `g`, l'écart statique vaut
+`C_froid = g·(1 + dt·d + dt²·k)/k`, soit **14,22 cm** pour les réglages par
+défaut (`k = 400`, `d = 40`, `dt = 1/60`, `g = 32 m/s²`), indépendamment de la
+masse. Le test `warm_start_reduces_static_sag_under_gravity` mesure les deux
+valeurs dans le même monde : **3,56 cm avec warm start**, 14,22 cm sans.
+
+### 4.1 Warm start : impulsions accumulées
+
+**Clé de cache.** Une entrée par ligne scalaire, `(ConstraintId, RowSlot)`. Le
+`RowSlot` est un rôle stable (`LinearX`, `SwingU`, `LimitMin`, …) et non l'indice
+de ligne : une limite de hinge/slider peut apparaître ou disparaître entre deux
+pas, et une ligne suivante ne doit pas hériter de son impulsion. Le cache est un
+`Vec` trié par `(id, slot)` ; l'ordre des lignes produites par le solveur est
+déjà trié par `(id, body_a, body_b)` puis par slot, donc la recherche se fait
+par une marche linéaire, sans `HashMap`, et le cache réutilise sa capacité d'un
+pas à l'autre.
+
+**Pas de temps.** Pour chaque ligne, la graine vaut `q · λ_précédent`, bornée
+par `[lo, hi]` (utile aux limites unilatérales). La graine est ajoutée à
+l'accumulateur mais **pas** à la vitesse de travail : la correction
+Gauss-Seidel reste la résolution froide sur l'état courant. La force appliquée
+est `(graine + correction)/dt`. Le contrôleur est donc un intégrateur à fuite :
+`λ_n = q·λ_{n-1} + λ_froid(état_n)`.
+
+**Facteur de fuite.** Pour `k > 0` et `d ≥ 2√k` :
+`q = 1 / (1 + max(3·dt²·k, 0.3))`. Les contraintes sous-amorties
+(`d < 2√k`), les purs amortisseurs (`k = 0`) et les lignes de limite restent
+froids. Un accumulateur intégral pur (`q = 1`) forme un double intégrateur avec
+le biais positionnel et diverge avec l'ordre « solveur puis gravité » des
+backends ; la fuite place le pôle supplémentaire dans le cercle unité. À
+`k = 400`, `d = 40`, `dt = 1/60`, `q = 0.75` ; à `k = 10 000`, `d = 200`,
+`q = 0.107`.
+
+**Valeurs mesurées** (monde de test, gravité `-32 m/s²` appliquée après le
+solveur comme le fait Sable/Rapier) :
+
+| Mesure | Valeur |
+| --- | ---: |
+| Écart statique froid, `k=400`, `d=40`, 600 pas | **14,22 cm** |
+| Écart statique warm, mêmes réglages | **3,56 cm** |
+| Écart entre masse 1 kg et 1000 kg | identique aux 6 décimales affichées (test < 1 cm) |
+| Vitesse au repos chargé, 1 000 pas | `4,8 × 10⁻¹⁶ m/s` |
+| Impulsion au repos sans gravité | `0` (comme avant) |
+| `q = 1` (intégral pur) | pôle hors du cercle unité (analyse), non retenu |
+
+Le hovercraft du testkit (`k = 10 000`, `d = 200`) devrait passer d'environ
+2,28 cm à 2,03 cm de sag (prédiction par la formule ; le testkit n'a pas été
+rejoué ici). Son contrat de 5 cm reste tenu. Une charge qui apparaît ou change
+n'est pas anticipée : la mémoire est apprise, et la convergence prend quelques
+pas (facteur `q` par pas).
+
+**Invalidation du cache.**
+
+- `Assembly::detach` appelle `ConstraintSolver::forget_constraint(id)` : les
+  entrées de l'id disparaissent immédiatement, pas au pas suivant.
+- À chaque `solve`, la spec complète (`anchors`, `kind`, `stiffness`, `damping`,
+  `body_a`, `body_b`) est comparée à celle du pas précédent. Toute différence
+  efface les impulsions de l'id avant la résolution.
+- Le cache est reconstruit à partir des seules lignes produites dans le pas :
+  une contrainte absente de l'entrée, une contrainte invalide, un corps manquant
+  ou une ligne de limite disparue sont éliminés. Aucune entrée ne survit à un
+  changement de l'ensemble des contraintes résolues.
+- Un changement de `plan` ou un téléport qui garde les mêmes specs n'est pas
+  détecté par le solveur : appeler `clear_warm_start()` si la mémoire ne doit
+  pas traverser la discontinuité. Le cache est par solveur, jamais global.
+- Une impulsion exactement nulle n'est pas stockée : « absent » et « zéro » sont
+  équivalents, ce qui garde le cache vide au repos et le chemin froid aussi
+  rapide qu'avant.
+- `warm_start = false` efface le cache au début de chaque `solve` et reproduit
+  la trace de forces froide. `clear_warm_start()` et `forget_constraint(id)`
+  sont publics.
+
+**Sérialisation et égalité.** `warm_start` est sérialisé (défaut `true`). Les
+deux champs de cache sont `#[serde(skip)]` : un `ConstraintSolver` désérialisé
+repart froid, car la mémoire appartient à un état de corps précis.
+`PartialEq` compare la configuration seulement et ignore le cache ; `Clone`
+copie le cache (utile pour un replay déterministe).
+
+**Déterminisme.** L'ordre `(ConstraintId, body_a, body_b)` est inchangé, les
+slots sont stables, le cache est trié et la marche linéaire ne dépend pas de
+l'ordre d'insertion. Le test `warm_start_is_deterministic_and_order_independent`
+compare deux exécutions identiques et une exécution avec contraintes insérées
+dans l'ordre inverse : trace de forces JSON et snapshot de cache JSON
+identiques.
+
+## 5. Contrôles
+
+`ControlState` est une donnée pure, sans touches ni HUD. `sanitized()` borne
+`throttle` et `brake` dans `0..=1`, `steer/pitch/roll/yaw` dans `-1..=1`, et
+remplace NaN/±∞ par 0. `combined` additionne deux frames puis assainit, pour un
+siège conducteur et un siège passager. Le core ne lit jamais les touches : le
+mod devra fournir la frame, la valider côté serveur et la sérialiser.
+
+## 6. Tests
+
+**51 tests, 0 ignoré, 0 échec** : 24 tests unitaires dans les modules et 27 tests
+d'intégration dans `tests/core.rs`. `cargo clippy --all-targets -D warnings` et
+`cargo fmt --check` passent.
+
+Les 12 cas exigés, tous couverts :
+
+| Exigence | Test |
+| --- | --- |
+| 1 bloc = 6 faces | `one_block_has_six_exposed_faces` |
+| 2 blocs adjacents = 10 | `two_adjacent_blocks_have_ten_exposed_faces` |
+| cube 2×2×2 = 24 | `two_by_two_by_two_cube_has_twenty_four_exposed_faces` |
+| doublons dédupliqués, ordre indifférent | `duplicate_blocks_are_deduplicated_and_order_independent` |
+| masse = blocs × densité × volume | `assembly_mass_matches_block_count_density_and_volume` + `custom_density_scales_mass_linearly` |
+| fixed ferme 0.5 m à 1 cm | `fixed_constraint_closes_a_half_metre_gap` + `fixed_constraint_anchors_meet_at_a_point` |
+| hinge : ancres confondues, rotation libre | `hinge_keeps_anchors_coincident_and_allows_rotation_about_the_axis` + `hinge_limits_stop_the_twist` |
+| slider : limites sans dépassement > 1 mm | `slider_respects_limits_without_overshoot` + `slider_min_limit_holds_under_negative_push` |
+| repos : aucune énergie sur 1 000 pas | `resting_assembly_gains_no_energy_over_a_thousand_steps` |
+| détachement isolé | `detaching_one_constraint_leaves_the_others_intact` |
+| assainissement des contrôles | `control_state_clamps_every_field` |
+| déterminisme JSON | `same_plan_produces_identical_force_trace_json` |
+| adaptateur `ContraptionSource` | `contraption_source_adapter_builds_a_three_block_plan` |
+| 64 contraintes < 1 ms | `sixty_four_constraints_solve_under_one_millisecond` |
+
+Test de repère : `off_centre_com_uses_the_lever_arm_from_the_centre_of_mass`
+place le COM à `+0.5 m` sur X du repère du corps, accroche le corps par une hinge
+et vérifie après un pas `v_y = -1.125 m/s` et `ω_z = +2.25 rad/s` exactement. Un
+solveur qui prendrait `translation` pour le COM trouverait un bras nul, une masse
+effective trop grande et `ω_z = 4.5 rad/s` : le test échoue.
+
+Tests supplémentaires : aller-retour serde des plans, contraintes et configuration
+du solveur, corps manquant ou statique, centres/normales/aires des faces, inertie
+moyenne.
+
+Le test de déterminisme compare 120 pas × 3 corps de forces et couples, encodés
+en JSON : deux exécutions identiques donnent la même chaîne, et l'ordre
+d'insertion des contraintes dans `Assembly` ne change rien (le solveur trie par
+id avant de résoudre et d'appliquer les forces).
+
+Les 6 tests d'intégration et 2 tests unitaires ajoutés pour le warm start :
+
+| Exigence | Test |
+| --- | --- |
+| sag statique warm < 5 cm, froid ≈ 14 cm | `warm_start_reduces_static_sag_under_gravity` |
+| indépendance de la masse à 1 cm | `warm_start_sag_is_mass_independent` |
+| pas de gain d'énergie, 1 000 pas | `warm_start_resting_assembly_gains_no_energy` |
+| déterminisme trace + cache, ordre indifférent | `warm_start_is_deterministic_and_order_independent` |
+| détachement : cache de l'id supprimé, les autres tiennent | `detaching_a_constraint_prunes_its_warm_start_cache` |
+| changement d'ancres/stiffness : pas d'impulsion périmée | `changed_constraint_spec_resets_the_warm_start_cache` |
+| cache non sérialisé, `PartialEq` config-only | `warm_start_cache_is_not_serialized` |
+| garde sous-amorti : pas de warm start | `underdamped_constraints_stay_cold` |
+
+Le test `same_plan_produces_identical_force_trace_json` existant tourne
+maintenant avec le warm start actif et passe sans modification.
+
+## 7. Coût mesuré
+
+Machine de build CT 152, build **debug** (`cargo test`), 64 contraintes fixes
+en chaîne (65 corps, 384 lignes), 4 itérations par pas, meilleur de 5 essais :
+
+```text
+64 constraints: best 0.747 ms (CT 152)
+                0.790 ms (local)
+```
+
+Soit environ `0.49 µs` par passe de ligne, application des forces incluse. Le
+budget de 1 ms est respecté avec une marge d'environ 20 %. Le surcoût du warm
+start (marche linéaire sur le cache + reconstruction des lignes non nulles) est
+d'environ `0.14 ms` par rapport aux `0.650 ms` d'avant ; au repos sans charge,
+le cache reste vide (les impulsions nulles ne sont pas stockées) et la graine
+est ignorée. Le coût reste dominé par les 256 appels
+`apply_force_at`/`apply_torque` vers le `RecordingSink` (BTreeMap en debug) et
+par la construction des 384 lignes, pas par les itérations. Il n'y a pas de
+`cargo test --release` dans la validation imposée.
+
+## 8. Ce que l'adaptateur Create doit encore fournir
+
+1. **Implémenter `ContraptionSource`** sur la contraption Create : liste des
+   blocs, ancre/origine, transformation locale par bloc (y compris les blocs
+   tournés par un roulement ou un piston).
+2. **Traduire les liaisons Create** (super-glue, roulements, pistons, essieux)
+   en `ConstraintSpec`, avec ancres, axes et limites corrects. Le contrat actuel
+   n'a pas de pose de référence : voir §9.
+3. **Spawn Sable** : construire le `BodyDesc` depuis `to_body_desc`, spawn,
+   réveiller les corps endormis, filtrer les collisions entre corps liés.
+4. **Persister et synchroniser** les plans, les ids de contraintes et les
+   frames de contrôle ; réassembler au chargement et après un démontage.
+5. **Démontage/interaction** : casser un bloc, séparer une contrainte, rendre
+   les blocs, garder les inventaires montés. Rien de tout cela n'est dans le
+   core.
+6. **Valider en jeu** : deux clients, sauvegarde/restart, chunk unload, wrap
+   Earth. Aucun de ces points n'est couvert par les tests unitaires.
+
+## 9. Manques de l'API gelée
+
+1. **Pas de tenseur d'inertie dans `BodyState`** (seulement `mass`). Le solveur
+   utilise une inertie scalaire par corps : `mean_inertia_about_com` du plan,
+   sinon `masse × (0.5 m)²`. Les effets gyroscopiques et les axes d'inertie
+   différents ne sont pas représentés. Un champ `inertia: DMat3` ou
+   `inverse_inertia_diagonal` réglerait le problème.
+2. **`ForceSink` n'expose pas les forces externes déjà accumulées** et n'a pas
+   de `wake`. Le warm start apprend une charge constante *a posteriori* (§4.1),
+   mais le solveur ne peut pas lire la gravité du pas courant : une charge
+   variable garde un retard d'un pas, et le premier pas d'une chute n'est pas
+   pré-compensé. Sable doit réveiller les corps endormis.
+3. **Pas de pose de référence dans les contraintes**. `Fixed` aligne les
+   orientations relatives sur l'identité, pas sur la pose au moment de la
+   création ; les limites hinge/slider partent de la rotation relative nulle.
+   Un `frame_a`/`frame_b` ou un `reference_angle`/`rest_length` est nécessaire
+   pour un vrai assemblage Create.
+4. **Pas de moteurs ni de vitesses imposées** : hinge et slider sont passifs.
+   Les roues motrices et les essieux Simulated/Aeronautics devront ajouter un
+   couple via `apply_torque` côté mod, ou une extension du contrat.
+5. **Repère du corps et COM** (règle du contrat, plus un manque) :
+   `BodyState::translation` est l'origine du repère du corps ; le COM se lit via
+   `ForceSink::centre_of_mass`, avec repli sur `translation` si le sink ne les
+   distingue pas. Les ancres stockées restent locales au repère. Le solveur
+   applique cette règle pour les bras et les vitesses d'ancrage.
+6. **Pas de requête d'inertie inverse** : le solveur doit être configuré
+   explicitement (`set_inertia`), sinon il retombe sur la gyration.
+7. **Compatibilité de `ConstraintSolver`** : le cache ajoute deux champs privés
+   (`warm_impulses`, `warm_specs`). Les littéraux de structure exhaustifs
+   externes ne compilent plus ; utiliser `ConstraintSolver::new()` ou `Default`,
+   puis les champs publics. Les signatures `ConstraintSolver::solve` et
+   `Assembly::step` sont inchangées, et le crate d'API n'a pas été modifié.
+   `warm_start` est un champ public additif (serde : défaut `true`).
+
+## 10. Limitations connues
+
+- Solveur **soft avec warm start amorti** : le sag résiduel à `k = 400`,
+  `d = 40`, `g = 32` est de 3,56 cm, pas zéro. La mémoire est une estimation
+  de charge à fuite, pas une contrainte rigide ; pour un assemblage réellement
+  rigide, il faut monter `k` ou accepter le résidu. Ce n'est pas un solveur de
+  structure.
+- Warm start **désactivé** pour `d < 2√k`, `k = 0` et les lignes de limite.
+  Ces cas restent froids et gardent leur sag/comportement d'avant.
+- La mémoire de charge a un **retard d'un pas** : une charge qui apparaît ou
+  change brutalement n'est pas anticipée ; il faut quelques pas pour que
+  l'accumulateur converge (facteur `q` par pas).
+- Une correction **transitoire** (impact, arrachement) est partiellement rejouée
+  au pas suivant (`q · λ`) : la fuite l'éteint en quelques pas, mais un choc
+  violent peut produire un petit rebond. Le test de repos ne couvre pas ce cas ;
+  un test d'impact avec mesure d'énergie reste à ajouter.
+- Le cache de warm start **n'est pas sérialisé** (`#[serde(skip)]`) : un
+  restore/reload repart froid. Les impulsions ne sont pas un format stable et
+  n'ont pas de sens hors de l'état de corps qui les a produites.
+- L'impulsion scalaire d'une ligne est réutilisée le long de la base courante.
+  Pour une hinge/slider dont l'axe ou la base `(u, v)` tourne vite, la magnitude
+  est brièvement périmée ; le solveur la corrige dans le même pas, mais un
+  mouvement très rapide peut produire un petit transitoire.
+- Inertie scalaire, pas de tenseur ; les couples gyroscopiques sont ignorés.
+- `Fixed` aligne sur l'identité, pas sur la pose de création.
+- Les limites de hinge s'enroulent à ±π (extraction du twist en arc court).
+- Les points d'attache sont par face, non fusionnés en surfaces.
+- Les placements tournés ne changent pas l'AABB ni la masse.
+- Aucune persistance de corps ni d'état runtime : seuls les plans, les
+  contraintes et la configuration du solveur sont sérialisables. Le cache de
+  warm start est explicitement exclu (voir ci-dessus).
+- Aucun filtre de collision, aucun dégât, aucun bloc/objet/fluide.
+- Aucune comparaison à l'oracle Java de Simulated 1.3.0 : les tests valident
+  des invariants physiques, pas la parité de comportement avec le JAR.
+
+## 11. Validation
+
+```sh
+# local
+cd /root/vault/20-projects/cogtopia/horizon/crates
+CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=/root/work/target/simulated cargo test -p simulated-core
+CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=/root/work/target/simulated cargo fmt -p simulated-core
+CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=/root/work/target/simulated cargo clippy -p simulated-core --all-targets -- -D warnings
+
+# nœud de build (CT 152), 2 jobs pour ne pas gêner les autres workstreams
+cd /root/vault/20-projects/cogtopia/horizon
+CT_JOBS=2 tools/ct_test.sh simulated simulated-core
+```
+
+Résultats : **51 tests** passent en local et sur CT 152, `fmt --check` et
+`clippy -D warnings` propres. Aucun `#[ignore]`, aucun `unsafe`, aucun
+`cargo test --workspace`. Mesures reproduites sur CT 152 : sag warm 3,56 cm,
+sag froid 14,22 cm, vitesse au repos chargé `4,8 × 10⁻¹⁶ m/s`, 64 contraintes
+en 0,75 ms (debug, 0,747–0,790 selon la machine et le run).
+
+Note : `docs/contract-known-limits.md` contient encore la ligne « solveur soft
+sans warm start … warm start à ajouter ». Elle est périmée ; le coordinateur
+doit la mettre à jour (les docs de tête n'ont pas été touchés par ce
+workstream). Le testkit du hovercraft utilise `k = 10 000`, `d = 200` : son sag
+devrait passer d'environ 2,28 cm à 2,03 cm (prédiction), et ses seuils restent
+tenus, mais l'autre workstream doit rejouer ses tests de trajectoire.

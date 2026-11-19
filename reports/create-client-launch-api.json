@@ -1,0 +1,98 @@
+{
+  "content": {
+    "datapack": {
+      "format": [
+        121,
+        0
+      ]
+    },
+    "index": {
+      "schema": 1
+    },
+    "mod": {
+      "api": [
+        "0.2",
+        "0.3"
+      ]
+    },
+    "modpack": {
+      "format": 1
+    },
+    "native_mod": {
+      "hooks": 415,
+      "rebuild": true
+    },
+    "resourcepack": {
+      "format": [
+        97,
+        1
+      ]
+    },
+    "shader": {
+      "api": [
+        "0.1"
+      ],
+      "schema": 1
+    }
+  },
+  "crash_report_line": "Horizon: crash report saved to ",
+  "exit_codes": [
+    0,
+    1,
+    2,
+    101
+  ],
+  "horizon": "0.1.0",
+  "launch_api": "0.1.0",
+  "minecraft": "26.3",
+  "options": [
+    {
+      "name": "--resources",
+      "value": "DIR"
+    },
+    {
+      "name": "--game-dir",
+      "value": "DIR"
+    },
+    {
+      "name": "--home",
+      "value": "DIR"
+    },
+    {
+      "name": "--player-dir",
+      "value": "DIR"
+    },
+    {
+      "name": "--width",
+      "value": "N"
+    },
+    {
+      "name": "--height",
+      "value": "N"
+    },
+    {
+      "name": "--fullscreen",
+      "value": null
+    },
+    {
+      "name": "--session-file",
+      "value": "PATH"
+    },
+    {
+      "name": "--session-stdin",
+      "value": null
+    },
+    {
+      "name": "--quickPlaySingleplayer",
+      "value": "WORLD"
+    },
+    {
+      "name": "--quickPlayMultiplayer",
+      "value": "HOST[:PORT]"
+    },
+    {
+      "name": "--launch-api",
+      "value": null
+    }
+  ]
+}

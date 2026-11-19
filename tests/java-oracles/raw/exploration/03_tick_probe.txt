@@ -1,0 +1,48 @@
+> tick unfreeze
+The game is running normally
+
+> sable info @l
+Found 1 sub-levels:
+44308ca7-54b2-4c09-a321-87bf0ecfd41f:
+    Position: 0.0 194.11447143554688 0.0
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 98.0
+    Linear Velocity: 0.0 -11.009312629699707 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+> sable info @l
+Found 1 sub-levels:
+44308ca7-54b2-4c09-a321-87bf0ecfd41f:
+    Position: 0.0 178.22702026367188 0.0
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 98.0
+    Linear Velocity: 0.0 -20.571086883544922 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+> tick freeze
+The game is frozen
+
+> tick step 1
+Stepping 1 tick(s)
+
+> sable info @l
+Found 1 sub-levels:
+44308ca7-54b2-4c09-a321-87bf0ecfd41f:
+    Position: 0.0 178.22702026367188 0.0
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 98.0
+    Linear Velocity: 0.0 -20.571086883544922 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+> tick step 5
+Stepping 5 tick(s)
+
+> sable info @l
+Found 1 sub-levels:
+44308ca7-54b2-4c09-a321-87bf0ecfd41f:
+    Position: 0.0 178.22702026367188 0.0
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 98.0
+    Linear Velocity: 0.0 -20.571086883544922 0.0
+    Angular Velocity: 0.0 0.0 0.0
+

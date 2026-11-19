@@ -1,0 +1,61 @@
+# Aeronautics — portance ballon / brûleur (transcript brut)
+# CT 153, monde /srv/java-oracle-aero, RCON 25576, /tick sprint par paliers de 10 ticks.
+# Enveloppe : aeronautics:white_envelope (tag #aeronautics:envelope, inclus dans
+#             #aeronautics:airtight -> floating_material aeronautics:simple_drag, scale 0.33)
+
+## A. Coque creuse 5x5x5 (98 blocs d'enveloppe), AUCUN bruleur
+# region assemblee : 5x5x5, masse 24.5 (98 x 0.25)
+sable assemble area 278 298 278 282 302 282
+sable info @l[name=env98]
+    Position: 280.5 300.027 280.5
+    Mass: 24.5
+    Linear Velocity: ~0 -3.0748 ~0
+   t=0   m=24.5 y=300.027 vy=-3.0748
+   t=10  m=24.5 y=289.668 vy=-11.6818
+   t=20  m=24.5 y=272.101 vy=-14.7897
+   t=30  m=24.5 y=252.266 vy=-15.5084
+   t=40  m=24.5 y=232.298 vy=-15.1493
+   t=50  m=24.5 y=213.122 vy=-14.3686
+   t=60  m=24.5 y=195.049 vy=-13.4865
+   t=80  m=24.5 y=162.820 vy=-11.8952
+   t=100 m=24.5 y=133.728 vy=-10.5900
+   t=120 m=24.5 y=107.669 vy=-9.5482
+   t=160 m=24.5 y= 62.460 vy=-7.9924
+# verification : execute if block 280 283 280 minecraft:air -> Test passed
+# => aucune portance. La coque tombe ; la vitesse se stabilise vers -8 m/s
+#    (trainee simple_drag), sans jamais remonter.
+
+## B. Coque 5x5x5 + bruleur aeronautics:adjustable_burner ALIMENTE, place DANS le volume
+sable assemble area 258 284 258 262 288 262   (125 blocs)
+data get block 260 284 260
+  {IsPowered:1b, ScrollValue:500, SignalStrength:15, id:"aeronautics:adjustable_burner"}
+sable info @l[name=hot]
+    Mass: 29.0
+   t=0   m=29.0 y=285.73 vy=-2.988
+   t=10  m=29.0 y=277.00 vy=-10.570
+   t=20  m=29.0 y=262.21 vy=-13.554
+   t=30  m=29.0 y=245.53 vy=-13.984
+   t=40  m=29.0 y=229.23 vy=-13.096
+   t=60  m=29.0 y=201.90 vy=-10.127
+   t=90  m=29.0 y=173.30 vy=-6.083
+   t=120 m=29.0 y=156.71 vy=-3.528
+# => le bruleur ajoute 4.5 kg de masse et AUCUNE portance mesurable.
+
+## C. Coque pleine 3x3x3 (27 blocs, pas de volume interne) + bruleur dessous alimente
+   masse 29.75, chute jusqu'au sol (y=-57.6), rebond, immobile.
+# => pas de portance non plus.
+
+## D. Essai "bruleur sous le ballon" (hors region assemblee)
+#   le bruleur pose en y=280 est reste dans le monde (hors region 284..288) ;
+#   le sub-level ne contenait que la coque -> meme resultat que A.
+
+## E. Faux positif ecarte
+#   Un run intermediaire a montre un corps immobile a y=283.50, v=0, avec de l'air
+#   en dessous. Non reproduit : la coque seule (A) et la coque + bruleur (B) tombent.
+#   Ce point n'est PAS retenu comme mesure de portance.
+
+## F. Levitite (pour memoire, non mesuree en vol)
+data/aeronautics/physics_block_properties : aeronautics:levitite, lift_strength 10,
+transition_speed 3, friction verticale 2/0.1, horizontale 1.5/0.05.
+Non teste : demande une scene dediee (le bloc ne donne pas d'altitude seul d'apres
+le ponder "Simulated Contraptions cannot gain altitude using Levitite alone").

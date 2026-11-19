@@ -1,0 +1,20 @@
+[Unit]
+Description=Cogtopia Horizon Create native-mod lab
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=horizon
+Group=horizon
+WorkingDirectory=/srv/cogtopia-horizon-create-test
+ExecStart=/opt/cogtopia-horizon/build/create-server/horizon-server --dir /srv/cogtopia-horizon-create-test run
+ExecStop=/opt/cogtopia-horizon/build/create-server/horizon-server --dir /srv/cogtopia-horizon-create-test stop
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=180
+TimeoutStopSec=180
+LimitNOFILE=524288
+
+[Install]
+WantedBy=multi-user.target

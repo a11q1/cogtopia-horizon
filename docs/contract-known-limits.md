@@ -1,0 +1,33 @@
+# Contrat véhicules — limites connues
+
+État au 2026-11-19, après les cinq workstreams et le correctif **contrat v0.2**.
+Ces limites sont assumées et documentées ; elles ne sont pas des bugs cachés.
+Les rapports détaillés sont dans `reports/workstreams/`. Les lignes marquées
+**corrigé v0.2** restent dans le tableau pour l'historique et citent le test qui
+les couvre.
+
+| Sujet | Limite | Impact | Contournement actuel |
+|---|---|---|---|
+| Intégration | Java Sable tick à 20 Hz avec amortissement explicite ; Rapier 60 Hz symplectique avec sous-pas et amortissement implicite. Profil opt-in livré (`IntegrationProfile` : `substeps` 1..=8, `explicit_damping`) | chute libre : **116,7 mm** d'écart de position après 2,45 s avec le profil explicite (113,8 mm avec le défaut, vitesse 0,147 % contre 0,296 %). Le profil améliore vitesse et impulsion, pas la position | `SableWorld::with_integration(profile)` ; `substeps = 1` est l'optimum mesuré. La règle de position Java (fraction ≈ 0,58, non symplectique) n'est pas exprimable : il faudrait une règle trapézoïdale, hors du profil à deux boutons |
+| Précision | une seule scène Rapier `f32` ; 0,49 mm à 10 000 blocs, < 2 mm jusqu'à 65 536, 3,9 mm à 100 000 | les sub-worlds ne récupèrent pas la précision perdue | garder les véhicules sous 65 536 blocs de l'origine physique, ou ajouter une scène locale plus tard |
+| Terrain | `WorldSnapshot` ne contient pas le terrain statique | un restore dans un monde neuf n'a pas de sol | réajouter les blocs de terrain avant `restore` (fait par le testkit) |
+| Collisions entre corps liés | **corrigé v0.2** : `CollisionGroups` + `PhysicsWorld::set_collision_groups`, appliqués à chaque collider du corps | le filtre porte sur les colliders présents au moment de l'appel ; il n'est pas dans `WorldSnapshot`, donc un restore repart en `ALL` | testkit : charge et châssis sur deux couches qui s'excluent ; coût debug 3,02 → 0,21 ms/pas (`tests/collision_groups.rs`, coût mesuré dans `cogtopia-testkit`) |
+| Contraintes | solveur soft avec warm start depuis v0.2 ; `stiffness` en **1/s²**, pas N/m | écart statique 14,2 cm à froid → **3,56 cm** à chaud (k=400, d=40, 32 m/s²), ~2 cm à k=10 000 | warm start activé par défaut ; les liaisons très raides restent à calibrer |
+| Inertie Simulated | inertie scalaire par corps, pas de tenseur | pas d'effets gyroscopiques | toléré pour les assemblages actuels |
+| Pose de référence | `Fixed` aligne sur l'identité, pas sur la pose de création | un assemblage légèrement incliné revient à l'axe | à corriger avec `frame_a`/`frame_b` |
+| Limites hinge | enroulées à ±π | au-delà d'un tour, la limite est ambiguë | documenté, pas utilisé pour l'instant |
+| Hélices | **corrigé v0.2** : champ `Propeller::spin` (`+1`/`-1`) et builder `with_spin` | la poussée ne change pas, seul le couple de réaction change de signe | `with_spin(..)` dans le testkit ; couple net nul, inclinaison mesurée 0,0° |
+| Aérodynamique | `v_rel` sans `ω × r` par surface ; modèle d'hélice `Ct·ρ·n²·D⁴` | la mesure Java donne `T0 ∝ n_sail^2.5`, linéaire en ω, avec terme d'avance `(1−V/airflow)` ; le modèle Rust ne reproduit pas les deux tailles d'hélice | acceptable en vol stabilisé ; un modèle `SailPropeller` reste à ajouter après la courbe RPM |
+| Aérodynamique Java | `create:white_sail` et `aeronautics:*_propeller` ne poussent pas (bug de comptage de voiles, issue publique #1177) ; ballon chaud sans portance mesurable ; aucun bloc d'aile | `lift_slope` et `stall_aoa` restent `null` | ne pas inventer de coefficients ; utiliser `white_symmetric_sail` pour les tests |
+| Roues | pas de degré de liberté de rotation | `slip_ratio` = proxy de force, pas de patinage/frein moteur | suffisant pour le rover de test |
+| Suspension | butée rigide à `rest` | pas de fin de course progressive | à affiner avec les valeurs Java |
+| Frottement statique | adhérence nulle à vitesse nulle | rampe lente sur pente | à corriger avec un modèle de pneu |
+| Filtre de rayon | `RayFilter::default` inclut désormais static et kinematic | corrigé, testé | — |
+| COM | `BodyState::translation` = origine, pas COM | un module qui confond les deux produit un mauvais couple | `ForceSink::centre_of_mass` obligatoire |
+| Ergonomie | **corrigé v0.2** : `VehicleTelemetry` implémente `Default` | télémétrie vide sans construction champ par champ | `VehicleTelemetry::default()` dans le testkit avant le premier pas |
+
+## Règle
+
+Toute correction d'une de ces limites doit venir avec un test qui échoue avant
+et passe après, et une mise à jour de ce tableau. Aucune limite ne doit être
+« corrigée » en changeant un seuil de scénario.

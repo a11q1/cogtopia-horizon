@@ -1,0 +1,49 @@
+{
+  "origin": "goingnuclear-0.512-6.jar",
+  "bytes": 1615203,
+  "sha1": "892454326cb2dd96c17a3b5645840dd64ca22fd6",
+  "sha256": "099473b0aa006c1f241fbbe3317fd301b5282de498c93bf6ec1f8edff5a0f6c3",
+  "mods": [
+    {
+      "id": "goingnuclear",
+      "name": "Create: Going Nuclear",
+      "version": "0.512-6",
+      "license": "All Rights Reserved",
+      "loader": "javafml",
+      "dependencies": [
+        {
+          "modId": "neoforge",
+          "type": "required",
+          "versionRange": "[21.1.256,)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "minecraft",
+          "type": "required",
+          "versionRange": "[1.21.1]",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "create",
+          "type": "required",
+          "versionRange": "[6.0.0,)",
+          "ordering": "AFTER",
+          "side": "BOTH"
+        },
+        {
+          "modId": "sable",
+          "type": "optional",
+          "versionRange": "[2.0.0,)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        }
+      ]
+    }
+  ],
+  "class_count": 235,
+  "asset_files": 867,
+  "data_files": 247,
+  "nested": []
+}

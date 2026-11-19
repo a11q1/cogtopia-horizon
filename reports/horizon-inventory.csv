@@ -1,0 +1,140 @@
+mod_id,name,version,class,tier,confidence,source,license,client,server,layer
+appleskin,AppleSkin,3.0.9+mc1.21,client-ui,client,known,modrinth,The Unlicense,optional,optional,0
+architectury,Architectury,13.0.8,library,none,known,modrinth,GNU LGPLv3,required,required,0
+armorposer,Armor Poser,6.2.3,content,logic,categories,modrinth,MIT,required,required,0
+ash_api,Ash API,21.1.1,library,none,categories,modrinth,LGPL-3.0-or-later,required,required,0
+baguettelib,BaguetteLib,2.0.3,server-only,logic,sides,modrinth,MIT,unsupported,required,0
+balm,Balm,21.0.59,library,none,known,modrinth,All Rights Reserved,optional,optional,0
+caelus,Caelus API,7.0.1+1.21.1,library,none,known,modrinth,LGPL-3.0-or-later,required,required,0
+carryon,Carry On,2.2.5,content,machines,categories,modrinth,GNU LGPLv3,required,required,0
+chat_heads,Chat Heads,0.15.2,client-ui,client,sides,modrinth,MPL-2.0,required,unsupported,0
+cloth_config,Cloth Config v15 API,15.0.140,library,none,known,modrinth,GNU LGPLv3,optional,optional,0
+collective,Collective,8.32,library,none,categories,modrinth,All rights reserved,optional,optional,0
+comforts,Comforts,9.0.5+1.21.1,content,logic,known,modrinth,LGPL-3.0-or-later,required,required,0
+copperagebackport,Copper Age Backport,0.1.4,content,deep,categories,modrinth,MIT,required,required,0
+coroutil,CoroUtil,1.21.0-1.3.8,library,none,categories,modrinth,All Rights Reserved,required,required,0
+create,Create,6.0.10,content,deep,known,modrinth,Read attached LICENSE.md,optional,required,0
+create_sa,Create Stuff 'N Additions,2.1.4.,content,machines,categories,modrinth,Academic Free License v3.0,required,required,0
+cubes_without_borders,Cubes Without Borders,3.0.0+mc1.21,performance,none,categories,modrinth,MIT,required,unsupported,0
+curios,Curios API,9.5.1+1.21.1,library,none,known,modrinth,LGPL-3.0-or-later,required,required,0
+customskinloader-bootstrap,CustomSkinLoader Bootstrap,15.0.1,client-ui,client,sides,modrinth,GPL-3.0-only,required,unsupported,0
+easy_villagers,Easy Villagers,1.21.1-1.1.42,content,deep,known,modrinth,All rights reserved,required,required,0
+emi,EMI,1.1.24+1.21.1+neoforge,library,none,categories,modrinth,MIT,required,optional,0
+entity_texture_features,Entity Texture Features,7.1,client-ui,client,sides,modrinth,LGPL-3.0,required,unsupported,0
+entityculling,EntityCulling,1.10.5,performance,none,categories,modrinth,tr7zw Protective License,required,unsupported,0
+farmersdelight,Farmer's Delight,1.3.2,content,machines,known,modrinth,MIT License,required,required,0
+fastipping,Fast IP Ping,1.0.11,performance,none,categories,modrinth,LGPLv3,required,unsupported,0
+ferritecore,Ferrite Core,7.0.3,performance,none,known,modrinth,MIT,optional,optional,0
+framework,Framework,0.13.11,library,none,known,file,LGPLv2.1,,,0
+fzzy_config,Fzzy Config,0.7.6+1.21+neoforge,library,none,known,modrinth,TDL-M (https://github.com/fzzyhmstrs/Timefall-Development-Licence-Modified),required,required,0
+geckolib,GeckoLib 4,4.9.1,library,none,known,modrinth,MIT,required,optional,0
+gravestone,Gravestone Mod,1.21.1-1.0.37,content,deep,categories,modrinth,All rights reserved,required,required,0
+iceberg,Iceberg,1.3.2,library,none,known,modrinth,CC BY-NC-ND 4.0,required,required,0
+immediatelyfast,ImmediatelyFast,1.6.10+1.21.1,performance,none,known,modrinth,LGPL-3.0,required,unsupported,0
+jade,Jade,15.10.5+neoforge,client-ui,client,known,modrinth,CC-BY-NC-SA-4.0,optional,optional,0
+jei,Just Enough Items,19.27.0.343,client-ui,client,known,modrinth,The MIT License (MIT),optional,optional,0
+kambrik,Kambrik,8.0.0-beta.2,other,logic,guess,modrinth,MPL 2.0,required,required,0
+konkrete,Konkrete,1.9.9,library,none,known,modrinth,Apache-2.0,optional,optional,0
+kotlinforforge-5.11.0-all,Kotlin for Forge,,library,none,known,modrinth,LGPL-2.1-only,optional,optional,0
+lambdynlights,LambDynamicLights,4.8.10+1.21.1,client-ui,client,sides,modrinth,Lambda License,required,unsupported,0
+lithium,Lithium,0.15.4+mc1.21.1,performance,none,categories,modrinth,LGPL-3.0-only,optional,optional,0
+lithostitched,Lithostitched,1.7.12,library,none,known,modrinth,MIT,unsupported,required,0
+modernfix,ModernFix,5.27.14+mc1.21.1,performance,none,known,modrinth,GNU LGPL 3.0,optional,optional,0
+moonlight,Moonlight Lib,1.21.1-3.0.20,library,none,known,modrinth,Supplementaries Team License v.1.5,required,required,0
+mr_auth,Auth,1-v1.5.1,content,data,jar,modrinth,MIT,optional,required,0
+notenoughanimations,NotEnoughAnimations,1.12.4,client-ui,client,known,modrinth,tr7zw Protective License,required,unsupported,0
+patchouli,Patchouli,1.21.1-93-NEOFORGE,library,none,known,modrinth,CC BY-NC-SA 3.0,required,required,0
+placebo,Placebo,9.9.1,library,none,known,modrinth,MIT License,optional,optional,0
+platform,Platform,1.3.3,library,none,categories,modrinth,MIT,optional,optional,0
+polymorph,Polymorph,1.1.0+1.21.1,client-ui,client,known,modrinth,LGPL-3.0-or-later,required,required,0
+puzzleslib,Puzzles Lib,21.1.52,library,none,categories,modrinth,MPL-2.0,optional,optional,0
+rhino,Rhino,2101.2.7-build.85,library,none,known,modrinth,MPL-2.0,optional,optional,0
+ritchiesprojectilelib,Ritchie's Projectile Library,2.1.2,library,none,categories,modrinth,MIT License,required,required,0
+sable,Sable,2.0.3,library,none,categories,modrinth,PolyForm Shield License 1.0.0,required,required,0
+searchables,Searchables,1.0.2,library,none,known,modrinth,MIT,required,unsupported,0
+skinlayers3d,3d-Skin-Layers,1.11.2,client-ui,client,sides,modrinth,tr7zw Protective License,required,unsupported,0
+sodium,Sodium,0.8.12-beta.2+mc1.21.1,performance,none,known,modrinth,Polyform-Shield-1.0.0,required,unsupported,0
+sophisticatedcore,Sophisticated Core,1.4.60,library,none,known,modrinth,All Rights Reserved,required,required,0
+spark,spark,1.10.124,performance,none,known,modrinth,GPLv3,optional,optional,0
+storagedrawers,Storage Drawers,13.11.4,content,machines,categories,modrinth,MIT,required,required,0
+terrablender,TerraBlender,4.1.0.8,library,none,known,modrinth,LGPLv3,required,required,0
+voicechat,Simple Voice Chat,1.21.1-2.6.20,content,deep,categories,modrinth,All rights reserved,optional,optional,0
+xaerominimap,Xaero's Minimap,26.1.0,content,deep,categories,modrinth,All Rights Reserved,required,optional,0
+xaeroworldmap,Xaero's World Map,1.41.2,content,deep,categories,modrinth,All Rights Reserved,required,optional,0
+advancementplaques,Advancement Plaques,1.6.8,client-ui,client,sides,modrinth,CC BY-NC-ND 4.0,required,unsupported,1
+aeronautics_bundled,Create Aeronautics,1.3.0,content,deep,categories,modrinth,Read attached LICENSE.md,required,required,1
+amendments,Amendments,1.21-2.1.2,content,deep,known,modrinth,Supplementaries Team License v.1.5,required,required,1
+betterf3,BetterF3,11.0.3,client-ui,client,sides,modrinth,MIT,required,unsupported,1
+bountiful,Bountiful,8.0.0-beta.2,content,deep,categories,modrinth,GPL 3.0,required,required,1
+controlling,Controlling,19.0.5,client-ui,client,known,modrinth,MIT,required,unsupported,1
+copycats,Create: Copycats+,3.0.4+mc.1.21.1-neoforge,content,deep,known,modrinth,All Rights Reserved,required,required,1
+cosmeticarmorreworkedforked,CosmeticArmorReworkedForked,1.21.1-0.0.4,content,logic,categories,modrinth,MIT,required,required,1
+cosmeticarmoursmod,CosmeticArmours,1.5.3.0,content,logic,categories,modrinth,All Rights Reserved,required,required,1
+cosmeticweaponsmod,CosmeticWeapons,1.1.0.0,content,logic,categories,modrinth,All Rights Reserved,required,required,1
+create_dragons_plus,Create: Dragons Plus,1.11.2b,content,deep,known,modrinth,LGPL-3.0-or-later,required,required,1
+create_hypertube,Create Hypertube,0.5.0-ALPHA,content,deep,known,modrinth,Apache License 2.0,required,required,1
+create_jetpack,Create Jetpack,5.1.2,content,machines,categories,modrinth,https://github.com/pssbletrngle/createjetpack/blob/1.19.x/LICENSE.txt,required,required,1
+create_jetpack_curios,Create: Jetpack Curios,1.2.0,content,deep,categories,modrinth,All Rights Reserved,required,required,1
+create_new_age,Create: New Age,1.2.0+mc1.21.1,content,machines,categories,modrinth,BSD-3-Clause,required,required,1
+create_pattern_schematics,Create: Pattern Schematics,2.0.10,content,machines,categories,modrinth,All Rights Reserved,required,required,1
+create_vibrant_vaults,Create: Vibrant Vaults,0.3.2,content,machines,categories,modrinth,MIT,required,required,1
+create_wet_cardboard,Create: Wet Cardboard,1.0.0,content,logic,categories,modrinth,GNU GPL 3.0,required,required,1
+createaddition,Create Crafts & Additions,1.6.0,content,deep,known,modrinth,MIT,required,required,1
+createbigcannons,Create Big Cannons,5.11.7,content,deep,categories,modrinth,MIT and CC BY-NC-SA (see github for details),required,required,1
+createcasing,Create Encased,1.8.1,content,data,categories,modrinth,MIT,required,required,1
+createcobblestone,Create cobblestone,1.4.11+neoforge-1.21.1-140,content,machines,categories,modrinth,CC0 1.0 Universal,required,required,1
+createdeco,Create Deco,2.1.3,content,machines,categories,modrinth,All Rights Reserved,required,required,1
+createdieselgenerators,Create Diesel Generators,1.21.1-1.3.14,content,machines,categories,modrinth,MIT,required,required,1
+createliquidfuel,Create Liquid Fuel,2.1.1-1.21.1,server-only,logic,sides,modrinth,MIT,unsupported,required,1
+createshufflefilter,Create Shuffle Filter,2.1.0,content,machines,categories,modrinth,MIT License,required,required,1
+createtickcontroller,Create Tick Controller,1.0.7,unknown,none,unknown,file,MIT,,,1
+deployer,Deployer,0.1.2,content,machines,categories,modrinth,MIT,required,required,1
+dndecor,Design n' Decor,2.2b,content,machines,categories,modrinth,MIT & ARR,required,required,1
+dndesires,Create: Dreams n' Desires,2.3a-BETA,content,machines,categories,modrinth,MIT & ARR,required,required,1
+dragonlib,DragonLib,1.21.1-beta-3.0.28,library,none,categories,modrinth,GNU General Public License v3.0,required,required,1
+elytraslot,Elytra Slot,9.0.2+1.21.1,content,machines,categories,modrinth,LGPL-3.0-or-later,required,required,1
+emi_loot,EMI Loot,0.7.9+1.21+neoforge,library,none,categories,modrinth,MIT,required,required,1
+entity_model_features,Entity Model Features,3.2.4,client-ui,client,sides,modrinth,LGPL-3.0,required,unsupported,1
+ftblibrary,FTB Library,2101.1.32,library,none,known,file,All Rights Reserved,,,1
+goingnuclear,Create: Going Nuclear,0.512-6,unknown,none,unknown,file,All Rights Reserved,,,1
+gravestonecurioscompat,Gravestone Curios Compatibility,4.0.2,server-only,logic,sides,modrinth,MIT,unsupported,required,1
+immersive_paintings,Immersive Paintings,0.7.8,content,logic,categories,modrinth,GPL-3.0-only,required,required,1
+inventoryessentials,Inventory Essentials,21.1.16,other,logic,guess,modrinth,All Rights Reserved,optional,optional,1
+iris,Iris,1.8.14-beta.1+mc1.21.1,other,none,known,modrinth,LGPL-3.0-only,required,unsupported,1
+jadeaddons,Jade Addons,6.1.0+neoforge,other,logic,guess,modrinth,ARR,optional,optional,1
+justzoom,Just Zoom,2.1.0,client-ui,none,known,modrinth,DSMSLv3 (DON'T SNATCH MA STUFF LICENSE v3),required,unsupported,1
+kubejs,KubeJS,2101.7.2-build.368,other,none,known,modrinth,GNU LGPLv3,optional,optional,1
+leavesbegone,Leaves Be Gone,21.1.1,performance,none,categories,modrinth,MPL-2.0,unsupported,required,1
+mr_storage_drawerscreatecompat,Storage Drawers Create compat,1.0.1,content,data,jar,modrinth,MIT,optional,required,1
+ntgl,NukaTeam's Gun Lib,3.1.5,library,none,categories,modrinth,LGPL-2.1,required,required,1
+numismatics,Create: Numismatics,1.0.20+neoforge-mc1.21.1,content,machines,categories,modrinth,LGPL,required,required,1
+powergrid,Create: Power Grid,0.5.5.1,content,machines,categories,modrinth,Apache-2.0,required,required,1
+quickrightclick,Quick Right-Click,1.9,server-only,logic,sides,modrinth,All rights reserved,unsupported,required,1
+railways,Create: Steam 'n' Rails 1.21.1,0.2.1+neoforge-mc1.21.1,content,machines,categories,modrinth,LGPL-3.0 license,required,required,1
+ratatouille,Ratatouille,1.3.9-2,content,machines,categories,modrinth,All Rights Reserved,required,required,1
+reeses_sodium_options,Reese's Sodium Options,2.2.0+mc1.21.1,client-ui,client,sides,modrinth,MIT,required,unsupported,1
+sliceanddice,Create Slice & Dice,4.2.4,content,machines,categories,modrinth,https://github.com/pssbletrngle/sliceanddice/blob/1.20.x/LICENSE.txt,required,required,1
+sodium_extra,Sodium Extra,0.8.7+mc1.21.1,performance,none,known,modrinth,LGPLv3,required,unsupported,1
+sophisticatedbackpacks,Sophisticated Backpacks,3.25.64,content,deep,known,modrinth,All Rights Reserved,required,required,1
+sophisticatedstorage,Sophisticated Storage,1.5.64,content,machines,known,modrinth,All Rights Reserved,required,required,1
+stam1ocreatetweaks,Create: Stam1o Tweaks,1.0.8,server-only,logic,sides,modrinth,MIT,unsupported,required,1
+strawstatues,Straw Statues,21.1.0,content,logic,categories,modrinth,MPL-2.0,required,required,1
+tectonic,Tectonic,3.0.22,content,deep,categories,modrinth,MIT,optional,required,1
+terralith,Terralith,2.6.2,content,data,categories,modrinth,MIT,optional,required,1
+tfmg,Create: The Factory Must Grow,1.2.0,content,machines,categories,modrinth,MIT,required,required,1
+toastcontrol,Toast Control,9.0.1,client-ui,client,known,modrinth,MIT License,required,unsupported,1
+vanillabackport,VanillaBackport,1.1.7.10,content,deep,categories,modrinth,Insert License Here,required,required,1
+watut,What Are They Up To,1.21.0-1.2.7,other,logic,guess,modrinth,All Rights Reserved,required,required,1
+cgs,Create: Gunsmithing,1.4.6,content,logic,categories,modrinth,All Rights Reserved,required,required,2
+create_central_kitchen,Create: Central Kitchen,2.5.0,content,machines,categories,modrinth,LGPL-3.0-or-later,required,required,2
+create_enchantment_industry,Create: Enchantment Industry,2.4.2,content,deep,known,modrinth,LGPL-3.0-or-later,required,required,2
+create_radar,Create: Radars,0.4.9.4-1.21.1,content,machines,categories,modrinth,custom,required,required,2
+createrailwaysnavigator,Create Railways Navigator,1.21.1-beta-0.9.1-C6,content,machines,categories,modrinth,GNU General Public License v3.0,required,required,2
+extra_gauges,Create: Extra Gauges,2.1.2,content,machines,categories,modrinth,MIT,required,required,2
+ftbessentials,FTB Essentials,2101.1.9,server-only,logic,known,file,All Rights Reserved,,,2
+ftbteams,FTB Teams,2101.1.10,server-only,logic,known,file,All Rights Reserved,,,2
+irisflw,Iris Flywheel Compat,2.4.0,performance,none,categories,modrinth,MIT,required,unsupported,2
+sophisticatedbackpackscreateintegration,Sophisticated Backpacks Create Integration,0.1.7,integration,deep,known,modrinth,All Rights Reserved,required,required,2
+sophisticatedstoragecreateintegration,Sophisticated Storage Create Integration,0.1.17,integration,deep,known,modrinth,All Rights Reserved,required,required,2
+ftbchunks,FTB Chunks,2101.1.20,server-only,deep,known,file,All Rights Reserved,,,3
+ftbquests,FTB Quests,2101.1.27,content,machines,known,file,All Rights Reserved,,,3

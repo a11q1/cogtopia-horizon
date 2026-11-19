@@ -1,0 +1,73 @@
+# Workstreams véhicules — index des rapports
+
+État au **2026-11-19**. Tous les chiffres viennent des rapports détaillés et ont
+été revalidés ensemble sur le nœud CT 152.
+
+| Workstream | Livrable | Tests | Rapport |
+|---|---|---:|---|
+| Contrat | `crates/cogtopia-physics-api` | 12 | — |
+| S1 — Sable | `crates/sable-core` sur Rapier 0.36 + profil d'intégration | 58 | [`sable.md`](sable.md) |
+| S2 — Simulated | `crates/simulated-core` + warm start | 51 | [`simulated.md`](simulated.md) |
+| S3 — Aeronautics | `crates/aeronautics-core` + `spin` | 28 | [`aeronautics.md`](aeronautics.md) |
+| S4 — Offroad | `crates/offroad-core` | 22 | [`offroad.md`](offroad.md) |
+| T1 — Testkit | `crates/cogtopia-testkit` + parité Java | 33 | [`testkit.md`](testkit.md) |
+| K1 — SDK spike | `mods/sable-spike` | `check` + `build` | [`sdk-spike.md`](sdk-spike.md) |
+
+**Total : 204 tests verts** (`cargo test --workspace` sur CT 152), `cargo fmt
+--all --check` et `cargo clippy --workspace --all-targets -D warnings` propres.
+
+## Correctifs inclus dans ces chiffres
+
+- **Contrat v0.2** : `CollisionGroups` (collider de charge restauré, coût debug
+  **3,02 → 0,21 ms/pas**, trajectoire inchangée à 0,000 m), `Propeller::spin`,
+  `VehicleTelemetry::Default`. Rapport [`contract-v0.2.md`](contract-v0.2.md).
+- **Warm start Simulated** : écart statique **14,22 → 3,56 cm** à k=400, d=40,
+  32 m/s², indépendant de la masse.
+- **Parité Java** : gravité **10,951 m/s²**, amortissement **0,08962 s⁻¹**,
+  pierre **2,0 unités/bloc**. Rapport [`java-parity.md`](java-parity.md).
+- **Profil d'intégration** : `IntegrationProfile` opt-in (`substeps` 1..=8,
+  `explicit_damping`), défaut bit-identique. Réduit l'erreur de vitesse de
+  0,2955 % à 0,1467 % et rend l'impulsion exacte (1,19e-7), sans corriger la
+  position (règle Java non symplectique).
+
+## Résultats d'intégration
+
+- **Hovercraft** (Sable + Simulated + Aeronautics) : altitude COM 4,9967 m,
+  `|v_y|` max 0,01265 m/s, écart de la charge 2,342 cm, inclinaison 0,0°.
+- **Rover** (Sable + Offroad) : 42,881 m parcourus, arrêt à 0,0172 m/s en
+  0,70 s, force normale jamais négative.
+- **Snapshot/restore** au pas 120 : divergence 0,0 m / 0,0 m/s.
+- **Déterminisme** : snapshots de 600 et 342 pas byte-identiques.
+
+## Parité Java — ce qui passe et ce qui échoue
+
+| Mesure | Résultat | Verdict |
+|---|---:|---|
+| Vitesse de chute libre (25 échantillons) | erreur max 0,1467 % | passe (< 1 %) |
+| Position de chute libre | erreur max **116,7 mm** | **échoue** (< 5 mm) |
+| Impulsion 98 000 N·s | Δv = 1,0000001 m/s (1,19e-7) | passe (< 0,5 %) |
+| Inertie 7×7×1 | erreur 3,55e-6 | passe |
+| COM | 0,0 m sur la géométrie asymétrique | passe |
+| Repos sur terrain | enfoncement 0,0 mm vs Java 2,51 mm | passe (< 5 mm) |
+
+L'échec de position est expliqué et non masqué : Java applique une règle de
+position non symplectique (fraction ≈ 0,58), Rapier est symplectique. Le profil
+d'intégration opt-in (`substeps`, `explicit_damping`) divise l'erreur de vitesse
+par deux mais ne peut pas exprimer cette règle ; `substeps = 1` est l'optimum
+mesuré. Il faudrait une règle trapézoïdale/midpoint pour aller plus loin.
+
+## Ce que ces rapports ne prouvent pas
+
+- Aucun mod jouable : pas de bloc, item, entité, asset, rendu, réseau,
+  sauvegarde de monde ni validation à deux clients.
+- Coefficients aérodynamiques, raideur de joint Simulated et comportement
+  Offroad non mesurés côté Java.
+- Lots 5 et 6 de `PORTING_PLAN.md` toujours ouverts.
+
+## Conteneurs
+
+- **CT 152** `cogtopia-horizon-agents` (`10.10.10.60`) : build/tests, 8 vCPU,
+  24 Gio, étiquettes `cogtopia;horizon;rust;build;agents`.
+- **CT 153** `cogtopia-java-oracle` (`10.10.10.61`) : labo Java 1.21.1,
+  NeoForge 21.1.234, Sable 2.0.3, port 25568, étiquettes
+  `cogtopia;horizon;java;oracle;minecraft`. Serveur arrêté, monde conservé.

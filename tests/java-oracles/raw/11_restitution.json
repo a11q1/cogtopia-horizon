@@ -1,0 +1,463 @@
+{
+ "transcript": [
+  {
+   "cmd": "tick unfreeze",
+   "out": "The game is running normally\n"
+  },
+  {
+   "cmd": "sable paused true",
+   "out": "Set physics paused to be true\n"
+  },
+  {
+   "cmd": "sable remove @l",
+   "out": "Removed sub-level\n"
+  },
+  {
+   "cmd": "sable remove @l",
+   "out": "No sub-levels found\n"
+  },
+  {
+   "cmd": "fill 10 -55 10 14 -55 14 minecraft:stone",
+   "out": "Successfully filled 25 block(s)\n"
+  },
+  {
+   "cmd": "sable assemble area 10 -55 10 14 -55 14",
+   "out": "Assembled a region 25 blocks to a new sub-level\n"
+  },
+  {
+   "cmd": "sable info @l",
+   "out": "Found 1 sub-levels:\n62e58d26-ec9c-4dee-b9d3-c2dd0af5499e:\n    Position: 12.49999999627471 -54.5 12.49999999627471\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 50.0\n    Linear Velocity: 0.0 0.0 0.0\n    Angular Velocity: 0.0 0.0 0.0\n"
+  },
+  {
+   "cmd": "sable remove @l",
+   "out": "Removed sub-level\n"
+  },
+  {
+   "cmd": "sable spawn platform 2 minecraft:slime_block",
+   "out": "Spawned platform\n"
+  },
+  {
+   "cmd": "sable physics translation @l set 0 -30 0",
+   "out": "Set translation of sub-level to 0.0, -30.0, 0.0\n"
+  },
+  {
+   "cmd": "tick freeze",
+   "out": "The game is frozen\n"
+  },
+  {
+   "cmd": "sable paused false",
+   "out": "Set physics paused to be false\n"
+  },
+  {
+   "cmd": "tick sprint 30",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  },
+  {
+   "cmd": "tick sprint 1",
+   "out": "The game is sprinting\n"
+  }
+ ],
+ "slime_bounce": [
+  {
+   "i": 0,
+   "y": -43.44096374511719,
+   "vy": -16.37448501586914
+  },
+  {
+   "i": 1,
+   "y": -45.12851333618164,
+   "vy": -17.321788787841797
+  },
+  {
+   "i": 2,
+   "y": -46.91048049926758,
+   "vy": -18.2606143951416
+  },
+  {
+   "i": 3,
+   "y": -48.7860107421875,
+   "vy": -19.191038131713867
+  },
+  {
+   "i": 4,
+   "y": -50.7542724609375,
+   "vy": -20.113136291503906
+  },
+  {
+   "i": 5,
+   "y": -52.81443405151367,
+   "vy": -21.0269832611084
+  },
+  {
+   "i": 6,
+   "y": -54.96567153930664,
+   "vy": -21.93265151977539
+  },
+  {
+   "i": 7,
+   "y": -57.20717239379883,
+   "vy": -22.83021354675293
+  },
+  {
+   "i": 8,
+   "y": -58.51372528076172,
+   "vy": 11.830329895019531
+  },
+  {
+   "i": 9,
+   "y": -57.39027786254883,
+   "vy": 10.630609512329102
+  },
+  {
+   "i": 10,
+   "y": -56.38640594482422,
+   "vy": 9.44162654876709
+  },
+  {
+   "i": 11,
+   "y": -55.501033782958984,
+   "vy": 8.263282775878906
+  },
+  {
+   "i": 12,
+   "y": -54.73309326171875,
+   "vy": 7.095484733581543
+  },
+  {
+   "i": 13,
+   "y": -54.081539154052734,
+   "vy": 5.938138008117676
+  },
+  {
+   "i": 14,
+   "y": -53.54533004760742,
+   "vy": 4.791149139404297
+  },
+  {
+   "i": 15,
+   "y": -53.123435974121094,
+   "vy": 3.6544251441955566
+  },
+  {
+   "i": 16,
+   "y": -52.81483459472656,
+   "vy": 2.527873992919922
+  },
+  {
+   "i": 17,
+   "y": -52.618507385253906,
+   "vy": 1.4114092588424683
+  },
+  {
+   "i": 18,
+   "y": -52.533451080322266,
+   "vy": 0.30493783950805664
+  },
+  {
+   "i": 19,
+   "y": -52.55866622924805,
+   "vy": -0.7916319370269775
+  },
+  {
+   "i": 20,
+   "y": -52.69317626953125,
+   "vy": -1.87838613986969
+  },
+  {
+   "i": 21,
+   "y": -52.93599319458008,
+   "vy": -2.955421209335327
+  },
+  {
+   "i": 22,
+   "y": -53.28615188598633,
+   "vy": -4.022818088531494
+  },
+  {
+   "i": 23,
+   "y": -53.7426872253418,
+   "vy": -5.080662727355957
+  },
+  {
+   "i": 24,
+   "y": -54.304656982421875,
+   "vy": -6.129040241241455
+  },
+  {
+   "i": 25,
+   "y": -54.97111511230469,
+   "vy": -7.168035984039307
+  },
+  {
+   "i": 26,
+   "y": -55.741111755371094,
+   "vy": -8.197732925415039
+  },
+  {
+   "i": 27,
+   "y": -56.61373519897461,
+   "vy": -9.218214988708496
+  },
+  {
+   "i": 28,
+   "y": -57.58806228637695,
+   "vy": -10.229564666748047
+  },
+  {
+   "i": 29,
+   "y": -58.47555160522461,
+   "vy": -3.7188212871551514
+  },
+  {
+   "i": 30,
+   "y": -58.04551696777344,
+   "vy": 3.677762269973755
+  },
+  {
+   "i": 31,
+   "y": -57.73458480834961,
+   "vy": 2.551002025604248
+  },
+  {
+   "i": 32,
+   "y": -57.496299743652344,
+   "vy": 1.8297908306121826
+  },
+  {
+   "i": 33,
+   "y": -57.36954116821289,
+   "vy": 0.7195762991905212
+  },
+  {
+   "i": 34,
+   "y": -57.31333541870117,
+   "vy": 0.019456647336483
+  },
+  {
+   "i": 35,
+   "y": -57.296142578125,
+   "vy": -0.048855070024728775
+  },
+  {
+   "i": 36,
+   "y": -57.34366989135742,
+   "vy": -0.8786876797676086
+  },
+  {
+   "i": 37,
+   "y": -57.453006744384766,
+   "vy": -1.3609111309051514
+  },
+  {
+   "i": 38,
+   "y": -57.61967086791992,
+   "vy": -1.9543644189834595
+  },
+  {
+   "i": 39,
+   "y": -57.85055160522461,
+   "vy": -2.65605092048645
+  },
+  {
+   "i": 40,
+   "y": -58.15449142456055,
+   "vy": -3.4105143547058105
+  },
+  {
+   "i": 41,
+   "y": -58.53147506713867,
+   "vy": -3.7355432510375977
+  },
+  {
+   "i": 42,
+   "y": -58.34919738769531,
+   "vy": 1.372517704963684
+  },
+  {
+   "i": 43,
+   "y": -58.25202560424805,
+   "vy": 0.592876672744751
+  },
+  {
+   "i": 44,
+   "y": -58.23173904418945,
+   "vy": -0.17448794841766357
+  }
+ ]
+}

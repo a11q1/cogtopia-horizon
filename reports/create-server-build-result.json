@@ -1,0 +1,8 @@
+{
+  "exit_code": 0,
+  "elapsed_seconds_reported": 404,
+  "engine": "/home/a11q1/Projets/cogtopia-horizon/build/create-server/horizon-engine",
+  "sha256": "d95d892a10a638b1225ff753a5a697d42ee3fad4d917a2b7246e168bad9627c7",
+  "scope": "Create 0.9.0 native foundation only; Aeronautics, Sable, Simulated and Offroad are not ported.",
+  "log": "reports/create-server-build.log"
+}

@@ -1,0 +1,14 @@
+diff --git a/tools/native_check_session.py b/tools/native_check_session.py
+index 6975a43..757190b 100644
+--- a/tools/native_check_session.py
++++ b/tools/native_check_session.py
+@@ -71,7 +71,8 @@ class NativeCheckSession:
+             self.env.pop('HORIZON_NO_AUDIO', None)
+         # macOS sockaddr_un allows only 103 path bytes. Long workspace and
+         # scenario names must not prevent an otherwise valid client launch.
+-        self.control_temp = tempfile.TemporaryDirectory(prefix='create-ctl-', dir='/private/tmp')
++        self.control_temp = tempfile.TemporaryDirectory(
++            prefix='create-ctl-', dir='/private/tmp' if os.uname().sysname == 'Darwin' else '/tmp')
+         self.socket = Path(self.control_temp.name) / 'ctl.sock'
+         self.log = self.scratch / 'game.log'
+         self.transcript = []

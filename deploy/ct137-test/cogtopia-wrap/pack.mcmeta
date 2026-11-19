@@ -1,0 +1,9 @@
+{
+  "pack": {
+    "description": "Cogtopia Earth borders and east-west globe wrap",
+    "pack_format": 121,
+    "min_format": [121, 0],
+    "max_format": [121, 0]
+  }
+}
+

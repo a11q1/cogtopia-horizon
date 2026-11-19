@@ -1,0 +1,14 @@
+Set the target tick rate to 2.0 per second
+
+Set physics paused to be true
+
+Set translation of sub-level to 0.0, 300.0, 0.0
+
+Set physics paused to be false
+
+t=459828.393 ['    Position: 0.0 300.0 0.0', '    Linear Velocity: 0.0 -22.83021354675293 0.0']
+t=459829.394 ['    Position: 0.0 300.0 0.0', '    Linear Velocity: 0.0 -22.83021354675293 0.0']
+t=459830.396 ['    Position: 0.0 300.0 0.0', '    Linear Velocity: 0.0 -22.83021354675293 0.0']
+t=459831.400 ['    Position: 0.0 300.0 0.0', '    Linear Velocity: 0.0 -22.83021354675293 0.0']
+t=459832.408 ['    Position: 0.0 300.0 0.0', '    Linear Velocity: 0.0 -22.83021354675293 0.0']
+t=459833.409 ['    Position: 0.0 300.0 0.0', '    Linear Velocity: 0.0 -22.83021354675293 0.0']

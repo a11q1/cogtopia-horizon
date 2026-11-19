@@ -1,0 +1,63 @@
+# Cogtopia Horizon Earth + Create — disposable native-mod lab on CT137.
+
+[server]
+motd = "Cogtopia Horizon Earth + Create 0.9.0 — LAB"
+port = 25567
+bind = ""
+max_players = 10
+online_mode = true
+whitelist = false
+enforce_whitelist = false
+view_distance = 10
+simulation_distance = 8
+max_view_distance = 24
+admin_feedback_to_ops = true
+accept_older_clients = false
+
+[world]
+name = "earth24k-create-lab"
+seed = ""
+game_mode = "creative"
+difficulty = "normal"
+hardcore = false
+
+[properties]
+spawn-protection = 0
+allow-flight = true
+
+[engine]
+path = "/opt/cogtopia-horizon/build/create-server/horizon-engine"
+resources = "/opt/cogtopia-horizon/build/create-server/.local/horizon-client/26.3"
+restart_on_crash = true
+low_memory = false
+parallel_tick = true
+
+[backups]
+every = "0"
+keep = 2
+
+[updates]
+keep = 1
+
+[panel]
+bind = "127.0.0.1:8142"
+allow_public = false
+
+[api]
+bind = "127.0.0.1:8143"
+token = ""
+allow_public = false
+
+[transfer]
+enabled = false
+expect_seconds = 10
+max_expect_seconds = 60
+max_expected = 64
+max_freeze_seconds = 30
+max_hold_seconds = 60
+stop_wait_seconds = 10
+
+[discord]
+webhook = ""
+events = ["chat", "join", "leave", "death"]
+enabled = false

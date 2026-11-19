@@ -1,0 +1,264 @@
+{
+  "top_level_jars": 139,
+  "all_archives_including_nested": 216,
+  "declared_mod_ids_including_nested": 172,
+  "migration_summary": {
+    "runtime-port-review": 66,
+    "create-addon-runtime-required": 32,
+    "library-api-review": 24,
+    "engine-equivalent-review": 9,
+    "worldgen-parity-required": 4,
+    "native-port-partial": 1,
+    "physics-runtime-required": 2,
+    "scripts-rewrite-required": 1
+  },
+  "unresolved_declared_dependencies": [
+    {
+      "mod": "create_jetpack",
+      "dependency": "kotlinforforge",
+      "range": "[5.8,)",
+      "side": "BOTH"
+    },
+    {
+      "mod": "flightlib",
+      "dependency": "kotlinforforge",
+      "range": "[5.8,)",
+      "side": "BOTH"
+    },
+    {
+      "mod": "kambrik",
+      "dependency": "kotlinforforge",
+      "range": "[5,)",
+      "side": "BOTH"
+    },
+    {
+      "mod": "percale",
+      "dependency": "kotlinforforge",
+      "range": "[5,)",
+      "side": "BOTH"
+    },
+    {
+      "mod": "yumi_commons_collections",
+      "dependency": "yumi-commons-core",
+      "range": "^1.0.0",
+      "side": "BOTH"
+    },
+    {
+      "mod": "yumi_commons_event",
+      "dependency": "yumi-commons-collections",
+      "range": "^1.0.0",
+      "side": "BOTH"
+    },
+    {
+      "mod": "yumi_commons_collections",
+      "dependency": "yumi-commons-core",
+      "range": "^1.0.0",
+      "side": "BOTH"
+    },
+    {
+      "mod": "yumi_commons_event",
+      "dependency": "yumi-commons-collections",
+      "range": "^1.0.0",
+      "side": "BOTH"
+    },
+    {
+      "mod": "sliceanddice",
+      "dependency": "kotlinforforge",
+      "range": "[5.8,)",
+      "side": "BOTH"
+    }
+  ],
+  "platform_version_issues": [
+    {
+      "mod": "goingnuclear",
+      "dependency": "neoforge",
+      "range": "[21.1.256,)",
+      "side": "BOTH",
+      "actual": "21.1.234",
+      "issue": "Source pack NeoForge is below the mod's declared required minimum."
+    }
+  ],
+  "duplicate_declared_ids": {
+    "conditional_mixin": [
+      {
+        "origin": "overrides/mods/CreateDragonsPlus-1.11.2b.jar!/META-INF/jarjar/conditional-mixin-neoforge-0.6.4.jar",
+        "version": "0.6.4"
+      },
+      {
+        "origin": "overrides/mods/create-enchantment-industry-2.4.2.jar!/META-INF/jarjar/conditional-mixin-neoforge-0.6.4.jar",
+        "version": "0.6.4"
+      }
+    ],
+    "architectury": [
+      {
+        "origin": "overrides/mods/architectury-13.0.8-neoforge.jar",
+        "version": "13.0.8"
+      },
+      {
+        "origin": "overrides/mods/dragonlib-neoforge-1.21.1-beta-3.0.28.jar!/META-INF/jars/architectury-neoforge-13.0.6.jar",
+        "version": "13.0.6"
+      }
+    ],
+    "flywheel": [
+      {
+        "origin": "overrides/mods/create-1.21.1-6.0.10.jar!/META-INF/jarjar/flywheel-neoforge-1.21.1-1.0.6.jar",
+        "version": "1.0.6"
+      },
+      {
+        "origin": "overrides/mods/iris-flywheel-compat-NeoForge-2.4.0.jar!/META-INF/jarjar/neoforge.jar",
+        "version": "1.0.6"
+      }
+    ],
+    "sablecompanion": [
+      {
+        "origin": "overrides/mods/create_radar-0.4.9.4-1.21.1.jar!/META-INF/jarjar/sable-companion-common-1.21.1-1.5.0.jar",
+        "version": "1.5.0"
+      },
+      {
+        "origin": "overrides/mods/createaddition-1.6.0.jar!/META-INF/jarjar/sable-companion-common-1.21.1-1.6.0.jar",
+        "version": "1.6.0"
+      },
+      {
+        "origin": "overrides/mods/createdieselgenerators-1.21.1-1.3.14.jar!/META-INF/jarjar/sable-companion-common-1.21.1-1.6.0.jar",
+        "version": "1.6.0"
+      },
+      {
+        "origin": "overrides/mods/powergrid-mc1.21.1-0.5.5.1.jar!/META-INF/jars/sable-companion-common-1.21.1-1.5.0.jar",
+        "version": "1.5.0"
+      },
+      {
+        "origin": "overrides/mods/sable-neoforge-1.21.1-2.0.3.jar!/META-INF/jarjar/sable-companion-common-1.21.1-1.6.0.jar",
+        "version": "1.6.0"
+      }
+    ],
+    "trender": [
+      {
+        "origin": "overrides/mods/entityculling-neoforge-1.10.5-mc1.21.1.jar!/META-INF/jars/TRender-1.0.15-1.21.1-neoforge-SNAPSHOT.jar",
+        "version": "1.0.15"
+      },
+      {
+        "origin": "overrides/mods/notenoughanimations-neoforge-1.12.4-mc1.21.1.jar!/META-INF/jars/TRender-1.0.15-1.21.1-neoforge-SNAPSHOT.jar",
+        "version": "1.0.15"
+      },
+      {
+        "origin": "overrides/mods/skinlayers3d-neoforge-1.11.2-mc1.21.1.jar!/META-INF/jars/TRender-1.0.15-1.21.1-neoforge-SNAPSHOT.jar",
+        "version": "1.0.15"
+      }
+    ],
+    "transition": [
+      {
+        "origin": "overrides/mods/entityculling-neoforge-1.10.5-mc1.21.1.jar!/META-INF/jars/TRansition-1.0.21-1.21.1-neoforge-SNAPSHOT.jar",
+        "version": "1.0.21"
+      },
+      {
+        "origin": "overrides/mods/notenoughanimations-neoforge-1.12.4-mc1.21.1.jar!/META-INF/jars/TRansition-1.0.21-1.21.1-neoforge-SNAPSHOT.jar",
+        "version": "1.0.21"
+      },
+      {
+        "origin": "overrides/mods/skinlayers3d-neoforge-1.11.2-mc1.21.1.jar!/META-INF/jars/TRansition-1.0.21-1.21.1-neoforge-SNAPSHOT.jar",
+        "version": "1.0.21"
+      }
+    ],
+    "fabric_api_base": [
+      {
+        "origin": "overrides/mods/iris-neoforge-1.8.14-beta.1+mc1.21.1.jar!/META-INF/jarjar/fabric-api-base-0.4.42+d1308ded19.jar",
+        "version": "${file.jarVersion}"
+      },
+      {
+        "origin": "overrides/mods/sodium-neoforge-0.8.12-beta.2+mc1.21.1.jar!/META-INF/jarjar/fabric-api-base-0.4.42+d1308ded19.jar",
+        "version": "${file.jarVersion}"
+      }
+    ],
+    "fabric_block_view_api_v2": [
+      {
+        "origin": "overrides/mods/iris-neoforge-1.8.14-beta.1+mc1.21.1.jar!/META-INF/jarjar/fabric-block-view-api-v2-1.0.10+9afaaf8c19.jar",
+        "version": "${file.jarVersion}"
+      },
+      {
+        "origin": "overrides/mods/sodium-neoforge-0.8.12-beta.2+mc1.21.1.jar!/META-INF/jarjar/fabric-block-view-api-v2-1.0.10+9afaaf8c19.jar",
+        "version": "${file.jarVersion}"
+      }
+    ],
+    "fabric_renderer_api_v1": [
+      {
+        "origin": "overrides/mods/iris-neoforge-1.8.14-beta.1+mc1.21.1.jar!/META-INF/jarjar/fabric-renderer-api-v1-3.4.0+acb05a3919.jar",
+        "version": "${file.jarVersion}"
+      },
+      {
+        "origin": "overrides/mods/sodium-neoforge-0.8.12-beta.2+mc1.21.1.jar!/META-INF/jarjar/fabric-renderer-api-v1-3.4.1+9125b6dc19.jar",
+        "version": "${file.jarVersion}"
+      }
+    ],
+    "fabric_rendering_data_attachment_v1": [
+      {
+        "origin": "overrides/mods/iris-neoforge-1.8.14-beta.1+mc1.21.1.jar!/META-INF/jarjar/fabric-rendering-data-attachment-v1-0.3.48+73761d2e19.jar",
+        "version": "${file.jarVersion}"
+      },
+      {
+        "origin": "overrides/mods/sodium-neoforge-0.8.12-beta.2+mc1.21.1.jar!/META-INF/jarjar/fabric-rendering-data-attachment-v1-0.3.48+73761d2e19.jar",
+        "version": "${file.jarVersion}"
+      }
+    ],
+    "yumi_commons_core": [
+      {
+        "origin": "overrides/mods/lambdynamiclights-4.8.10+1.21.1.jar!/META-INF/jars/lambdynamiclights-4.8.10+1.21.1-neoforge.jar!/META-INF/jars/lambdynamiclights-api-4.8.10+1.21.1-mojmap.jar!/META-INF/jars/yumi-commons-core-1.0.0.jar",
+        "version": "1.0.0"
+      },
+      {
+        "origin": "overrides/mods/lambdynamiclights-4.8.10+1.21.1.jar!/META-INF/jars/lambdynamiclights-4.8.10+1.21.1-neoforge.jar!/META-INF/jars/yumi-mc-foundation-1.0.0-beta.1+1.21.1-mojmap.jar!/META-INF/jars/yumi-commons-core-1.0.0.jar",
+        "version": "1.0.0"
+      }
+    ],
+    "yumi_commons_collections": [
+      {
+        "origin": "overrides/mods/lambdynamiclights-4.8.10+1.21.1.jar!/META-INF/jars/lambdynamiclights-4.8.10+1.21.1-neoforge.jar!/META-INF/jars/lambdynamiclights-api-4.8.10+1.21.1-mojmap.jar!/META-INF/jars/yumi-commons-collections-1.0.0.jar",
+        "version": "1.0.0"
+      },
+      {
+        "origin": "overrides/mods/lambdynamiclights-4.8.10+1.21.1.jar!/META-INF/jars/lambdynamiclights-4.8.10+1.21.1-neoforge.jar!/META-INF/jars/yumi-mc-foundation-1.0.0-beta.1+1.21.1-mojmap.jar!/META-INF/jars/yumi-commons-collections-1.0.0.jar",
+        "version": "1.0.0"
+      }
+    ],
+    "yumi_commons_event": [
+      {
+        "origin": "overrides/mods/lambdynamiclights-4.8.10+1.21.1.jar!/META-INF/jars/lambdynamiclights-4.8.10+1.21.1-neoforge.jar!/META-INF/jars/lambdynamiclights-api-4.8.10+1.21.1-mojmap.jar!/META-INF/jars/yumi-commons-event-1.0.0.jar",
+        "version": "1.0.0"
+      },
+      {
+        "origin": "overrides/mods/lambdynamiclights-4.8.10+1.21.1.jar!/META-INF/jars/lambdynamiclights-4.8.10+1.21.1-neoforge.jar!/META-INF/jars/yumi-mc-foundation-1.0.0-beta.1+1.21.1-mojmap.jar!/META-INF/jars/yumi-commons-event-1.0.0.jar",
+        "version": "1.0.0"
+      }
+    ],
+    "sodium": [
+      {
+        "origin": "overrides/mods/sodium-neoforge-0.8.12-beta.2+mc1.21.1.jar",
+        "version": "0.8.12-beta.2+mc1.21.1"
+      },
+      {
+        "origin": "overrides/mods/sodium-neoforge-0.8.12-beta.2+mc1.21.1.jar!/META-INF/jarjar/net.caffeinemc.sodium-neoforge-0.8.12-beta.2+mc1.21.1-mod.jar",
+        "version": "0.8.12-beta.2+mc1.21.1"
+      }
+    ],
+    "xaerolib": [
+      {
+        "origin": "overrides/mods/xaerominimap-neoforge-1.21.1-26.1.0.jar!/META-INF/jarjar/xaerolib-neoforge-1.21.1-1.1.15.jar",
+        "version": "1.1.15"
+      },
+      {
+        "origin": "overrides/mods/xaeroworldmap-neoforge-1.21.1-1.41.2.jar!/META-INF/jarjar/xaerolib-neoforge-1.21.1-1.1.15.jar",
+        "version": "1.1.15"
+      }
+    ]
+  },
+  "kubejs_scripts": [
+    "kubejs/startup_scripts/light_fix.js",
+    "kubejs/startup_scripts/modid_change.js",
+    "kubejs/startup_scripts/simplemagnet/simplemagnet.js"
+  ],
+  "world_files": [],
+  "limitations": [
+    "Offline metadata inventory; no Java bytecode or native library was executed.",
+    "Only simple numeric NeoForge [minimum,) ranges are checked; other dependency ranges and side behavior are not validated.",
+    "A migration category is a work queue, not a compatibility or parity verdict."
+  ]
+}

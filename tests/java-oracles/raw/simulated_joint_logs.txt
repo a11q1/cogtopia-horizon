@@ -1,0 +1,28 @@
+CT 154 — key server-log lines (extract, not the full log)
+[10:10:49] Done (54.4 s boot); Sable recovering plot bounds:
+  Pose3d{position=(0 -59 0), rotationPoint=(20,481,032.5 128.5 20,483,080.5)}
+  -> plot block coordinates are exposed by the pose's rotationPoint
+
+[jointprobe] joint_a plotPos=[10000, 10000]
+  bb=BoundingBox3i{minX=20481032, minY=128, minZ=20481032,
+                   maxX=20481034, maxY=128, maxZ=20481034}
+[jointprobe] joint_b plotPos=[10000, 10001]
+  bb=BoundingBox3i{minX=20481032, minY=128, minZ=20483080,
+                   maxX=20481034, maxY=128, maxZ=20483082}
+
+[jointmake / jointworld] successful servo creations:
+  [19Nov2026 10:24:40.877] [Server thread/INFO] [KubeJS Server/]: server_scripts:jointlab.js#136: [JOINTWORLD] ok k=1600 d=40 target=0 pin=14.49999999627471 200.5 11.5 p2=20481036.499999996 128.5 20481033.5
+  [19Nov2026 10:25:23.922] [Server thread/INFO] [KubeJS Server/]: server_scripts:jointlab.js#136: [JOINTWORLD] ok k=400 d=40 target=0 pin=14.49999999627471 200.5 11.5 p2=20481036.499999996 128.5 20481033.5
+  [19Nov2026 10:25:50.197] [Server thread/INFO] [KubeJS Server/]: server_scripts:jointlab.js#136: [JOINTWORLD] ok k=100 d=40 target=0 pin=14.49999999627471 200.5 11.5 p2=20481036.499999996 128.5 20481033.5
+
+[JSTATE] sample (k=400 d=40, t=0.1 s):
+  joint_a p=11.5337,197.0502,11.5 q=0.000000,-0.094417,0.000000,0.9955...
+  joint_b p=17.4663,197.0502,11.5 q=0.000000, 0.094417,0.000000,0.9955...
+
+[jointstate] is emitted by the lab KubeJS probe only; it reads
+SubLevel.logicalPose() (position + quaternion, full f64) and does not modify
+the world.
+
+Server stopped cleanly:
+  [10:27:21] Thread RCON Client stopped
+  world kept: /srv/java-joints/world, 3.6 MiB, sub-levels in world/sublevels/

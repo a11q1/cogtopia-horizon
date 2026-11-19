@@ -1,0 +1,10 @@
+minecraft:stone: mass=18.0 per_block=2.0
+minecraft:oak_planks: mass=4.5 per_block=0.5
+minecraft:iron_block: mass=36.0 per_block=4.0
+minecraft:slime_block: mass=9.0 per_block=1.0
+minecraft:dirt: mass=9.0 per_block=1.0
+minecraft:glass: mass=9.0 per_block=1.0
+minecraft:bedrock: mass=9000.0 per_block=1000.0
+minecraft:white_wool: mass=2.25 per_block=0.25
+minecraft:stone_slab: mass=9.0 per_block=1.0
+minecraft:oak_fence: mass=2.25 per_block=0.25

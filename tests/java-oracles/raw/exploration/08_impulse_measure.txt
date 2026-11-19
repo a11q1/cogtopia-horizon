@@ -1,0 +1,51 @@
+> sable physics impulse @l linear 98 0 0
+Applied global linear impulse to sub-level of 98.0, 0.0, 0.0
+
+> sable paused false
+Set physics paused to be false
+
+> sable info @l
+Found 1 sub-levels:
+16af17b2-71b2-4cf8-b50a-b616425d5ede:
+    Position: 0.0 300.0 0.0
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 98.0
+    Linear Velocity: 0.0 0.0 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+> tick freeze
+The game is frozen
+
+> tick sprint 1
+The game is sprinting
+
+> sable info @l
+Found 1 sub-levels:
+16af17b2-71b2-4cf8-b50a-b616425d5ede:
+    Position: 0.0 299.9858703613281 0.0
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 98.0
+    Linear Velocity: 0.0 -0.5481493473052979 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+> tick sprint 1
+The game is sprinting
+
+> sable info @l
+Found 1 sub-levels:
+16af17b2-71b2-4cf8-b50a-b616425d5ede:
+    Position: 0.0 299.8755798339844 0.0
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 98.0
+    Linear Velocity: 0.0 -1.6370835304260254 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+> tick unfreeze
+The game is running normally
+
+> sable debug config substeps 1
+
+> sable debug config substeps
+Unknown or incomplete command, see below for error
+...g substeps<--[HERE]
+

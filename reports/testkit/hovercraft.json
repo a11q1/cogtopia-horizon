@@ -1,0 +1,743 @@
+{
+  "schema": 1,
+  "scenario": "hovercraft",
+  "environment": {
+    "gravity_m_s2": [
+      0.0,
+      -32.0,
+      0.0
+    ],
+    "air_density_kg_m3": 1.225,
+    "fluid": false
+  },
+  "constants": {
+    "dt_s": 0.016666666666666666,
+    "scenario_steps": 600,
+    "platform_density_kg_m3": 120.0,
+    "platform_blocks": 4,
+    "platform_mass_kg": 480.0,
+    "cargo_side_m": 0.5,
+    "cargo_density_kg_m3": 100.0,
+    "cargo_mass_kg": 12.5,
+    "cargo_collider_blocks": 1,
+    "constraint_stiffness_1_s2": 10000.0,
+    "constraint_damping_1_s": 200.0,
+    "propeller_count": 4,
+    "propeller_radius_m": 0.75,
+    "propeller_max_rpm": 6000.0,
+    "propeller_thrust_coeff": 0.1,
+    "propeller_torque_coeff": 0.002,
+    "max_total_thrust_n": 24806.250000000004,
+    "wing_count": 4,
+    "wing_area_m2": 1.2,
+    "wing_lift_slope_per_rad": 4.5,
+    "wing_stall_aoa_rad": 0.26,
+    "wing_drag_coeff": 0.03,
+    "start_origin_m": [
+      -1.0,
+      1.0,
+      -1.0
+    ],
+    "angular_damping_1_s": 0.8
+  },
+  "controller": {
+    "target_altitude_m": 5.0,
+    "kp_1_s2": 1.0,
+    "kd_1_s": 2.0,
+    "total_mass_kg": 492.5,
+    "min_throttle": 0.7918738803715124,
+    "max_throttle": 0.8395309972171877
+  },
+  "thresholds": {
+    "altitude_min_m": 3.0,
+    "vertical_speed_max_m_s": 1.0,
+    "vertical_speed_window_steps": 120,
+    "cargo_gap_max_m": 0.05,
+    "max_body_distance_m": 10000.0,
+    "snapshot_position_max_m": 0.01,
+    "snapshot_velocity_max_m_s": 0.05
+  },
+  "samples": [
+    {
+      "step": 0,
+      "t_s": 0.0,
+      "altitude_m": 1.5,
+      "vertical_speed_m_s": 0.0,
+      "throttle": 0.8395309972171877,
+      "cargo_gap_m": 0.0,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 10,
+      "t_s": 0.16666666666666666,
+      "altitude_m": 1.5455467700958252,
+      "vertical_speed_m_s": 0.497875452041626,
+      "throttle": 0.828231367239927,
+      "cargo_gap_m": 0.022580623626708984,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 20,
+      "t_s": 0.3333333333333333,
+      "altitude_m": 1.6596174240112305,
+      "vertical_speed_m_s": 0.8391010761260986,
+      "throttle": 0.8183626757219311,
+      "cargo_gap_m": 0.022026419639587402,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 30,
+      "t_s": 0.49999999999999994,
+      "altitude_m": 1.81988525390625,
+      "vertical_speed_m_s": 1.0604711771011353,
+      "throttle": 0.8108033712546965,
+      "cargo_gap_m": 0.02160954475402832,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 40,
+      "t_s": 0.6666666666666671,
+      "altitude_m": 2.0090086460113525,
+      "vertical_speed_m_s": 1.1917736530303955,
+      "throttle": 0.8050874075030172,
+      "cargo_gap_m": 0.02129673957824707,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 50,
+      "t_s": 0.8333333333333343,
+      "altitude_m": 2.2140350341796875,
+      "vertical_speed_m_s": 1.2562452554702759,
+      "throttle": 0.8008290034689848,
+      "cargo_gap_m": 0.0210648775100708,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 60,
+      "t_s": 1.0000000000000013,
+      "altitude_m": 2.425424098968506,
+      "vertical_speed_m_s": 1.2719134092330933,
+      "throttle": 0.7977137601787676,
+      "cargo_gap_m": 0.02089524269104004,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 70,
+      "t_s": 1.1666666666666674,
+      "altitude_m": 2.6362762451171875,
+      "vertical_speed_m_s": 1.2526915073394775,
+      "throttle": 0.79548769245032,
+      "cargo_gap_m": 0.020774364471435547,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 80,
+      "t_s": 1.3333333333333335,
+      "altitude_m": 2.841726064682007,
+      "vertical_speed_m_s": 1.2092509269714355,
+      "throttle": 0.7939473155903911,
+      "cargo_gap_m": 0.0206906795501709,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 90,
+      "t_s": 1.4999999999999996,
+      "altitude_m": 3.0384585857391357,
+      "vertical_speed_m_s": 1.1497174501419067,
+      "throttle": 0.7929306617060201,
+      "cargo_gap_m": 0.020635128021240234,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 100,
+      "t_s": 1.6666666666666656,
+      "altitude_m": 3.2243399620056152,
+      "vertical_speed_m_s": 1.08021879196167,
+      "throttle": 0.7923097793575969,
+      "cargo_gap_m": 0.020600557327270508,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 110,
+      "t_s": 1.8333333333333317,
+      "altitude_m": 3.398117780685425,
+      "vertical_speed_m_s": 1.0053294897079468,
+      "throttle": 0.7919841346067619,
+      "cargo_gap_m": 0.02058243751525879,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 120,
+      "t_s": 1.9999999999999978,
+      "altitude_m": 3.5591952800750732,
+      "vertical_speed_m_s": 0.9284101128578186,
+      "throttle": 0.791875310518745,
+      "cargo_gap_m": 0.020575761795043945,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 130,
+      "t_s": 2.166666666666664,
+      "altitude_m": 3.7074520587921143,
+      "vertical_speed_m_s": 0.8518873453140259,
+      "throttle": 0.7919225128944085,
+      "cargo_gap_m": 0.020576953887939453,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 140,
+      "t_s": 2.33333333333333,
+      "altitude_m": 3.843109369277954,
+      "vertical_speed_m_s": 0.7774684429168701,
+      "throttle": 0.7920789209845818,
+      "cargo_gap_m": 0.020585060119628906,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 150,
+      "t_s": 2.499999999999996,
+      "altitude_m": 3.9666221141815186,
+      "vertical_speed_m_s": 0.7063099145889282,
+      "throttle": 0.7923088189812786,
+      "cargo_gap_m": 0.020596742630004883,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 160,
+      "t_s": 2.666666666666662,
+      "altitude_m": 4.078604698181152,
+      "vertical_speed_m_s": 0.6391528844833374,
+      "throttle": 0.792585121870425,
+      "cargo_gap_m": 0.02061152458190918,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 170,
+      "t_s": 2.833333333333328,
+      "altitude_m": 4.1797614097595215,
+      "vertical_speed_m_s": 0.5764253735542297,
+      "throttle": 0.7928876520839532,
+      "cargo_gap_m": 0.020626068115234375,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 180,
+      "t_s": 2.9999999999999942,
+      "altitude_m": 4.270852088928223,
+      "vertical_speed_m_s": 0.5183256268501282,
+      "throttle": 0.7932014741114501,
+      "cargo_gap_m": 0.020642757415771484,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 190,
+      "t_s": 3.1666666666666603,
+      "altitude_m": 4.352654933929443,
+      "vertical_speed_m_s": 0.46488237380981445,
+      "throttle": 0.7935157446931211,
+      "cargo_gap_m": 0.020659446716308594,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 200,
+      "t_s": 3.3333333333333264,
+      "altitude_m": 4.425937175750732,
+      "vertical_speed_m_s": 0.41600680351257324,
+      "throttle": 0.79382281807754,
+      "cargo_gap_m": 0.020675182342529297,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 210,
+      "t_s": 3.4999999999999925,
+      "altitude_m": 4.491446495056152,
+      "vertical_speed_m_s": 0.37152573466300964,
+      "throttle": 0.7941174892153959,
+      "cargo_gap_m": 0.020690441131591797,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 220,
+      "t_s": 3.6666666666666585,
+      "altitude_m": 4.549898624420166,
+      "vertical_speed_m_s": 0.3312128186225891,
+      "throttle": 0.794396331539047,
+      "cargo_gap_m": 0.02070474624633789,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 230,
+      "t_s": 3.8333333333333246,
+      "altitude_m": 4.601966381072998,
+      "vertical_speed_m_s": 0.294807493686676,
+      "throttle": 0.7946573237797916,
+      "cargo_gap_m": 0.020719051361083984,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 240,
+      "t_s": 3.9999999999999907,
+      "altitude_m": 4.6482768058776855,
+      "vertical_speed_m_s": 0.2620345652103424,
+      "throttle": 0.7948994905443793,
+      "cargo_gap_m": 0.02073216438293457,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 250,
+      "t_s": 4.166666666666657,
+      "altitude_m": 4.6894121170043945,
+      "vertical_speed_m_s": 0.2326110601425171,
+      "throttle": 0.7951225390946686,
+      "cargo_gap_m": 0.020743608474731445,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 260,
+      "t_s": 4.333333333333323,
+      "altitude_m": 4.725908279418945,
+      "vertical_speed_m_s": 0.20625756680965424,
+      "throttle": 0.7953267552012904,
+      "cargo_gap_m": 0.020754575729370117,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 270,
+      "t_s": 4.499999999999989,
+      "altitude_m": 4.758251667022705,
+      "vertical_speed_m_s": 0.1827041208744049,
+      "throttle": 0.7955127718260877,
+      "cargo_gap_m": 0.020763397216796875,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 280,
+      "t_s": 4.666666666666655,
+      "altitude_m": 4.786888122558594,
+      "vertical_speed_m_s": 0.1616913080215454,
+      "throttle": 0.7956814970623491,
+      "cargo_gap_m": 0.02077198028564453,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 290,
+      "t_s": 4.8333333333333215,
+      "altitude_m": 4.812222003936768,
+      "vertical_speed_m_s": 0.14297601580619812,
+      "throttle": 0.7958339593691205,
+      "cargo_gap_m": 0.02078104019165039,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 300,
+      "t_s": 4.999999999999988,
+      "altitude_m": 4.83461332321167,
+      "vertical_speed_m_s": 0.12633255124092102,
+      "throttle": 0.7959713091463454,
+      "cargo_gap_m": 0.020788192749023438,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 310,
+      "t_s": 5.166666666666654,
+      "altitude_m": 4.854391098022461,
+      "vertical_speed_m_s": 0.11155029386281967,
+      "throttle": 0.7960946802292094,
+      "cargo_gap_m": 0.020795345306396484,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 320,
+      "t_s": 5.33333333333332,
+      "altitude_m": 4.871849060058594,
+      "vertical_speed_m_s": 0.09843762218952179,
+      "throttle": 0.7962052252230128,
+      "cargo_gap_m": 0.020800113677978516,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 330,
+      "t_s": 5.499999999999986,
+      "altitude_m": 4.887251853942871,
+      "vertical_speed_m_s": 0.08681740611791611,
+      "throttle": 0.7963040467648775,
+      "cargo_gap_m": 0.020805835723876953,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 340,
+      "t_s": 5.666666666666652,
+      "altitude_m": 4.9008307456970215,
+      "vertical_speed_m_s": 0.07653006166219711,
+      "throttle": 0.7963922354341837,
+      "cargo_gap_m": 0.02081012725830078,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 350,
+      "t_s": 5.833333333333318,
+      "altitude_m": 4.9127984046936035,
+      "vertical_speed_m_s": 0.06743056327104568,
+      "throttle": 0.7964708290541629,
+      "cargo_gap_m": 0.02081441879272461,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 360,
+      "t_s": 5.999999999999984,
+      "altitude_m": 4.923341274261475,
+      "vertical_speed_m_s": 0.059387460350990295,
+      "throttle": 0.796540739963402,
+      "cargo_gap_m": 0.020818233489990234,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 370,
+      "t_s": 6.16666666666665,
+      "altitude_m": 4.932623863220215,
+      "vertical_speed_m_s": 0.05228419229388237,
+      "throttle": 0.796602840972876,
+      "cargo_gap_m": 0.020821571350097656,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 380,
+      "t_s": 6.333333333333316,
+      "altitude_m": 4.9407958984375,
+      "vertical_speed_m_s": 0.046013783663511276,
+      "throttle": 0.7966579463488931,
+      "cargo_gap_m": 0.020824432373046875,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 390,
+      "t_s": 6.499999999999982,
+      "altitude_m": 4.947986602783203,
+      "vertical_speed_m_s": 0.04048248007893562,
+      "throttle": 0.7967067669802494,
+      "cargo_gap_m": 0.020827293395996094,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 400,
+      "t_s": 6.666666666666648,
+      "altitude_m": 4.954311370849609,
+      "vertical_speed_m_s": 0.03560594469308853,
+      "throttle": 0.7967500165771144,
+      "cargo_gap_m": 0.020829200744628906,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 410,
+      "t_s": 6.833333333333314,
+      "altitude_m": 4.959872722625732,
+      "vertical_speed_m_s": 0.03130851686000824,
+      "throttle": 0.7967882792627977,
+      "cargo_gap_m": 0.02083110809326172,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 420,
+      "t_s": 6.9999999999999805,
+      "altitude_m": 4.9647626876831055,
+      "vertical_speed_m_s": 0.027522962540388107,
+      "throttle": 0.7968220898450014,
+      "cargo_gap_m": 0.02083301544189453,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 430,
+      "t_s": 7.1666666666666465,
+      "altitude_m": 4.969062328338623,
+      "vertical_speed_m_s": 0.024189667776226997,
+      "throttle": 0.7968519533510741,
+      "cargo_gap_m": 0.020834922790527344,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 440,
+      "t_s": 7.333333333333313,
+      "altitude_m": 4.97283935546875,
+      "vertical_speed_m_s": 0.0212556142359972,
+      "throttle": 0.7968783332272605,
+      "cargo_gap_m": 0.020836353302001953,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 450,
+      "t_s": 7.499999999999979,
+      "altitude_m": 4.976158618927002,
+      "vertical_speed_m_s": 0.01867382973432541,
+      "throttle": 0.7969015939180693,
+      "cargo_gap_m": 0.02083730697631836,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 460,
+      "t_s": 7.666666666666645,
+      "altitude_m": 4.9790754318237305,
+      "vertical_speed_m_s": 0.01640259474515915,
+      "throttle": 0.7969221004818801,
+      "cargo_gap_m": 0.02083873748779297,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 470,
+      "t_s": 7.833333333333311,
+      "altitude_m": 4.981636047363281,
+      "vertical_speed_m_s": 0.014405724592506886,
+      "throttle": 0.7969401802287186,
+      "cargo_gap_m": 0.020839214324951172,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 480,
+      "t_s": 7.999999999999977,
+      "altitude_m": 4.983885765075684,
+      "vertical_speed_m_s": 0.012649556621909142,
+      "throttle": 0.7969561106015917,
+      "cargo_gap_m": 0.02084064483642578,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 490,
+      "t_s": 8.166666666666652,
+      "altitude_m": 4.985860347747803,
+      "vertical_speed_m_s": 0.01110671553760767,
+      "throttle": 0.7969701236679521,
+      "cargo_gap_m": 0.02084064483642578,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 500,
+      "t_s": 8.333333333333327,
+      "altitude_m": 4.987594127655029,
+      "vertical_speed_m_s": 0.009750154800713062,
+      "throttle": 0.7969824816709004,
+      "cargo_gap_m": 0.02084207534790039,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 510,
+      "t_s": 8.500000000000002,
+      "altitude_m": 4.989116668701172,
+      "vertical_speed_m_s": 0.008557932451367378,
+      "throttle": 0.7969933472508034,
+      "cargo_gap_m": 0.020843029022216797,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 520,
+      "t_s": 8.666666666666677,
+      "altitude_m": 4.990452766418457,
+      "vertical_speed_m_s": 0.007511412724852562,
+      "throttle": 0.7970029049655998,
+      "cargo_gap_m": 0.020843029022216797,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 530,
+      "t_s": 8.833333333333352,
+      "altitude_m": 4.991625785827637,
+      "vertical_speed_m_s": 0.00659193703904748,
+      "throttle": 0.7970113088033965,
+      "cargo_gap_m": 0.020843505859375,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 540,
+      "t_s": 9.000000000000027,
+      "altitude_m": 4.992654800415039,
+      "vertical_speed_m_s": 0.005784749984741211,
+      "throttle": 0.7970186949347804,
+      "cargo_gap_m": 0.020843505859375,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 550,
+      "t_s": 9.166666666666702,
+      "altitude_m": 4.993557453155518,
+      "vertical_speed_m_s": 0.005075656343251467,
+      "throttle": 0.7970251992774291,
+      "cargo_gap_m": 0.020844459533691406,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 560,
+      "t_s": 9.333333333333377,
+      "altitude_m": 4.994349956512451,
+      "vertical_speed_m_s": 0.004453111905604601,
+      "throttle": 0.7970309025740083,
+      "cargo_gap_m": 0.020844459533691406,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 570,
+      "t_s": 9.500000000000052,
+      "altitude_m": 4.995044708251953,
+      "vertical_speed_m_s": 0.0039069089107215405,
+      "throttle": 0.7970359150828855,
+      "cargo_gap_m": 0.020844459533691406,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 580,
+      "t_s": 9.666666666666726,
+      "altitude_m": 4.995654106140137,
+      "vertical_speed_m_s": 0.003427203744649887,
+      "throttle": 0.7970403363340207,
+      "cargo_gap_m": 0.02084493637084961,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 590,
+      "t_s": 9.833333333333401,
+      "altitude_m": 4.996189117431641,
+      "vertical_speed_m_s": 0.003006117884069681,
+      "throttle": 0.7970442108032796,
+      "cargo_gap_m": 0.02084493637084961,
+      "tilt_deg": 0.0
+    },
+    {
+      "step": 600,
+      "t_s": 10.000000000000076,
+      "altitude_m": 4.9966583251953125,
+      "vertical_speed_m_s": 0.0026369234547019005,
+      "throttle": 0.7970475994006527,
+      "cargo_gap_m": 0.020845413208007812,
+      "tilt_deg": 0.0
+    }
+  ],
+  "summary": {
+    "steps": 600,
+    "final_altitude_m": 4.9966583251953125,
+    "max_altitude_m": 4.9966583251953125,
+    "max_abs_vertical_speed_last_window_m_s": 0.012649556621909142,
+    "max_cargo_gap_m": 0.023420333862304688,
+    "max_tilt_deg": 0.0,
+    "max_body_distance_m": 4.713802721110453,
+    "non_finite_observations": 0,
+    "min_throttle": 0.7918738803715124,
+    "max_throttle": 0.8395309972171877,
+    "build_profile": "debug",
+    "wall_time_ms": 124.25345999999999,
+    "step_cost_us": 207.08909999999997
+  },
+  "snapshot": {
+    "step": 120,
+    "json_bytes": 1800,
+    "bodies": [
+      {
+        "body": "chassis",
+        "position_error_m": 4.76837158203125e-7,
+        "velocity_error_m_s": 2.980232238769531e-7
+      },
+      {
+        "body": "cargo",
+        "position_error_m": 4.76837158203125e-7,
+        "velocity_error_m_s": 3.5762786865234375e-7
+      }
+    ],
+    "checks": [
+      {
+        "name": "snapshot_position_chassis",
+        "measured": 4.76837158203125e-7,
+        "op": "lt",
+        "limit": 0.01,
+        "passed": true
+      },
+      {
+        "name": "snapshot_velocity_chassis",
+        "measured": 2.980232238769531e-7,
+        "op": "lt",
+        "limit": 0.05,
+        "passed": true
+      },
+      {
+        "name": "snapshot_position_cargo",
+        "measured": 4.76837158203125e-7,
+        "op": "lt",
+        "limit": 0.01,
+        "passed": true
+      },
+      {
+        "name": "snapshot_velocity_cargo",
+        "measured": 3.5762786865234375e-7,
+        "op": "lt",
+        "limit": 0.05,
+        "passed": true
+      }
+    ],
+    "passed": true,
+    "note": "Rapier's contact and warm-start caches are not part of WorldSnapshot, so exact equality is not expected. This scene has no Rapier contacts: both bodies are force-driven, so divergence comes from f32 round-off only."
+  },
+  "checks": [
+    {
+      "name": "altitude_at_10s",
+      "measured": 4.9966583251953125,
+      "op": "gt",
+      "limit": 3.0,
+      "passed": true
+    },
+    {
+      "name": "vertical_speed_last_2s",
+      "measured": 0.012649556621909142,
+      "op": "lt",
+      "limit": 1.0,
+      "passed": true
+    },
+    {
+      "name": "cargo_constraint_gap",
+      "measured": 0.023420333862304688,
+      "op": "lt",
+      "limit": 0.05,
+      "passed": true
+    },
+    {
+      "name": "non_finite_observations",
+      "measured": 0.0,
+      "op": "le",
+      "limit": 0.0,
+      "passed": true
+    },
+    {
+      "name": "max_body_distance",
+      "measured": 4.713802721110453,
+      "op": "lt",
+      "limit": 10000.0,
+      "passed": true
+    },
+    {
+      "name": "snapshot_position_chassis",
+      "measured": 4.76837158203125e-7,
+      "op": "lt",
+      "limit": 0.01,
+      "passed": true
+    },
+    {
+      "name": "snapshot_velocity_chassis",
+      "measured": 2.980232238769531e-7,
+      "op": "lt",
+      "limit": 0.05,
+      "passed": true
+    },
+    {
+      "name": "snapshot_position_cargo",
+      "measured": 4.76837158203125e-7,
+      "op": "lt",
+      "limit": 0.01,
+      "passed": true
+    },
+    {
+      "name": "snapshot_velocity_cargo",
+      "measured": 3.5762786865234375e-7,
+      "op": "lt",
+      "limit": 0.05,
+      "passed": true
+    }
+  ],
+  "verdict": {
+    "passed": true,
+    "failed": []
+  }
+}

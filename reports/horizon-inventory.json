@@ -1,0 +1,6367 @@
+[
+  {
+    "key": "appleskin",
+    "name": "AppleSkin",
+    "version": "3.0.9+mc1.21",
+    "path": "mods/appleskin-neoforge-mc1.21-3.0.9.jar",
+    "class": "client-ui",
+    "tier": "client",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "The Unlicense",
+    "client": "optional",
+    "server": "optional",
+    "categories": [
+      "food",
+      "utility"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/appleskin-neoforge-mc1.21-3.0.9.jar",
+    "info": {
+      "mod_id": "appleskin",
+      "name": "AppleSkin",
+      "version": "3.0.9+mc1.21",
+      "license": "The Unlicense",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 22,
+        "textures": 2,
+        "sounds": 0,
+        "classes": 36,
+        "mixin_configs": 0,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "architectury",
+    "name": "Architectury",
+    "version": "13.0.8",
+    "path": "mods/architectury-13.0.8-neoforge.jar",
+    "class": "library",
+    "tier": "none",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "GNU LGPLv3",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "library"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/architectury-13.0.8-neoforge.jar",
+    "info": {
+      "mod_id": "architectury",
+      "name": "Architectury",
+      "version": "13.0.8",
+      "license": "GNU LGPLv3",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 382,
+        "mixin_configs": 2,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "armorposer",
+    "name": "Armor Poser",
+    "version": "6.2.3",
+    "path": "mods/ArmorPoser-neoforge-1.21.1-6.2.3.jar",
+    "class": "content",
+    "tier": "logic",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "MIT",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "game-mechanics"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/ArmorPoser-neoforge-1.21.1-6.2.3.jar",
+    "info": {
+      "mod_id": "armorposer",
+      "name": "Armor Poser",
+      "version": "6.2.3",
+      "license": "MIT",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 7,
+        "textures": 16,
+        "sounds": 0,
+        "classes": 39,
+        "mixin_configs": 1,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "ash_api",
+    "name": "Ash API",
+    "version": "21.1.1",
+    "path": "mods/ash_api-neoforge-21.1.1.jar",
+    "class": "library",
+    "tier": "none",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "LGPL-3.0-or-later",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "library"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/ash_api-neoforge-21.1.1.jar",
+    "info": {
+      "mod_id": "ash_api",
+      "name": "Ash API",
+      "version": "21.1.1",
+      "license": "LGPL-3.0-or-later",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 21,
+        "mixin_configs": 2,
+        "data_files": 0,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "baguettelib",
+    "name": "BaguetteLib",
+    "version": "2.0.3",
+    "path": "mods/baguettelib-1.21.1-NeoForge-2.0.3.jar",
+    "class": "server-only",
+    "tier": "logic",
+    "confidence": "sides",
+    "source": "modrinth",
+    "license": "MIT",
+    "client": "unsupported",
+    "server": "required",
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/baguettelib-1.21.1-NeoForge-2.0.3.jar",
+    "info": {
+      "mod_id": "baguettelib",
+      "name": "BaguetteLib",
+      "version": "2.0.3",
+      "license": "MIT",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 2,
+        "textures": 2,
+        "sounds": 0,
+        "classes": 50,
+        "mixin_configs": 1,
+        "data_files": 0,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "balm",
+    "name": "Balm",
+    "version": "21.0.59",
+    "path": "mods/balm-neoforge-1.21.1-21.0.59.jar",
+    "class": "library",
+    "tier": "none",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "All Rights Reserved",
+    "client": "optional",
+    "server": "optional",
+    "categories": [
+      "library"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/balm-neoforge-1.21.1-21.0.59.jar",
+    "info": {
+      "mod_id": "balm",
+      "name": "Balm",
+      "version": "21.0.59",
+      "license": "All Rights Reserved",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 5,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 7,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 546,
+        "mixin_configs": 2,
+        "data_files": 6,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "caelus",
+    "name": "Caelus API",
+    "version": "7.0.1+1.21.1",
+    "path": "mods/caelus-neoforge-7.0.1+1.21.1.jar",
+    "class": "library",
+    "tier": "none",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "LGPL-3.0-or-later",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "game-mechanics",
+      "library",
+      "transportation"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/caelus-neoforge-7.0.1+1.21.1.jar",
+    "info": {
+      "mod_id": "caelus",
+      "name": "Caelus API",
+      "version": "7.0.1+1.21.1",
+      "license": "LGPL-3.0-or-later",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 1,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 9,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 24,
+        "mixin_configs": 1,
+        "data_files": 1,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "carryon",
+    "name": "Carry On",
+    "version": "2.2.5",
+    "path": "mods/carryon-neoforge-1.21.1-2.2.5.8.jar",
+    "class": "content",
+    "tier": "machines",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "GNU LGPLv3",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "game-mechanics",
+      "storage",
+      "transportation",
+      "utility"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/carryon-neoforge-1.21.1-2.2.5.8.jar",
+    "info": {
+      "mod_id": "carryon",
+      "name": "Carry On",
+      "version": "2.2.5",
+      "license": "GNU LGPLv3",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 6,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 13,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 82,
+        "mixin_configs": 2,
+        "data_files": 6,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "chat_heads",
+    "name": "Chat Heads",
+    "version": "0.15.2",
+    "path": "mods/chat_heads-0.15.2-neoforge-1.21.jar",
+    "class": "client-ui",
+    "tier": "client",
+    "confidence": "sides",
+    "source": "modrinth",
+    "license": "MPL-2.0",
+    "client": "required",
+    "server": "unsupported",
+    "categories": [
+      "decoration",
+      "social"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/chat_heads-0.15.2-neoforge-1.21.jar",
+    "info": {
+      "mod_id": "chat_heads",
+      "name": "Chat Heads",
+      "version": "0.15.2",
+      "license": "MPL-2.0",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 15,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 43,
+        "mixin_configs": 2,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "cloth_config",
+    "name": "Cloth Config v15 API",
+    "version": "15.0.140",
+    "path": "mods/cloth-config-15.0.140-neoforge.jar",
+    "class": "library",
+    "tier": "none",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "GNU LGPLv3",
+    "client": "optional",
+    "server": "optional",
+    "categories": [
+      "library"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/cloth-config-15.0.140-neoforge.jar",
+    "info": {
+      "mod_id": "cloth_config",
+      "name": "Cloth Config v15 API",
+      "version": "15.0.140",
+      "license": "GNU LGPLv3",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 24,
+        "textures": 3,
+        "sounds": 0,
+        "classes": 633,
+        "mixin_configs": 0,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "collective",
+    "name": "Collective",
+    "version": "8.32",
+    "path": "mods/collective-1.21.1-8.32.jar",
+    "class": "library",
+    "tier": "none",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "All rights reserved",
+    "client": "optional",
+    "server": "optional",
+    "categories": [
+      "library"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/collective-1.21.1-8.32.jar",
+    "info": {
+      "mod_id": "collective",
+      "name": "Collective",
+      "version": "8.32",
+      "license": "All rights reserved",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 2,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 584,
+        "mixin_configs": 4,
+        "data_files": 3,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "comforts",
+    "name": "Comforts",
+    "version": "9.0.5+1.21.1",
+    "path": "mods/comforts-neoforge-9.0.5+1.21.1.jar",
+    "class": "content",
+    "tier": "logic",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "LGPL-3.0-or-later",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "adventure",
+      "decoration"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/comforts-neoforge-9.0.5+1.21.1.jar",
+    "info": {
+      "mod_id": "comforts",
+      "name": "Comforts",
+      "version": "9.0.5+1.21.1",
+      "license": "LGPL-3.0-or-later",
+      "depends": [],
+      "census": {
+        "blockstates": 33,
+        "item_models": 33,
+        "recipes": 66,
+        "loot_tables": 33,
+        "tags": 5,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 18,
+        "textures": 67,
+        "sounds": 0,
+        "classes": 64,
+        "mixin_configs": 1,
+        "data_files": 170,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "copperagebackport",
+    "name": "Copper Age Backport",
+    "version": "0.1.4",
+    "path": "mods/copperagebackport-neoforge-1.21.1-0.1.4.jar",
+    "class": "content",
+    "tier": "deep",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "MIT",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "mobs",
+      "storage",
+      "transportation",
+      "utility"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/copperagebackport-neoforge-1.21.1-0.1.4.jar",
+    "info": {
+      "mod_id": "copperagebackport",
+      "name": "Copper Age Backport",
+      "version": "0.1.4",
+      "license": "MIT",
+      "depends": [],
+      "census": {
+        "blockstates": 70,
+        "item_models": 81,
+        "recipes": 72,
+        "loot_tables": 70,
+        "tags": 31,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 32,
+        "textures": 73,
+        "sounds": 1,
+        "classes": 152,
+        "mixin_configs": 1,
+        "data_files": 176,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "coroutil",
+    "name": "CoroUtil",
+    "version": "1.21.0-1.3.8",
+    "path": "mods/coroutil-neoforge-1.21.0-1.3.8.jar",
+    "class": "library",
+    "tier": "none",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "All Rights Reserved",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "library"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/coroutil-neoforge-1.21.0-1.3.8.jar",
+    "info": {
+      "mod_id": "coroutil",
+      "name": "CoroUtil",
+      "version": "1.21.0-1.3.8",
+      "license": "All Rights Reserved",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 44,
+        "mixin_configs": 2,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "create",
+    "name": "Create",
+    "version": "6.0.10",
+    "path": "mods/create-1.21.1-6.0.10.jar",
+    "class": "content",
+    "tier": "deep",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "Read attached LICENSE.md",
+    "client": "optional",
+    "server": "required",
+    "categories": [
+      "decoration",
+      "technology",
+      "utility"
+    ],
+    "depends": [],
+    "missing": [
+      "flywheel",
+      "ponder"
+    ],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/create-1.21.1-6.0.10.jar",
+    "info": {
+      "mod_id": "create",
+      "name": "Create",
+      "version": "6.0.10",
+      "license": "Read attached LICENSE.md",
+      "depends": [
+        "flywheel",
+        "ponder"
+      ],
+      "census": {
+        "blockstates": 643,
+        "item_models": 775,
+        "recipes": 1884,
+        "loot_tables": 640,
+        "tags": 183,
+        "worldgen": 6,
+        "structures": 67,
+        "languages": 64,
+        "textures": 1293,
+        "sounds": 1,
+        "classes": 2692,
+        "mixin_configs": 1,
+        "data_files": 3974,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "create_sa",
+    "name": "Create Stuff 'N Additions",
+    "version": "2.1.4.",
+    "path": "mods/create-stuff-additions1.21.1_v2.1.4a.jar",
+    "class": "content",
+    "tier": "machines",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "Academic Free License v3.0",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "equipment",
+      "transportation",
+      "utility",
+      "game-mechanics"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/create-stuff-additions1.21.1_v2.1.4a.jar",
+    "info": {
+      "mod_id": "create_sa",
+      "name": "Create Stuff 'N Additions",
+      "version": "2.1.4.",
+      "license": "Academic Free License v3.0",
+      "depends": [],
+      "census": {
+        "blockstates": 2,
+        "item_models": 81,
+        "recipes": 91,
+        "loot_tables": 2,
+        "tags": 29,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 9,
+        "textures": 184,
+        "sounds": 1,
+        "classes": 441,
+        "mixin_configs": 1,
+        "data_files": 129,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "cubes_without_borders",
+    "name": "Cubes Without Borders",
+    "version": "3.0.0+mc1.21",
+    "path": "mods/cwb-neoforge-3.0.0+mc1.21.jar",
+    "class": "performance",
+    "tier": "none",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "MIT",
+    "client": "required",
+    "server": "unsupported",
+    "categories": [
+      "utility",
+      "optimization"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/cwb-neoforge-3.0.0+mc1.21.jar",
+    "info": {
+      "mod_id": "cubes_without_borders",
+      "name": "Cubes Without Borders",
+      "version": "3.0.0+mc1.21",
+      "license": "MIT",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 17,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 36,
+        "mixin_configs": 2,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "curios",
+    "name": "Curios API",
+    "version": "9.5.1+1.21.1",
+    "path": "mods/curios-neoforge-9.5.1+1.21.1.jar",
+    "class": "library",
+    "tier": "none",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "LGPL-3.0-or-later",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "equipment",
+      "library",
+      "utility",
+      "adventure"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/curios-neoforge-9.5.1+1.21.1.jar",
+    "info": {
+      "mod_id": "curios",
+      "name": "Curios API",
+      "version": "9.5.1+1.21.1",
+      "license": "LGPL-3.0-or-later",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 18,
+        "textures": 23,
+        "sounds": 0,
+        "classes": 152,
+        "mixin_configs": 2,
+        "data_files": 10,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "customskinloader-bootstrap",
+    "name": "CustomSkinLoader Bootstrap",
+    "version": "15.0.1",
+    "path": "mods/CustomSkinLoader_Universal-15.0.1.jar",
+    "class": "client-ui",
+    "tier": "client",
+    "confidence": "sides",
+    "source": "modrinth",
+    "license": "GPL-3.0-only",
+    "client": "required",
+    "server": "unsupported",
+    "categories": [
+      "decoration"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/CustomSkinLoader_Universal-15.0.1.jar",
+    "info": {
+      "mod_id": "customskinloader-bootstrap",
+      "name": "CustomSkinLoader Bootstrap",
+      "version": "15.0.1",
+      "license": "GPL-3.0-only",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 48,
+        "mixin_configs": 1,
+        "data_files": 0,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "easy_villagers",
+    "name": "Easy Villagers",
+    "version": "1.21.1-1.1.42",
+    "path": "mods/easy-villagers-neoforge-1.21.1-1.1.42.jar",
+    "class": "content",
+    "tier": "deep",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "All rights reserved",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "technology",
+      "utility"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/easy-villagers-neoforge-1.21.1-1.1.42.jar",
+    "info": {
+      "mod_id": "easy_villagers",
+      "name": "Easy Villagers",
+      "version": "1.21.1-1.1.42",
+      "license": "All rights reserved",
+      "depends": [],
+      "census": {
+        "blockstates": 8,
+        "item_models": 9,
+        "recipes": 7,
+        "loot_tables": 7,
+        "tags": 2,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 17,
+        "textures": 9,
+        "sounds": 1,
+        "classes": 209,
+        "mixin_configs": 0,
+        "data_files": 16,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "emi",
+    "name": "EMI",
+    "version": "1.1.24+1.21.1+neoforge",
+    "path": "mods/emi-1.1.24+1.21.1+neoforge.jar",
+    "class": "library",
+    "tier": "none",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "MIT",
+    "client": "required",
+    "server": "optional",
+    "categories": [
+      "library",
+      "utility"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/emi-1.1.24+1.21.1+neoforge.jar",
+    "info": {
+      "mod_id": "emi",
+      "name": "EMI",
+      "version": "1.1.24+1.21.1+neoforge",
+      "license": "MIT",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 3,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 14,
+        "textures": 8,
+        "sounds": 0,
+        "classes": 451,
+        "mixin_configs": 2,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "entity_texture_features",
+    "name": "Entity Texture Features",
+    "version": "7.1",
+    "path": "mods/entity_texture_features_1.21-neoforge-7.1.jar",
+    "class": "client-ui",
+    "tier": "client",
+    "confidence": "sides",
+    "source": "modrinth",
+    "license": "LGPL-3.0",
+    "client": "required",
+    "server": "unsupported",
+    "categories": [
+      "decoration",
+      "utility"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/entity_texture_features_1.21-neoforge-7.1.jar",
+    "info": {
+      "mod_id": "entity_texture_features",
+      "name": "Entity Texture Features",
+      "version": "7.1",
+      "license": "LGPL-3.0",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 14,
+        "textures": 14,
+        "sounds": 0,
+        "classes": 237,
+        "mixin_configs": 1,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "entityculling",
+    "name": "EntityCulling",
+    "version": "1.10.5",
+    "path": "mods/entityculling-neoforge-1.10.5-mc1.21.1.jar",
+    "class": "performance",
+    "tier": "none",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "tr7zw Protective License",
+    "client": "required",
+    "server": "unsupported",
+    "categories": [
+      "optimization"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/entityculling-neoforge-1.10.5-mc1.21.1.jar",
+    "info": {
+      "mod_id": "entityculling",
+      "name": "EntityCulling",
+      "version": "1.10.5",
+      "license": "tr7zw Protective License",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 20,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 32,
+        "mixin_configs": 1,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "farmersdelight",
+    "name": "Farmer's Delight",
+    "version": "1.3.2",
+    "path": "mods/FarmersDelight-1.21.1-1.3.2.jar",
+    "class": "content",
+    "tier": "machines",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "MIT License",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "decoration",
+      "equipment",
+      "food"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/FarmersDelight-1.21.1-1.3.2.jar",
+    "info": {
+      "mod_id": "farmersdelight",
+      "name": "Farmer's Delight",
+      "version": "1.3.2",
+      "license": "MIT License",
+      "depends": [],
+      "census": {
+        "blockstates": 132,
+        "item_models": 187,
+        "recipes": 333,
+        "loot_tables": 112,
+        "tags": 178,
+        "worldgen": 19,
+        "structures": 5,
+        "languages": 46,
+        "textures": 428,
+        "sounds": 1,
+        "classes": 292,
+        "mixin_configs": 1,
+        "data_files": 927,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "fastipping",
+    "name": "Fast IP Ping",
+    "version": "1.0.11",
+    "path": "mods/fast-ip-ping-v1.0.11-mc1.21.1-neoforge.jar",
+    "class": "performance",
+    "tier": "none",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "LGPLv3",
+    "client": "required",
+    "server": "unsupported",
+    "categories": [
+      "optimization"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/fast-ip-ping-v1.0.11-mc1.21.1-neoforge.jar",
+    "info": {
+      "mod_id": "fastipping",
+      "name": "Fast IP Ping",
+      "version": "1.0.11",
+      "license": "LGPLv3",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 6,
+        "mixin_configs": 1,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "ferritecore",
+    "name": "Ferrite Core",
+    "version": "7.0.3",
+    "path": "mods/ferritecore-7.0.3-neoforge.jar",
+    "class": "performance",
+    "tier": "none",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "MIT",
+    "client": "optional",
+    "server": "optional",
+    "categories": [
+      "optimization",
+      "utility"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/ferritecore-7.0.3-neoforge.jar",
+    "info": {
+      "mod_id": "ferritecore",
+      "name": "Ferrite Core",
+      "version": "7.0.3",
+      "license": "MIT",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 77,
+        "mixin_configs": 0,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "framework",
+    "name": "Framework",
+    "version": "0.13.11",
+    "path": "mods/framework-neoforge-1.21.1-0.13.11.jar",
+    "class": "library",
+    "tier": "none",
+    "confidence": "known",
+    "source": "file",
+    "license": "LGPLv2.1",
+    "client": "",
+    "server": "",
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/framework-neoforge-1.21.1-0.13.11.jar",
+    "info": {
+      "mod_id": "framework",
+      "name": "Framework",
+      "version": "0.13.11",
+      "license": "LGPLv2.1",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 4,
+        "sounds": 0,
+        "classes": 219,
+        "mixin_configs": 0,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "fzzy_config",
+    "name": "Fzzy Config",
+    "version": "0.7.6+1.21+neoforge",
+    "path": "mods/fzzy_config-0.7.6+1.21+neoforge.jar",
+    "class": "library",
+    "tier": "none",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "TDL-M (https://github.com/fzzyhmstrs/Timefall-Development-Licence-Modified)",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "game-mechanics",
+      "library",
+      "management",
+      "utility"
+    ],
+    "depends": [],
+    "missing": [
+      "kotlinforforge"
+    ],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/fzzy_config-0.7.6+1.21+neoforge.jar",
+    "info": {
+      "mod_id": "fzzy_config",
+      "name": "Fzzy Config",
+      "version": "0.7.6+1.21+neoforge",
+      "license": "TDL-M (https://github.com/fzzyhmstrs/Timefall-Development-Licence-Modified)",
+      "depends": [
+        "kotlinforforge"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 6,
+        "textures": 123,
+        "sounds": 0,
+        "classes": 755,
+        "mixin_configs": 0,
+        "data_files": 0,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "geckolib",
+    "name": "GeckoLib 4",
+    "version": "4.9.1",
+    "path": "mods/geckolib-neoforge-1.21.1-4.9.1.jar",
+    "class": "library",
+    "tier": "none",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "MIT",
+    "client": "required",
+    "server": "optional",
+    "categories": [
+      "game-mechanics",
+      "library",
+      "utility"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/geckolib-neoforge-1.21.1-4.9.1.jar",
+    "info": {
+      "mod_id": "geckolib",
+      "name": "GeckoLib 4",
+      "version": "4.9.1",
+      "license": "MIT",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 262,
+        "mixin_configs": 1,
+        "data_files": 0,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "gravestone",
+    "name": "Gravestone Mod",
+    "version": "1.21.1-1.0.37",
+    "path": "mods/gravestone-neoforge-1.21.1-1.0.37.jar",
+    "class": "content",
+    "tier": "deep",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "All rights reserved",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "adventure",
+      "technology",
+      "utility"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/gravestone-neoforge-1.21.1-1.0.37.jar",
+    "info": {
+      "mod_id": "gravestone",
+      "name": "Gravestone Mod",
+      "version": "1.21.1-1.0.37",
+      "license": "All rights reserved",
+      "depends": [],
+      "census": {
+        "blockstates": 1,
+        "item_models": 2,
+        "recipes": 1,
+        "loot_tables": 2,
+        "tags": 3,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 18,
+        "textures": 4,
+        "sounds": 0,
+        "classes": 106,
+        "mixin_configs": 0,
+        "data_files": 6,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "iceberg",
+    "name": "Iceberg",
+    "version": "1.3.2",
+    "path": "mods/Iceberg-1.21.1-neoforge-1.3.2.jar",
+    "class": "library",
+    "tier": "none",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "CC BY-NC-ND 4.0",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "library"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/Iceberg-1.21.1-neoforge-1.3.2.jar",
+    "info": {
+      "mod_id": "iceberg",
+      "name": "Iceberg",
+      "version": "1.3.2",
+      "license": "CC BY-NC-ND 4.0",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 126,
+        "mixin_configs": 2,
+        "data_files": 0,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "immediatelyfast",
+    "name": "ImmediatelyFast",
+    "version": "1.6.10+1.21.1",
+    "path": "mods/ImmediatelyFast-NeoForge-1.6.10+1.21.1.jar",
+    "class": "performance",
+    "tier": "none",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "LGPL-3.0",
+    "client": "required",
+    "server": "unsupported",
+    "categories": [
+      "optimization"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/ImmediatelyFast-NeoForge-1.6.10+1.21.1.jar",
+    "info": {
+      "mod_id": "immediatelyfast",
+      "name": "ImmediatelyFast",
+      "version": "1.6.10+1.21.1",
+      "license": "LGPL-3.0",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 75,
+        "mixin_configs": 2,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "jade",
+    "name": "Jade",
+    "version": "15.10.5+neoforge",
+    "path": "mods/Jade-1.21.1-NeoForge-15.10.5.jar",
+    "class": "client-ui",
+    "tier": "client",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "CC-BY-NC-SA-4.0",
+    "client": "optional",
+    "server": "optional",
+    "categories": [
+      "utility",
+      "library"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/Jade-1.21.1-NeoForge-15.10.5.jar",
+    "info": {
+      "mod_id": "jade",
+      "name": "Jade",
+      "version": "15.10.5+neoforge",
+      "license": "CC-BY-NC-SA-4.0",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 15,
+        "textures": 3,
+        "sounds": 0,
+        "classes": 301,
+        "mixin_configs": 1,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "jei",
+    "name": "Just Enough Items",
+    "version": "19.27.0.343",
+    "path": "mods/jei-1.21.1-neoforge-19.27.0.343.jar",
+    "class": "client-ui",
+    "tier": "client",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "The MIT License (MIT)",
+    "client": "optional",
+    "server": "optional",
+    "categories": [
+      "library",
+      "utility"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/jei-1.21.1-neoforge-19.27.0.343.jar",
+    "info": {
+      "mod_id": "jei",
+      "name": "Just Enough Items",
+      "version": "19.27.0.343",
+      "license": "The MIT License (MIT)",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 31,
+        "textures": 47,
+        "sounds": 0,
+        "classes": 923,
+        "mixin_configs": 0,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "kambrik",
+    "name": "Kambrik",
+    "version": "8.0.0-beta.2",
+    "path": "mods/kambrik-neoforge-8.0.0-beta.2.jar",
+    "class": "other",
+    "tier": "logic",
+    "confidence": "guess",
+    "source": "modrinth",
+    "license": "MPL 2.0",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "utility"
+    ],
+    "depends": [],
+    "missing": [
+      "kotlinforforge"
+    ],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/kambrik-neoforge-8.0.0-beta.2.jar",
+    "info": {
+      "mod_id": "kambrik",
+      "name": "Kambrik",
+      "version": "8.0.0-beta.2",
+      "license": "MPL 2.0",
+      "depends": [
+        "kotlinforforge"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 154,
+        "mixin_configs": 2,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "konkrete",
+    "name": "Konkrete",
+    "version": "1.9.9",
+    "path": "mods/konkrete_neoforge_1.9.9_MC_1.21.jar",
+    "class": "library",
+    "tier": "none",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "Apache-2.0",
+    "client": "optional",
+    "server": "optional",
+    "categories": [
+      "library"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/konkrete_neoforge_1.9.9_MC_1.21.jar",
+    "info": {
+      "mod_id": "konkrete",
+      "name": "Konkrete",
+      "version": "1.9.9",
+      "license": "Apache-2.0",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 411,
+        "mixin_configs": 2,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "kotlinforforge-5.11.0-all",
+    "name": "Kotlin for Forge",
+    "version": "",
+    "path": "mods/kotlinforforge-5.11.0-all.jar",
+    "class": "library",
+    "tier": "none",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "LGPL-2.1-only",
+    "client": "optional",
+    "server": "optional",
+    "categories": [
+      "library"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/kotlinforforge-5.11.0-all.jar",
+    "info": {
+      "mod_id": "kotlinforforge-5.11.0-all",
+      "name": "",
+      "version": "",
+      "license": "",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 0,
+        "mixin_configs": 0,
+        "data_files": 0,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "lambdynlights",
+    "name": "LambDynamicLights",
+    "version": "4.8.10+1.21.1",
+    "path": "mods/lambdynamiclights-4.8.10+1.21.1.jar",
+    "class": "client-ui",
+    "tier": "client",
+    "confidence": "sides",
+    "source": "modrinth",
+    "license": "Lambda License",
+    "client": "required",
+    "server": "unsupported",
+    "categories": [
+      "adventure",
+      "decoration",
+      "utility"
+    ],
+    "depends": [],
+    "missing": [
+      "lambdynlights_runtime"
+    ],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/lambdynamiclights-4.8.10+1.21.1.jar",
+    "info": {
+      "mod_id": "lambdynlights",
+      "name": "LambDynamicLights",
+      "version": "4.8.10+1.21.1",
+      "license": "Lambda License",
+      "depends": [
+        "lambdynlights_runtime"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 28,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 252,
+        "mixin_configs": 0,
+        "data_files": 0,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "lithium",
+    "name": "Lithium",
+    "version": "0.15.4+mc1.21.1",
+    "path": "mods/lithium-neoforge-0.15.4+mc1.21.1.jar",
+    "class": "performance",
+    "tier": "none",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "LGPL-3.0-only",
+    "client": "optional",
+    "server": "optional",
+    "categories": [
+      "optimization"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/lithium-neoforge-0.15.4+mc1.21.1.jar",
+    "info": {
+      "mod_id": "lithium",
+      "name": "Lithium",
+      "version": "0.15.4+mc1.21.1",
+      "license": "LGPL-3.0-only",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 610,
+        "mixin_configs": 2,
+        "data_files": 0,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "lithostitched",
+    "name": "Lithostitched",
+    "version": "1.7.12",
+    "path": "mods/lithostitched-1.7.12-neoforge-21.1.jar",
+    "class": "library",
+    "tier": "none",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "MIT",
+    "client": "unsupported",
+    "server": "required",
+    "categories": [
+      "library",
+      "utility",
+      "worldgen"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/lithostitched-1.7.12-neoforge-21.1.jar",
+    "info": {
+      "mod_id": "lithostitched",
+      "name": "Lithostitched",
+      "version": "1.7.12",
+      "license": "MIT",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 13,
+        "worldgen": 30,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 339,
+        "mixin_configs": 3,
+        "data_files": 77,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "modernfix",
+    "name": "ModernFix",
+    "version": "5.27.14+mc1.21.1",
+    "path": "mods/modernfix-neoforge-5.27.14+mc1.21.1.jar",
+    "class": "performance",
+    "tier": "none",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "GNU LGPL 3.0",
+    "client": "optional",
+    "server": "optional",
+    "categories": [
+      "optimization",
+      "utility"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/modernfix-neoforge-5.27.14+mc1.21.1.jar",
+    "info": {
+      "mod_id": "modernfix",
+      "name": "ModernFix",
+      "version": "5.27.14+mc1.21.1",
+      "license": "GNU LGPL 3.0",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 10,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 301,
+        "mixin_configs": 1,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "moonlight",
+    "name": "Moonlight Lib",
+    "version": "1.21.1-3.0.20",
+    "path": "mods/moonlight-neoforge-1.21.1-3.0.20.jar",
+    "class": "library",
+    "tier": "none",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "Supplementaries Team License v.1.5",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "library"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/moonlight-neoforge-1.21.1-3.0.20.jar",
+    "info": {
+      "mod_id": "moonlight",
+      "name": "Moonlight Lib",
+      "version": "1.21.1-3.0.20",
+      "license": "Supplementaries Team License v.1.5",
+      "depends": [],
+      "census": {
+        "blockstates": 1,
+        "item_models": 2,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 5,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 10,
+        "textures": 33,
+        "sounds": 0,
+        "classes": 691,
+        "mixin_configs": 2,
+        "data_files": 29,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "mr_auth",
+    "name": "Auth",
+    "version": "1-v1.5.1",
+    "path": "mods/auth-v1.5.1.jar",
+    "class": "content",
+    "tier": "data",
+    "confidence": "jar",
+    "source": "modrinth",
+    "license": "MIT",
+    "client": "optional",
+    "server": "required",
+    "categories": [
+      "management",
+      "social",
+      "utility",
+      "game-mechanics"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/auth-v1.5.1.jar",
+    "info": {
+      "mod_id": "mr_auth",
+      "name": "Auth",
+      "version": "1-v1.5.1",
+      "license": "MIT",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 2,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 0,
+        "mixin_configs": 0,
+        "data_files": 53,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "notenoughanimations",
+    "name": "NotEnoughAnimations",
+    "version": "1.12.4",
+    "path": "mods/notenoughanimations-neoforge-1.12.4-mc1.21.1.jar",
+    "class": "client-ui",
+    "tier": "client",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "tr7zw Protective License",
+    "client": "required",
+    "server": "unsupported",
+    "categories": [
+      "adventure",
+      "decoration"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/notenoughanimations-neoforge-1.12.4-mc1.21.1.jar",
+    "info": {
+      "mod_id": "notenoughanimations",
+      "name": "NotEnoughAnimations",
+      "version": "1.12.4",
+      "license": "tr7zw Protective License",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 15,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 74,
+        "mixin_configs": 1,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "patchouli",
+    "name": "Patchouli",
+    "version": "1.21.1-93-NEOFORGE",
+    "path": "mods/Patchouli-1.21.1-93-NEOFORGE.jar",
+    "class": "library",
+    "tier": "none",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "CC BY-NC-SA 3.0",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "library",
+      "utility"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/Patchouli-1.21.1-93-NEOFORGE.jar",
+    "info": {
+      "mod_id": "patchouli",
+      "name": "Patchouli",
+      "version": "1.21.1-93-NEOFORGE",
+      "license": "CC BY-NC-SA 3.0",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 9,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 2,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 13,
+        "textures": 17,
+        "sounds": 1,
+        "classes": 198,
+        "mixin_configs": 1,
+        "data_files": 2,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "placebo",
+    "name": "Placebo",
+    "version": "9.9.1",
+    "path": "mods/Placebo-1.21.1-9.9.1.jar",
+    "class": "library",
+    "tier": "none",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "MIT License",
+    "client": "optional",
+    "server": "optional",
+    "categories": [
+      "library"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/Placebo-1.21.1-9.9.1.jar",
+    "info": {
+      "mod_id": "placebo",
+      "name": "Placebo",
+      "version": "9.9.1",
+      "license": "MIT License",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 10,
+        "textures": 16,
+        "sounds": 0,
+        "classes": 164,
+        "mixin_configs": 1,
+        "data_files": 0,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "platform",
+    "name": "Platform",
+    "version": "1.3.3",
+    "path": "mods/Platform-neoforge-1.21.1-1.3.3.jar",
+    "class": "library",
+    "tier": "none",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "MIT",
+    "client": "optional",
+    "server": "optional",
+    "categories": [
+      "library",
+      "utility"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/Platform-neoforge-1.21.1-1.3.3.jar",
+    "info": {
+      "mod_id": "platform",
+      "name": "Platform",
+      "version": "1.3.3",
+      "license": "MIT",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 282,
+        "mixin_configs": 2,
+        "data_files": 1,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "polymorph",
+    "name": "Polymorph",
+    "version": "1.1.0+1.21.1",
+    "path": "mods/polymorph-neoforge-1.1.0+1.21.1.jar",
+    "class": "client-ui",
+    "tier": "client",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "LGPL-3.0-or-later",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "utility"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/polymorph-neoforge-1.1.0+1.21.1.jar",
+    "info": {
+      "mod_id": "polymorph",
+      "name": "Polymorph",
+      "version": "1.1.0+1.21.1",
+      "license": "LGPL-3.0-or-later",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 17,
+        "textures": 6,
+        "sounds": 0,
+        "classes": 98,
+        "mixin_configs": 3,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "puzzleslib",
+    "name": "Puzzles Lib",
+    "version": "21.1.52",
+    "path": "mods/PuzzlesLib-v21.1.52-1.21.1-NeoForge.jar",
+    "class": "library",
+    "tier": "none",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "MPL-2.0",
+    "client": "optional",
+    "server": "optional",
+    "categories": [
+      "library"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/PuzzlesLib-v21.1.52-1.21.1-NeoForge.jar",
+    "info": {
+      "mod_id": "puzzleslib",
+      "name": "Puzzles Lib",
+      "version": "21.1.52",
+      "license": "MPL-2.0",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 951,
+        "mixin_configs": 2,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "rhino",
+    "name": "Rhino",
+    "version": "2101.2.7-build.85",
+    "path": "mods/rhino-2101.2.7-build.85.jar",
+    "class": "library",
+    "tier": "none",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "MPL-2.0",
+    "client": "optional",
+    "server": "optional",
+    "categories": [
+      "library",
+      "utility"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/rhino-2101.2.7-build.85.jar",
+    "info": {
+      "mod_id": "rhino",
+      "name": "Rhino",
+      "version": "2101.2.7-build.85",
+      "license": "MPL-2.0",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 346,
+        "mixin_configs": 0,
+        "data_files": 0,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "ritchiesprojectilelib",
+    "name": "Ritchie's Projectile Library",
+    "version": "2.1.2",
+    "path": "mods/ritchiesprojectilelib-2.1.2+mc.1.21.1-neoforge.jar",
+    "class": "library",
+    "tier": "none",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "MIT License",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "library"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/ritchiesprojectilelib-2.1.2+mc.1.21.1-neoforge.jar",
+    "info": {
+      "mod_id": "ritchiesprojectilelib",
+      "name": "Ritchie's Projectile Library",
+      "version": "2.1.2",
+      "license": "MIT License",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 34,
+        "mixin_configs": 2,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "sable",
+    "name": "Sable",
+    "version": "2.0.3",
+    "path": "mods/sable-neoforge-1.21.1-2.0.3.jar",
+    "class": "library",
+    "tier": "none",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "PolyForm Shield License 1.0.0",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "library"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/sable-neoforge-1.21.1-2.0.3.jar",
+    "info": {
+      "mod_id": "sable",
+      "name": "Sable",
+      "version": "2.0.3",
+      "license": "PolyForm Shield License 1.0.0",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 26,
+        "worldgen": 0,
+        "structures": 5,
+        "languages": 2,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 805,
+        "mixin_configs": 2,
+        "data_files": 53,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "searchables",
+    "name": "Searchables",
+    "version": "1.0.2",
+    "path": "mods/Searchables-neoforge-1.21.1-1.0.2.jar",
+    "class": "library",
+    "tier": "none",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "MIT",
+    "client": "required",
+    "server": "unsupported",
+    "categories": [
+      "library",
+      "utility"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/Searchables-neoforge-1.21.1-1.0.2.jar",
+    "info": {
+      "mod_id": "searchables",
+      "name": "Searchables",
+      "version": "1.0.2",
+      "license": "MIT",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 26,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 41,
+        "mixin_configs": 2,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "skinlayers3d",
+    "name": "3d-Skin-Layers",
+    "version": "1.11.2",
+    "path": "mods/skinlayers3d-neoforge-1.11.2-mc1.21.1.jar",
+    "class": "client-ui",
+    "tier": "client",
+    "confidence": "sides",
+    "source": "modrinth",
+    "license": "tr7zw Protective License",
+    "client": "required",
+    "server": "unsupported",
+    "categories": [
+      "adventure",
+      "decoration"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/skinlayers3d-neoforge-1.11.2-mc1.21.1.jar",
+    "info": {
+      "mod_id": "skinlayers3d",
+      "name": "3d-Skin-Layers",
+      "version": "1.11.2",
+      "license": "tr7zw Protective License",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 23,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 78,
+        "mixin_configs": 1,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "sodium",
+    "name": "Sodium",
+    "version": "0.8.12-beta.2+mc1.21.1",
+    "path": "mods/sodium-neoforge-0.8.12-beta.2+mc1.21.1.jar",
+    "class": "performance",
+    "tier": "none",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "Polyform-Shield-1.0.0",
+    "client": "required",
+    "server": "unsupported",
+    "categories": [
+      "optimization"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/sodium-neoforge-0.8.12-beta.2+mc1.21.1.jar",
+    "info": {
+      "mod_id": "sodium",
+      "name": "Sodium",
+      "version": "0.8.12-beta.2+mc1.21.1",
+      "license": "Polyform-Shield-1.0.0",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 72,
+        "mixin_configs": 0,
+        "data_files": 0,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "sophisticatedcore",
+    "name": "Sophisticated Core",
+    "version": "1.4.60",
+    "path": "mods/sophisticatedcore-1.21.1-1.4.60.2057.jar",
+    "class": "library",
+    "tier": "none",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "All Rights Reserved",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "library",
+      "storage"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/sophisticatedcore-1.21.1-1.4.60.2057.jar",
+    "info": {
+      "mod_id": "sophisticatedcore",
+      "name": "Sophisticated Core",
+      "version": "1.4.60",
+      "license": "All Rights Reserved",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 1,
+        "recipes": 1,
+        "loot_tables": 0,
+        "tags": 1,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 13,
+        "textures": 16,
+        "sounds": 0,
+        "classes": 768,
+        "mixin_configs": 2,
+        "data_files": 2,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "spark",
+    "name": "spark",
+    "version": "1.10.124",
+    "path": "mods/spark-1.10.124-neoforge.jar",
+    "class": "performance",
+    "tier": "none",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "GPLv3",
+    "client": "optional",
+    "server": "optional",
+    "categories": [
+      "utility"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/spark-1.10.124-neoforge.jar",
+    "info": {
+      "mod_id": "spark",
+      "name": "spark",
+      "version": "1.10.124",
+      "license": "GPLv3",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 1625,
+        "mixin_configs": 0,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "storagedrawers",
+    "name": "Storage Drawers",
+    "version": "13.11.4",
+    "path": "mods/StorageDrawers-neoforge-1.21.1-13.11.4.jar",
+    "class": "content",
+    "tier": "machines",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "MIT",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "storage"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/StorageDrawers-neoforge-1.21.1-13.11.4.jar",
+    "info": {
+      "mod_id": "storagedrawers",
+      "name": "Storage Drawers",
+      "version": "13.11.4",
+      "license": "MIT",
+      "depends": [],
+      "census": {
+        "blockstates": 144,
+        "item_models": 165,
+        "recipes": 126,
+        "loot_tables": 14,
+        "tags": 16,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 13,
+        "textures": 271,
+        "sounds": 0,
+        "classes": 375,
+        "mixin_configs": 0,
+        "data_files": 208,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "terrablender",
+    "name": "TerraBlender",
+    "version": "4.1.0.8",
+    "path": "mods/TerraBlender-neoforge-1.21.1-4.1.0.8.jar",
+    "class": "library",
+    "tier": "none",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "LGPLv3",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "library",
+      "worldgen"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/TerraBlender-neoforge-1.21.1-4.1.0.8.jar",
+    "info": {
+      "mod_id": "terrablender",
+      "name": "TerraBlender",
+      "version": "4.1.0.8",
+      "license": "LGPLv3",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 2,
+        "worldgen": 1,
+        "structures": 0,
+        "languages": 9,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 63,
+        "mixin_configs": 2,
+        "data_files": 3,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "voicechat",
+    "name": "Simple Voice Chat",
+    "version": "1.21.1-2.6.20",
+    "path": "mods/voicechat-neoforge-1.21.1-2.6.20.jar",
+    "class": "content",
+    "tier": "deep",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "All rights reserved",
+    "client": "optional",
+    "server": "optional",
+    "categories": [
+      "adventure",
+      "social",
+      "utility"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/voicechat-neoforge-1.21.1-2.6.20.jar",
+    "info": {
+      "mod_id": "voicechat",
+      "name": "Simple Voice Chat",
+      "version": "1.21.1-2.6.20",
+      "license": "All rights reserved",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 28,
+        "textures": 31,
+        "sounds": 0,
+        "classes": 670,
+        "mixin_configs": 0,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "xaerominimap",
+    "name": "Xaero's Minimap",
+    "version": "26.1.0",
+    "path": "mods/xaerominimap-neoforge-1.21.1-26.1.0.jar",
+    "class": "content",
+    "tier": "deep",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "All Rights Reserved",
+    "client": "required",
+    "server": "optional",
+    "categories": [
+      "adventure",
+      "transportation",
+      "utility"
+    ],
+    "depends": [],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/xaerominimap-neoforge-1.21.1-26.1.0.jar",
+    "info": {
+      "mod_id": "xaerominimap",
+      "name": "Xaero's Minimap",
+      "version": "26.1.0",
+      "license": "All Rights Reserved",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 56,
+        "textures": 12,
+        "sounds": 0,
+        "classes": 686,
+        "mixin_configs": 4,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "xaeroworldmap",
+    "name": "Xaero's World Map",
+    "version": "1.41.2",
+    "path": "mods/xaeroworldmap-neoforge-1.21.1-1.41.2.jar",
+    "class": "content",
+    "tier": "deep",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "All Rights Reserved",
+    "client": "required",
+    "server": "optional",
+    "categories": [
+      "adventure",
+      "transportation",
+      "utility"
+    ],
+    "depends": [],
+    "missing": [
+      "xaerolib"
+    ],
+    "layer": 0,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/xaeroworldmap-neoforge-1.21.1-1.41.2.jar",
+    "info": {
+      "mod_id": "xaeroworldmap",
+      "name": "Xaero's World Map",
+      "version": "1.41.2",
+      "license": "All Rights Reserved",
+      "depends": [
+        "xaerolib"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 3,
+        "textures": 5,
+        "sounds": 0,
+        "classes": 369,
+        "mixin_configs": 2,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "advancementplaques",
+    "name": "Advancement Plaques",
+    "version": "1.6.8",
+    "path": "mods/AdvancementPlaques-1.21.1-neoforge-1.6.8.jar",
+    "class": "client-ui",
+    "tier": "client",
+    "confidence": "sides",
+    "source": "modrinth",
+    "license": "CC BY-NC-ND 4.0",
+    "client": "required",
+    "server": "unsupported",
+    "categories": [
+      "adventure",
+      "game-mechanics",
+      "utility"
+    ],
+    "depends": [
+      "iceberg"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/AdvancementPlaques-1.21.1-neoforge-1.6.8.jar",
+    "info": {
+      "mod_id": "advancementplaques",
+      "name": "Advancement Plaques",
+      "version": "1.6.8",
+      "license": "CC BY-NC-ND 4.0",
+      "depends": [
+        "iceberg"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 2,
+        "sounds": 1,
+        "classes": 14,
+        "mixin_configs": 0,
+        "data_files": 0,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "aeronautics_bundled",
+    "name": "Create Aeronautics",
+    "version": "1.3.0",
+    "path": "mods/create-aeronautics-bundled-1.21.1-1.3.0.jar",
+    "class": "content",
+    "tier": "deep",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "Read attached LICENSE.md",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "adventure",
+      "technology",
+      "transportation",
+      "decoration",
+      "game-mechanics"
+    ],
+    "depends": [
+      "create",
+      "sable"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/create-aeronautics-bundled-1.21.1-1.3.0.jar",
+    "info": {
+      "mod_id": "aeronautics_bundled",
+      "name": "Create Aeronautics",
+      "version": "1.3.0",
+      "license": "Read attached LICENSE.md",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 0,
+        "mixin_configs": 0,
+        "data_files": 0,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "amendments",
+    "name": "Amendments",
+    "version": "1.21-2.1.2",
+    "path": "mods/amendments-neoforge-1.21-2.1.2.jar",
+    "class": "content",
+    "tier": "deep",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "Supplementaries Team License v.1.5",
+    "client": "required",
+    "server": "required",
+    "depends": [
+      "moonlight"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/amendments-neoforge-1.21-2.1.2.jar",
+    "info": {
+      "mod_id": "amendments",
+      "name": "Amendments",
+      "version": "1.21-2.1.2",
+      "license": "Supplementaries Team License v.1.5",
+      "depends": [
+        "moonlight"
+      ],
+      "census": {
+        "blockstates": 52,
+        "item_models": 2,
+        "recipes": 2,
+        "loot_tables": 2,
+        "tags": 37,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 20,
+        "textures": 168,
+        "sounds": 1,
+        "classes": 256,
+        "mixin_configs": 2,
+        "data_files": 52,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "betterf3",
+    "name": "BetterF3",
+    "version": "11.0.3",
+    "path": "mods/BetterF3-11.0.3-NeoForge-1.21.1.jar",
+    "class": "client-ui",
+    "tier": "client",
+    "confidence": "sides",
+    "source": "modrinth",
+    "license": "MIT",
+    "client": "required",
+    "server": "unsupported",
+    "categories": [
+      "decoration",
+      "game-mechanics",
+      "utility"
+    ],
+    "depends": [
+      "cloth_config"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/BetterF3-11.0.3-NeoForge-1.21.1.jar",
+    "info": {
+      "mod_id": "betterf3",
+      "name": "BetterF3",
+      "version": "11.0.3",
+      "license": "MIT",
+      "depends": [
+        "cloth_config"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 110,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 52,
+        "mixin_configs": 2,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "bountiful",
+    "name": "Bountiful",
+    "version": "8.0.0-beta.2",
+    "path": "mods/bountiful-neoforge-8.0.0-beta.2.jar",
+    "class": "content",
+    "tier": "deep",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "GPL 3.0",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "adventure",
+      "economy",
+      "utility",
+      "game-mechanics",
+      "worldgen"
+    ],
+    "depends": [
+      "kambrik"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/bountiful-neoforge-8.0.0-beta.2.jar",
+    "info": {
+      "mod_id": "bountiful",
+      "name": "Bountiful",
+      "version": "8.0.0-beta.2",
+      "license": "GPL 3.0",
+      "depends": [
+        "kambrik"
+      ],
+      "census": {
+        "blockstates": 1,
+        "item_models": 9,
+        "recipes": 2,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 4,
+        "structures": 1,
+        "languages": 16,
+        "textures": 21,
+        "sounds": 0,
+        "classes": 224,
+        "mixin_configs": 1,
+        "data_files": 112,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "controlling",
+    "name": "Controlling",
+    "version": "19.0.5",
+    "path": "mods/Controlling-neoforge-1.21.1-19.0.5.jar",
+    "class": "client-ui",
+    "tier": "client",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "MIT",
+    "client": "required",
+    "server": "unsupported",
+    "categories": [
+      "utility"
+    ],
+    "depends": [
+      "searchables"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/Controlling-neoforge-1.21.1-19.0.5.jar",
+    "info": {
+      "mod_id": "controlling",
+      "name": "Controlling",
+      "version": "19.0.5",
+      "license": "MIT",
+      "depends": [
+        "searchables"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 25,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 42,
+        "mixin_configs": 2,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "copycats",
+    "name": "Create: Copycats+",
+    "version": "3.0.4+mc.1.21.1-neoforge",
+    "path": "mods/copycats-3.0.4+mc.1.21.1-neoforge.jar",
+    "class": "content",
+    "tier": "deep",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "All Rights Reserved",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "decoration",
+      "utility"
+    ],
+    "depends": [
+      "create"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/copycats-3.0.4+mc.1.21.1-neoforge.jar",
+    "info": {
+      "mod_id": "copycats",
+      "name": "Create: Copycats+",
+      "version": "3.0.4+mc.1.21.1-neoforge",
+      "license": "All Rights Reserved",
+      "depends": [
+        "create"
+      ],
+      "census": {
+        "blockstates": 46,
+        "item_models": 45,
+        "recipes": 68,
+        "loot_tables": 46,
+        "tags": 40,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 44,
+        "textures": 9,
+        "sounds": 0,
+        "classes": 393,
+        "mixin_configs": 2,
+        "data_files": 223,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "cosmeticarmorreworkedforked",
+    "name": "CosmeticArmorReworkedForked",
+    "version": "1.21.1-0.0.4",
+    "path": "mods/cosmeticarmorreworkedforked-neoforge-1.21.1-0.0.4.jar",
+    "class": "content",
+    "tier": "logic",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "MIT",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "decoration",
+      "equipment",
+      "utility"
+    ],
+    "depends": [
+      "architectury"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/cosmeticarmorreworkedforked-neoforge-1.21.1-0.0.4.jar",
+    "info": {
+      "mod_id": "cosmeticarmorreworkedforked",
+      "name": "CosmeticArmorReworkedForked",
+      "version": "1.21.1-0.0.4",
+      "license": "MIT",
+      "depends": [
+        "architectury"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 12,
+        "textures": 1,
+        "sounds": 0,
+        "classes": 52,
+        "mixin_configs": 1,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "cosmeticarmoursmod",
+    "name": "CosmeticArmours",
+    "version": "1.5.3.0",
+    "path": "mods/CosmeticArmours-1.5.3.1-1.21.1-NeoForge.jar",
+    "class": "content",
+    "tier": "logic",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "All Rights Reserved",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "decoration",
+      "equipment",
+      "social"
+    ],
+    "depends": [
+      "patchouli"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/CosmeticArmours-1.5.3.1-1.21.1-NeoForge.jar",
+    "info": {
+      "mod_id": "cosmeticarmoursmod",
+      "name": "CosmeticArmours",
+      "version": "1.5.3.0",
+      "license": "All Rights Reserved",
+      "depends": [
+        "patchouli"
+      ],
+      "census": {
+        "blockstates": 1,
+        "item_models": 684,
+        "recipes": 781,
+        "loot_tables": 1,
+        "tags": 17,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 2,
+        "textures": 1661,
+        "sounds": 0,
+        "classes": 1441,
+        "mixin_configs": 0,
+        "data_files": 824,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "cosmeticweaponsmod",
+    "name": "CosmeticWeapons",
+    "version": "1.1.0.0",
+    "path": "mods/CosmeticWeapons-1.1.0.1-1.21.1-NeoForge.jar",
+    "class": "content",
+    "tier": "logic",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "All Rights Reserved",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "decoration",
+      "equipment",
+      "social"
+    ],
+    "depends": [
+      "patchouli"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/CosmeticWeapons-1.1.0.1-1.21.1-NeoForge.jar",
+    "info": {
+      "mod_id": "cosmeticweaponsmod",
+      "name": "CosmeticWeapons",
+      "version": "1.1.0.0",
+      "license": "All Rights Reserved",
+      "depends": [
+        "patchouli"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 96,
+        "recipes": 123,
+        "loot_tables": 0,
+        "tags": 5,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 2,
+        "textures": 187,
+        "sounds": 0,
+        "classes": 207,
+        "mixin_configs": 0,
+        "data_files": 148,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "create_dragons_plus",
+    "name": "Create: Dragons Plus",
+    "version": "1.11.2b",
+    "path": "mods/CreateDragonsPlus-1.11.2b.jar",
+    "class": "content",
+    "tier": "deep",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "LGPL-3.0-or-later",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "game-mechanics",
+      "utility"
+    ],
+    "depends": [
+      "create"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/CreateDragonsPlus-1.11.2b.jar",
+    "info": {
+      "mod_id": "create_dragons_plus",
+      "name": "Create: Dragons Plus",
+      "version": "1.11.2b",
+      "license": "LGPL-3.0-or-later",
+      "depends": [
+        "create"
+      ],
+      "census": {
+        "blockstates": 56,
+        "item_models": 59,
+        "recipes": 119,
+        "loot_tables": 4,
+        "tags": 169,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 13,
+        "textures": 16,
+        "sounds": 0,
+        "classes": 352,
+        "mixin_configs": 5,
+        "data_files": 305,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "create_hypertube",
+    "name": "Create Hypertube",
+    "version": "0.5.0-ALPHA",
+    "path": "mods/create_hypertube-0.5.0-ALPHA-NEOFORGE.jar",
+    "class": "content",
+    "tier": "deep",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "Apache License 2.0",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "transportation",
+      "utility",
+      "game-mechanics",
+      "technology"
+    ],
+    "depends": [
+      "create"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/create_hypertube-0.5.0-ALPHA-NEOFORGE.jar",
+    "info": {
+      "mod_id": "create_hypertube",
+      "name": "Create Hypertube",
+      "version": "0.5.0-ALPHA",
+      "license": "Apache License 2.0",
+      "depends": [
+        "create"
+      ],
+      "census": {
+        "blockstates": 5,
+        "item_models": 8,
+        "recipes": 7,
+        "loot_tables": 4,
+        "tags": 3,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 10,
+        "textures": 18,
+        "sounds": 1,
+        "classes": 128,
+        "mixin_configs": 3,
+        "data_files": 19,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "create_jetpack",
+    "name": "Create Jetpack",
+    "version": "5.1.2",
+    "path": "mods/create_jetpack-forge-5.1.2.jar",
+    "class": "content",
+    "tier": "machines",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "https://github.com/pssbletrngle/createjetpack/blob/1.19.x/LICENSE.txt",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "equipment",
+      "technology"
+    ],
+    "depends": [
+      "create"
+    ],
+    "missing": [
+      "kotlinforforge"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/create_jetpack-forge-5.1.2.jar",
+    "info": {
+      "mod_id": "create_jetpack",
+      "name": "Create Jetpack",
+      "version": "5.1.2",
+      "license": "https://github.com/pssbletrngle/createjetpack/blob/1.19.x/LICENSE.txt",
+      "depends": [
+        "kotlinforforge",
+        "create"
+      ],
+      "census": {
+        "blockstates": 2,
+        "item_models": 4,
+        "recipes": 4,
+        "loot_tables": 2,
+        "tags": 4,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 12,
+        "textures": 4,
+        "sounds": 0,
+        "classes": 21,
+        "mixin_configs": 0,
+        "data_files": 11,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "create_jetpack_curios",
+    "name": "Create: Jetpack Curios",
+    "version": "1.2.0",
+    "path": "mods/create_jetpack_curios-1.2.0-neoforge-1.21.1.jar",
+    "class": "content",
+    "tier": "deep",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "All Rights Reserved",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "equipment",
+      "utility",
+      "adventure",
+      "transportation"
+    ],
+    "depends": [
+      "curios",
+      "create"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/create_jetpack_curios-1.2.0-neoforge-1.21.1.jar",
+    "info": {
+      "mod_id": "create_jetpack_curios",
+      "name": "Create: Jetpack Curios",
+      "version": "1.2.0",
+      "license": "All Rights Reserved",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 1,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 2,
+        "textures": 1,
+        "sounds": 0,
+        "classes": 2,
+        "mixin_configs": 0,
+        "data_files": 3,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "create_new_age",
+    "name": "Create: New Age",
+    "version": "1.2.0+mc1.21.1",
+    "path": "mods/create-new-age-1.2.0+neoforge-mc1.21.1.jar",
+    "class": "content",
+    "tier": "machines",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "BSD-3-Clause",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "technology"
+    ],
+    "depends": [
+      "create"
+    ],
+    "missing": [
+      "esl"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/create-new-age-1.2.0+neoforge-mc1.21.1.jar",
+    "info": {
+      "mod_id": "create_new_age",
+      "name": "Create: New Age",
+      "version": "1.2.0+mc1.21.1",
+      "license": "BSD-3-Clause",
+      "depends": [
+        "esl",
+        "create"
+      ],
+      "census": {
+        "blockstates": 36,
+        "item_models": 54,
+        "recipes": 55,
+        "loot_tables": 36,
+        "tags": 12,
+        "worldgen": 4,
+        "structures": 0,
+        "languages": 14,
+        "textures": 86,
+        "sounds": 1,
+        "classes": 178,
+        "mixin_configs": 2,
+        "data_files": 143,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "create_pattern_schematics",
+    "name": "Create: Pattern Schematics",
+    "version": "2.0.10",
+    "path": "mods/create_pattern_schematics-2.0.10.jar",
+    "class": "content",
+    "tier": "machines",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "All Rights Reserved",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "technology",
+      "utility",
+      "decoration",
+      "game-mechanics"
+    ],
+    "depends": [
+      "create"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/create_pattern_schematics-2.0.10.jar",
+    "info": {
+      "mod_id": "create_pattern_schematics",
+      "name": "Create: Pattern Schematics",
+      "version": "2.0.10",
+      "license": "All Rights Reserved",
+      "depends": [
+        "create"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 3,
+        "recipes": 4,
+        "loot_tables": 0,
+        "tags": 2,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 7,
+        "textures": 7,
+        "sounds": 0,
+        "classes": 58,
+        "mixin_configs": 1,
+        "data_files": 6,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "create_vibrant_vaults",
+    "name": "Create: Vibrant Vaults",
+    "version": "0.3.2",
+    "path": "mods/create_vibrant_vaults-0.3.2.jar",
+    "class": "content",
+    "tier": "machines",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "MIT",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "decoration",
+      "storage",
+      "technology"
+    ],
+    "depends": [
+      "create"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/create_vibrant_vaults-0.3.2.jar",
+    "info": {
+      "mod_id": "create_vibrant_vaults",
+      "name": "Create: Vibrant Vaults",
+      "version": "0.3.2",
+      "license": "MIT",
+      "depends": [
+        "create"
+      ],
+      "census": {
+        "blockstates": 165,
+        "item_models": 165,
+        "recipes": 459,
+        "loot_tables": 165,
+        "tags": 77,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 6,
+        "textures": 1178,
+        "sounds": 0,
+        "classes": 64,
+        "mixin_configs": 1,
+        "data_files": 1150,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "create_wet_cardboard",
+    "name": "Create: Wet Cardboard",
+    "version": "1.0.0",
+    "path": "mods/create_wet_cardboard-1.0.0.jar",
+    "class": "content",
+    "tier": "logic",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "GNU GPL 3.0",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "cursed",
+      "equipment",
+      "minigame"
+    ],
+    "depends": [
+      "create"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/create_wet_cardboard-1.0.0.jar",
+    "info": {
+      "mod_id": "create_wet_cardboard",
+      "name": "Create: Wet Cardboard",
+      "version": "1.0.0",
+      "license": "GNU GPL 3.0",
+      "depends": [
+        "create"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 6,
+        "recipes": 2,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 2,
+        "textures": 4,
+        "sounds": 0,
+        "classes": 8,
+        "mixin_configs": 0,
+        "data_files": 2,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "createaddition",
+    "name": "Create Crafts & Additions",
+    "version": "1.6.0",
+    "path": "mods/createaddition-1.6.0.jar",
+    "class": "content",
+    "tier": "deep",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "MIT",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "storage",
+      "technology",
+      "transportation",
+      "decoration",
+      "food",
+      "utility"
+    ],
+    "depends": [
+      "create"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/createaddition-1.6.0.jar",
+    "info": {
+      "mod_id": "createaddition",
+      "name": "Create Crafts & Additions",
+      "version": "1.6.0",
+      "license": "MIT",
+      "depends": [
+        "create"
+      ],
+      "census": {
+        "blockstates": 23,
+        "item_models": 46,
+        "recipes": 152,
+        "loot_tables": 18,
+        "tags": 62,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 21,
+        "textures": 125,
+        "sounds": 1,
+        "classes": 245,
+        "mixin_configs": 1,
+        "data_files": 265,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "createbigcannons",
+    "name": "Create Big Cannons",
+    "version": "5.11.7",
+    "path": "mods/createbigcannons-5.11.7+mc.1.21.1.jar",
+    "class": "content",
+    "tier": "deep",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "MIT and CC BY-NC-SA (see github for details)",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "adventure",
+      "equipment",
+      "technology",
+      "game-mechanics",
+      "utility"
+    ],
+    "depends": [
+      "create",
+      "ritchiesprojectilelib"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/createbigcannons-5.11.7+mc.1.21.1.jar",
+    "info": {
+      "mod_id": "createbigcannons",
+      "name": "Create Big Cannons",
+      "version": "5.11.7",
+      "license": "MIT and CC BY-NC-SA (see github for details)",
+      "depends": [
+        "create",
+        "ritchiesprojectilelib"
+      ],
+      "census": {
+        "blockstates": 139,
+        "item_models": 213,
+        "recipes": 151,
+        "loot_tables": 163,
+        "tags": 69,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 14,
+        "textures": 373,
+        "sounds": 1,
+        "classes": 855,
+        "mixin_configs": 1,
+        "data_files": 978,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "createcasing",
+    "name": "Create Encased",
+    "version": "1.8.1",
+    "path": "mods/Create Encased-1.21.1-1.8.1.jar",
+    "class": "content",
+    "tier": "data",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "MIT",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "decoration"
+    ],
+    "depends": [
+      "create"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/Create Encased-1.21.1-1.8.1.jar",
+    "info": {
+      "mod_id": "createcasing",
+      "name": "Create Encased",
+      "version": "1.8.1",
+      "license": "MIT",
+      "depends": [],
+      "census": {
+        "blockstates": 633,
+        "item_models": 635,
+        "recipes": 223,
+        "loot_tables": 633,
+        "tags": 6,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 8,
+        "textures": 366,
+        "sounds": 1,
+        "classes": 147,
+        "mixin_configs": 1,
+        "data_files": 1048,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "createcobblestone",
+    "name": "Create cobblestone",
+    "version": "1.4.11+neoforge-1.21.1-140",
+    "path": "mods/createcobblestone-1.4.11+neoforge-1.21.1-140.jar",
+    "class": "content",
+    "tier": "machines",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "CC0 1.0 Universal",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "technology",
+      "utility",
+      "game-mechanics"
+    ],
+    "depends": [
+      "create"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/createcobblestone-1.4.11+neoforge-1.21.1-140.jar",
+    "info": {
+      "mod_id": "createcobblestone",
+      "name": "Create cobblestone",
+      "version": "1.4.11+neoforge-1.21.1-140",
+      "license": "CC0 1.0 Universal",
+      "depends": [
+        "create"
+      ],
+      "census": {
+        "blockstates": 1,
+        "item_models": 1,
+        "recipes": 1,
+        "loot_tables": 1,
+        "tags": 1,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 5,
+        "textures": 1,
+        "sounds": 0,
+        "classes": 26,
+        "mixin_configs": 1,
+        "data_files": 9,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "createdeco",
+    "name": "Create Deco",
+    "version": "2.1.3",
+    "path": "mods/createdeco-2.1.3.jar",
+    "class": "content",
+    "tier": "machines",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "All Rights Reserved",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "decoration",
+      "technology",
+      "utility"
+    ],
+    "depends": [
+      "create"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/createdeco-2.1.3.jar",
+    "info": {
+      "mod_id": "createdeco",
+      "name": "Create Deco",
+      "version": "2.1.3",
+      "license": "All Rights Reserved",
+      "depends": [
+        "create"
+      ],
+      "census": {
+        "blockstates": 389,
+        "item_models": 403,
+        "recipes": 1719,
+        "loot_tables": 389,
+        "tags": 51,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 7,
+        "textures": 589,
+        "sounds": 0,
+        "classes": 62,
+        "mixin_configs": 2,
+        "data_files": 3869,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "createdieselgenerators",
+    "name": "Create Diesel Generators",
+    "version": "1.21.1-1.3.14",
+    "path": "mods/createdieselgenerators-1.21.1-1.3.14.jar",
+    "class": "content",
+    "tier": "machines",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "MIT",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "technology"
+    ],
+    "depends": [
+      "create"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/createdieselgenerators-1.21.1-1.3.14.jar",
+    "info": {
+      "mod_id": "createdieselgenerators",
+      "name": "Create Diesel Generators",
+      "version": "1.21.1-1.3.14",
+      "license": "MIT",
+      "depends": [
+        "create"
+      ],
+      "census": {
+        "blockstates": 64,
+        "item_models": 113,
+        "recipes": 136,
+        "loot_tables": 42,
+        "tags": 25,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 15,
+        "textures": 262,
+        "sounds": 1,
+        "classes": 236,
+        "mixin_configs": 1,
+        "data_files": 208,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "createliquidfuel",
+    "name": "Create Liquid Fuel",
+    "version": "2.1.1-1.21.1",
+    "path": "mods/createliquidfuel-2.1.1-1.21.1.jar",
+    "class": "server-only",
+    "tier": "logic",
+    "confidence": "sides",
+    "source": "modrinth",
+    "license": "MIT",
+    "client": "unsupported",
+    "server": "required",
+    "categories": [
+      "utility"
+    ],
+    "depends": [
+      "create"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/createliquidfuel-2.1.1-1.21.1.jar",
+    "info": {
+      "mod_id": "createliquidfuel",
+      "name": "Create Liquid Fuel",
+      "version": "2.1.1-1.21.1",
+      "license": "MIT",
+      "depends": [
+        "create"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 11,
+        "mixin_configs": 1,
+        "data_files": 4,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "createshufflefilter",
+    "name": "Create Shuffle Filter",
+    "version": "2.1.0",
+    "path": "mods/create-shufflefilter-2.1.0-neo.jar",
+    "class": "content",
+    "tier": "machines",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "MIT License",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "technology",
+      "utility"
+    ],
+    "depends": [
+      "create"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/create-shufflefilter-2.1.0-neo.jar",
+    "info": {
+      "mod_id": "createshufflefilter",
+      "name": "Create Shuffle Filter",
+      "version": "2.1.0",
+      "license": "MIT License",
+      "depends": [
+        "create"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 3,
+        "recipes": 8,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 2,
+        "textures": 4,
+        "sounds": 0,
+        "classes": 44,
+        "mixin_configs": 1,
+        "data_files": 8,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "createtickcontroller",
+    "name": "Create Tick Controller",
+    "version": "1.0.7",
+    "path": "mods/createtickcontroller-1.21.1-1.0.7.jar",
+    "class": "unknown",
+    "tier": "none",
+    "confidence": "unknown",
+    "source": "file",
+    "license": "MIT",
+    "client": "",
+    "server": "",
+    "depends": [
+      "create"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/createtickcontroller-1.21.1-1.0.7.jar",
+    "info": {
+      "mod_id": "createtickcontroller",
+      "name": "Create Tick Controller",
+      "version": "1.0.7",
+      "license": "MIT",
+      "depends": [
+        "create"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 104,
+        "mixin_configs": 1,
+        "data_files": 0,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "deployer",
+    "name": "Deployer",
+    "version": "0.1.2",
+    "path": "mods/deployer-0.1.2.jar",
+    "class": "content",
+    "tier": "machines",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "MIT",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "management",
+      "game-mechanics",
+      "storage"
+    ],
+    "depends": [
+      "create"
+    ],
+    "missing": [
+      "compat_manager"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/deployer-0.1.2.jar",
+    "info": {
+      "mod_id": "deployer",
+      "name": "Deployer",
+      "version": "0.1.2",
+      "license": "MIT",
+      "depends": [
+        "create",
+        "compat_manager"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 3,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 2,
+        "textures": 7,
+        "sounds": 0,
+        "classes": 253,
+        "mixin_configs": 1,
+        "data_files": 0,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "dndecor",
+    "name": "Design n' Decor",
+    "version": "2.2b",
+    "path": "mods/Design-n-Decor-1.21.1-2.2b.jar",
+    "class": "content",
+    "tier": "machines",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "MIT & ARR",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "decoration",
+      "economy",
+      "utility",
+      "storage"
+    ],
+    "depends": [
+      "create"
+    ],
+    "missing": [
+      "flywheel",
+      "ponder"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/Design-n-Decor-1.21.1-2.2b.jar",
+    "info": {
+      "mod_id": "dndecor",
+      "name": "Design n' Decor",
+      "version": "2.2b",
+      "license": "MIT & ARR",
+      "depends": [
+        "flywheel",
+        "ponder",
+        "create"
+      ],
+      "census": {
+        "blockstates": 846,
+        "item_models": 846,
+        "recipes": 1109,
+        "loot_tables": 846,
+        "tags": 77,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 6,
+        "textures": 2513,
+        "sounds": 1,
+        "classes": 166,
+        "mixin_configs": 1,
+        "data_files": 3127,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "dndesires",
+    "name": "Create: Dreams n' Desires",
+    "version": "2.3a-BETA",
+    "path": "mods/DnDesires-1.21.1-2.3a-BETA.jar",
+    "class": "content",
+    "tier": "machines",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "MIT & ARR",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "decoration",
+      "equipment",
+      "utility",
+      "game-mechanics",
+      "technology"
+    ],
+    "depends": [
+      "create"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/DnDesires-1.21.1-2.3a-BETA.jar",
+    "info": {
+      "mod_id": "dndesires",
+      "name": "Create: Dreams n' Desires",
+      "version": "2.3a-BETA",
+      "license": "MIT & ARR",
+      "depends": [
+        "create"
+      ],
+      "census": {
+        "blockstates": 85,
+        "item_models": 120,
+        "recipes": 213,
+        "loot_tables": 80,
+        "tags": 66,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 4,
+        "textures": 129,
+        "sounds": 1,
+        "classes": 227,
+        "mixin_configs": 1,
+        "data_files": 466,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "dragonlib",
+    "name": "DragonLib",
+    "version": "1.21.1-beta-3.0.28",
+    "path": "mods/dragonlib-neoforge-1.21.1-beta-3.0.28.jar",
+    "class": "library",
+    "tier": "none",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "GNU General Public License v3.0",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "library",
+      "utility",
+      "management"
+    ],
+    "depends": [
+      "architectury"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/dragonlib-neoforge-1.21.1-beta-3.0.28.jar",
+    "info": {
+      "mod_id": "dragonlib",
+      "name": "DragonLib",
+      "version": "1.21.1-beta-3.0.28",
+      "license": "GNU General Public License v3.0",
+      "depends": [
+        "architectury"
+      ],
+      "census": {
+        "blockstates": 1,
+        "item_models": 1,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 3,
+        "textures": 9,
+        "sounds": 0,
+        "classes": 584,
+        "mixin_configs": 1,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "elytraslot",
+    "name": "Elytra Slot",
+    "version": "9.0.2+1.21.1",
+    "path": "mods/elytraslot-neoforge-9.0.2+1.21.1.jar",
+    "class": "content",
+    "tier": "machines",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "LGPL-3.0-or-later",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "equipment",
+      "transportation"
+    ],
+    "depends": [
+      "curios",
+      "caelus"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/elytraslot-neoforge-9.0.2+1.21.1.jar",
+    "info": {
+      "mod_id": "elytraslot",
+      "name": "Elytra Slot",
+      "version": "9.0.2+1.21.1",
+      "license": "LGPL-3.0-or-later",
+      "depends": [
+        "curios",
+        "caelus"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 2,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 28,
+        "mixin_configs": 1,
+        "data_files": 3,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "emi_loot",
+    "name": "EMI Loot",
+    "version": "0.7.9+1.21+neoforge",
+    "path": "mods/emi_loot-0.7.9+1.21+neoforge.jar",
+    "class": "library",
+    "tier": "none",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "MIT",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "library",
+      "management",
+      "utility"
+    ],
+    "depends": [
+      "emi",
+      "fzzy_config"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/emi_loot-0.7.9+1.21+neoforge.jar",
+    "info": {
+      "mod_id": "emi_loot",
+      "name": "EMI Loot",
+      "version": "0.7.9+1.21+neoforge",
+      "license": "MIT",
+      "depends": [
+        "emi",
+        "fzzy_config"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 5,
+        "textures": 84,
+        "sounds": 0,
+        "classes": 209,
+        "mixin_configs": 1,
+        "data_files": 16,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "entity_model_features",
+    "name": "Entity Model Features",
+    "version": "3.2.4",
+    "path": "mods/entity_model_features-3.2.4-1.21-neoforge.jar",
+    "class": "client-ui",
+    "tier": "client",
+    "confidence": "sides",
+    "source": "modrinth",
+    "license": "LGPL-3.0",
+    "client": "required",
+    "server": "unsupported",
+    "categories": [
+      "mobs",
+      "utility",
+      "decoration"
+    ],
+    "depends": [
+      "entity_texture_features"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/entity_model_features-3.2.4-1.21-neoforge.jar",
+    "info": {
+      "mod_id": "entity_model_features",
+      "name": "Entity Model Features",
+      "version": "3.2.4",
+      "license": "LGPL-3.0",
+      "depends": [
+        "entity_texture_features"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 14,
+        "textures": 1,
+        "sounds": 0,
+        "classes": 234,
+        "mixin_configs": 1,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "ftblibrary",
+    "name": "FTB Library",
+    "version": "2101.1.32",
+    "path": "mods/ftb-library-neoforge-2101.1.32.jar",
+    "class": "library",
+    "tier": "none",
+    "confidence": "known",
+    "source": "file",
+    "license": "All Rights Reserved",
+    "client": "",
+    "server": "",
+    "depends": [
+      "architectury"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/ftb-library-neoforge-2101.1.32.jar",
+    "info": {
+      "mod_id": "ftblibrary",
+      "name": "FTB Library",
+      "version": "2101.1.32",
+      "license": "All Rights Reserved",
+      "depends": [
+        "architectury"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 2,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 10,
+        "textures": 240,
+        "sounds": 0,
+        "classes": 390,
+        "mixin_configs": 1,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "goingnuclear",
+    "name": "Create: Going Nuclear",
+    "version": "0.512-6",
+    "path": "mods/goingnuclear-0.512-6.jar",
+    "class": "unknown",
+    "tier": "none",
+    "confidence": "unknown",
+    "source": "file",
+    "license": "All Rights Reserved",
+    "client": "",
+    "server": "",
+    "depends": [
+      "create"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/goingnuclear-0.512-6.jar",
+    "info": {
+      "mod_id": "goingnuclear",
+      "name": "Create: Going Nuclear",
+      "version": "0.512-6",
+      "license": "All Rights Reserved",
+      "depends": [
+        "create"
+      ],
+      "census": {
+        "blockstates": 39,
+        "item_models": 75,
+        "recipes": 95,
+        "loot_tables": 38,
+        "tags": 29,
+        "worldgen": 9,
+        "structures": 0,
+        "languages": 3,
+        "textures": 268,
+        "sounds": 1,
+        "classes": 235,
+        "mixin_configs": 1,
+        "data_files": 247,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "gravestonecurioscompat",
+    "name": "Gravestone Curios Compatibility",
+    "version": "4.0.2",
+    "path": "mods/gravestonecurioscompat-1.21.1-NeoForge-4.0.2.jar",
+    "class": "server-only",
+    "tier": "logic",
+    "confidence": "sides",
+    "source": "modrinth",
+    "license": "MIT",
+    "client": "unsupported",
+    "server": "required",
+    "depends": [
+      "gravestone",
+      "curios",
+      "baguettelib"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/gravestonecurioscompat-1.21.1-NeoForge-4.0.2.jar",
+    "info": {
+      "mod_id": "gravestonecurioscompat",
+      "name": "Gravestone Curios Compatibility",
+      "version": "4.0.2",
+      "license": "MIT",
+      "depends": [
+        "gravestone",
+        "curios",
+        "baguettelib"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 9,
+        "mixin_configs": 1,
+        "data_files": 0,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "immersive_paintings",
+    "name": "Immersive Paintings",
+    "version": "0.7.8",
+    "path": "mods/immersive_paintings-neoforge-1.21.1-0.7.8.jar",
+    "class": "content",
+    "tier": "logic",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "GPL-3.0-only",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "decoration",
+      "social",
+      "game-mechanics",
+      "utility"
+    ],
+    "depends": [
+      "fzzy_config"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/immersive_paintings-neoforge-1.21.1-0.7.8.jar",
+    "info": {
+      "mod_id": "immersive_paintings",
+      "name": "Immersive Paintings",
+      "version": "0.7.8",
+      "license": "GPL-3.0-only",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 4,
+        "recipes": 4,
+        "loot_tables": 0,
+        "tags": 1,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 122,
+        "textures": 174,
+        "sounds": 0,
+        "classes": 85,
+        "mixin_configs": 1,
+        "data_files": 197,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "inventoryessentials",
+    "name": "Inventory Essentials",
+    "version": "21.1.16",
+    "path": "mods/inventoryessentials-neoforge-1.21.1-21.1.16.jar",
+    "class": "other",
+    "tier": "logic",
+    "confidence": "guess",
+    "source": "modrinth",
+    "license": "All Rights Reserved",
+    "client": "optional",
+    "server": "optional",
+    "categories": [
+      "management",
+      "utility"
+    ],
+    "depends": [
+      "balm"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/inventoryessentials-neoforge-1.21.1-21.1.16.jar",
+    "info": {
+      "mod_id": "inventoryessentials",
+      "name": "Inventory Essentials",
+      "version": "21.1.16",
+      "license": "All Rights Reserved",
+      "depends": [
+        "balm"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 3,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 52,
+        "mixin_configs": 2,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "iris",
+    "name": "Iris",
+    "version": "1.8.14-beta.1+mc1.21.1",
+    "path": "mods/iris-neoforge-1.8.14-beta.1+mc1.21.1.jar",
+    "class": "other",
+    "tier": "none",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "LGPL-3.0-only",
+    "client": "required",
+    "server": "unsupported",
+    "categories": [
+      "decoration",
+      "optimization"
+    ],
+    "depends": [
+      "sodium"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/iris-neoforge-1.8.14-beta.1+mc1.21.1.jar",
+    "info": {
+      "mod_id": "iris",
+      "name": "Iris",
+      "version": "1.8.14-beta.1+mc1.21.1",
+      "license": "LGPL-3.0-only",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 30,
+        "textures": 4,
+        "sounds": 0,
+        "classes": 948,
+        "mixin_configs": 11,
+        "data_files": 0,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "jadeaddons",
+    "name": "Jade Addons",
+    "version": "6.1.0+neoforge",
+    "path": "mods/JadeAddons-1.21.1-NeoForge-6.1.0.jar",
+    "class": "other",
+    "tier": "logic",
+    "confidence": "guess",
+    "source": "modrinth",
+    "license": "ARR",
+    "client": "optional",
+    "server": "optional",
+    "categories": [
+      "utility"
+    ],
+    "depends": [
+      "jade"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/JadeAddons-1.21.1-NeoForge-6.1.0.jar",
+    "info": {
+      "mod_id": "jadeaddons",
+      "name": "Jade Addons",
+      "version": "6.1.0+neoforge",
+      "license": "ARR",
+      "depends": [
+        "jade"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 5,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 28,
+        "mixin_configs": 1,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "justzoom",
+    "name": "Just Zoom",
+    "version": "2.1.0",
+    "path": "mods/justzoom_neoforge_2.1.0_MC_1.21.1.jar",
+    "class": "client-ui",
+    "tier": "none",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "DSMSLv3 (DON'T SNATCH MA STUFF LICENSE v3)",
+    "client": "required",
+    "server": "unsupported",
+    "categories": [
+      "utility"
+    ],
+    "depends": [
+      "konkrete"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/justzoom_neoforge_2.1.0_MC_1.21.1.jar",
+    "info": {
+      "mod_id": "justzoom",
+      "name": "Just Zoom",
+      "version": "2.1.0",
+      "license": "DSMSLv3 (DON'T SNATCH MA STUFF LICENSE v3)",
+      "depends": [
+        "konkrete"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 2,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 24,
+        "mixin_configs": 2,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "kubejs",
+    "name": "KubeJS",
+    "version": "2101.7.2-build.368",
+    "path": "mods/kubejs-neoforge-2101.7.2-build.368.jar",
+    "class": "other",
+    "tier": "none",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "GNU LGPLv3",
+    "client": "optional",
+    "server": "optional",
+    "categories": [
+      "library",
+      "utility"
+    ],
+    "depends": [
+      "rhino"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/kubejs-neoforge-2101.7.2-build.368.jar",
+    "info": {
+      "mod_id": "kubejs",
+      "name": "KubeJS",
+      "version": "2101.7.2-build.368",
+      "license": "GNU LGPLv3",
+      "depends": [
+        "rhino"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 1,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 19,
+        "sounds": 0,
+        "classes": 1085,
+        "mixin_configs": 1,
+        "data_files": 36,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "leavesbegone",
+    "name": "Leaves Be Gone",
+    "version": "21.1.1",
+    "path": "mods/LeavesBeGone-v21.1.1-1.21.1-NeoForge.jar",
+    "class": "performance",
+    "tier": "none",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "MPL-2.0",
+    "client": "unsupported",
+    "server": "required",
+    "categories": [
+      "utility",
+      "optimization"
+    ],
+    "depends": [
+      "puzzleslib"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/LeavesBeGone-v21.1.1-1.21.1-NeoForge.jar",
+    "info": {
+      "mod_id": "leavesbegone",
+      "name": "Leaves Be Gone",
+      "version": "21.1.1",
+      "license": "MPL-2.0",
+      "depends": [
+        "puzzleslib"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 12,
+        "mixin_configs": 2,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "mr_storage_drawerscreatecompat",
+    "name": "Storage Drawers Create compat",
+    "version": "1.0.1",
+    "path": "mods/storage-drawers-create-compat-1.0.1.jar",
+    "class": "content",
+    "tier": "data",
+    "confidence": "jar",
+    "source": "modrinth",
+    "license": "MIT",
+    "client": "optional",
+    "server": "required",
+    "categories": [
+      "utility",
+      "storage",
+      "technology"
+    ],
+    "depends": [
+      "create",
+      "storagedrawers"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/storage-drawers-create-compat-1.0.1.jar",
+    "info": {
+      "mod_id": "mr_storage_drawerscreatecompat",
+      "name": "Storage Drawers Create compat",
+      "version": "1.0.1",
+      "license": "MIT",
+      "depends": [],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 6,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 0,
+        "mixin_configs": 0,
+        "data_files": 6,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "ntgl",
+    "name": "NukaTeam's Gun Lib",
+    "version": "3.1.5",
+    "path": "mods/ntgl-1.21.1-3.1.5.jar",
+    "class": "library",
+    "tier": "none",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "LGPL-2.1",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "equipment",
+      "library",
+      "utility"
+    ],
+    "depends": [
+      "geckolib"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/ntgl-1.21.1-3.1.5.jar",
+    "info": {
+      "mod_id": "ntgl",
+      "name": "NukaTeam's Gun Lib",
+      "version": "3.1.5",
+      "license": "LGPL-2.1",
+      "depends": [
+        "geckolib"
+      ],
+      "census": {
+        "blockstates": 1,
+        "item_models": 46,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 4,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 3,
+        "textures": 183,
+        "sounds": 1,
+        "classes": 632,
+        "mixin_configs": 0,
+        "data_files": 41,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "numismatics",
+    "name": "Create: Numismatics",
+    "version": "1.0.20+neoforge-mc1.21.1",
+    "path": "mods/CreateNumismatics-1.0.20+neoforge-mc1.21.1.jar",
+    "class": "content",
+    "tier": "machines",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "LGPL",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "economy",
+      "technology",
+      "utility",
+      "decoration"
+    ],
+    "depends": [
+      "create"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/CreateNumismatics-1.0.20+neoforge-mc1.21.1.jar",
+    "info": {
+      "mod_id": "numismatics",
+      "name": "Create: Numismatics",
+      "version": "1.0.20+neoforge-mc1.21.1",
+      "license": "LGPL",
+      "depends": [
+        "create"
+      ],
+      "census": {
+        "blockstates": 6,
+        "item_models": 45,
+        "recipes": 37,
+        "loot_tables": 6,
+        "tags": 8,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 22,
+        "textures": 95,
+        "sounds": 0,
+        "classes": 177,
+        "mixin_configs": 2,
+        "data_files": 92,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "powergrid",
+    "name": "Create: Power Grid",
+    "version": "0.5.5.1",
+    "path": "mods/powergrid-mc1.21.1-0.5.5.1.jar",
+    "class": "content",
+    "tier": "machines",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "Apache-2.0",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "technology",
+      "game-mechanics",
+      "utility"
+    ],
+    "depends": [
+      "architectury",
+      "create"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/powergrid-mc1.21.1-0.5.5.1.jar",
+    "info": {
+      "mod_id": "powergrid",
+      "name": "Create: Power Grid",
+      "version": "0.5.5.1",
+      "license": "Apache-2.0",
+      "depends": [
+        "architectury",
+        "create"
+      ],
+      "census": {
+        "blockstates": 57,
+        "item_models": 104,
+        "recipes": 90,
+        "loot_tables": 55,
+        "tags": 26,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 32,
+        "textures": 164,
+        "sounds": 1,
+        "classes": 847,
+        "mixin_configs": 3,
+        "data_files": 262,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "quickrightclick",
+    "name": "Quick Right-Click",
+    "version": "1.9",
+    "path": "mods/quickrightclick-1.21.1-1.9.jar",
+    "class": "server-only",
+    "tier": "logic",
+    "confidence": "sides",
+    "source": "modrinth",
+    "license": "All rights reserved",
+    "client": "unsupported",
+    "server": "required",
+    "categories": [
+      "game-mechanics",
+      "utility"
+    ],
+    "depends": [
+      "collective"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/quickrightclick-1.21.1-1.9.jar",
+    "info": {
+      "mod_id": "quickrightclick",
+      "name": "Quick Right-Click",
+      "version": "1.9",
+      "license": "All rights reserved",
+      "depends": [
+        "collective"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 79,
+        "mixin_configs": 3,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "railways",
+    "name": "Create: Steam 'n' Rails 1.21.1",
+    "version": "0.2.1+neoforge-mc1.21.1",
+    "path": "mods/railways-0.2.1+neoforge-mc1.21.1.jar",
+    "class": "content",
+    "tier": "machines",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "LGPL-3.0 license",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "decoration",
+      "technology",
+      "transportation",
+      "management",
+      "utility"
+    ],
+    "depends": [
+      "create"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/railways-0.2.1+neoforge-mc1.21.1.jar",
+    "info": {
+      "mod_id": "railways",
+      "name": "Create: Steam 'n' Rails 1.21.1",
+      "version": "0.2.1+neoforge-mc1.21.1",
+      "license": "LGPL-3.0 license",
+      "depends": [
+        "create"
+      ],
+      "census": {
+        "blockstates": 617,
+        "item_models": 1015,
+        "recipes": 1071,
+        "loot_tables": 615,
+        "tags": 387,
+        "worldgen": 0,
+        "structures": 1,
+        "languages": 30,
+        "textures": 2019,
+        "sounds": 1,
+        "classes": 883,
+        "mixin_configs": 2,
+        "data_files": 2735,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "ratatouille",
+    "name": "Ratatouille",
+    "version": "1.3.9-2",
+    "path": "mods/create_ratatouille-1.21.1-1.3.9-2.jar",
+    "class": "content",
+    "tier": "machines",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "All Rights Reserved",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "food",
+      "technology"
+    ],
+    "depends": [
+      "create",
+      "farmersdelight"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/create_ratatouille-1.21.1-1.3.9-2.jar",
+    "info": {
+      "mod_id": "ratatouille",
+      "name": "Ratatouille",
+      "version": "1.3.9-2",
+      "license": "All Rights Reserved",
+      "depends": [
+        "create",
+        "farmersdelight"
+      ],
+      "census": {
+        "blockstates": 17,
+        "item_models": 51,
+        "recipes": 77,
+        "loot_tables": 9,
+        "tags": 9,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 8,
+        "textures": 136,
+        "sounds": 0,
+        "classes": 153,
+        "mixin_configs": 1,
+        "data_files": 118,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "reeses_sodium_options",
+    "name": "Reese's Sodium Options",
+    "version": "2.2.0+mc1.21.1",
+    "path": "mods/reeses-sodium-options-neoforge-2.2.0+mc1.21.1.jar",
+    "class": "client-ui",
+    "tier": "client",
+    "confidence": "sides",
+    "source": "modrinth",
+    "license": "MIT",
+    "client": "required",
+    "server": "unsupported",
+    "categories": [
+      "utility"
+    ],
+    "depends": [
+      "sodium"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/reeses-sodium-options-neoforge-2.2.0+mc1.21.1.jar",
+    "info": {
+      "mod_id": "reeses_sodium_options",
+      "name": "Reese's Sodium Options",
+      "version": "2.2.0+mc1.21.1",
+      "license": "MIT",
+      "depends": [
+        "sodium"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 19,
+        "textures": 2,
+        "sounds": 0,
+        "classes": 90,
+        "mixin_configs": 1,
+        "data_files": 0,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "sliceanddice",
+    "name": "Create Slice & Dice",
+    "version": "4.2.4",
+    "path": "mods/sliceanddice-forge-4.2.4.jar",
+    "class": "content",
+    "tier": "machines",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "https://github.com/pssbletrngle/sliceanddice/blob/1.20.x/LICENSE.txt",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "food",
+      "technology"
+    ],
+    "depends": [
+      "create"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/sliceanddice-forge-4.2.4.jar",
+    "info": {
+      "mod_id": "sliceanddice",
+      "name": "Create Slice & Dice",
+      "version": "4.2.4",
+      "license": "https://github.com/pssbletrngle/sliceanddice/blob/1.20.x/LICENSE.txt",
+      "depends": [],
+      "census": {
+        "blockstates": 4,
+        "item_models": 3,
+        "recipes": 8,
+        "loot_tables": 3,
+        "tags": 9,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 14,
+        "textures": 7,
+        "sounds": 0,
+        "classes": 63,
+        "mixin_configs": 1,
+        "data_files": 23,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "sodium_extra",
+    "name": "Sodium Extra",
+    "version": "0.8.7+mc1.21.1",
+    "path": "mods/sodium-extra-neoforge-0.8.7+mc1.21.1.jar",
+    "class": "performance",
+    "tier": "none",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "LGPLv3",
+    "client": "required",
+    "server": "unsupported",
+    "categories": [
+      "cursed",
+      "optimization",
+      "utility"
+    ],
+    "depends": [
+      "sodium"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/sodium-extra-neoforge-0.8.7+mc1.21.1.jar",
+    "info": {
+      "mod_id": "sodium_extra",
+      "name": "Sodium Extra",
+      "version": "0.8.7+mc1.21.1",
+      "license": "LGPLv3",
+      "depends": [
+        "sodium"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 34,
+        "textures": 2,
+        "sounds": 0,
+        "classes": 64,
+        "mixin_configs": 1,
+        "data_files": 0,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "sophisticatedbackpacks",
+    "name": "Sophisticated Backpacks",
+    "version": "3.25.64",
+    "path": "mods/sophisticatedbackpacks-1.21.1-3.25.64.1933.jar",
+    "class": "content",
+    "tier": "deep",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "All Rights Reserved",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "storage"
+    ],
+    "depends": [
+      "sophisticatedcore"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/sophisticatedbackpacks-1.21.1-3.25.64.1933.jar",
+    "info": {
+      "mod_id": "sophisticatedbackpacks",
+      "name": "Sophisticated Backpacks",
+      "version": "3.25.64",
+      "license": "All Rights Reserved",
+      "depends": [
+        "sophisticatedcore"
+      ],
+      "census": {
+        "blockstates": 6,
+        "item_models": 69,
+        "recipes": 75,
+        "loot_tables": 15,
+        "tags": 4,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 18,
+        "textures": 83,
+        "sounds": 0,
+        "classes": 361,
+        "mixin_configs": 1,
+        "data_files": 224,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "sophisticatedstorage",
+    "name": "Sophisticated Storage",
+    "version": "1.5.64",
+    "path": "mods/sophisticatedstorage-1.21.1-1.5.64.1881.jar",
+    "class": "content",
+    "tier": "machines",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "All Rights Reserved",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "storage"
+    ],
+    "depends": [
+      "sophisticatedcore"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/sophisticatedstorage-1.21.1-1.5.64.1881.jar",
+    "info": {
+      "mod_id": "sophisticatedstorage",
+      "name": "Sophisticated Storage",
+      "version": "1.5.64",
+      "license": "All Rights Reserved",
+      "depends": [
+        "sophisticatedcore"
+      ],
+      "census": {
+        "blockstates": 59,
+        "item_models": 132,
+        "recipes": 336,
+        "loot_tables": 59,
+        "tags": 12,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 15,
+        "textures": 328,
+        "sounds": 0,
+        "classes": 376,
+        "mixin_configs": 0,
+        "data_files": 724,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "stam1ocreatetweaks",
+    "name": "Create: Stam1o Tweaks",
+    "version": "1.0.8",
+    "path": "mods/Stam1oCreateTweaks-1.0.8+1.21.1-Neo.jar",
+    "class": "server-only",
+    "tier": "logic",
+    "confidence": "sides",
+    "source": "modrinth",
+    "license": "MIT",
+    "client": "unsupported",
+    "server": "required",
+    "categories": [
+      "utility"
+    ],
+    "depends": [
+      "create"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/Stam1oCreateTweaks-1.0.8+1.21.1-Neo.jar",
+    "info": {
+      "mod_id": "stam1ocreatetweaks",
+      "name": "Create: Stam1o Tweaks",
+      "version": "1.0.8",
+      "license": "MIT",
+      "depends": [
+        "create"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 14,
+        "loot_tables": 0,
+        "tags": 2,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 3,
+        "mixin_configs": 1,
+        "data_files": 16,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "strawstatues",
+    "name": "Straw Statues",
+    "version": "21.1.0",
+    "path": "mods/StrawStatues-v21.1.0-1.21.1-NeoForge.jar",
+    "class": "content",
+    "tier": "logic",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "MPL-2.0",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "decoration",
+      "equipment",
+      "social"
+    ],
+    "depends": [
+      "puzzleslib"
+    ],
+    "missing": [
+      "statuemenus"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/StrawStatues-v21.1.0-1.21.1-NeoForge.jar",
+    "info": {
+      "mod_id": "strawstatues",
+      "name": "Straw Statues",
+      "version": "21.1.0",
+      "license": "MPL-2.0",
+      "depends": [
+        "puzzleslib",
+        "statuemenus"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 1,
+        "recipes": 1,
+        "loot_tables": 1,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 2,
+        "textures": 2,
+        "sounds": 0,
+        "classes": 36,
+        "mixin_configs": 2,
+        "data_files": 3,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "tectonic",
+    "name": "Tectonic",
+    "version": "3.0.22",
+    "path": "mods/tectonic-3.0.22-neoforge-21.1.jar",
+    "class": "content",
+    "tier": "deep",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "MIT",
+    "client": "optional",
+    "server": "required",
+    "categories": [
+      "adventure",
+      "worldgen"
+    ],
+    "depends": [
+      "lithostitched",
+      "lithostitched"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/tectonic-3.0.22-neoforge-21.1.jar",
+    "info": {
+      "mod_id": "tectonic",
+      "name": "Tectonic",
+      "version": "3.0.22",
+      "license": "MIT",
+      "depends": [
+        "lithostitched",
+        "lithostitched"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 2,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 57,
+        "mixin_configs": 2,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "terralith",
+    "name": "Terralith",
+    "version": "2.6.2",
+    "path": "mods/Terralith_1.21.1_v2.6.2_Neoforge.jar",
+    "class": "content",
+    "tier": "data",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "MIT",
+    "client": "optional",
+    "server": "required",
+    "categories": [
+      "worldgen"
+    ],
+    "depends": [
+      "lithostitched",
+      "lithostitched"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/Terralith_1.21.1_v2.6.2_Neoforge.jar",
+    "info": {
+      "mod_id": "terralith",
+      "name": "Terralith",
+      "version": "2.6.2",
+      "license": "MIT",
+      "depends": [
+        "lithostitched",
+        "lithostitched"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 6,
+        "loot_tables": 53,
+        "tags": 232,
+        "worldgen": 1509,
+        "structures": 173,
+        "languages": 25,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 11,
+        "mixin_configs": 1,
+        "data_files": 1995,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "tfmg",
+    "name": "Create: The Factory Must Grow",
+    "version": "1.2.0",
+    "path": "mods/tfmg-1.2.0.jar",
+    "class": "content",
+    "tier": "machines",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "MIT",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "technology",
+      "decoration",
+      "equipment"
+    ],
+    "depends": [
+      "create"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/tfmg-1.2.0.jar",
+    "info": {
+      "mod_id": "tfmg",
+      "name": "Create: The Factory Must Grow",
+      "version": "1.2.0",
+      "license": "MIT",
+      "depends": [
+        "create"
+      ],
+      "census": {
+        "blockstates": 436,
+        "item_models": 584,
+        "recipes": 616,
+        "loot_tables": 416,
+        "tags": 178,
+        "worldgen": 14,
+        "structures": 0,
+        "languages": 12,
+        "textures": 859,
+        "sounds": 1,
+        "classes": 671,
+        "mixin_configs": 1,
+        "data_files": 1747,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "toastcontrol",
+    "name": "Toast Control",
+    "version": "9.0.1",
+    "path": "mods/ToastControl-1.21.1-9.0.1.jar",
+    "class": "client-ui",
+    "tier": "client",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "MIT License",
+    "client": "required",
+    "server": "unsupported",
+    "categories": [
+      "utility"
+    ],
+    "depends": [
+      "placebo"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/ToastControl-1.21.1-9.0.1.jar",
+    "info": {
+      "mod_id": "toastcontrol",
+      "name": "Toast Control",
+      "version": "9.0.1",
+      "license": "MIT License",
+      "depends": [
+        "placebo"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 5,
+        "textures": 5,
+        "sounds": 0,
+        "classes": 6,
+        "mixin_configs": 1,
+        "data_files": 0,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "vanillabackport",
+    "name": "VanillaBackport",
+    "version": "1.1.7.10",
+    "path": "mods/VanillaBackport-neoforge-1.21.1-1.1.7.10.jar",
+    "class": "content",
+    "tier": "deep",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "Insert License Here",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "adventure",
+      "mobs",
+      "worldgen",
+      "equipment"
+    ],
+    "depends": [
+      "platform"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/VanillaBackport-neoforge-1.21.1-1.1.7.10.jar",
+    "info": {
+      "mod_id": "vanillabackport",
+      "name": "VanillaBackport",
+      "version": "1.1.7.10",
+      "license": "Insert License Here",
+      "depends": [
+        "platform"
+      ],
+      "census": {
+        "blockstates": 71,
+        "item_models": 224,
+        "recipes": 114,
+        "loot_tables": 73,
+        "tags": 164,
+        "worldgen": 63,
+        "structures": 10,
+        "languages": 24,
+        "textures": 395,
+        "sounds": 1,
+        "classes": 424,
+        "mixin_configs": 1,
+        "data_files": 550,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "watut",
+    "name": "What Are They Up To",
+    "version": "1.21.0-1.2.7",
+    "path": "mods/watut-neoforge-1.21.0-1.2.7.jar",
+    "class": "other",
+    "tier": "logic",
+    "confidence": "guess",
+    "source": "modrinth",
+    "license": "All Rights Reserved",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "social",
+      "utility"
+    ],
+    "depends": [
+      "coroutil"
+    ],
+    "layer": 1,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/watut-neoforge-1.21.0-1.2.7.jar",
+    "info": {
+      "mod_id": "watut",
+      "name": "What Are They Up To",
+      "version": "1.21.0-1.2.7",
+      "license": "All Rights Reserved",
+      "depends": [
+        "coroutil"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 37,
+        "sounds": 0,
+        "classes": 70,
+        "mixin_configs": 2,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "cgs",
+    "name": "Create: Gunsmithing",
+    "version": "1.4.6",
+    "path": "mods/create-gunsmithing-1.21.1-1.4.6.jar",
+    "class": "content",
+    "tier": "logic",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "All Rights Reserved",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "equipment",
+      "game-mechanics"
+    ],
+    "depends": [
+      "ntgl",
+      "create"
+    ],
+    "layer": 2,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/create-gunsmithing-1.21.1-1.4.6.jar",
+    "info": {
+      "mod_id": "cgs",
+      "name": "Create: Gunsmithing",
+      "version": "1.4.6",
+      "license": "All Rights Reserved",
+      "depends": [
+        "ntgl",
+        "create"
+      ],
+      "census": {
+        "blockstates": 7,
+        "item_models": 82,
+        "recipes": 96,
+        "loot_tables": 7,
+        "tags": 35,
+        "worldgen": 4,
+        "structures": 0,
+        "languages": 4,
+        "textures": 117,
+        "sounds": 1,
+        "classes": 123,
+        "mixin_configs": 0,
+        "data_files": 202,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "create_central_kitchen",
+    "name": "Create: Central Kitchen",
+    "version": "2.5.0",
+    "path": "mods/create-central-kitchen-2.5.0.jar",
+    "class": "content",
+    "tier": "machines",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "LGPL-3.0-or-later",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "food",
+      "technology"
+    ],
+    "depends": [
+      "create",
+      "create_dragons_plus"
+    ],
+    "layer": 2,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/create-central-kitchen-2.5.0.jar",
+    "info": {
+      "mod_id": "create_central_kitchen",
+      "name": "Create: Central Kitchen",
+      "version": "2.5.0",
+      "license": "LGPL-3.0-or-later",
+      "depends": [
+        "create",
+        "create_dragons_plus"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 3,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 11,
+        "textures": 16,
+        "sounds": 0,
+        "classes": 180,
+        "mixin_configs": 6,
+        "data_files": 3,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "create_enchantment_industry",
+    "name": "Create: Enchantment Industry",
+    "version": "2.4.2",
+    "path": "mods/create-enchantment-industry-2.4.2.jar",
+    "class": "content",
+    "tier": "deep",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "LGPL-3.0-or-later",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "storage",
+      "technology"
+    ],
+    "depends": [
+      "create",
+      "create_dragons_plus"
+    ],
+    "layer": 2,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/create-enchantment-industry-2.4.2.jar",
+    "info": {
+      "mod_id": "create_enchantment_industry",
+      "name": "Create: Enchantment Industry",
+      "version": "2.4.2",
+      "license": "LGPL-3.0-or-later",
+      "depends": [
+        "create",
+        "create_dragons_plus"
+      ],
+      "census": {
+        "blockstates": 19,
+        "item_models": 30,
+        "recipes": 43,
+        "loot_tables": 15,
+        "tags": 26,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 18,
+        "textures": 55,
+        "sounds": 0,
+        "classes": 366,
+        "mixin_configs": 5,
+        "data_files": 147,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "create_radar",
+    "name": "Create: Radars",
+    "version": "0.4.9.4-1.21.1",
+    "path": "mods/create_radar-0.4.9.4-1.21.1.jar",
+    "class": "content",
+    "tier": "machines",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "custom",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "equipment",
+      "game-mechanics",
+      "technology"
+    ],
+    "depends": [
+      "create",
+      "createbigcannons"
+    ],
+    "layer": 2,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/create_radar-0.4.9.4-1.21.1.jar",
+    "info": {
+      "mod_id": "create_radar",
+      "name": "Create: Radars",
+      "version": "0.4.9.4-1.21.1",
+      "license": "custom",
+      "depends": [
+        "create",
+        "createbigcannons"
+      ],
+      "census": {
+        "blockstates": 24,
+        "item_models": 21,
+        "recipes": 18,
+        "loot_tables": 14,
+        "tags": 3,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 11,
+        "textures": 75,
+        "sounds": 1,
+        "classes": 1481,
+        "mixin_configs": 1,
+        "data_files": 35,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "createrailwaysnavigator",
+    "name": "Create Railways Navigator",
+    "version": "1.21.1-beta-0.9.1-C6",
+    "path": "mods/createrailwaysnavigator-neoforge-1.21.1-beta-0.9.1-C6.jar",
+    "class": "content",
+    "tier": "machines",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "GNU General Public License v3.0",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "transportation",
+      "utility",
+      "decoration",
+      "technology"
+    ],
+    "depends": [
+      "dragonlib",
+      "create"
+    ],
+    "layer": 2,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/createrailwaysnavigator-neoforge-1.21.1-beta-0.9.1-C6.jar",
+    "info": {
+      "mod_id": "createrailwaysnavigator",
+      "name": "Create Railways Navigator",
+      "version": "1.21.1-beta-0.9.1-C6",
+      "license": "GNU General Public License v3.0",
+      "depends": [
+        "dragonlib",
+        "create"
+      ],
+      "census": {
+        "blockstates": 9,
+        "item_models": 9,
+        "recipes": 9,
+        "loot_tables": 9,
+        "tags": 6,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 27,
+        "textures": 29,
+        "sounds": 0,
+        "classes": 543,
+        "mixin_configs": 1,
+        "data_files": 29,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "extra_gauges",
+    "name": "Create: Extra Gauges",
+    "version": "2.1.2",
+    "path": "mods/extra_gauges-2.1.2.jar",
+    "class": "content",
+    "tier": "machines",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "MIT",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "game-mechanics",
+      "management",
+      "technology",
+      "storage",
+      "utility"
+    ],
+    "depends": [
+      "create",
+      "deployer"
+    ],
+    "layer": 2,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/extra_gauges-2.1.2.jar",
+    "info": {
+      "mod_id": "extra_gauges",
+      "name": "Create: Extra Gauges",
+      "version": "2.1.2",
+      "license": "MIT",
+      "depends": [
+        "create",
+        "deployer"
+      ],
+      "census": {
+        "blockstates": 6,
+        "item_models": 14,
+        "recipes": 17,
+        "loot_tables": 6,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 5,
+        "textures": 21,
+        "sounds": 0,
+        "classes": 98,
+        "mixin_configs": 1,
+        "data_files": 40,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "ftbessentials",
+    "name": "FTB Essentials",
+    "version": "2101.1.9",
+    "path": "mods/ftb-essentials-neoforge-2101.1.9.jar",
+    "class": "server-only",
+    "tier": "logic",
+    "confidence": "known",
+    "source": "file",
+    "license": "All Rights Reserved",
+    "client": "",
+    "server": "",
+    "depends": [
+      "ftblibrary"
+    ],
+    "layer": 2,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/ftb-essentials-neoforge-2101.1.9.jar",
+    "info": {
+      "mod_id": "ftbessentials",
+      "name": "FTB Essentials",
+      "version": "2101.1.9",
+      "license": "All Rights Reserved",
+      "depends": [
+        "ftblibrary"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 2,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 8,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 86,
+        "mixin_configs": 1,
+        "data_files": 2,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "ftbteams",
+    "name": "FTB Teams",
+    "version": "2101.1.10",
+    "path": "mods/ftb-teams-neoforge-2101.1.10.jar",
+    "class": "server-only",
+    "tier": "logic",
+    "confidence": "known",
+    "source": "file",
+    "license": "All Rights Reserved",
+    "client": "",
+    "server": "",
+    "depends": [
+      "architectury",
+      "ftblibrary"
+    ],
+    "layer": 2,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/ftb-teams-neoforge-2101.1.10.jar",
+    "info": {
+      "mod_id": "ftbteams",
+      "name": "FTB Teams",
+      "version": "2101.1.10",
+      "license": "All Rights Reserved",
+      "depends": [
+        "architectury",
+        "ftblibrary"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 12,
+        "textures": 7,
+        "sounds": 0,
+        "classes": 131,
+        "mixin_configs": 0,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "irisflw",
+    "name": "Iris Flywheel Compat",
+    "version": "2.4.0",
+    "path": "mods/iris-flywheel-compat-NeoForge-2.4.0.jar",
+    "class": "performance",
+    "tier": "none",
+    "confidence": "categories",
+    "source": "modrinth",
+    "license": "MIT",
+    "client": "required",
+    "server": "unsupported",
+    "categories": [
+      "optimization"
+    ],
+    "depends": [
+      "sodium",
+      "iris"
+    ],
+    "missing": [
+      "flywheel"
+    ],
+    "layer": 2,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/iris-flywheel-compat-NeoForge-2.4.0.jar",
+    "info": {
+      "mod_id": "irisflw",
+      "name": "Iris Flywheel Compat",
+      "version": "2.4.0",
+      "license": "MIT",
+      "depends": [
+        "flywheel",
+        "sodium",
+        "iris"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 1,
+        "sounds": 0,
+        "classes": 76,
+        "mixin_configs": 3,
+        "data_files": 0,
+        "pack_mcmeta": false
+      }
+    }
+  },
+  {
+    "key": "sophisticatedbackpackscreateintegration",
+    "name": "Sophisticated Backpacks Create Integration",
+    "version": "0.1.7",
+    "path": "mods/sophisticatedbackpackscreateintegration-1.21.1-0.1.7.119.jar",
+    "class": "integration",
+    "tier": "deep",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "All Rights Reserved",
+    "client": "required",
+    "server": "required",
+    "depends": [
+      "sophisticatedbackpacks",
+      "create"
+    ],
+    "layer": 2,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/sophisticatedbackpackscreateintegration-1.21.1-0.1.7.119.jar",
+    "info": {
+      "mod_id": "sophisticatedbackpackscreateintegration",
+      "name": "Sophisticated Backpacks Create Integration",
+      "version": "0.1.7",
+      "license": "All Rights Reserved",
+      "depends": [
+        "sophisticatedbackpacks",
+        "create"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 36,
+        "mixin_configs": 0,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "sophisticatedstoragecreateintegration",
+    "name": "Sophisticated Storage Create Integration",
+    "version": "0.1.17",
+    "path": "mods/sophisticatedstoragecreateintegration-1.21.1-0.1.17.132.jar",
+    "class": "integration",
+    "tier": "deep",
+    "confidence": "known",
+    "source": "modrinth",
+    "license": "All Rights Reserved",
+    "client": "required",
+    "server": "required",
+    "categories": [
+      "storage"
+    ],
+    "depends": [
+      "sophisticatedstorage",
+      "create"
+    ],
+    "layer": 2,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/sophisticatedstoragecreateintegration-1.21.1-0.1.17.132.jar",
+    "info": {
+      "mod_id": "sophisticatedstoragecreateintegration",
+      "name": "Sophisticated Storage Create Integration",
+      "version": "0.1.17",
+      "license": "All Rights Reserved",
+      "depends": [
+        "sophisticatedstorage",
+        "create"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 0,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 0,
+        "textures": 0,
+        "sounds": 0,
+        "classes": 49,
+        "mixin_configs": 0,
+        "data_files": 0,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "ftbchunks",
+    "name": "FTB Chunks",
+    "version": "2101.1.20",
+    "path": "mods/ftb-chunks-neoforge-2101.1.20.jar",
+    "class": "server-only",
+    "tier": "deep",
+    "confidence": "known",
+    "source": "file",
+    "license": "All Rights Reserved",
+    "client": "",
+    "server": "",
+    "depends": [
+      "architectury",
+      "ftblibrary",
+      "ftbteams"
+    ],
+    "layer": 3,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/ftb-chunks-neoforge-2101.1.20.jar",
+    "info": {
+      "mod_id": "ftbchunks",
+      "name": "FTB Chunks",
+      "version": "2101.1.20",
+      "license": "All Rights Reserved",
+      "depends": [
+        "architectury",
+        "ftblibrary",
+        "ftbteams"
+      ],
+      "census": {
+        "blockstates": 0,
+        "item_models": 0,
+        "recipes": 0,
+        "loot_tables": 0,
+        "tags": 6,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 10,
+        "textures": 26,
+        "sounds": 0,
+        "classes": 238,
+        "mixin_configs": 1,
+        "data_files": 6,
+        "pack_mcmeta": true
+      }
+    }
+  },
+  {
+    "key": "ftbquests",
+    "name": "FTB Quests",
+    "version": "2101.1.27",
+    "path": "mods/ftb-quests-neoforge-2101.1.27.jar",
+    "class": "content",
+    "tier": "machines",
+    "confidence": "known",
+    "source": "file",
+    "license": "All Rights Reserved",
+    "client": "",
+    "server": "",
+    "depends": [
+      "architectury",
+      "ftblibrary",
+      "ftbteams"
+    ],
+    "layer": 3,
+    "jar": "/home/a11q1/Projets/cogtopia-horizon/staging/Cogtopia-Aeronautics/.minecraft/mods/ftb-quests-neoforge-2101.1.27.jar",
+    "info": {
+      "mod_id": "ftbquests",
+      "name": "FTB Quests",
+      "version": "2101.1.27",
+      "license": "All Rights Reserved",
+      "depends": [
+        "architectury",
+        "ftblibrary",
+        "ftbteams"
+      ],
+      "census": {
+        "blockstates": 10,
+        "item_models": 14,
+        "recipes": 7,
+        "loot_tables": 5,
+        "tags": 5,
+        "worldgen": 0,
+        "structures": 0,
+        "languages": 12,
+        "textures": 86,
+        "sounds": 0,
+        "classes": 430,
+        "mixin_configs": 1,
+        "data_files": 17,
+        "pack_mcmeta": true
+      }
+    }
+  }
+]

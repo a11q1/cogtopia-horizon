@@ -1,0 +1,5 @@
+{
+ "info_after_restart": "Found 1 sub-levels:\noracle_tower:\n    Position: 0.0 -85.01962280273438 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 50.0\n    Linear Velocity: 0.0 -53.162376403808594 0.0\n    Angular Velocity: 0.0 0.0 0.0\n",
+ "info_all_latest": "Found 1 sub-levels:\noracle_tower:\n    Position: 0.0 -87.68887329101562 0.0\n    Orientation: 0.0 0.0 0.0 1.0\n    Mass: 50.0\n    Linear Velocity: 0.0 -53.472110748291016 0.0\n    Angular Velocity: 0.0 0.0 0.0\n",
+ "storage_find_all": "oracle_tower:\n    Position: 0.0 100.0 0.0\n    World Bounds: 5.0 x 1.0 x 5.0\n2137241c-39ba-4308-a62f-42eeb624b620:\n    Position: -30.020694732666016 -188.0443878173828 30.50182342529297\n    World Bounds: 3.4012297689914703 x 2.60817863792181 x 1.5545055866241455\n"
+}

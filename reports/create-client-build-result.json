@@ -1,0 +1,36 @@
+{
+  "command": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "--quiet",
+    "--property=MemoryHigh=3G",
+    "--property=MemoryMax=4G",
+    "--property=CPUQuota=100%",
+    "nice",
+    "-n",
+    "15",
+    "/home/a11q1/Projets/cogtopia-horizon/tools/launcher-0.2.69/horizon-launcher",
+    "native-build",
+    "/home/a11q1/Projets/cogtopia-horizon/upstream/create-horizon",
+    "--version",
+    "nightly-2026-11-13-9f42064",
+    "--trust-native-code",
+    "--profile",
+    "performance",
+    "--instance",
+    "cogtopia-rust-lab"
+  ],
+  "exit_code": 0,
+  "seconds": 945.4,
+  "horizon_revision": "9f42064c11efe7ef3e5ed2baad7ddc2a3b36eea0",
+  "create_revision": "b99cab50ffdccdcc827e54d547b39c81a53efe11",
+  "resource_limits": {
+    "memory_high_bytes": 3221225472,
+    "memory_max_bytes": 4294967296,
+    "cpu_quota": "100%",
+    "nice": 15,
+    "jobs": 1
+  },
+  "scope": "Create foundation only; no Sable, Simulated, Aeronautics or addons are implemented by this build."
+}
