@@ -1,0 +1,18 @@
+id = "powergrid"
+name = "Power Grid"
+version = "0.1.0"
+description = "Power Grid P0: a persistent powergrid:connector block entity. No solver, no wires, no rendering."
+authors = ["Cogtopia Horizon port"]
+license = "Apache-2.0"
+api = "0.2"
+side = "both"
+# registries: the mod declares the powergrid:connector block entity type.
+capabilities = ["registries"]
+# The mod id `powergrid` already owns the `powergrid` namespace. Listing it
+# again in `namespaces` is refused by cargo-horizon-mod ("namespace powergrid is
+# listed twice"), so the manifest relies on the id's implicit namespace.
+
+[native]
+game = "26.3"
+horizon = "0b14f8acfd97fa2c750e42795249dcc981178ca4"
+mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"

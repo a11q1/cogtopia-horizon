@@ -28,7 +28,7 @@ modules, not one opaque JAR.
 
 | Mod | Selected JAR | Mod ID | Horizon action | Status |
 |---|---|---|---|---|
-| Power Grid | `powergrid-mc1.21.1-0.5.5.1.jar` | `powergrid` | Separate mod; move the existing Rust solver into it | DC solver and world network exist; no blocks, wires or UI |
+| Power Grid | `powergrid-mc1.21.1-0.5.5.1.jar` | `powergrid` | Separate mod; move the existing Rust solver into it | P0 connector block entity built; solver, wires, UI pending |
 | Steam 'n' Rails | `railways-0.2.1+neoforge-mc1.21.1.jar` | `railways` | Port after Create trains | Not started |
 | Create Railways Navigator | `createrailwaysnavigator-neoforge-1.21.1-beta-0.9.1-C6.jar` | `createrailwaysnavigator` | Port after stations and schedules | Not started |
 | Create Enchantment Industry | `create-enchantment-industry-2.4.2.jar` | `create_enchantment_industry` | Port liquid XP, machines and recipes | Not started |

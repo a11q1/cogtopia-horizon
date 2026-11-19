@@ -1,0 +1,34 @@
+# `mods/` — Horizon mod projects
+
+All projects target **Minecraft 26.3 / Horizon Rust**, pinned to
+`nightly-2026-11-18-0b14f8a` (`0b14f8acfd97fa2c750e42795249dcc981178ca4`),
+package format 6, API 0.2. The SDK is fetched by `cargo horizon-mod` into
+`.horizon/sdk/` and is never committed.
+
+| Project | State | What it does | Blocked by |
+|---|---|---|---|
+| `sable/` | **P0 built** | `sable:subworld_anchor` block entity, NBT v1, `/sable-anchor set\|get` | #18407 body spawn, #18408 colliders/joints/CCD, #18409 client transform |
+| `powergrid/` | **P0 built** | `powergrid:connector` block entity, NBT v1, `/powergrid info\|set` | solver, wire rendering, network layer |
+| `goingnuclear/` | P0 in progress | `goingnuclear:reactor_controller` block entity, NBT, `/goingnuclear info\|set` | reactor kinetics/radiation layer |
+| `sable-spike/` | spike | Minimal native command + content block; toolchain proof | none (not gameplay) |
+
+## Build a project
+
+On the build node (CT 152), from the project directory:
+
+```sh
+cargo horizon-mod check
+cargo test
+cargo horizon-mod build
+cargo horizon-mod check target/horizon-mod/<id>.hmod
+```
+
+The native build is compiled by the launcher on the player's machine against
+the exact pinned build. A `.hmod` that passes `check` is not proof of in-game
+behaviour: the labs have no Horizon client.
+
+## What P0 is not
+
+P0 is **persistence and content registration only**. It does not spawn a body,
+simulate physics, render a vehicle, or claim parity. The playable layers still
+need the Horizon API issues listed in `docs/horizon-api-gaps.md`.
