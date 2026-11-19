@@ -1,0 +1,18 @@
+id = "appleskin"
+name = "AppleSkin"
+version = "0.1.0"
+description = "AppleSkin P0: a client-only hunger/saturation HUD drawn in render_gui_post, with a /appleskin on|off|toggle|status client command. No items, no server registry."
+authors = ["Cogtopia Horizon port"]
+license = "MIT"
+api = "0.2"
+# Client-only: the package has no server hooks, no registries and nothing to send.
+side = "client"
+# The current manifests validator requires exactly `["registries"]` for a
+# native package, even one that declares no registry content. The capability is
+# a permission, not a declaration: this P0 uses none of it.
+capabilities = ["registries"]
+
+[native]
+game = "26.3"
+horizon = "0b14f8acfd97fa2c750e42795249dcc981178ca4"
+mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"

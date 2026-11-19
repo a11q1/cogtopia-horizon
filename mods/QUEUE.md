@@ -9,7 +9,6 @@ already running. Statuses are honest: `partial`, `blocked`, `decision`,
 
 | Priority | Mod | P0 target |
 |---:|---|---|
-| 3 | **AppleSkin** | client HUD toggle, hunger/saturation if exposed, else placeholder + gap report |
 | 4 | **Jade** | client inspection overlay, target block/entity id/position if exposed |
 
 ## Next in queue
@@ -64,6 +63,7 @@ These addons start only after the relevant Create subsystem is stable.
 | Going Nuclear | P2 kinetics + thermal/steam | 39 | 47,513 B |
 | Farmer's Delight | P0 cooking pot (inventory, heat, timer) | 15 | 27,952 B |
 | Storage Drawers | P0 drawer (4 slots, capacity, lock/void) | 19 | 31,315 B |
+| AppleSkin | P0 client HUD (hunger/saturation) | 15 | 11,474 B |
 
 ## Not mods
 

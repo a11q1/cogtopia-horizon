@@ -68,7 +68,7 @@ modules, not one opaque JAR.
 
 | Mod | Selected JAR | Mod ID | Horizon action | Status |
 |---|---|---|---|---|
-| AppleSkin | `appleskin-neoforge-mc1.21-3.0.9.jar` | `appleskin` | Native HUD extension for hunger/saturation | Not started |
+| AppleSkin | `appleskin-neoforge-mc1.21-3.0.9.jar` | `appleskin` | Native HUD extension for hunger/saturation | P0 client HUD built (15 tests, 11 474 o); in-game validation pending |
 | EMI | `emi-1.1.24+1.21.1+neoforge.jar` | `emi` | Native recipe/uses UI, not a port | Not started |
 | EMI Loot | `emi_loot-0.7.9+1.21+neoforge.jar` | `emi_loot` | Only the useful loot/uses functions | Not started |
 | JEI | `jei-1.21.1-neoforge-19.27.0.343.jar` | `jei` | Drop; retained only so EMI can consume JEI-only plugins | N/A |

@@ -12,6 +12,7 @@ package format 6, API 0.2. The SDK is fetched by `cargo horizon-mod` into
 | `goingnuclear/` | **P2 built** | `goingnuclear:reactor_controller` + six-group kinetics + thermal/steam (NBT v3, `/goingnuclear info\|set\|step\|coolant\|vent`) | turbine/fluid/radiation/multiblock/rendering layers |
 | `farmersdelight/` | **P0 built** | `farmersdelight:cooking_pot`, 6-slot inventory, heat/timer, `/cookingpot info\|insert\|heat\|start` | recipes/assets/crops/effects later |
 | `storagedrawers/` | **P0 built** | `storagedrawers:drawer`, 4-slot inventory, capacity 32, lock/void, `/drawers info\|insert\|extract\|lock\|void` | rendering/upgrades/controller/Create compat later |
+| `appleskin/` | **P0 built** | client HUD (hunger/saturation), `/appleskin on\|off\|toggle\|status` | in-game client validation later |
 | `sable-spike/` | spike | Minimal native command + content block; toolchain proof | none (not gameplay) |
 
 Current work queue: [`QUEUE.md`](QUEUE.md) / [`queue.json`](queue.json).
