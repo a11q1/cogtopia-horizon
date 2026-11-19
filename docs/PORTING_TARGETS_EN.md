@@ -59,7 +59,7 @@ modules, not one opaque JAR.
 
 | Mod | Selected JAR | Mod ID | Horizon action | Status |
 |---|---|---|---|---|
-| FTB Teams | `ftb-teams-neoforge-2101.1.10.jar` | `ftbteams` | **ARR**: reimplement teams in Cogtopia | Not started |
+| FTB Teams | `ftb-teams-neoforge-2101.1.10.jar` | `ftbteams` | **ARR**: reimplement teams in Cogtopia | P0 Cogtopia Teams built (16 tests, 29 667 o); claims/quests integration pending |
 | FTB Chunks | `ftb-chunks-neoforge-2101.1.20.jar` | `ftbchunks` | **ARR**: reimplement claims and protections | Not started |
 | FTB Quests | `ftb-quests-neoforge-2101.1.27.jar` | `ftbquests` | **ARR**: data converter + native quest system | Not started |
 | FTB Library | `ftb-library-neoforge-2101.1.32.jar` | `ftblibrary` | Do not port; replace with internal Cogtopia contracts | N/A |

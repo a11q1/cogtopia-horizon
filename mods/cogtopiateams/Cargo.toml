@@ -1,0 +1,15 @@
+[package]
+name = "mod-cogtopiateams"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+# The pinned SDK's API crate, fetched into .horizon/sdk/ by any `cargo horizon-mod` command (the
+# launcher builds against its own copy of the same build). Any other registry dependency must be
+# pinned with `horizon-launcher native-lock .` before building.
+horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
+
+[dev-dependencies]
+# `testing` provides mod_api::testing::FakeHost for the unit tests. Cargo unifies this feature
+# with the dependency above when tests are built; normal builds ignore dev-dependencies.
+horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api", features = ["testing"] }

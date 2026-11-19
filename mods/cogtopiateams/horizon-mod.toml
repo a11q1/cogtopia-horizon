@@ -1,0 +1,19 @@
+id = "cogtopiateams"
+name = "Cogtopia Teams"
+version = "0.1.0"
+description = "Cogtopia Teams P0: persistent teams (create, invite, join, leave, kick, disband) through a validated level attachment. No claims, chunks, quests or GUI."
+authors = ["Cogtopia Horizon port"]
+license = "MIT"
+api = "0.2"
+side = "both"
+# registries: the attachment key and its NBT codec are registered through the
+# mod API; the mod declares no block, item or entity of its own.
+capabilities = ["registries"]
+# The mod id `cogtopiateams` already owns the `cogtopiateams` namespace.
+# Listing it again in `namespaces` is refused by cargo-horizon-mod, so the
+# manifest relies on the id's implicit namespace.
+
+[native]
+game = "26.3"
+horizon = "0b14f8acfd97fa2c750e42795249dcc981178ca4"
+mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"

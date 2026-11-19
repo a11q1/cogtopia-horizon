@@ -9,7 +9,6 @@ already running. Statuses are honest: `partial`, `blocked`, `decision`,
 
 | Priority | Mod | P0 target |
 |---:|---|---|
-| 18 | **FTB Teams → Cogtopia Teams** | teams data + `/team` commands, no claims/quests |
 | 19 | **FTB Chunks → Cogtopia Claims** | chunk claims registry + `/claim` commands, no enforcement yet |
 
 ## Next in queue
@@ -65,6 +64,7 @@ These addons start only after the relevant Create subsystem is stable.
 | AppleSkin | P0 client HUD (hunger/saturation) | 15 | 11,474 B |
 | Jade | P0 client inspection overlay | 13 | 16,081 B |
 | Gravestone | P0 grave (41 slots, XP, death/restore) | 28 | 39,907 B |
+| Cogtopia Teams | P0 /team data + commands | 16 | 29,667 B |
 
 ## Not mods
 

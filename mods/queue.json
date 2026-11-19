@@ -201,10 +201,10 @@
       "name": "FTB Teams",
       "family": "community",
       "priority": 18,
-      "status": "in_progress",
+      "status": "mod-p0-done",
       "depends_on": [],
       "license": "ARR",
-      "notes": "Cogtopia reimplementation, no code copy"
+      "notes": "Cogtopia Teams P0: /team commands, level attachment, 16 tests, 29,667 B"
     },
     {
       "id": "ftbchunks",
