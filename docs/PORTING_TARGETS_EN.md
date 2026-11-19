@@ -103,7 +103,7 @@ that are actually used.
 
 | Mod | Selected JAR | Action |
 |---|---|---|
-| KubeJS | `kubejs-neoforge-2101.7.2-build.368.jar` | Rewrite the pack's **16 scripts** (~1,036 lines) as native Cogtopia declarations/hooks |
+| KubeJS | `kubejs-neoforge-2101.7.2-build.368.jar` | Rewrite the pack's **16 scripts** (~1,036 lines) as native Cogtopia declarations/hooks; P0: 3/16 ported, 11 blocked, 2 dropped (16 tests, 21 724 o) |
 | Rhino | `rhino-2101.2.7-build.85.jar` | Drop the JavaScript runtime; it disappears with KubeJS |
 
 ## Not in the first target

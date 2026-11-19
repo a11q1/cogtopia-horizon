@@ -245,13 +245,13 @@
       "name": "KubeJS scripts",
       "family": "scripts",
       "priority": 22,
-      "status": "in_progress",
+      "status": "mod-p0-done",
       "depends_on": [
         "create",
         "server APIs"
       ],
       "license": "n/a",
-      "notes": "16 scripts, ~1036 lines; rewrite as native Cogtopia data/hooks"
+      "notes": "Cogtopia Scripts P0: 3/16 scripts ported, 11 blocked, 2 dropped, 16 tests, 21,724 B"
     },
     {
       "id": "mr_auth",

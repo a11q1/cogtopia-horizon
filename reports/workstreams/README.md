@@ -101,7 +101,8 @@ mesuré. Il faudrait une règle trapézoïdale/midpoint pour aller plus loin.
   (13 tests, 16 081 o), `polymorph` recipe choices (12 tests, 23 596 o),
   `gravestone` grave 41 slots + XP (28 tests, 39 907 o), `cogtopiateams`
   `/team` (16 tests, 29 667 o), `cogtopiaclaims` `/claim` (17 tests,
-  29 661 o), `cogtopiaquests` `/quest` (16 tests, 24 143 o) ; les douze passent
+  29 661 o), `cogtopiaquests` `/quest` (16 tests, 24 143 o),
+  `cogtopiascripts` 3/16 scripts (16 tests, 21 724 o) ; les treize passent
   `cargo horizon-mod check` + `build`. Aucune turbine, aucun fluide réel, aucun
   rayonnement, aucun rendu serveur.
 - **Joints Simulated** : `rotary` par défaut rigide (écart 88 µm), servo swivel

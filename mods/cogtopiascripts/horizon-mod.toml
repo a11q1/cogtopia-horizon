@@ -1,0 +1,23 @@
+id = "cogtopiascripts"
+name = "Cogtopia Scripts"
+version = "0.1.0"
+description = "Cogtopia Scripts P0: the 16 KubeJS scripts audited, two vanilla tag edits ported as data, and two native server rules (enderman grief guard, light relight). No Rhino, no JavaScript, no KubeJS code or asset."
+authors = ["Cogtopia Horizon port"]
+license = "MIT"
+api = "0.2"
+# both: the tags are shared data and the two rules are server hooks; the
+# package declares no block, item, entity or attachment of its own.
+side = "both"
+# The current manifests validator requires exactly `["registries"]` for a
+# native package, even one that declares no registry content. The capability is
+# a permission, not a declaration: this P0 adds no block, item or entity.
+capabilities = ["registries"]
+# `cogtopiascripts` already owns its implicit namespace. The only foreign
+# namespace the package writes is `minecraft`, and only under `tags/`, which
+# the content fence allows for every mod. Listing `minecraft` here would be
+# refused and would claim the whole vanilla namespace.
+
+[native]
+game = "26.3"
+horizon = "0b14f8acfd97fa2c750e42795249dcc981178ca4"
+mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
