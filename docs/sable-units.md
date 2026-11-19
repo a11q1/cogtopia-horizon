@@ -117,25 +117,40 @@ seuil de 5 mm reste rouge.
 - L'inertie et le COM sont déjà corrects dans `MassProperties::from_blocks` ;
   c'est la seule partie qui n'a pas besoin d'être recalibrée.
 
-## Aeronautics — poussée et portance (premier passage)
+## Aeronautics — poussée et portance
 
-Mesures du 2026-11-19 sur CT 153 (`reports/workstreams/java-aeronautics.md`) :
+Deux passes sur CT 153 (`reports/workstreams/java-aeronautics.md`). Le premier
+passage avait avancé un `T₀ ≈ 2 179 N` et une saturation à 5,42 m/s ; ces
+valeurs sont **retirées** : la deuxième passe montre que la force n'est pas
+axiale et que le RPM n'était pas contrôlé.
 
-| Configuration | Résultat |
-|---|---:|
-| 25 `simulated:white_symmetric_sail`, masse 22,0 | T₀ ≈ **2 179 N**, pic mesuré **1 022 N**, saturation **5,42 m/s** |
-| 9 `white_symmetric_sail` | **163 N**, saturation **0,40 m/s** |
-| `create:white_sail` | **0 N** (bearing `Running`, 18 SU, mais `not_enough_sails 1.0/2`) |
-| `aeronautics:*_propeller` / `smart_propeller` | **0 N** malgré le bearing en rotation |
-| Ballon chaud (coque 5×5×5, brûleur alimenté) | **0 N**, le corps tombe |
-| `lift_slope`, `stall_aoa` | **`null`** : aucun bloc d'aile dans le JAR, seules des hélices sont testables |
+Mesures à **16 RPM** (moteur créatif par défaut, vitesse lue au speedometer
+avant assemblage), plaque 7×7 en pierre, axe +X, `g = 10,951 m/s²` :
 
-Le modèle Rust `T = Ct·ρ·n²·D⁴` ne reproduit pas la mesure : la poussée observée
-scale en ≈ `n_sail^2.5`, est **linéaire en ω** et comporte un terme d'avance
-`(1 − V/airflow)`. Un `thrust_coeff` constant ne peut pas représenter les deux
-hélices. Le RPM réel n'était pas observable après assemblage ; un balayage avec
-speedometer + engrenages de rapport connu est en cours. `lift_slope` et
-`stall_aoa` restent non contraints.
+| Voiles | Masse | Fx moyen t=5→fin | Pic Fx au départ | Fy au départ | vx max |
+|---:|---:|---:|---:|---:|---:|
+| 9 | 103,0 | **63,4 N** | 1 051,0 N | 1 129,9 N | 1,064 m/s |
+| 25 | 106,5 | **147,0 N** | 1 032,7 N | 1 255,6 N | 1,725 m/s |
+| 49 | 112,0 | **221,3 N** | 1 049,0 N | 1 584,4 N | 2,439 m/s |
+
+Contrôles : voiles statiques → pas de poussée +X ; bearing sans voile → 0 ;
+voiles `axis=x` → 0. `create:white_sail` et les blocs `aeronautics:*_propeller`
+ne poussent pas (bug de comptage de voiles, #1177) ; ballon chaud → 0 N.
+
+Le RPM après assemblage n'est pas balayable : le speedometer lit 16 RPM par
+défaut, 8/32/64/4 avec les engrenages **avant** assemblage, mais le plot jette
+l'état cinétique (`The target block is not a block entity` ensuite) ; les
+trains −8 et −32 donnent des trajectoires identiques. Un seul point de
+fonctionnement réel : **16 RPM**.
+
+Aucun des deux modèles publiés ne colle : `T = ω·C_T·n^1.5·bar` prédit
+7,8/36,1/99,1 N (résidus +55,6/+110,9/+122,2), `T₀ ∝ n^2.5` prédit
+63,4/815/4 385 N (résidus −668/−4 164). Le mieux ajusté est une loi libre
+`T ≈ 12,6 · n_sail^0.745`, purement effective. La force est à 45–55° de l'axe
+(Fy 1,1–1,6 kN contre Fx 1,0 kN), le corps prend `ωz ≈ 1,3 rad/s`, et le pic de
+1,04 kN est indépendant du nombre de voiles (transitoire de départ).
+`thrust_coeff`, `saturation_speed`, `lift_slope` et `stall_aoa` restent
+**`null`** : aucune valeur n'est inventée.
 
 ## Simulated — joints (CT 154)
 
@@ -165,8 +180,10 @@ Mesures du 2026-11-19 (`reports/workstreams/java-joints.md`) :
 
 ## Ce qui reste à mesurer
 
-- Courbe poussée/RPM Aeronautics (speedometer + rapports d'engrenages) ;
-  `lift_slope` et `stall_aoa` restent `null` faute de bloc d'aile.
-- Raideur/amortissement réels des joints Simulated : campagne CT 154 en cours.
+- Courbe poussée/RPM Aeronautics : **non balayable en l'état**, le plot Sable
+  jette l'état cinétique après assemblage ; il faut un build qui le sérialise.
+  `thrust_coeff`, `lift_slope` et `stall_aoa` restent `null`.
+- Joints Simulated : mesurés (servo k=1600/d=40, joint rotary rigide) ; reste
+  à calibrer les autres types et charges.
 - Comportement Offroad (roues, suspension) : le TOML ne contient que du stress.
 - Confirmation de l'unité absolue de masse par une poussée connue ou une balance.

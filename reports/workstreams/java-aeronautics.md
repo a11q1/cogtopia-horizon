@@ -5,11 +5,14 @@ Date : 19 novembre 2026. Instance : **CT 153 `cogtopia-java-oracle`** (10.10.10.
 Le monde de l'oracle Sable (`/srv/java-oracle/world`, 25568/25575) n'a **pas** été
 touché.
 
-Statut : **mesure partielle**. La poussée d'hélice est **mesurée** (non nulle, axe,
-magnitude, saturation en vitesse) ; la **loi en RPM ne l'est pas** (le creative
-motor perd sa vitesse au passage sur le sub-level) ; la **portance du ballon
-chaud est nulle** avec un brûleur correctement alimenté ; `lift_slope` et
-`stall_aoa` restent **`null`** faute de blocs d'aile dans le JAR.
+Statut : **mesure partielle, 2ᵉ passe**. La poussée d'hélice est **mesurée** ; la
+**loi en RPM reste `null`**, mais la cause est désormais **prouvée** (§8) : le
+train d'engrenages est ramené à 1:1 dans le plot et le speedometer n'est plus
+lisible après assemblage. Résultat nouveau : à 16 tr/min, la poussée axiale est
+**indépendante du nombre de sails** (9 / 25 / 49 blocs), donc ni `n^1.5` ni
+`n^2.5` ne tient. La **portance du ballon chaud est nulle** avec un brûleur
+correctement alimenté ; `lift_slope` et `stall_aoa` restent **`null`** faute de
+blocs d'aile dans le JAR.
 
 Aucun code, classe, texture ni asset de mod n'a été copié dans le vault. Seuls des
 JSON de nombres, des transcripts de commandes et des extraits de log y figurent.
@@ -223,7 +226,7 @@ avant assemblage : aucune différence.
 
 | Grandeur | Résultat | Raison exacte |
 |---|---|---|
-| `thrust_n` en fonction du RPM | **`null`** | le creative motor perd sa vitesse au passage sur le sub-level : 32/64/128/256 donnent des trajectoires bit à bit identiques. Un seul point de fonctionnement mesuré (RPM inconnu). |
+| `thrust_n` en fonction du RPM | **`null`** | **tranché en §8** : le creative motor perd sa vitesse au passage sur le sub-level, et le train d'engrenages est ramené à 1:1 dans le plot (−8 et −32 tr/min donnent des trajectoires identiques). Un seul point post-assemblage, 16 tr/min (défaut du moteur, mesuré avant assemblage avec un speedometer). |
 | `lift_slope` | **`null`** | le JAR aeronautics ne publie aucun bloc d'aile/gouvernail ; les seules surfaces testables sont des hélices. Un balayage d'incidence demanderait des `symmetric_sail` en incidence, ce qui n'est pas un profil d'aile. |
 | `stall_aoa` | **`null`** | idem. |
 | portance ballon chaud | **`null`** (mesurée nulle) | brûleur `IsPowered=1b`, `SignalStrength=15`, `ScrollValue=500` (max config), coque creuse 5×5×5 de 98 `white_envelope` : aucune portance, le corps tombe. Coque pleine 3×3×3 : idem. Le bloc ne publie que `IsPowered`/`ScrollValue`/`SignalStrength`, aucun champ de gaz chaud lisible. |
@@ -287,25 +290,200 @@ et surestime les petites.
    d'avance, donc il pousse indéfiniment.
 3. `lift_slope` et `stall_aoa` restent **`null`** : aucune mesure ne les contraint.
 
-## 8. Livrables
+## 8. Suivi RPM — 2ᵉ passe (19 nov. 2026)
+
+Objectif : fermer la question laissée ouverte en §5.4 et §6 (poussée en fonction
+du RPM). Deux instruments ajoutés : un **`create:speedometer`** dans le réseau
+cinétique et un **train d'engrenages de rapport connu**. Résultat : le RPM reste
+non réglable après assemblage, mais la raison est maintenant établie par la
+mesure, et la dépendance au nombre de sails est tranchée.
+
+### 8.1 Le speedometer, et comment il se branche
+
+`create:speedometer` est une jauge traversée par l'arbre (même famille que
+`AbstractShaftBlock`). Sur un arbre selon X, seuls quatre états rejoignent le
+réseau cinétique : `facing` ∈ {up, down, north, south} avec
+`axis_along_first=true` (network Size 3 au lieu de 2 ; sinon `Speed` reste à 0.0).
+État retenu, celui de toutes les mesures :
+
+```text
+create:speedometer[facing=up,axis_along_first=true]
+```
+
+Lecture avant assemblage (`/data get block`) : `{Speed: 16.0f, Value: 0.24f,
+Source:[I; 342,-56,340]}` — le creative motor par défaut sort bien **16 tr/min**.
+
+Deux pièges confirmés :
+
+- `Speed` dans le NBT d'un bloc cinétique est la **vitesse courante du réseau**,
+  réécrite à chaque tick ; ce n'est pas un champ réglable.
+- `data merge block` sur un bloc cinétique **casse le réseau quand il est déjà
+  établi** : le moteur passe à `{Speed: 0.0f}` et s'arrête ; le bearing passe à
+  `Speed: 0.0` et se détache (`RotationSpeed` décroît de 1.4 à 0.2). Un merge
+  fait juste après le `setblock`, avant le premier tick du réseau, peut tenir
+  (c'est ce que la 1ʳᵉ passe avait observé). Le point qui compte ici : le plot
+  **ignore la valeur à l'assemblage** et repart du défaut 16 tr/min — la poussée
+  non nulle mesurée ci-dessous avec un moteur retombé à `Speed: 0` le prouve.
+
+### 8.2 Train d'engrenages : cinq rapports mesurés au speedometer
+
+Montage : plaque en x=416, moteur en x=417, engrenages en x=418/419, jauge puis
+bearing. Arbres selon X ; positions notées `(dy,dz)` depuis la ligne du moteur.
+
+| Rapport | Train | Speedometer (avant assemblage) |
+|---|---|---:|
+| 1:1 | small(0,0) → small(0,1) | **−16.0 tr/min** |
+| 2:1 | large(0,0) → small(1,1) | **−32.0 tr/min** |
+| 1:2 | small(0,0) → large(1,1) | **−8.0 tr/min** |
+| 4:1 | large→small ; large→small | **+64.0 tr/min** |
+| 1:4 | small→large ; small→large | **+4.0 tr/min** |
+
+Le signe est le sens de rotation (un maillage le retourne). Ces cinq points sont
+des lectures réelles, toutes issues du moteur par défaut à 16 tr/min.
+
+### 8.3 Après assemblage : speedometer illisible, et rapport perdu
+
+La lecture directe échoue, avec l'erreur exacte :
+
+```text
+/data get block <x y z>  ->  The target block is not a block entity
+```
+
+La jauge était **dans** la zone assemblée (sur l'arbre du bearing). La variante
+« jauge à l'extérieur » est impossible : les blocs assemblés sont retirés du
+monde (mesuré : `The target block is not a block entity` à leur position
+d'origine), donc un arbre extérieur ne peut pas traverser la frontière.
+
+Les blocs assemblés sont retirés du monde et stockés dans un **plot interne**
+(`global_plot=10000,NNNN`). Il n'existe pas de dimension de plot
+(`execute in sable:plot` → `Unknown dimension 'sable:plot'`), `/data get
+sub_level` ne rend que les *auxiliary sub-level data* (`{}`), et `help sable`
+n'expose aucun accès aux block entities. Le fichier `world/sublevels/*.slvls`
+est un format binaire propre à Sable (ni zlib, ni NBT en clair) : non exploité.
+
+**Le rapport d'engrenages ne survit pas non plus.** Même plaque, même bearing,
+25 sails, seul le train change :
+
+| Train (RPM mesuré avant assemblage) | Force axiale au front de poussée | Force axiale moyenne t=5→25 | vx max |
+|---|---:|---:|---:|
+| 1:2 (**−8 tr/min**) | 1 185.2 N | 145.5 N | 1.912 m/s |
+| 2:1 (**−32 tr/min**) | 1 184.9 N | 145.5 N | 1.912 m/s |
+| 1:1 (−16 tr/min) | 1 037.4 N | 158.8 N | 1.967 m/s |
+| sans engrenage | 1 032.7 N | — | — |
+
+Les trajectoires **−8 tr/min** et **−32 tr/min** sont identiques au bruit f32
+près : `max|Δvx| = 1.4e-4 m/s` sur 26 ticks. Un rapport 4× donnerait une poussée
+4× ; le rapport mesuré est **1.00**. Le plot reconstruit donc le réseau en
+**1:1** (ou jette le modificateur de vitesse). Insérer une paire 1:1 ne change
+rien (1 037 vs 1 033 N), ce qui va dans le même sens.
+
+### 8.4 Poussée mesurée au seul point atteignable (16 tr/min)
+
+Protocole **gelé** pour la reproductibilité : `/tick freeze`, construction,
+`/tick sprint 14`, assemblage, puis `/tick sprint 1` entre chaque relevé
+`/sable info`. Le réseau du plot met **~5 ticks** après l'assemblage avant de
+produire sa force (pic brutal au tick 5). Deux passes du même montage 9 sails
+sont **bit à bit identiques** (`max|Δvx| = 0.0` sur 24 ticks).
+
+Montage : plaque 7×7 de pierre (49 blocs) centrée sur l'axe de l'hélice,
+`creative_motor[facing=east]` (16 tr/min) → shaft → speedometer →
+`aeronautics:propeller_bearing[facing=east]` → plan carré de
+`simulated:white_symmetric_sail` (axis=y par défaut) en x+1. Axe +X,
+`g = 10.951 m/s²`, `dt = 1/20 s`.
+
+| Sails | Masse | Force axiale au front (1 tick) | Force latérale au front | Force axiale moyenne t=5→fin | vx max |
+|---:|---:|---:|---:|---:|---:|
+| 9 (3×3) | 103.0 | **1 051.0 N** | 1 129.9 N | **63.4 N** | 1.064 m/s |
+| 25 (5×5) | 106.5 | **1 032.7 N** | 1 255.6 N | **147.0 N** | 1.725 m/s |
+| 49 (7×7) | 112.0 | **1 049.0 N** | 1 584.4 N | **221.3 N** | 2.439 m/s |
+
+Deux lectures :
+
+1. **Le pic de front est constant** (~1.04 kN) quel que soit le nombre de sails :
+   c'est un transitoire de démarrage du réseau dans le plot, pas la poussée
+   stationnaire. Il coïncide avec le pic de la campagne précédente
+   (46.5 m/s² × 22 = 1 023 N), ce qui confirme que **la campagne précédente
+   tournait déjà à 16 tr/min** et que son `T0 = 2 179 N` était un artefact de
+   tangage.
+2. **La force n'est pas axiale** : au tick de poussée, `Fy ≈ 1.1–1.6 kN`, soit
+   un vecteur à **45–55° de l'axe +X**. Le corps prend du tangage
+   (`ωz → 1.3 rad/s`), la poussée bascule et `vx` décroît après le pic. La
+   vitesse de saturation n'est donc **pas atteinte** avant le basculement :
+   `saturation_speed = null` (mesuré comme non observable, pas inventé).
+
+Contrôles négatifs (même protocole) :
+
+- 25 sails **sans bearing** (collées à la plaque) : `vx` reste ~0 puis dérive
+  **négative** (−0.279 m/s à t=13) — une surface statique ne pousse pas.
+- motor + bearing **sans sails** : `Running:0b`, `vx = 0.0000` sur 8 ticks.
+- état `axis` des sails : `axis=x` → `vx` **exactement 0.0000** (bearing non
+  entraîné) ; `axis=y` (défaut) → poussée ; `axis=z` → ~−0.011 m/s, négligeable.
+
+### 8.5 Fit : ni `n^1.5`, ni `n^2.5`
+
+Point de fonctionnement : `ω = 16 tr/min = 1.6755 rad/s`, `bar(y=100) = 0.862`,
+`C_T = 0.2`.
+
+| Modèle | n=9 | n=25 | n=49 | Rapport 25/9 |
+|---|---:|---:|---:|---:|
+| **Mesuré** (moyenne axiale) | 63.4 N | 147.0 N | 221.3 N | **2.32** |
+| Publié `ω·C_T·n^1.5·bar` | 7.8 N | 36.1 N | 99.1 N | 4.63 |
+| Résidu | +55.6 N | +110.9 N | +122.2 N | — |
+| Empirique `T0 ∝ n^2.5` (ancré à 9) | 63.4 N | 815.3 N | 4 385.0 N | 12.86 |
+| Résidu | 0 | −668.3 N | −4 163.7 N | — |
+
+Aucun des deux ne tient : le modèle publié se trompe de **×2.2 à ×8.1** sur le
+niveau absolu et prédit un rapport 4.63 au lieu de 2.32 ; la loi `n^2.5` prédit
+un rapport 12.86 et surestime 25 et 49 sails d'un facteur 5.5 à 20. Un ajustement
+libre sur les trois points donne `T ≈ 12.6 · n_sail^0.745` — mais cet exposant
+reste **effectif** : il mélange la poussée axiale et la charge latérale rotative
+qui fait basculer le corps.
+
+### 8.6 Ce que cela change pour §7.1
+
+La fourchette `thrust_coeff` **0.27–1.06** de §7.1 reposait sur `ω = 191 tr/min`
+*déduit* de la formule d'airflow, elle-même non validée. Cette déduction tombe :
+le RPM réel n'est pas observable et le rapport d'engrenages ne survit pas. Les
+coefficients équivalents de §7.1 doivent donc être lus comme **non soutenus**
+(`null` en pratique) tant que le RPM post-assemblage n'est pas mesurable.
+
+### 8.7 Ce qui reste `null`, et ce qui débloquerait
+
+| Grandeur | État | Raison exacte |
+|---|---|---|
+| `thrust_n(RPM)` | **`null`** | un seul point post-assemblage (16 tr/min, déduit) ; aucun actionneur de vitesse ne survit au plot |
+| `saturation_speed` | **`null`** | le corps bascule (ωz → 1.3 rad/s) avant d'atteindre l'équilibre |
+| `thrust_coeff` absolu | **`null`** | dépend du RPM réel et de la composante axiale, tous deux non mesurés |
+| loi en `n_sail` | **mesurée, non conforme** | `n^0.745` effectif ; ni 1.5 ni 2.5 |
+
+Pour débloquer, par ordre de valeur : (1) une commande Sable qui expose les
+block entities du plot (ou `/data get block` sur les coordonnées de plot) ;
+(2) une version Sable/Create qui sérialise l'état du réseau cinétique
+(modificateur de vitesse) dans le plot ; (3) un montage **contre-rotatif**
+(deux hélices inversées) pour annuler la charge latérale à 1/rev et moyenner
+sur un tour ; (4) un bloc d'aile dont la force est réellement axiale.
+
+## 9. Livrables
 
 ```text
 tests/java-oracles/
-  aeronautics_runtime.json        source, protocole, rows, blockers, derived
-  raw/aeronautics_blocks.txt      inventaire JAR : blocs, etats, tags, formule
-  raw/aeronautics_propeller.txt   detection des sails + balayages de poussee
-  raw/aeronautics_balloon.txt     coques et bruleur, portance nulle
+  aeronautics_runtime.json          source, protocole, rows, derived, rpm_curve, blockers
+  raw/aeronautics_blocks.txt        inventaire JAR : blocs, etats, tags, formule
+  raw/aeronautics_propeller.txt     detection des sails + balayages de poussee
+  raw/aeronautics_balloon.txt       coques et bruleur, portance nulle
+  raw/aeronautics_rpm_speedometer.txt  speedometer, train d'engrenages, erreur post-assemblage
+  raw/aeronautics_rpm_thrust.txt       protocole gele, 9/25/49 sails, 1:1 1:2 2:1, controles
 ```
 
-Le monde de test reste dans **`/srv/java-oracle-aero/world`** (7.7 Mio), avec la
+Le monde de test reste dans **`/srv/java-oracle-aero/world`**, avec la
 scène de référence **`aero_ref_5x5`** : plaque 3×3 de pierre, `creative_motor`
 (facing=east), shaft, `propeller_bearing`, plan 5×5 de
 `simulated:white_symmetric_sail`, posée au sol en `(300, −58, 300)`, masse 45.5,
 immobile. S'y ajoutent `n3` (plan 7×7) et `ps0` (ancien montage resté en l'air).
-Le brûleur et les hélices `white_sail` ont été purgés. À noter : le moteur de la
-scène conservée tourne à la vitesse **par défaut (16 tr/min)** — `data merge`
-juste après `setblock` ne tient pas toujours, ce qui confirme qu'il faut une
-autre source de RPM réglable.
+Le brûleur et les hélices `white_sail` ont été purgés, ainsi que **tous les
+corps de la 2ᵉ passe** (purge vérifiée : `sable storage find_all_sub_levels`
+ne rend que ces trois-là). Le moteur de la scène conservée tourne à la vitesse
+**par défaut (16 tr/min)**.
 
 `console.log` reste sur la CT. Arrêt propre vérifié : `Thread RCON Listener
 stopped`, plus aucun process java. Pour rejouer :
@@ -316,34 +494,52 @@ setsid nohup ./start.sh > console.log 2>&1 < /dev/null &
 python3 /root/rcon.py -p 25576 "forceload add 176 176 288 288" "sable storage find_all_sub_levels"
 ```
 
-## 9. Prochaines mesures (ordre de valeur)
+## 10. Prochaines mesures (ordre de valeur)
 
-1. **Contrôler le RPM sans NBT** : train d'engrenages de rapport connu
-   (`create:cogwheel`/`large_cogwheel`, 0.5×/2×) entre le moteur et le bearing.
-   Trois rapports donnent trois points → la pente `T ∝ ω` et le coefficient absolu.
-2. **Trouver l'accès au plot** (`global_plot=10000,10002`) pour lire
-   `Angle`/`RotationSpeed`/`QueueAssembly` en vol. C'est ce qui débloque
-   l'instrumentation fine (et peut-être `QueueAssembly` pour re-assembler l'hélice
-   après un `/sable assemble`).
-3. **Mesurer la levitite** (`lift_strength 10`, `transition_speed 3`) : une scène
+1. ~~**Contrôler le RPM sans NBT**~~ — **fait (§8), résultat négatif** : le train
+   d'engrenages donne bien 5 rapports au speedometer avant assemblage
+   (−16/−32/−8/+64/+4 tr/min) mais le plot le ramène à 1:1. Ne pas refaire ce
+   montage sans changer de version.
+2. **Trouver l'accès au plot** (`global_plot=10000,NNNN`) pour lire
+   `Angle`/`RotationSpeed`/`QueueAssembly` en vol. C'est le seul vrai déblocage :
+   sans lui, ni RPM ni saturation ne sont mesurables. Pister une commande Sable
+   ou un accès `/data get block` aux coordonnées du plot.
+3. **Montage contre-rotatif** : deux hélices inversées sur la même plaque pour
+   annuler la charge latérale à 1/rev (mesurée à 1.1–1.6 kN, soit 45–55° de
+   l'axe) et permettre une moyenne sur un tour sans basculement.
+4. **Mesurer la levitite** (`lift_strength 10`, `transition_speed 3`) : une scène
    dédiée donne la seule constante de portance publiée par le pack.
-4. **Comprendre le ballon** : chercher la condition de détection du volume
+5. **Comprendre le ballon** : chercher la condition de détection du volume
    (forme de coque ? bloc contrôleur ? `#aeronautics:envelope` vs `airtight` ?).
-5. **Rejouer avec Create 6.0.11+** si une version corrige #1177 : la laine
+6. **Rejouer avec Create 6.0.11+** si une version corrige #1177 : la laine
    redeviendrait une aile valide et les mesures seraient comparables aux tutos.
 
-## 10. Conclusion
+## 11. Conclusion
 
-Trois chiffres sortent de la campagne :
+La 2ᵉ passe ferme la question du RPM **par la négative, avec preuve**, et corrige
+une lecture de la 1ʳᵉ passe.
 
-- **poussée mesurée : 1 022 N** (pic) pour une hélice 5×5 de 25
-  `simulated:white_symmetric_sail` sur une masse de 22.0, axe +X, avec saturation
-  à **5.42 m/s** ; `T0 ≈ 2 179 N` au point fixe ;
-- **poussée nulle** pour `create:white_sail` malgré un bearing qui tourne et
-  consomme 18 SU — un piège de version, pas une erreur de montage ;
-- **portance ballon chaud nulle** avec un brûleur à 15/15 et `ScrollValue 500`,
-  sur 98 blocs d'enveloppe.
+- **Le RPM n'est pas une variable après assemblage.** Cinq rapports d'engrenages
+  sont réels avant assemblage (mesurés au speedometer : −16/−32/−8/+64/+4 tr/min),
+  mais le plot les ramène à 1:1 : −8 et −32 tr/min donnent des trajectoires
+  identiques à `1.4e-4 m/s` près. Le speedometer lui-même devient illisible
+  (`The target block is not a block entity`) : les blocs vivent dans un plot
+  interne sans dimension ni accès block-entity.
+- **Un seul point de fonctionnement est atteignable, 16 tr/min** (défaut du
+  creative motor, mesuré avant assemblage). À ce point, pour 9 / 25 / 49 sails :
+  force axiale moyenne **63.4 / 147.0 / 221.3 N**, soit `T ∝ n_sail^0.745` — ni
+  `n^1.5` (qui prédit ×4.63 de 9 à 25, mesuré ×2.32) ni `n^2.5` (qui prédit
+  ×12.86). **Aucun des deux modèles ne tient.**
+- **La force n'est pas axiale** : au front de poussée, `Fy ≈ 1.1–1.6 kN` contre
+  `Fx ≈ 1.0 kN` (45–55° de l'axe), et le corps bascule à `ωz ≈ 1.3 rad/s`. Le pic
+  de 1.02 kN de la 1ʳᵉ passe est exactement ce transitoire de démarrage ; le
+  `T0 = 2 179 N` et la saturation à 5.42 m/s étaient des artefacts de tangage sur
+  un corps léger, pas une loi de poussée.
 
-`thrust_coeff` est donné en **fourchette 0.27–1.06** avec ses hypothèses ;
-`lift_slope` et `stall_aoa` restent **`null`**, et le resteront tant que le RPM
-réel du sub-level ne sera pas observable. Aucune valeur n'a été inventée.
+Conséquences pour `aeronautics-core` : la fourchette `thrust_coeff` **0.27–1.06**
+est **retirée** (elle dépendait d'un RPM déduit et d'une poussée supposée axiale) ;
+`lift_slope` et `stall_aoa` restent **`null`**. Ce qui est acquis et réutilisable :
+le protocole gelé (`/tick freeze` + `sprint 1`, reproductible au bit), le
+speedometer comme instrument, la table des cinq rapports, et la preuve que ni la
+loi publiée ni la loi empirique ne décrit ce montage. Aucune valeur n'a été
+inventée : chaque case non mesurable est `null` avec sa raison.

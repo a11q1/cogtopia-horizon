@@ -1,0 +1,73 @@
+# Aeronautics RPM workstream - raw transcript (CT 153 cogtopia-java-oracle)
+# date: 2026-11-19
+# server: /srv/java-oracle-aero, ports 25569/25576, MC 1.21.1 / NeoForge 21.1.234
+#         Create 6.0.10 + create-aeronautics-bundled 1.3.0
+# protocol: /tick freeze, setblock build, /tick sprint N (exact tick count),
+#           /sable assemble area, /sable info @l[name=<tag>], /tick unfreeze
+# gravity (measured elsewhere on this oracle): g = 10.951 m/s^2, dt = 1/20 s
+
+
+== 1. Speedometer discovery =================================================
+create:speedometer is a shaft-like gauge (AbstractShaftBlock):
+  blockstate: facing (6) + axis_along_first (false|true)
+On a shaft along X the only states that join the kinetic network are
+facing in {up,down,north,south} with axis_along_first=true:
+
+  state                                                    network  gauge Speed
+  create:speedometer[facing=north,axis_along_first=false]      2       0.0
+  create:speedometer[facing=north,axis_along_first=true]       3      16.0
+  create:speedometer[facing=south,axis_along_first=true]       3      16.0
+  create:speedometer[facing=up,axis_along_first=true]          3      16.0   <- used
+  create:speedometer[facing=down,axis_along_first=true]        3      16.0
+  create:speedometer[facing=east|west,*]                       2       0.0
+
+Control rig: creative_motor[facing=east] + shaft[axis=x] + speedometer
+  motor NBT before assembly: {Speed: 16.0f, ScrollValue: 16, Network:{Size:3}}
+  gauge  NBT before assembly: {Speed: 16.0f, Value: 0.24f, Source:[I; 342,-56,340]}
+
+=> the creative motor's DEFAULT is 16 RPM (Speed is the live network speed,
+   rewritten every tick; it is not writable).
+
+== 2. data merge on a kinetic block entity destroys the network ============
+  data merge block <motor> {Speed:128.0f,ScrollValue:128}
+  -> motor NBT becomes {Speed: 0.0f, ScrollValue: 128} and the network stops.
+  data merge block <propeller_bearing> {Angle:0.0f}
+  -> bearing {Speed: 0.0f, RotationSpeed decays 1.4 -> 0.2} (detached), while the
+     upstream gauge still reads 16.0 (network alive, bearing no longer driven).
+  => NBT merging is NOT a usable way to set RPM on this build.
+
+== 3. Known gear train, measured with the speedometer (PRE-assembly) =======
+Layout: plate at x=416, motor at x=417, gears at x=418/419, gauge, bearing.
+All shafts axis=x. Gear positions given as (dy,dz) from the motor line.
+
+  ratio  gear train                                              gauge Speed (RPM)
+  1:1    small(0,0)  -> small(0,1)                                     -16.0
+  2:1    large(0,0)  -> small(1,1)                                     -32.0
+  1:2    small(0,0)  -> large(1,1)                                      -8.0
+  4:1    large(0,0)->small(1,1); large(1,1)->small(2,2)                +64.0
+  1:4    small(0,0)->large(1,1); small(1,1)->large(2,2)                 +4.0
+
+Sign = rotation direction (a single mesh reverses it). These five points are
+real speedometer readings, all from the default 16 RPM motor.
+
+== 4. The speedometer cannot be read after /sable assemble area ============
+  /data get block <gauge world pos>   -> "The target block is not a block entity"
+  /data get block <motor world pos>   -> "The target block is not a block entity"
+  /data get sub_level @l[name=X]      -> "ServerSubLevel[name=X, id=...,
+                                          global_plot=10000,10029] has the following
+                                          auxiliary sub-level data: {}"
+  execute in sable:plot|sable:sub_level|sable:sublevel|sable:sub_levels|sable:plot_world
+                                      -> "Unknown dimension '<id>'"
+  help sable                          -> physics|spawn|name|teleport|remove|assemble|
+                                         storage|debug(joint|config|udp_test)|engage_gizmo|
+                                         paused|forceload|info  (no block-entity access)
+  world save: world/sublevels/*.slvls  -> custom binary (no zlib, no NBT strings), not
+                                          parseable without reverse-engineering
+=> post-assembly block-entity data is inaccessible. Exact error kept above.
+
+== 5. Kinematics do NOT cross the assembly boundary =======================
+After assembly the blocks are removed from the world (the world position becomes
+air / non-BE). A speedometer left outside the assembled box therefore sees a
+broken network: the assembled segment no longer exists in the world level.
+The sub-level is a separate physics body stored in the plot.
+

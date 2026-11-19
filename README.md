@@ -86,8 +86,10 @@ Le profil d'intégration opt-in (`substeps`, `explicit_damping`) divise par deux
 l'erreur de vitesse mais ne corrige pas la position ; la cause est documentée
 dans [`reports/workstreams/java-parity.md`](reports/workstreams/java-parity.md).
 Les joints Simulated sont mesurés : `rotary` par défaut rigide, servo swivel
-**k=1600 s⁻², d=40 s⁻¹** ; Aeronautics a une première courbe de poussée
-(2 179 N pour 25 voiles) mais `lift_slope`/`stall_aoa` restent `null`.
+**k=1600 s⁻², d=40 s⁻¹** ; Aeronautics a une mesure à 16 RPM seulement
+(63,4 N pour 9 voiles, 147,0 N pour 25, 221,3 N pour 49, force oblique) et
+`thrust_coeff`/`lift_slope`/`stall_aoa` restent `null` : le RPM n'est pas
+balayable après assemblage, le plot Sable jette l'état cinétique.
 Le spike SDK
 `mods/sable-spike` et les manques amont qu'il a révélés sont détaillés dans
 [`docs/horizon-api-gaps.md`](docs/horizon-api-gaps.md) : sans spawn

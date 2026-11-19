@@ -63,10 +63,12 @@ mesuré. Il faudrait une règle trapézoïdale/midpoint pour aller plus loin.
 - **Sable 2.0.3** : gravité 10,951 m/s², amortissement 0,08962 s⁻¹, pierre
   2,0 unités/bloc, inertie/COM exacts. [`java-oracle.md`](java-oracle.md),
   `tests/java-oracles/sable_runtime.json`.
-- **Aeronautics** : poussée 25 voiles 2 179 N (pic 1 022 N, saturation
-  5,42 m/s), 9 voiles 163 N ; `create:white_sail` et `aeronautics:*_propeller`
-  à 0 N (bug #1177), ballon chaud 0 N, `lift_slope`/`stall_aoa` null.
-  [`java-aeronautics.md`](java-aeronautics.md).
+- **Aeronautics** : à 16 RPM, poussée moyenne 63,4 N (9 voiles), 147,0 N
+  (25), 221,3 N (49) ; force à 45–55° de l'axe, pic de départ ~1,04 kN
+  indépendant des voiles. RPM non balayable après assemblage (le plot jette
+  l'état cinétique) ; `create:white_sail`/`aeronautics:*_propeller` à 0 N
+  (bug #1177), ballon chaud 0 N, `thrust_coeff`/`lift_slope`/`stall_aoa`
+  **null**. [`java-aeronautics.md`](java-aeronautics.md).
 - **Joints Simulated** : `rotary` par défaut rigide (écart 88 µm), servo swivel
   k=1600/d=40 (statique 1652,6, +3,3 %), analogue Rust = `Fixed` k=1600/d=40.
   [`java-joints.md`](java-joints.md).

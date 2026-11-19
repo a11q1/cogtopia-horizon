@@ -16,7 +16,10 @@
       "path": "/srv/java-oracle-aero/world",
       "note": "monde NEUF, copie de configuration de /srv/java-oracle mais sans son world/ ; le monde de l'oracle Sable (25568/25575) n'a pas ete touche",
       "level_type": "minecraft:flat (4x stone + 1x grass_block, surface y=-59)",
-      "ports": { "game": 25569, "rcon": 25576 },
+      "ports": {
+        "game": 25569,
+        "rcon": 25576
+      },
       "start": "cd /srv/java-oracle-aero && setsid nohup ./start.sh > console.log 2>&1 < /dev/null &",
       "done_line": "Done (2.998s)! For help, type \"help\""
     },
@@ -27,7 +30,6 @@
       "caveat": "page maintenue par des joueurs, unite annoncee 'pixelnewtons' ; utilisee comme hypothese de lecture, pas comme verite"
     }
   },
-
   "protocol": {
     "player": "aucun joueur connecte ; tout passe par RCON (client Python minimal, /root/rcon.py)",
     "build": "setblock/fill en monde statique, puis /sable assemble area <x0 y0 z0> <x1 y1 z1>",
@@ -38,7 +40,6 @@
     "rpm_control": "data merge block <motor> {Speed:<rpm>f,ScrollValue:<rpm>} AVANT l'assemblage (le creative motor est create:motor, champs Speed/ScrollValue)",
     "mass": "/sable info @l -> Mass (unites = somme des sable:mass, validees 10/10 par l'oracle Sable)"
   },
-
   "block_ids_discovered": {
     "aeronautics:propeller_bearing": "Propeller Bearing, blockstate facing (6), BE id aeronautics:propeller_bearing",
     "aeronautics:gyroscopic_propeller_bearing": "Gyroscopic Propeller Bearing, facing (6)",
@@ -52,7 +53,6 @@
     "simulated:*_symmetric_sail": "16 couleurs, axis (x|y|z) — SEUL bloc d'aile qui produit de la poussee ici",
     "create:*_sail / create:sail_frame": "#create:windmill_sails — detecte mais poussee nulle"
   },
-
   "rows": {
     "propeller_symmetric_sail_5x5": {
       "sail_block": "simulated:white_symmetric_sail",
@@ -60,26 +60,95 @@
       "geometry": "plan 5x5 en x+1 du bearing, axe +X",
       "mass": 22.0,
       "bearing_added_stress_su": 10.0,
-      "rpm_setpoint_tested": [32, 64, 128, 256],
+      "rpm_setpoint_tested": [
+        32,
+        64,
+        128,
+        256
+      ],
       "rpm_setpoint_effect": "AUCUN : trajectoires bit a bit identiques pour les 4 valeurs",
       "ticks": [
-        [0,  -0.00082, -3.14061],
-        [1,   0.31631, -4.28980],
-        [2,   0.17563, -5.58176],
-        [3,   1.48851, -5.13032],
-        [4,   3.81171, -5.05179],
-        [5,   4.59427, -5.32388],
-        [6,   4.72686, -7.36584],
-        [7,   4.86999, -8.78379],
-        [8,   5.06905, -10.52178],
-        [9,   5.23096, -12.15938],
-        [10,  5.32353, -13.38211],
-        [11,  5.40583, -15.06662],
-        [12,  5.41792, -16.39106],
-        [13,  5.32506, -18.22474],
-        [14,  5.09000, -20.07634]
+        [
+          0,
+          -0.00082,
+          -3.14061
+        ],
+        [
+          1,
+          0.31631,
+          -4.2898
+        ],
+        [
+          2,
+          0.17563,
+          -5.58176
+        ],
+        [
+          3,
+          1.48851,
+          -5.13032
+        ],
+        [
+          4,
+          3.81171,
+          -5.05179
+        ],
+        [
+          5,
+          4.59427,
+          -5.32388
+        ],
+        [
+          6,
+          4.72686,
+          -7.36584
+        ],
+        [
+          7,
+          4.86999,
+          -8.78379
+        ],
+        [
+          8,
+          5.06905,
+          -10.52178
+        ],
+        [
+          9,
+          5.23096,
+          -12.15938
+        ],
+        [
+          10,
+          5.32353,
+          -13.38211
+        ],
+        [
+          11,
+          5.40583,
+          -15.06662
+        ],
+        [
+          12,
+          5.41792,
+          -16.39106
+        ],
+        [
+          13,
+          5.32506,
+          -18.22474
+        ],
+        [
+          14,
+          5.09,
+          -20.07634
+        ]
       ],
-      "columns": ["tick", "vx_m_s", "vy_m_s"],
+      "columns": [
+        "tick",
+        "vx_m_s",
+        "vy_m_s"
+      ],
       "notes": "la poussee est bien selon +X (meme sens que facing). vx plafonne vers 5.42 m/s puis decroit : le corps prend du tangage (w_z passe de +2.37 a -1.08 rad/s) et la poussee bascule."
     },
     "propeller_symmetric_sail_3x3": {
@@ -89,17 +158,57 @@
       "bearing_added_stress_su": 6.0,
       "rpm_setpoint": 128,
       "ticks": [
-        [0, -0.00082, -3.14061],
-        [1,  0.36851, -4.32145],
-        [2,  0.40981, -5.71812],
-        [3,  0.39075, -7.76444],
-        [4,  0.37289, -9.27279],
-        [5,  0.39531, -11.27842],
-        [6,  0.52031, -13.25253],
-        [7,  0.68037, -14.68145],
-        [8,  0.93519, -16.50449]
+        [
+          0,
+          -0.00082,
+          -3.14061
+        ],
+        [
+          1,
+          0.36851,
+          -4.32145
+        ],
+        [
+          2,
+          0.40981,
+          -5.71812
+        ],
+        [
+          3,
+          0.39075,
+          -7.76444
+        ],
+        [
+          4,
+          0.37289,
+          -9.27279
+        ],
+        [
+          5,
+          0.39531,
+          -11.27842
+        ],
+        [
+          6,
+          0.52031,
+          -13.25253
+        ],
+        [
+          7,
+          0.68037,
+          -14.68145
+        ],
+        [
+          8,
+          0.93519,
+          -16.50449
+        ]
       ],
-      "columns": ["tick", "vx_m_s", "vy_m_s"],
+      "columns": [
+        "tick",
+        "vx_m_s",
+        "vy_m_s"
+      ],
       "notes": "vx sature autour de 0.40 m/s des le 2e tick puis remonte lentement (le corps s'incline)."
     },
     "propeller_white_sail_3x3": {
@@ -109,8 +218,43 @@
       "bearing_added_stress_su": 18.0,
       "bearing_running": true,
       "thrust": 0.0,
-      "ticks": [[0, 0.0, -3.25495], [1, 0.0, -5.37662], [2, 0.0, -6.94300], [3, 0.0, -8.99888], [4, 0.0, -10.51670], [5, 0.0, -12.50884]],
-      "columns": ["tick", "vx_m_s", "vy_m_s"],
+      "ticks": [
+        [
+          0,
+          0.0,
+          -3.25495
+        ],
+        [
+          1,
+          0.0,
+          -5.37662
+        ],
+        [
+          2,
+          0.0,
+          -6.943
+        ],
+        [
+          3,
+          0.0,
+          -8.99888
+        ],
+        [
+          4,
+          0.0,
+          -10.5167
+        ],
+        [
+          5,
+          0.0,
+          -12.50884
+        ]
+      ],
+      "columns": [
+        "tick",
+        "vx_m_s",
+        "vy_m_s"
+      ],
       "notes": "vx EXACTEMENT 0.00000 a chaque tick. Le bearing tourne (Running 1b, Angle qui avance) et consomme 18 SU, mais ne pousse pas. Reproduit avec le gyroscopic_propeller_bearing."
     },
     "propeller_symmetric_sail_7x7": {
@@ -137,7 +281,6 @@
       "lift_n": null
     }
   },
-
   "derived": {
     "thrust_axis": "+X, identique au facing du bearing (vx>0 avec facing=east)",
     "propeller_5x5": {
@@ -151,14 +294,17 @@
       "assumed_omega_rad_s": 19.96,
       "assumed_rpm": 190.6,
       "omega_method": "deduit de la formule publiee airflow = sqrt(n_sail)*omega*C_A avec airflow=4.99, n=25, C_A=0.05",
-      "equivalent_thrust_coeff_range": [0.27, 1.06],
+      "equivalent_thrust_coeff_range": [
+        0.27,
+        1.06
+      ],
       "equivalent_thrust_coeff_point": 0.48,
       "equivalent_thrust_coeff_assumptions": "modele Rust T = Ct*rho*n^2*D^4 ; D=5 m ; rho=0.723 kg/m3 (densite SEA_LEVEL*bar a y=195) ; n en tr/s ; 0.48 si omega=191 tr/min, 0.27 si 256 tr/min, 1.06 si 128 tr/min"
     },
     "propeller_3x3": {
       "first_tick_acceleration_m_s2": 7.39,
       "first_tick_force_n": 162.6,
-      "saturation_speed_m_s": 0.40,
+      "saturation_speed_m_s": 0.4,
       "equivalent_thrust_coeff_point": 0.027,
       "equivalent_thrust_coeff_assumptions": "meme omega supposee (191 tr/min), D=3 m"
     },
@@ -178,7 +324,6 @@
       "volume_declared": "98 x 0.33 = 32.34 m3 (floating_scale du tag #aeronautics:airtight)"
     }
   },
-
   "blockers": [
     {
       "id": "rpm_not_restorable",
@@ -215,5 +360,1682 @@
       "severity": "non bloquant, hors temps",
       "detail": "lift_slope et stall_aoa exigent des blocs d'aile/gouvernail aeronautics, absents de l'inventaire bloc du JAR (le mod n'en publie aucun : seuls propeller/sail/bearing/burner/levitite). Les surfaces portantes viennent de Simulated (symmetric_sail) ou de Create."
     }
-  ]
+  ],
+  "rpm_curve": {
+    "status": "unresolved",
+    "question": "T(omega, n_sail) for aeronautics:propeller_bearing + simulated:white_symmetric_sail",
+    "verdict": "RPM is not an adjustable variable after /sable assemble area on this build. Only one operating point is reachable (creative motor default 16 RPM, inferred from the pre-assembly speedometer). At that point the measured steady axial force scales as n_sail^0.74 (9/25/49), so neither the published n^1.5 law nor the empirical n^2.5 law fits.",
+    "instrument": {
+      "block": "create:speedometer",
+      "blockstate": "create:speedometer[facing=up,axis_along_first=true] (shaft along X)",
+      "field": "block entity Speed (RPM, signed; 16 RPM default motor reads 16.0)",
+      "pre_assembly": "works; network Size must be >= 3 (motor+shaft+gauge)",
+      "post_assembly_command": "/data get block <world x y z>",
+      "post_assembly_result": "The target block is not a block entity",
+      "post_assembly_reason": "assembled blocks are removed from the world and live in an internal plot (global_plot=10000,NNNN); /sable exposes no block-entity read (help sable: physics|spawn|name|teleport|remove|assemble|storage|debug(joint|config|udp_test)|engage_gizmo|paused|forceload|info), /data get sub_level returns only auxiliary data ({}), and no plot dimension exists (execute in sable:plot -> Unknown dimension)",
+      "world_save": "world/sublevels/*.slvls is a custom binary format (no zlib, no NBT strings) and was not reverse-engineered",
+      "boundary": "kinematics do not cross the assembly boundary: the sub-level is a separate body, the world segment is gone"
+    },
+    "gear_train": {
+      "source": "create:creative_motor default ScrollValue=16 -> 16.0 RPM (speedometer-verified)",
+      "method": "cogwheels on parallel axis-x shafts, measured inline with the speedometer BEFORE assembly",
+      "ratios": {
+        "1:1 (small-small)": -16.0,
+        "2:1 (large-small, diagonal)": -32.0,
+        "1:2 (small-large, diagonal)": -8.0,
+        "4:1 (two large-small)": 64.0,
+        "1:4 (two small-large)": 4.0
+      },
+      "units": "RPM, sign = rotation direction (one mesh reverses)",
+      "post_assembly": "ratio is NOT honoured: -8 RPM and -32 RPM pre-assembly give bit-identical post-assembly trajectories (max|dvx| = 1.4e-4 m/s over 26 ticks, f32 noise). A 1:1 gear pair behaves like no gears at all (onset force 1037.4 vs 1032.7 N). The plot rebuilds the train as 1:1 / drops the modifier."
+    },
+    "runs": [
+      {
+        "label": "9 sails, creative motor 16 RPM",
+        "n_sail": 9,
+        "geometry": "7x7 stone plate, axis +X",
+        "sail_block": "simulated:white_symmetric_sail (axis=y, default)",
+        "rpm_pre_assembly": null,
+        "mass": 103.0,
+        "sails_note": "measured by /sable info",
+        "onset_tick": 5,
+        "onset_dvx_m_s": 0.510212,
+        "onset_force_x_n": 1051.0,
+        "onset_force_y_n": 1129.9,
+        "mean_force_x_n": 63.4,
+        "mean_window": "t=5..23",
+        "vx_max_m_s": 1.064,
+        "n_samples": 24,
+        "columns": [
+          "tick",
+          "vx_m_s",
+          "vy_m_s",
+          "vz_m_s",
+          "wx_rad_s",
+          "wy_rad_s",
+          "wz_rad_s"
+        ],
+        "ticks": [
+          [
+            0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1,
+            -0.0,
+            -1.090142,
+            0.0,
+            -0.0,
+            0.0,
+            0.003895
+          ],
+          [
+            2,
+            -7e-06,
+            -2.161042,
+            0.0,
+            -0.0,
+            0.0,
+            0.017742
+          ],
+          [
+            3,
+            -5.8e-05,
+            -3.213462,
+            0.0,
+            -0.0,
+            0.0,
+            0.040841
+          ],
+          [
+            4,
+            -0.000251,
+            -4.248096,
+            0.0,
+            -0.0,
+            0.0,
+            0.072542
+          ],
+          [
+            5,
+            0.509961,
+            -4.247131,
+            -0.063336,
+            0.114002,
+            0.000754,
+            0.96075
+          ],
+          [
+            6,
+            0.578854,
+            -5.091161,
+            -0.069659,
+            0.124198,
+            0.004711,
+            1.124568
+          ],
+          [
+            7,
+            0.611601,
+            -5.975733,
+            -0.07109,
+            0.12997,
+            0.010913,
+            1.24823
+          ],
+          [
+            8,
+            0.612793,
+            -6.960948,
+            -0.070312,
+            0.126697,
+            0.019528,
+            1.283726
+          ],
+          [
+            9,
+            0.60594,
+            -7.987983,
+            -0.069485,
+            0.117668,
+            0.028081,
+            1.277588
+          ],
+          [
+            10,
+            0.596884,
+            -9.002852,
+            -0.068399,
+            0.107212,
+            0.034294,
+            1.275351
+          ],
+          [
+            11,
+            0.586774,
+            -10.008122,
+            -0.067183,
+            0.095794,
+            0.038066,
+            1.27413
+          ],
+          [
+            12,
+            0.577585,
+            -11.005758,
+            -0.066051,
+            0.083835,
+            0.039454,
+            1.270994
+          ],
+          [
+            13,
+            0.571873,
+            -11.996887,
+            -0.065281,
+            0.07169,
+            0.038661,
+            1.263055
+          ],
+          [
+            14,
+            0.572455,
+            -12.981641,
+            -0.065185,
+            0.059617,
+            0.035999,
+            1.247594
+          ],
+          [
+            15,
+            0.582027,
+            -13.959128,
+            -0.066069,
+            0.047761,
+            0.031854,
+            1.222177
+          ],
+          [
+            16,
+            0.602783,
+            -14.927557,
+            -0.068203,
+            0.036155,
+            0.026631,
+            1.184791
+          ],
+          [
+            17,
+            0.636114,
+            -15.884513,
+            -0.071786,
+            0.024727,
+            0.020712,
+            1.133953
+          ],
+          [
+            18,
+            0.68242,
+            -16.827339,
+            -0.076934,
+            0.013332,
+            0.01441,
+            1.068793
+          ],
+          [
+            19,
+            0.741104,
+            -17.753569,
+            -0.083674,
+            0.001792,
+            0.007936,
+            0.989099
+          ],
+          [
+            20,
+            0.810725,
+            -18.661295,
+            -0.09195,
+            -0.010065,
+            0.001397,
+            0.895313
+          ],
+          [
+            21,
+            0.889268,
+            -19.549463,
+            -0.101643,
+            -0.022362,
+            -0.005198,
+            0.788474
+          ],
+          [
+            22,
+            0.974471,
+            -20.41798,
+            -0.112591,
+            -0.035152,
+            -0.011913,
+            0.670141
+          ],
+          [
+            23,
+            1.064114,
+            -21.267712,
+            -0.124605,
+            -0.048401,
+            -0.018846,
+            0.542283
+          ]
+        ]
+      },
+      {
+        "label": "25 sails, creative motor 16 RPM",
+        "n_sail": 25,
+        "geometry": "7x7 stone plate, axis +X",
+        "sail_block": "simulated:white_symmetric_sail (axis=y, default)",
+        "rpm_pre_assembly": null,
+        "mass": 106.5,
+        "sails_note": "measured by /sable info",
+        "onset_tick": 5,
+        "onset_dvx_m_s": 0.484814,
+        "onset_force_x_n": 1032.7,
+        "onset_force_y_n": 1255.6,
+        "mean_force_x_n": 147.0,
+        "mean_window": "t=5..23",
+        "vx_max_m_s": 1.725,
+        "n_samples": 24,
+        "columns": [
+          "tick",
+          "vx_m_s",
+          "vy_m_s",
+          "vz_m_s",
+          "wx_rad_s",
+          "wy_rad_s",
+          "wz_rad_s"
+        ],
+        "ticks": [
+          [
+            0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1,
+            -1e-06,
+            -1.082106,
+            0.0,
+            -0.0,
+            0.0,
+            0.010366
+          ],
+          [
+            2,
+            -5.6e-05,
+            -2.126066,
+            0.0,
+            -0.0,
+            0.0,
+            0.045773
+          ],
+          [
+            3,
+            -0.000441,
+            -3.136472,
+            0.0,
+            -0.0,
+            0.0,
+            0.102239
+          ],
+          [
+            4,
+            -0.00179,
+            -4.11722,
+            0.0,
+            -0.0,
+            0.0,
+            0.176388
+          ],
+          [
+            5,
+            0.483024,
+            -4.07527,
+            -0.085577,
+            0.150404,
+            0.003072,
+            0.949241
+          ],
+          [
+            6,
+            0.569121,
+            -4.880125,
+            -0.095436,
+            0.161763,
+            0.006687,
+            1.110834
+          ],
+          [
+            7,
+            0.612901,
+            -5.730697,
+            -0.098578,
+            0.168642,
+            0.012369,
+            1.235609
+          ],
+          [
+            8,
+            0.618782,
+            -6.677926,
+            -0.097703,
+            0.167485,
+            0.018955,
+            1.291403
+          ],
+          [
+            9,
+            0.60981,
+            -7.69952,
+            -0.096212,
+            0.158682,
+            0.025831,
+            1.29093
+          ],
+          [
+            10,
+            0.594437,
+            -8.703035,
+            -0.093793,
+            0.149041,
+            0.030327,
+            1.29988
+          ],
+          [
+            11,
+            0.577043,
+            -9.69697,
+            -0.091052,
+            0.138723,
+            0.032812,
+            1.309804
+          ],
+          [
+            12,
+            0.564294,
+            -10.687125,
+            -0.088901,
+            0.127671,
+            0.033877,
+            1.312807
+          ],
+          [
+            13,
+            0.564056,
+            -11.676025,
+            -0.088409,
+            0.115606,
+            0.034217,
+            1.301819
+          ],
+          [
+            14,
+            0.584008,
+            -12.662747,
+            -0.090634,
+            0.102066,
+            0.034509,
+            1.270994
+          ],
+          [
+            15,
+            0.630159,
+            -13.643373,
+            -0.09645,
+            0.086488,
+            0.035277,
+            1.216136
+          ],
+          [
+            16,
+            0.705627,
+            -14.612115,
+            -0.106411,
+            0.068334,
+            0.036807,
+            1.135076
+          ],
+          [
+            17,
+            0.810039,
+            -15.562885,
+            -0.120694,
+            0.047229,
+            0.039099,
+            1.027881
+          ],
+          [
+            18,
+            0.939712,
+            -16.490898,
+            -0.13911,
+            0.023077,
+            0.041899,
+            0.896831
+          ],
+          [
+            19,
+            1.088499,
+            -17.393843,
+            -0.161167,
+            -0.003869,
+            0.044778,
+            0.746172
+          ],
+          [
+            20,
+            1.248932,
+            -18.272326,
+            -0.186153,
+            -0.032994,
+            0.047249,
+            0.581679
+          ],
+          [
+            21,
+            1.413273,
+            -19.129616,
+            -0.213191,
+            -0.06337,
+            0.048882,
+            0.41013
+          ],
+          [
+            22,
+            1.57419,
+            -19.970833,
+            -0.241263,
+            -0.09383,
+            0.049401,
+            0.238785
+          ],
+          [
+            23,
+            1.725025,
+            -20.801907,
+            -0.269201,
+            -0.123066,
+            0.048737,
+            0.074919
+          ]
+        ]
+      },
+      {
+        "label": "49 sails, creative motor 16 RPM",
+        "n_sail": 49,
+        "geometry": "7x7 stone plate, axis +X",
+        "sail_block": "simulated:white_symmetric_sail (axis=y, default)",
+        "rpm_pre_assembly": 16.0,
+        "mass": 112.0,
+        "sails_note": "measured by /sable info",
+        "onset_tick": 5,
+        "onset_dvx_m_s": 0.4683,
+        "onset_force_x_n": 1049.0,
+        "onset_force_y_n": 1584.4,
+        "mean_force_x_n": 221.3,
+        "mean_window": "t=5..25",
+        "vx_max_m_s": 2.439,
+        "n_samples": 26,
+        "columns": [
+          "tick",
+          "vx_m_s",
+          "vy_m_s",
+          "vz_m_s",
+          "wx_rad_s",
+          "wy_rad_s",
+          "wz_rad_s"
+        ],
+        "ticks": [
+          [
+            0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1,
+            -4e-06,
+            -1.070758,
+            0.0,
+            -0.0,
+            0.0,
+            0.016061
+          ],
+          [
+            2,
+            -0.000163,
+            -2.078813,
+            0.0,
+            -0.0,
+            0.0,
+            0.068898
+          ],
+          [
+            3,
+            -0.001213,
+            -3.036712,
+            0.0,
+            -0.0,
+            0.0,
+            0.149796
+          ],
+          [
+            4,
+            -0.004689,
+            -3.954207,
+            0.0,
+            -0.0,
+            0.0,
+            0.252006
+          ],
+          [
+            5,
+            0.463611,
+            -3.794433,
+            -0.102397,
+            0.169565,
+            -0.004399,
+            0.929087
+          ],
+          [
+            6,
+            0.577258,
+            -4.533084,
+            -0.120985,
+            0.179644,
+            0.001894,
+            1.087745
+          ],
+          [
+            7,
+            0.639563,
+            -5.322244,
+            -0.12828,
+            0.186117,
+            0.005231,
+            1.215024
+          ],
+          [
+            8,
+            0.652383,
+            -6.232542,
+            -0.128561,
+            0.184482,
+            0.007835,
+            1.27643
+          ],
+          [
+            9,
+            0.639243,
+            -7.24588,
+            -0.126192,
+            0.174807,
+            0.009499,
+            1.280812
+          ],
+          [
+            10,
+            0.613385,
+            -8.232333,
+            -0.121945,
+            0.165475,
+            0.008685,
+            1.29983
+          ],
+          [
+            11,
+            0.584021,
+            -9.20952,
+            -0.117169,
+            0.156409,
+            0.006365,
+            1.319605
+          ],
+          [
+            12,
+            0.56408,
+            -10.18851,
+            -0.1137,
+            0.147177,
+            0.003794,
+            1.328173
+          ],
+          [
+            13,
+            0.567832,
+            -11.173331,
+            -0.113463,
+            0.137019,
+            0.002259,
+            1.315704
+          ],
+          [
+            14,
+            0.608005,
+            -12.161258,
+            -0.118095,
+            0.124964,
+            0.002838,
+            1.274987
+          ],
+          [
+            15,
+            0.692911,
+            -13.14439,
+            -0.128619,
+            0.110023,
+            0.006183,
+            1.201985
+          ],
+          [
+            16,
+            0.824469,
+            -14.112473,
+            -0.145297,
+            0.09143,
+            0.012398,
+            1.096203
+          ],
+          [
+            17,
+            0.997831,
+            -15.056221,
+            -0.167658,
+            0.068853,
+            0.021046,
+            0.960676
+          ],
+          [
+            18,
+            1.202664,
+            -15.970031,
+            -0.194685,
+            0.042521,
+            0.031272,
+            0.801523
+          ],
+          [
+            19,
+            1.425436,
+            -16.853271,
+            -0.22503,
+            0.01324,
+            0.042011,
+            0.62712
+          ],
+          [
+            20,
+            1.651797,
+            -17.709934,
+            -0.25719,
+            -0.017712,
+            0.052199,
+            0.447085
+          ],
+          [
+            21,
+            1.868327,
+            -18.547081,
+            -0.289574,
+            -0.04875,
+            0.060955,
+            0.271263
+          ],
+          [
+            22,
+            2.063478,
+            -19.372816,
+            -0.320512,
+            -0.07817,
+            0.067687,
+            0.108848
+          ],
+          [
+            23,
+            2.227913,
+            -20.19441,
+            -0.348261,
+            -0.104327,
+            0.072126,
+            -0.032304
+          ],
+          [
+            24,
+            2.354637,
+            -21.01697,
+            -0.371077,
+            -0.125787,
+            0.074313,
+            -0.146187
+          ],
+          [
+            25,
+            2.439171,
+            -21.842813,
+            -0.38737,
+            -0.141454,
+            0.074537,
+            -0.229003
+          ]
+        ]
+      },
+      {
+        "label": "25 sails, 1:1 cogwheels (speedometer -16.0 RPM pre-assembly)",
+        "n_sail": 25,
+        "geometry": "7x7 stone plate, axis +X",
+        "sail_block": "simulated:white_symmetric_sail (axis=y, default)",
+        "rpm_pre_assembly": 16.0,
+        "mass": 107.0,
+        "sails_note": "measured by /sable info",
+        "onset_tick": 5,
+        "onset_dvx_m_s": 0.484766,
+        "onset_force_x_n": 1037.4,
+        "onset_force_y_n": 1268.2,
+        "mean_force_x_n": 158.8,
+        "mean_window": "t=5..25",
+        "vx_max_m_s": 1.967,
+        "n_samples": 26,
+        "columns": [
+          "tick",
+          "vx_m_s",
+          "vy_m_s",
+          "vz_m_s",
+          "wx_rad_s",
+          "wy_rad_s",
+          "wz_rad_s"
+        ],
+        "ticks": [
+          [
+            0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1,
+            -1e-06,
+            -1.08216,
+            0.0,
+            1.8e-05,
+            0.0,
+            0.010323
+          ],
+          [
+            2,
+            -5.6e-05,
+            -2.126287,
+            0.0,
+            7.7e-05,
+            0.0,
+            0.045595
+          ],
+          [
+            3,
+            -0.000437,
+            -3.136933,
+            1e-06,
+            0.000172,
+            1e-06,
+            0.101869
+          ],
+          [
+            4,
+            -0.001778,
+            -4.117967,
+            3e-06,
+            0.000296,
+            2e-06,
+            0.175793
+          ],
+          [
+            5,
+            0.482988,
+            -4.072918,
+            -0.088872,
+            0.14235,
+            0.003645,
+            0.951259
+          ],
+          [
+            6,
+            0.56932,
+            -4.877586,
+            -0.097384,
+            0.154576,
+            0.00591,
+            1.112922
+          ],
+          [
+            7,
+            0.61311,
+            -5.728146,
+            -0.100244,
+            0.162156,
+            0.010973,
+            1.237665
+          ],
+          [
+            8,
+            0.618562,
+            -6.686225,
+            -0.099497,
+            0.160783,
+            0.0175,
+            1.285535
+          ],
+          [
+            9,
+            0.609033,
+            -7.706753,
+            -0.097947,
+            0.152525,
+            0.024,
+            1.286066
+          ],
+          [
+            10,
+            0.59308,
+            -8.709424,
+            -0.095511,
+            0.143482,
+            0.028274,
+            1.295864
+          ],
+          [
+            11,
+            0.575062,
+            -9.702658,
+            -0.09276,
+            0.133786,
+            0.030662,
+            1.306564
+          ],
+          [
+            12,
+            0.561611,
+            -10.692217,
+            -0.090563,
+            0.12337,
+            0.031714,
+            1.310332
+          ],
+          [
+            13,
+            0.560568,
+            -11.680627,
+            -0.089939,
+            0.111966,
+            0.032082,
+            1.300134
+          ],
+          [
+            14,
+            0.579613,
+            -12.666997,
+            -0.0919,
+            0.09913,
+            0.0324,
+            1.270129
+          ],
+          [
+            15,
+            0.624789,
+            -13.647443,
+            -0.097282,
+            0.084332,
+            0.033165,
+            1.216107
+          ],
+          [
+            16,
+            0.699281,
+            -14.61619,
+            -0.106622,
+            0.067062,
+            0.034651,
+            1.13586
+          ],
+          [
+            17,
+            0.802799,
+            -15.56714,
+            -0.120094,
+            0.046965,
+            0.036867,
+            1.029403
+          ],
+          [
+            18,
+            0.931744,
+            -16.495459,
+            -0.137523,
+            0.023946,
+            0.039578,
+            0.898958
+          ],
+          [
+            19,
+            1.080034,
+            -17.398748,
+            -0.158444,
+            -0.001757,
+            0.042382,
+            0.748718
+          ],
+          [
+            20,
+            1.240239,
+            -18.277546,
+            -0.182181,
+            -0.029566,
+            0.044817,
+            0.584415
+          ],
+          [
+            21,
+            1.404637,
+            -19.135044,
+            -0.207904,
+            -0.058604,
+            0.046472,
+            0.412801
+          ],
+          [
+            22,
+            1.565894,
+            -19.976309,
+            -0.234646,
+            -0.087767,
+            0.047077,
+            0.241122
+          ],
+          [
+            23,
+            1.717344,
+            -20.807261,
+            -0.261302,
+            -0.115813,
+            0.046554,
+            0.076661
+          ],
+          [
+            24,
+            1.852968,
+            -21.633619,
+            -0.286613,
+            -0.141443,
+            0.045039,
+            -0.073666
+          ],
+          [
+            25,
+            1.967319,
+            -22.460024,
+            -0.309194,
+            -0.163388,
+            0.042862,
+            -0.203652
+          ]
+        ]
+      },
+      {
+        "label": "25 sails, 1:2 cogwheels (speedometer -8.0 RPM pre-assembly)",
+        "n_sail": 25,
+        "geometry": "7x7 stone plate, axis +X",
+        "sail_block": "simulated:white_symmetric_sail (axis=y, default)",
+        "rpm_pre_assembly": -8.0,
+        "mass": 107.0,
+        "sails_note": "measured by /sable info",
+        "onset_tick": 5,
+        "onset_dvx_m_s": 0.553816,
+        "onset_force_x_n": 1185.2,
+        "onset_force_y_n": 1541.4,
+        "mean_force_x_n": 145.5,
+        "mean_window": "t=5..25",
+        "vx_max_m_s": 1.912,
+        "n_samples": 26,
+        "columns": [
+          "tick",
+          "vx_m_s",
+          "vy_m_s",
+          "vz_m_s",
+          "wx_rad_s",
+          "wy_rad_s",
+          "wz_rad_s"
+        ],
+        "ticks": [
+          [
+            0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1,
+            1e-06,
+            -1.082206,
+            0.0,
+            -0.001009,
+            6.9e-05,
+            0.010106
+          ],
+          [
+            2,
+            -3.1e-05,
+            -2.126486,
+            -2e-06,
+            -0.004446,
+            0.000301,
+            0.044638
+          ],
+          [
+            3,
+            -0.000339,
+            -3.137365,
+            -3.1e-05,
+            -0.009911,
+            0.000652,
+            0.099735
+          ],
+          [
+            4,
+            -0.00152,
+            -4.118688,
+            -0.000144,
+            -0.017064,
+            0.001059,
+            0.172113
+          ],
+          [
+            5,
+            0.552296,
+            -3.945977,
+            -0.049708,
+            0.066849,
+            0.003592,
+            0.93237
+          ],
+          [
+            6,
+            0.638967,
+            -4.75298,
+            -0.053785,
+            0.057714,
+            0.001535,
+            1.074715
+          ],
+          [
+            7,
+            0.680236,
+            -5.615401,
+            -0.053682,
+            0.048777,
+            0.011982,
+            1.182429
+          ],
+          [
+            8,
+            0.681352,
+            -6.591839,
+            -0.052553,
+            0.043226,
+            0.015859,
+            1.216696
+          ],
+          [
+            9,
+            0.667633,
+            -7.603694,
+            -0.051595,
+            0.03805,
+            0.01677,
+            1.225279
+          ],
+          [
+            10,
+            0.646337,
+            -8.597717,
+            -0.05029,
+            0.031993,
+            0.016228,
+            1.243034
+          ],
+          [
+            11,
+            0.62128,
+            -9.582209,
+            -0.048824,
+            0.025856,
+            0.014623,
+            1.262211
+          ],
+          [
+            12,
+            0.598543,
+            -10.56327,
+            -0.047463,
+            0.020172,
+            0.012626,
+            1.275407
+          ],
+          [
+            13,
+            0.585667,
+            -11.544174,
+            -0.046513,
+            0.015131,
+            0.011072,
+            1.275788
+          ],
+          [
+            14,
+            0.590492,
+            -12.524998,
+            -0.046267,
+            0.010569,
+            0.010796,
+            1.257447
+          ],
+          [
+            15,
+            0.619775,
+            -13.502761,
+            -0.046973,
+            0.005997,
+            0.012475,
+            1.215837
+          ],
+          [
+            16,
+            0.677877,
+            -14.472221,
+            -0.048821,
+            0.000721,
+            0.016476,
+            1.148181
+          ],
+          [
+            17,
+            0.765896,
+            -15.427223,
+            -0.051947,
+            -0.005999,
+            0.022782,
+            1.053779
+          ],
+          [
+            18,
+            0.881519,
+            -16.362267,
+            -0.056455,
+            -0.014774,
+            0.031005,
+            0.934097
+          ],
+          [
+            19,
+            1.01958,
+            -17.273861,
+            -0.062433,
+            -0.025941,
+            0.040483,
+            0.792636
+          ],
+          [
+            20,
+            1.173081,
+            -18.161272,
+            -0.069947,
+            -0.039497,
+            0.05042,
+            0.634583
+          ],
+          [
+            21,
+            1.334286,
+            -19.026539,
+            -0.079016,
+            -0.055091,
+            0.060042,
+            0.466338
+          ],
+          [
+            22,
+            1.495549,
+            -19.873913,
+            -0.08955,
+            -0.072082,
+            0.068704,
+            0.294994
+          ],
+          [
+            23,
+            1.649759,
+            -20.708904,
+            -0.101285,
+            -0.089621,
+            0.075956,
+            0.127851
+          ],
+          [
+            24,
+            1.790434,
+            -21.537243,
+            -0.113724,
+            -0.106737,
+            0.081556,
+            -0.027996
+          ],
+          [
+            25,
+            1.911674,
+            -22.363926,
+            -0.126108,
+            -0.122424,
+            0.085457,
+            -0.166017
+          ]
+        ]
+      },
+      {
+        "label": "25 sails, 2:1 cogwheels (speedometer -32.0 RPM pre-assembly)",
+        "n_sail": 25,
+        "geometry": "7x7 stone plate, axis +X",
+        "sail_block": "simulated:white_symmetric_sail (axis=y, default)",
+        "rpm_pre_assembly": -32.0,
+        "mass": 107.0,
+        "sails_note": "measured by /sable info",
+        "onset_tick": 5,
+        "onset_dvx_m_s": 0.553674,
+        "onset_force_x_n": 1184.9,
+        "onset_force_y_n": 1540.6,
+        "mean_force_x_n": 145.5,
+        "mean_window": "t=5..25",
+        "vx_max_m_s": 1.912,
+        "n_samples": 26,
+        "columns": [
+          "tick",
+          "vx_m_s",
+          "vy_m_s",
+          "vz_m_s",
+          "wx_rad_s",
+          "wy_rad_s",
+          "wz_rad_s"
+        ],
+        "ticks": [
+          [
+            0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1,
+            1e-06,
+            -1.082206,
+            0.0,
+            -0.001009,
+            6.9e-05,
+            0.010106
+          ],
+          [
+            2,
+            -3.1e-05,
+            -2.126486,
+            -2e-06,
+            -0.004446,
+            0.000301,
+            0.044638
+          ],
+          [
+            3,
+            -0.000339,
+            -3.137365,
+            -3.1e-05,
+            -0.009911,
+            0.000652,
+            0.099735
+          ],
+          [
+            4,
+            -0.00152,
+            -4.118688,
+            -0.000144,
+            -0.017064,
+            0.001059,
+            0.172113
+          ],
+          [
+            5,
+            0.552154,
+            -3.946316,
+            -0.049699,
+            0.066862,
+            0.003593,
+            0.932164
+          ],
+          [
+            6,
+            0.63892,
+            -4.753005,
+            -0.053784,
+            0.057721,
+            0.001453,
+            1.074701
+          ],
+          [
+            7,
+            0.680186,
+            -5.615419,
+            -0.05368,
+            0.048784,
+            0.011899,
+            1.182421
+          ],
+          [
+            8,
+            0.681291,
+            -6.591922,
+            -0.052547,
+            0.043236,
+            0.015772,
+            1.216646
+          ],
+          [
+            9,
+            0.66757,
+            -7.60377,
+            -0.051588,
+            0.038059,
+            0.016683,
+            1.225236
+          ],
+          [
+            10,
+            0.646271,
+            -8.597787,
+            -0.050281,
+            0.032,
+            0.016139,
+            1.242997
+          ],
+          [
+            11,
+            0.62121,
+            -9.582273,
+            -0.048813,
+            0.025863,
+            0.014531,
+            1.262179
+          ],
+          [
+            12,
+            0.59847,
+            -10.563331,
+            -0.047451,
+            0.020178,
+            0.012534,
+            1.275379
+          ],
+          [
+            13,
+            0.58559,
+            -11.54423,
+            -0.0465,
+            0.015136,
+            0.010978,
+            1.275763
+          ],
+          [
+            14,
+            0.590412,
+            -12.52505,
+            -0.046254,
+            0.010572,
+            0.010703,
+            1.257428
+          ],
+          [
+            15,
+            0.619691,
+            -13.502812,
+            -0.046962,
+            0.005999,
+            0.012384,
+            1.215823
+          ],
+          [
+            16,
+            0.677788,
+            -14.472273,
+            -0.048811,
+            0.000722,
+            0.016389,
+            1.148172
+          ],
+          [
+            17,
+            0.765802,
+            -15.427273,
+            -0.051939,
+            -0.006,
+            0.022701,
+            1.053775
+          ],
+          [
+            18,
+            0.88142,
+            -16.36232,
+            -0.056448,
+            -0.014776,
+            0.030932,
+            0.934098
+          ],
+          [
+            19,
+            1.019478,
+            -17.273918,
+            -0.062425,
+            -0.025945,
+            0.040419,
+            0.792642
+          ],
+          [
+            20,
+            1.172977,
+            -18.161331,
+            -0.069939,
+            -0.039502,
+            0.050366,
+            0.634594
+          ],
+          [
+            21,
+            1.33418,
+            -19.026602,
+            -0.079006,
+            -0.055098,
+            0.059999,
+            0.466353
+          ],
+          [
+            22,
+            1.495443,
+            -19.873978,
+            -0.089538,
+            -0.072091,
+            0.068672,
+            0.295011
+          ],
+          [
+            23,
+            1.649654,
+            -20.708969,
+            -0.10127,
+            -0.089631,
+            0.075934,
+            0.127869
+          ],
+          [
+            24,
+            1.790331,
+            -21.537308,
+            -0.113706,
+            -0.106749,
+            0.081543,
+            -0.027977
+          ],
+          [
+            25,
+            1.911574,
+            -22.363989,
+            -0.126087,
+            -0.122438,
+            0.085453,
+            -0.166
+          ]
+        ]
+      }
+    ],
+    "controls": {
+      "static_sails_no_bearing": {
+        "rig": "25 sails bolted straight to the plate, no propeller bearing",
+        "mass": 104.25,
+        "result": "no +X thrust; vx drifts negative to -0.2789 m/s at t=13",
+        "conclusion": "the force requires a Running propeller bearing"
+      },
+      "bearing_no_sails": {
+        "rig": "motor + shaft + speedometer + propeller_bearing, 0 sails",
+        "mass": 101.5,
+        "result": "bearing {Running:0b, LastGenerated:0.0f}; vx = 0.0000 for all 8 ticks",
+        "conclusion": "the bearing alone produces nothing; sails are required"
+      },
+      "sail_axis_state": {
+        "axis=x": "vx EXACTLY 0.0000 (bearing not driven)",
+        "axis=y (default)": "thrust measured (all runs above)",
+        "axis=z": "vx ~ -0.011 m/s, negligible"
+      },
+      "repeatability": "9-sail rig run twice under /tick freeze: bit-identical (max|dvx| = 0.0 over 24 ticks)"
+    },
+    "fit": {
+      "operating_point": {
+        "rpm_pre_assembly_measured": 16.0,
+        "rpm_post_assembly_measured": null,
+        "rpm_post_assembly_assumed": 16.0,
+        "assumption": "the plot rebuilds the motor BE with its default ScrollValue=16; the gear ratio is provably dropped, so the only reachable source speed is the motor default. Absolute post-assembly RPM is NOT directly measured (block entity inaccessible).",
+        "omega_rad_s_assumed": 1.67552,
+        "bar_y100": 0.8624
+      },
+      "published_model": {
+        "form": "T = omega * C_T * n_sail^1.5 * (1 - V/airflow) * bar",
+        "C_T": 0.2,
+        "C_A": 0.05,
+        "bar": 0.8624,
+        "omega_rad_s": 1.67552,
+        "predicted_n": {
+          "9": 7.8,
+          "25": 36.1,
+          "49": 99.1
+        },
+        "measured_n": {
+          "9": 63.4,
+          "25": 147.0,
+          "49": 221.3
+        },
+        "residual_n": {
+          "9": 55.6,
+          "25": 110.9,
+          "49": 122.2
+        },
+        "ratio_25_over_9": {
+          "predicted": 4.63,
+          "measured": 2.32
+        },
+        "verdict": "does not fit: absolute level off by x2.2 (n=49) to x8.1 (n=9), and the n^1.5 ratio (4.63) is not observed (2.32)"
+      },
+      "empirical_n25": {
+        "form": "T0 = k * n_sail^2.5",
+        "anchored_at_n9": 63.4,
+        "predicted_n": {
+          "9": 63.4,
+          "25": 815.3,
+          "49": 4385.0
+        },
+        "residual_n": {
+          "9": 0.0,
+          "25": -668.3,
+          "49": -4163.7
+        },
+        "verdict": "does not fit: predicts x13.4 from 9 to 25 sails, measured x2.32"
+      },
+      "free_power_law": {
+        "form": "T = k * n_sail^p (least squares on 3 points)",
+        "p": 0.745,
+        "k_n": 12.63,
+        "note": "p ~ 0.74 is far from both 1.5 and 2.5; the axial force is contaminated by a large rotating lateral load (onset Fy 1.1-1.6 kN) that pitches the body, so even this exponent is an effective value, not a clean thrust law"
+      },
+      "omega_axis": {
+        "measured": null,
+        "reason": "no way to change the post-assembly source speed: motor NBT resets, data merge kills kinetic BEs, cogwheel ratios are dropped, rotation_speed_controller/sequenced_gearshift are kinetic modifiers of the same class, windmill bearing does not assemble headless (Running:0b)"
+      }
+    },
+    "assumptions": [
+      "post-assembly source speed = 16 RPM (motor default, speedometer-verified pre-assembly on the identical network)",
+      "mass from /sable info, force = mass * dv/dt with dt = 1/20 s",
+      "g = 10.951 m/s^2 (measured on this oracle) for the vertical force separation",
+      "bar computed at y=100 (test altitude), bar = exp(-0.004*(y-63))",
+      "onset force = one-tick impulse at the tick the plot network starts producing force (t=4->5); it is sail-count independent and is treated as a start transient",
+      "mean force = net axial acceleration between tick 6 and the last sample; contaminated by body pitch under the lateral load"
+    ],
+    "blockers": [
+      {
+        "id": "rpm_not_readable_post_assembly",
+        "severity": "bloquant",
+        "detail": "/data get block -> 'The target block is not a block entity'; no plot dimension; /sable has no block-entity access; .slvls is a custom binary",
+        "would_need": "a Sable command exposing plot block entities, or a client-side readout"
+      },
+      {
+        "id": "gear_ratio_dropped_by_plot",
+        "severity": "bloquant",
+        "detail": "1:2 (-8 RPM) and 2:1 (-32 RPM) pre-assembly are bit-identical post-assembly; 1:1 == no gears",
+        "would_need": "a Sable/Create version that serialises kinetic network state (speed modifier) into the plot"
+      },
+      {
+        "id": "non_axial_rotating_load",
+        "severity": "bloquant pour la loi de poussee",
+        "detail": "at the thrust tick the force vector is (Fx~1.0 kN, Fy~1.1-1.6 kN): ~45-55 deg off the +X axis; the body pitches to wz~1.3 rad/s and the axial acceleration reverses",
+        "would_need": "a blade block whose force is axial, or a way to average over a full revolution without tumbling (e.g. counter-rotating pair)"
+      }
+    ]
+  }
 }
