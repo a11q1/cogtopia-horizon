@@ -1,25 +1,39 @@
-//! `goingnuclear` P0: a persistent reactor-controller block entity.
+//! `goingnuclear` P1: a persistent reactor controller that runs six-group
+//! point kinetics on its server tick.
 //!
 //! This mod owns exactly one block and one block entity type, both named
 //! `goingnuclear:reactor_controller`. The block entity keeps a small, validated
-//! payload in its saved NBT and exposes it through `/goingnuclear`. It
-//! deliberately does not run point kinetics, produce or move energy, emit
-//! radiation, form a multiblock or render anything: those are later phases and
+//! payload in its saved NBT, advances it once per server tick with the
+//! six-group core in [`kinetics`], and exposes it through `/goingnuclear`.
+//!
+//! It deliberately does not produce or move steam, emit radiation, form a
+//! multiblock, spawn an entity or render anything: those are later phases and
 //! depend on systems that are not part of this package (see `README.md`).
 //!
-//! NBT schema, version 1:
+//! NBT schema, version 2:
 //!
 //! | Field | NBT type | Meaning |
 //! | --- | --- | --- |
-//! | `version` | `Int` | schema version, currently `1` |
+//! | `version` | `Int` | schema version, currently `2`; `1` migrates on load |
 //! | `reactor_id` | `Long` | local controller id, stored as unsigned bits |
-//! | `neutron_flux` | `Double` | bounded flux value, `0..=1_000_000` |
+//! | `neutron_flux` | `Double` | normalized flux, `0..=1_000_000` |
+//! | `precursors` | `List` of 6 `Double` | the six delayed groups, `BETA` order |
 //! | `fuel` | `Double` | fuel fraction, `0..=1` |
 //! | `control_rod` | `Double` | rod insertion, `0` withdrawn, `1` inserted |
 //! | `temperature` | `Double` | bounded temperature, `0..=5_000` |
+//! | `time` | `Double` | simulated seconds, `0..=1_000_000_000_000` |
 //! | `mode` | `String` | `SIMPLE`, `REALISTIC` or `CHAOS` |
 //! | `name` | `String` | controller name, empty by default, 64 characters max |
+//!
+//! A version 1 payload (the P0 layout, without `precursors` and `time`) is
+//! decoded with the precursors seeded at equilibrium for its stored flux and
+//! `time = 0`; no field is lost. The next tick writes version 2.
+
+mod kinetics;
+
 use std::sync::OnceLock;
+
+use kinetics::{DELAYED_GROUPS, Kinetics, Mode};
 
 use mod_api::{
     self, BlockEntityPart, BlockEntityRef, BlockEntityTickEvent, BlockEntityTickReply,
@@ -34,15 +48,15 @@ const CONTROLLER_ID: &str = "goingnuclear:reactor_controller";
 /// The type path passed to `Registrar::block_entity_type`; the namespace comes from the manifest.
 const CONTROLLER_PATH: &str = "reactor_controller";
 /// NBT schema version written by this build.
-const SCHEMA_VERSION: i32 = 1;
-/// Upper bound for `neutron_flux`. P0 units are display values, not a physical claim.
-const MAX_FLUX: f64 = 1_000_000.0;
-/// Upper bound for `temperature`, in degrees Celsius.
-const MAX_TEMPERATURE: f64 = 5_000.0;
+const SCHEMA_VERSION: i32 = 2;
+/// The P0 schema, still accepted and migrated on read.
+const LEGACY_SCHEMA_VERSION: i32 = 1;
 /// Upper bound for `name`, in Unicode scalar values.
 const MAX_NAME_CHARS: usize = 64;
 /// Vanilla's world bound, used to reject coordinates no block can occupy.
 const WORLD_LIMIT: i32 = 30_000_000;
+/// The largest manual `/goingnuclear step` request.
+const MAX_STEP_TICKS: u32 = 200;
 
 /// The key declared in `register`, kept so commands refuse block entities of other types.
 static CONTROLLER_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
@@ -50,139 +64,102 @@ static CONTROLLER_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
 #[derive(Default)]
 struct Mod;
 
-/// The physics style a controller stores. P0 only persists the name.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum ReactorMode {
-    Simple,
-    Realistic,
-    Chaos,
-}
-
-impl ReactorMode {
-    /// The canonical NBT spelling, in schema order.
-    fn as_str(self) -> &'static str {
-        match self {
-            Self::Simple => "SIMPLE",
-            Self::Realistic => "REALISTIC",
-            Self::Chaos => "CHAOS",
-        }
-    }
-
-    /// Strict decode for saved NBT: only the canonical uppercase spelling is valid.
-    fn parse(value: &str) -> Result<Self, String> {
-        match value {
-            "SIMPLE" => Ok(Self::Simple),
-            "REALISTIC" => Ok(Self::Realistic),
-            "CHAOS" => Ok(Self::Chaos),
-            other => Err(format!(
-                "unknown mode {other:?}; expected SIMPLE, REALISTIC or CHAOS"
-            )),
-        }
-    }
-}
-
-/// The payload of one controller, decoded from its saved NBT.
+/// The persisted payload of one controller: its local id, its kinetics state
+/// and its display name. The name is the only non-physics field.
 #[derive(Clone, Debug, PartialEq)]
 struct Reactor {
     reactor_id: u64,
-    neutron_flux: f64,
-    fuel: f64,
-    control_rod: f64,
-    temperature: f64,
-    mode: ReactorMode,
+    kinetics: Kinetics,
     name: String,
 }
 
 impl Reactor {
     /// A fresh marker at `pos`: rods fully inserted, full fuel, ambient
     /// temperature and no flux. The id is a local, deterministic marker, not a
-    /// multiblock link; nothing in P0 claims or finds a reactor structure.
+    /// multiblock link; nothing here claims or finds a reactor structure.
     fn marker(pos: [i32; 3]) -> Self {
         Self {
             reactor_id: marker_id(pos),
-            neutron_flux: 0.0,
-            fuel: 1.0,
-            control_rod: 1.0,
-            temperature: 20.0,
-            mode: ReactorMode::Simple,
+            kinetics: Kinetics::fresh(Mode::Simple),
             name: String::new(),
         }
     }
 
-    /// Encode the payload in the documented schema. Every value this build
-    /// constructs is already valid; `decode` is the validating side.
+    /// Encode the payload in the documented version 2 schema. Every value this
+    /// build constructs is already valid; `decode` is the validating side.
     fn encode(&self) -> Compound {
         let mut nbt = Compound::new();
         nbt.insert("version".into(), Tag::Int(SCHEMA_VERSION));
         nbt.insert("reactor_id".into(), Tag::Long(self.reactor_id as i64));
         nbt.insert(
             "neutron_flux".into(),
-            Tag::Double(self.neutron_flux.to_bits()),
+            Tag::Double(self.kinetics.neutron_flux.to_bits()),
         );
-        nbt.insert("fuel".into(), Tag::Double(self.fuel.to_bits()));
+        nbt.insert(
+            "precursors".into(),
+            Tag::List(
+                self.kinetics
+                    .precursors
+                    .iter()
+                    .map(|value| Tag::Double(value.to_bits()))
+                    .collect(),
+            ),
+        );
+        nbt.insert("fuel".into(), Tag::Double(self.kinetics.fuel.to_bits()));
         nbt.insert(
             "control_rod".into(),
-            Tag::Double(self.control_rod.to_bits()),
+            Tag::Double(self.kinetics.control_rod.to_bits()),
         );
         nbt.insert(
             "temperature".into(),
-            Tag::Double(self.temperature.to_bits()),
+            Tag::Double(self.kinetics.temperature.to_bits()),
         );
-        nbt.insert("mode".into(), Tag::String(self.mode.as_str().into()));
+        nbt.insert("time".into(), Tag::Double(self.kinetics.time.to_bits()));
+        nbt.insert(
+            "mode".into(),
+            Tag::String(self.kinetics.mode.as_str().into()),
+        );
         nbt.insert("name".into(), Tag::String(self.name.as_str().into()));
         nbt
     }
 
-    /// Decode and validate a saved payload. Every failure is a typed message;
-    /// no field is indexed before its length or type is checked.
+    /// Decode and validate a saved payload. Version 1 is migrated to version 2
+    /// in memory: its name, flux, fuel, rod insertion, temperature, mode and id
+    /// are preserved, its precursors are seeded at equilibrium and its time is
+    /// zero. Every failure is a typed message; no field is indexed before its
+    /// length or type is checked.
     fn decode(nbt: &Compound) -> Result<Self, String> {
         let version = match field(nbt, "version") {
             Some(Tag::Int(value)) => *value,
             Some(_) => return Err("version must be an int".to_owned()),
             None => return Err("missing version".to_owned()),
         };
-        if version != SCHEMA_VERSION {
-            return Err(format!("unsupported version {version}"));
-        }
-
-        let reactor_id = match field(nbt, "reactor_id") {
-            Some(Tag::Long(value)) => *value as u64,
-            Some(_) => return Err("reactor_id must be a long".to_owned()),
-            None => return Err("missing reactor_id".to_owned()),
+        let common = Common::read(nbt)?;
+        let kinetics = match version {
+            LEGACY_SCHEMA_VERSION => Kinetics {
+                neutron_flux: common.neutron_flux,
+                precursors: Kinetics::equilibrium_precursors(common.neutron_flux),
+                fuel: common.fuel,
+                control_rod: common.control_rod,
+                temperature: common.temperature,
+                time: 0.0,
+                mode: common.mode,
+            },
+            SCHEMA_VERSION => Kinetics {
+                neutron_flux: common.neutron_flux,
+                precursors: read_precursors(nbt)?,
+                fuel: common.fuel,
+                control_rod: common.control_rod,
+                temperature: common.temperature,
+                time: read_double(nbt, "time")?,
+                mode: common.mode,
+            },
+            other => return Err(format!("unsupported version {other}")),
         };
-
-        let neutron_flux = read_double(nbt, "neutron_flux")?;
-        let fuel = read_double(nbt, "fuel")?;
-        let control_rod = read_double(nbt, "control_rod")?;
-        let temperature = read_double(nbt, "temperature")?;
-
-        let mode = match field(nbt, "mode") {
-            Some(Tag::String(value)) => {
-                let text = value
-                    .to_string()
-                    .map_err(|_| "mode is not valid UTF-16".to_owned())?;
-                ReactorMode::parse(&text)?
-            }
-            Some(_) => return Err("mode must be a string".to_owned()),
-            None => return Err("missing mode".to_owned()),
-        };
-
-        let name = match field(nbt, "name") {
-            Some(Tag::String(value)) => value
-                .to_string()
-                .map_err(|_| "name is not valid UTF-16".to_owned())?,
-            Some(_) => return Err("name must be a string".to_owned()),
-            None => return Err("missing name".to_owned()),
-        };
-
         Self {
-            reactor_id,
-            neutron_flux,
-            fuel,
-            control_rod,
-            temperature,
-            mode,
-            name,
+            reactor_id: common.reactor_id,
+            kinetics,
+            name: common.name,
         }
         .validated()
     }
@@ -191,67 +168,112 @@ impl Reactor {
     /// have equal encodings. The command path uses the same checks before any
     /// world write, so a refused value never reaches the chunk.
     fn validated(mut self) -> Result<Self, String> {
-        check_finite("neutron_flux", self.neutron_flux)?;
-        if !(0.0..=MAX_FLUX).contains(&self.neutron_flux) {
-            return Err(format!(
-                "neutron_flux must be between 0 and {MAX_FLUX}, got {}",
-                self.neutron_flux
-            ));
-        }
-        check_finite("fuel", self.fuel)?;
-        if !(0.0..=1.0).contains(&self.fuel) {
-            return Err(format!("fuel must be between 0 and 1, got {}", self.fuel));
-        }
-        check_finite("control_rod", self.control_rod)?;
-        if !(0.0..=1.0).contains(&self.control_rod) {
-            return Err(format!(
-                "control_rod must be between 0 and 1, got {}",
-                self.control_rod
-            ));
-        }
-        check_finite("temperature", self.temperature)?;
-        if !(0.0..=MAX_TEMPERATURE).contains(&self.temperature) {
-            return Err(format!(
-                "temperature must be between 0 and {MAX_TEMPERATURE}, got {}",
-                self.temperature
-            ));
-        }
+        self.kinetics = self.kinetics.validated()?;
         if self.name.chars().count() > MAX_NAME_CHARS {
             return Err(format!("name is longer than {MAX_NAME_CHARS} characters"));
         }
-
-        self.neutron_flux = normalise_zero(self.neutron_flux);
-        self.fuel = normalise_zero(self.fuel);
-        self.control_rod = normalise_zero(self.control_rod);
-        self.temperature = normalise_zero(self.temperature);
         Ok(self)
     }
 
-    /// The payload in SNBT-like form, for `/goingnuclear info`.
+    /// The payload in SNBT-like form, used by tests and diagnostics.
+    #[cfg_attr(not(test), allow(dead_code))]
     fn snbt(&self) -> String {
+        let precursors = self
+            .kinetics
+            .precursors
+            .iter()
+            .map(|value| format!("{value:?}d"))
+            .collect::<Vec<_>>()
+            .join(",");
         format!(
-            "{{version:{SCHEMA_VERSION},reactor_id:{}L,neutron_flux:{:?}d,fuel:{:?}d,control_rod:{:?}d,temperature:{:?}d,mode:{:?},name:{:?}}}",
+            "{{version:{SCHEMA_VERSION},reactor_id:{}L,neutron_flux:{:?}d,precursors:[{}],fuel:{:?}d,control_rod:{:?}d,temperature:{:?}d,time:{:?}d,mode:{:?},name:{:?}}}",
             self.reactor_id,
-            self.neutron_flux,
-            self.fuel,
-            self.control_rod,
-            self.temperature,
-            self.mode.as_str(),
+            self.kinetics.neutron_flux,
+            precursors,
+            self.kinetics.fuel,
+            self.kinetics.control_rod,
+            self.kinetics.temperature,
+            self.kinetics.time,
+            self.kinetics.mode.as_str(),
             self.name,
         )
     }
 }
 
-fn check_finite(name: &str, value: f64) -> Result<(), String> {
-    if value.is_finite() {
-        Ok(())
-    } else {
-        Err(format!("{name} must be finite"))
+/// The fields every schema version shares, validated as a group.
+struct Common {
+    reactor_id: u64,
+    neutron_flux: f64,
+    fuel: f64,
+    control_rod: f64,
+    temperature: f64,
+    mode: Mode,
+    name: String,
+}
+
+impl Common {
+    fn read(nbt: &Compound) -> Result<Self, String> {
+        let reactor_id = match field(nbt, "reactor_id") {
+            Some(Tag::Long(value)) => *value as u64,
+            Some(_) => return Err("reactor_id must be a long".to_owned()),
+            None => return Err("missing reactor_id".to_owned()),
+        };
+        let neutron_flux = read_double(nbt, "neutron_flux")?;
+        let fuel = read_double(nbt, "fuel")?;
+        let control_rod = read_double(nbt, "control_rod")?;
+        let temperature = read_double(nbt, "temperature")?;
+        let mode = match field(nbt, "mode") {
+            Some(Tag::String(value)) => {
+                let text = value
+                    .to_string()
+                    .map_err(|_| "mode is not valid UTF-16".to_owned())?;
+                Mode::parse(&text)?
+            }
+            Some(_) => return Err("mode must be a string".to_owned()),
+            None => return Err("missing mode".to_owned()),
+        };
+        let name = match field(nbt, "name") {
+            Some(Tag::String(value)) => value
+                .to_string()
+                .map_err(|_| "name is not valid UTF-16".to_owned())?,
+            Some(_) => return Err("name must be a string".to_owned()),
+            None => return Err("missing name".to_owned()),
+        };
+        Ok(Self {
+            reactor_id,
+            neutron_flux,
+            fuel,
+            control_rod,
+            temperature,
+            mode,
+            name,
+        })
     }
 }
 
-fn normalise_zero(value: f64) -> f64 {
-    if value == 0.0 { 0.0 } else { value }
+/// Read the version 2 precursor list: exactly six doubles, all finite and
+/// non-negative. A wrong length or element type is refused before indexing.
+fn read_precursors(nbt: &Compound) -> Result<[f64; DELAYED_GROUPS], String> {
+    match field(nbt, "precursors") {
+        Some(Tag::List(values)) => {
+            if values.len() != DELAYED_GROUPS {
+                return Err(format!(
+                    "precursors must have exactly {DELAYED_GROUPS} doubles, got {}",
+                    values.len()
+                ));
+            }
+            let mut candidates = [0.0; DELAYED_GROUPS];
+            for (index, value) in values.iter().enumerate() {
+                match value {
+                    Tag::Double(bits) => candidates[index] = f64::from_bits(*bits),
+                    _ => return Err(format!("precursors[{index}] must be a double")),
+                }
+            }
+            Ok(candidates)
+        }
+        Some(_) => Err("precursors must be a list".to_owned()),
+        None => Err("missing precursors".to_owned()),
+    }
 }
 
 /// A stable, non-zero marker id derived from the block position. It is only a
@@ -281,24 +303,31 @@ impl BlockEntityPart for ReactorPart {
         event.ticks = true;
     }
 
-    /// Read the saved payload every tick. An empty compound is the state the
-    /// engine creates on placement, so the first tick writes the marker at the
-    /// real block position. Existing data is only read and validated here: an
-    /// invalid tag is left untouched for `/goingnuclear info` to report, never
-    /// repaired silently or allowed to panic.
+    /// Advance the reactor by one server tick. An empty compound is the state
+    /// the engine creates on placement, so the first tick writes the marker at
+    /// the real block position. A valid payload is decoded, advanced by two or
+    /// three fixed 20 ms substeps, and encoded back as version 2. An invalid tag
+    /// is left untouched for `/goingnuclear info` to report: never repaired
+    /// silently and never allowed to panic.
     fn block_entity_tick(&self, _host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
         if event.entity.nbt.is_empty() {
             event.entity.nbt = Reactor::marker(event.pos).encode();
+            *event.reply = BlockEntityTickReply::Changed;
             return;
         }
-        // Read-only validation. No kinetics and no per-tick write: answering
-        // Unchanged avoids dirtying the chunk when nothing was edited.
-        let _ = Reactor::decode(&event.entity.nbt);
-        *event.reply = BlockEntityTickReply::Unchanged;
+        let Ok(mut reactor) = Reactor::decode(&event.entity.nbt) else {
+            *event.reply = BlockEntityTickReply::Unchanged;
+            return;
+        };
+        reactor.kinetics.advance_tick();
+        event.entity.nbt = reactor.encode();
+        *event.reply = BlockEntityTickReply::Changed;
     }
 
-    /// Publish the canonical payload to clients when the chunk is sent or the
-    /// block changes. The client stores it in its copy of `nbt`; nothing draws it.
+    /// Publish the canonical version 2 payload to clients when the chunk is
+    /// sent or the block changes. The client stores it in its copy of `nbt`;
+    /// nothing draws it. The engine does not call this every tick, so a client
+    /// only sees the state at chunk send or block change (documented limit).
     fn block_entity_update_tag(
         &self,
         event: &mut BlockEntityUpdateTagEvent<'_>,
@@ -326,8 +355,9 @@ impl Hooks for Mod {
         }
     }
 
-    /// `/goingnuclear info` and `set`. `set` changes persistent world data, so it
-    /// needs gamemaster permission; `info` is readable by everyone.
+    /// `/goingnuclear info`, `set` and `step`. `set` and `step` change
+    /// persistent world data, so they need gamemaster permission; `info` is
+    /// readable by everyone.
     fn register_commands(&self, _host: &mut dyn ServerHost, event: &mut RegisterCommandsEvent<'_>) {
         event.commands.push(Command::new("goingnuclear info"));
         event.commands.push(Command::new(
@@ -341,6 +371,9 @@ impl Hooks for Mod {
             "goingnuclear set <flux:number> <fuel:number> <rod:number> <temp:number>",
             2,
         ));
+        event
+            .commands
+            .push(Command::op("goingnuclear step <ticks:integer>", 2));
     }
 
     /// Execute an already parsed `/goingnuclear` usage. The server has checked
@@ -356,8 +389,9 @@ impl Hooks for Mod {
         let outcome = match event.command.literals.get(1).map(String::as_str) {
             Some("info") => info_reactor(host, event),
             Some("set") => set_reactor(host, event),
+            Some("step") => step_reactor(host, event),
             _ => Err(
-                "usage: /goingnuclear info [<x> <y> <z>] | /goingnuclear set <flux> <fuel> <rod> <temp> [SIMPLE|REALISTIC|CHAOS]"
+                "usage: /goingnuclear info [<x> <y> <z>] | /goingnuclear set <flux> <fuel> <rod> <temp> [SIMPLE|REALISTIC|CHAOS] | /goingnuclear step <1..=200>"
                     .to_owned(),
             ),
         };
@@ -370,7 +404,8 @@ impl Hooks for Mod {
     }
 }
 
-/// `/goingnuclear info`: decode the saved payload and print it as SNBT.
+/// `/goingnuclear info`: decode the saved payload and print the state that the
+/// kinetics actually uses.
 fn info_reactor(
     host: &mut dyn ServerHost,
     event: &RunModCommandEvent<'_>,
@@ -391,12 +426,17 @@ fn info_reactor(
     }
     let reactor = Reactor::decode(&nbt)
         .map_err(|error| format!("invalid NBT at {}: {error}", format_pos(pos)))?;
-    Ok(format!("NBT at {}: {}", format_pos(pos), reactor.snbt()))
+    Ok(format!(
+        "reactor at {}: {}",
+        format_pos(pos),
+        describe(&reactor)
+    ))
 }
 
 /// `/goingnuclear set`: validate every value first, then replace the payload of
 /// the controller under the player's feet. A refused value never touches the
-/// world.
+/// world. Setting the same flux keeps the stored precursors; changing it seeds
+/// them at equilibrium for the new flux. Time, id and name are preserved.
 fn set_reactor(
     host: &mut dyn ServerHost,
     event: &RunModCommandEvent<'_>,
@@ -414,12 +454,56 @@ fn set_reactor(
         Ok(true) => Ok(format!(
             "updated reactor at {}: {}",
             format_pos(pos),
-            reactor.snbt()
+            describe(&reactor)
         )),
         Ok(false) => Ok(format!(
             "no change at {}: {}",
             format_pos(pos),
-            reactor.snbt()
+            describe(&reactor)
+        )),
+        Err(error) => Err(format!(
+            "cannot write the block entity at {}: {error:?}",
+            format_pos(pos)
+        )),
+    }
+}
+
+/// `/goingnuclear step`: advance the controller under the player's feet by
+/// `ticks` server ticks (1..=200), for tests and the lab. The write is one
+/// `replace_data`, so a refused argument never touches the chunk.
+fn step_reactor(
+    host: &mut dyn ServerHost,
+    event: &RunModCommandEvent<'_>,
+) -> Result<String, String> {
+    let ticks = step_ticks(event.command)?;
+    let (level, pos) = player_feet(host, event)?;
+    let entity = find_controller(host, level, pos)?;
+    let Some(nbt) = entity.data(host) else {
+        return Err(format!(
+            "the block entity at {} has no saved data",
+            format_pos(pos)
+        ));
+    };
+    if nbt.is_empty() {
+        return Err(format!(
+            "no payload at {} yet; it will be initialised on the next tick",
+            format_pos(pos)
+        ));
+    }
+    let mut reactor = Reactor::decode(&nbt)
+        .map_err(|error| format!("invalid NBT at {}: {error}", format_pos(pos)))?;
+    let substeps = reactor.kinetics.advance_ticks(ticks);
+    let encoded = reactor.encode();
+    match entity.replace_data(host, encoded) {
+        Ok(true) => Ok(format!(
+            "advanced {ticks} tick(s) ({substeps} substeps) at {}: {}",
+            format_pos(pos),
+            describe(&reactor)
+        )),
+        Ok(false) => Ok(format!(
+            "no change at {}: {}",
+            format_pos(pos),
+            describe(&reactor)
         )),
         Err(error) => Err(format!(
             "cannot write the block entity at {}: {error:?}",
@@ -439,19 +523,65 @@ fn with_set_arguments(
     let control_rod = number_argument(invocation, "rod")?;
     let temperature = number_argument(invocation, "temp")?;
     let mode = match invocation.argument("mode") {
-        Some(CommandArgumentValue::String(value)) => {
-            ReactorMode::parse(&value.to_ascii_uppercase())?
-        }
+        Some(CommandArgumentValue::String(value)) => Mode::parse(&value.to_ascii_uppercase())?,
         Some(_) => return Err("mode must be a word".to_owned()),
-        None => base.mode,
+        None => base.kinetics.mode,
     };
 
-    base.neutron_flux = neutron_flux;
-    base.fuel = fuel;
-    base.control_rod = control_rod;
-    base.temperature = temperature;
-    base.mode = mode;
+    // A different flux is a new operating point; keeping the old precursors
+    // would inject a spurious prompt transient. The same flux (including a
+    // mode-only edit) leaves the six-group state untouched.
+    let reseed = neutron_flux != base.kinetics.neutron_flux;
+    base.kinetics.neutron_flux = neutron_flux;
+    base.kinetics.fuel = fuel;
+    base.kinetics.control_rod = control_rod;
+    base.kinetics.temperature = temperature;
+    base.kinetics.mode = mode;
+    if reseed {
+        base.kinetics.precursors = Kinetics::equilibrium_precursors(neutron_flux);
+    }
     base.validated()
+}
+
+/// Read and bound the `step` argument. Values outside 1..=200 are refused with
+/// the accepted range; they are not silently clamped.
+fn step_ticks(invocation: &CommandInvocation) -> Result<u32, String> {
+    match invocation.argument("ticks") {
+        Some(CommandArgumentValue::Integer(value)) => {
+            let ticks = u32::try_from(*value).map_err(|_| {
+                format!("ticks must be between 1 and {MAX_STEP_TICKS}, got {value}")
+            })?;
+            if !(1..=MAX_STEP_TICKS).contains(&ticks) {
+                return Err(format!(
+                    "ticks must be between 1 and {MAX_STEP_TICKS}, got {ticks}"
+                ));
+            }
+            Ok(ticks)
+        }
+        Some(_) => Err("ticks must be an integer".to_owned()),
+        None => Err("missing ticks".to_owned()),
+    }
+}
+
+/// The one-line state summary used by `info`, `set` and `step`.
+fn describe(reactor: &Reactor) -> String {
+    let precursors = reactor
+        .kinetics
+        .precursors
+        .iter()
+        .map(|value| format!("{value:.6e}"))
+        .collect::<Vec<_>>()
+        .join(",");
+    format!(
+        "mode={} flux={:.3} rod={:.3} fuel={:.6} temp={:.2} time={:.2}s precursors=[{}]",
+        reactor.kinetics.mode.as_str(),
+        reactor.kinetics.neutron_flux,
+        reactor.kinetics.control_rod,
+        reactor.kinetics.fuel,
+        reactor.kinetics.temperature,
+        reactor.kinetics.time,
+        precursors,
+    )
 }
 
 fn number_argument(invocation: &CommandInvocation, name: &str) -> Result<f64, String> {
@@ -618,6 +748,7 @@ fn read_double(nbt: &Compound, key: &str) -> Result<f64, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kinetics::{MAX_FLUX, MAX_TEMPERATURE};
     use mod_api::prelude::PlayersHost;
     use mod_api::testing::FakeHost;
     use mod_api::{
@@ -654,18 +785,77 @@ mod tests {
         nbt
     }
 
+    fn with_precursors(mut nbt: Compound, values: &[f64]) -> Compound {
+        nbt.insert(
+            "precursors".into(),
+            Tag::List(
+                values
+                    .iter()
+                    .map(|value| Tag::Double(value.to_bits()))
+                    .collect(),
+            ),
+        );
+        nbt
+    }
+
+    fn without(mut nbt: Compound, key: &str) -> Compound {
+        nbt.retain(|name, _| name.to_string().map(|text| text != key).unwrap_or(true));
+        nbt
+    }
+
+    /// The exact P0 version 1 layout, for migration tests.
+    fn v1_payload(reactor: &Reactor) -> Compound {
+        let mut nbt = Compound::new();
+        nbt.insert("version".into(), Tag::Int(1));
+        nbt.insert("reactor_id".into(), Tag::Long(reactor.reactor_id as i64));
+        nbt.insert(
+            "neutron_flux".into(),
+            Tag::Double(reactor.kinetics.neutron_flux.to_bits()),
+        );
+        nbt.insert("fuel".into(), Tag::Double(reactor.kinetics.fuel.to_bits()));
+        nbt.insert(
+            "control_rod".into(),
+            Tag::Double(reactor.kinetics.control_rod.to_bits()),
+        );
+        nbt.insert(
+            "temperature".into(),
+            Tag::Double(reactor.kinetics.temperature.to_bits()),
+        );
+        nbt.insert(
+            "mode".into(),
+            Tag::String(reactor.kinetics.mode.as_str().into()),
+        );
+        nbt.insert("name".into(), Tag::String(reactor.name.as_str().into()));
+        nbt
+    }
+
+    fn sample_reactor() -> Reactor {
+        Reactor {
+            reactor_id: u64::MAX,
+            kinetics: Kinetics {
+                neutron_flux: 12.5,
+                precursors: [1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
+                fuel: 0.25,
+                control_rod: 0.75,
+                temperature: 640.5,
+                time: 12.25,
+                mode: Mode::Chaos,
+            },
+            name: "core-a".to_owned(),
+        }
+    }
+
     #[test]
     fn nbt_round_trip_keeps_every_field() {
-        let reactor = Reactor {
-            reactor_id: u64::MAX,
-            neutron_flux: 12.5,
-            fuel: 0.25,
-            control_rod: 0.75,
-            temperature: 640.5,
-            mode: ReactorMode::Chaos,
-            name: "core-a".to_owned(),
-        };
-        assert_eq!(Reactor::decode(&reactor.encode()), Ok(reactor));
+        let reactor = sample_reactor();
+        assert_eq!(Reactor::decode(&reactor.encode()), Ok(reactor.clone()));
+        assert!(reactor.snbt().contains("version:2"));
+        assert!(
+            reactor
+                .snbt()
+                .contains("precursors:[1.0d,2.0d,3.0d,4.0d,5.0d,6.0d]")
+        );
+        assert!(reactor.snbt().contains("time:12.25d"));
     }
 
     #[test]
@@ -694,6 +884,11 @@ mod tests {
             ))
             .is_err()
         );
+        assert!(Reactor::decode(&with_double(base.clone(), "time", -1.0)).is_err());
+        assert!(Reactor::decode(&with_double(base.clone(), "time", f64::NAN)).is_err());
+        assert!(
+            Reactor::decode(&with_double(base.clone(), "time", kinetics::MAX_TIME + 1.0)).is_err()
+        );
 
         let mut unknown_mode = base.clone();
         unknown_mode.insert("mode".into(), Tag::String("TURBO".into()));
@@ -716,7 +911,12 @@ mod tests {
         let base = Reactor::marker([0, 64, 0]).encode();
         let decoded = Reactor::decode(&with_double(base, "neutron_flux", -0.0))
             .expect("negative zero is in range");
-        assert_eq!(decoded.neutron_flux.to_bits(), 0.0f64.to_bits());
+        assert_eq!(decoded.kinetics.neutron_flux.to_bits(), 0.0f64.to_bits());
+
+        let base = Reactor::marker([0, 64, 0]).encode();
+        let decoded =
+            Reactor::decode(&with_double(base, "time", -0.0)).expect("negative zero is in range");
+        assert_eq!(decoded.kinetics.time.to_bits(), 0.0f64.to_bits());
 
         assert_eq!(marker_id([1, 2, 3]), marker_id([1, 2, 3]));
         assert_ne!(marker_id([1, 2, 3]), marker_id([1, 2, 4]));
@@ -724,11 +924,11 @@ mod tests {
     }
 
     #[test]
-    fn first_tick_initialises_the_payload_and_later_ticks_do_not_dirty_it() {
+    fn first_tick_initialises_the_payload_and_later_ticks_advance_it() {
         let mut host = FakeHost::new();
         let mut entity = ModBlockEntity::new(CONTROLLER_ID.to_owned(), Default::default());
 
-        let mut reply = BlockEntityTickReply::Changed;
+        let mut reply = BlockEntityTickReply::Unchanged;
         let mut event = BlockEntityTickEvent {
             reply: &mut reply,
             pos: [4, 70, -9],
@@ -742,15 +942,18 @@ mod tests {
         );
 
         let snapshot = entity.nbt.clone();
-        let mut reply = BlockEntityTickReply::Changed;
+        let mut reply = BlockEntityTickReply::Unchanged;
         let mut event = BlockEntityTickEvent {
             reply: &mut reply,
             pos: [4, 70, -9],
             entity: ModBlockEntityView::new(&mut entity),
         };
         ReactorPart.block_entity_tick(&mut host, &mut event);
-        assert_eq!(reply, BlockEntityTickReply::Unchanged);
-        assert_eq!(entity.nbt, snapshot);
+        assert_eq!(reply, BlockEntityTickReply::Changed);
+        assert_ne!(entity.nbt, snapshot);
+        let advanced = Reactor::decode(&entity.nbt).expect("ticked payload is valid");
+        assert_eq!(advanced.kinetics.time, kinetics::TICK_SECONDS);
+        assert_eq!(advanced.reactor_id, marker_id([4, 70, -9]));
     }
 
     #[test]
@@ -813,12 +1016,16 @@ mod tests {
             ],
         );
         let updated = with_set_arguments(base.clone(), &values).expect("valid values");
-        assert_eq!(updated.neutron_flux, 321.5);
-        assert_eq!(updated.fuel, 0.5);
-        assert_eq!(updated.control_rod, 0.25);
-        assert_eq!(updated.temperature, 450.0);
-        assert_eq!(updated.mode, ReactorMode::Simple);
+        assert_eq!(updated.kinetics.neutron_flux, 321.5);
+        assert_eq!(updated.kinetics.fuel, 0.5);
+        assert_eq!(updated.kinetics.control_rod, 0.25);
+        assert_eq!(updated.kinetics.temperature, 450.0);
+        assert_eq!(updated.kinetics.mode, Mode::Simple);
         assert_eq!(updated.reactor_id, base.reactor_id);
+        assert_eq!(
+            updated.kinetics.precursors,
+            Kinetics::equilibrium_precursors(321.5)
+        );
 
         let mut with_mode = values.clone();
         with_mode.arguments.clear();
@@ -832,8 +1039,9 @@ mod tests {
         assert_eq!(
             with_set_arguments(base.clone(), &with_mode)
                 .expect("lowercase mode is accepted on the command")
+                .kinetics
                 .mode,
-            ReactorMode::Chaos
+            Mode::Chaos
         );
     }
 
@@ -891,7 +1099,7 @@ mod tests {
         };
         Mod.register_commands(&mut host, &mut event);
 
-        assert_eq!(commands.len(), 4);
+        assert_eq!(commands.len(), 5);
         assert!(
             commands
                 .iter()
@@ -910,6 +1118,9 @@ mod tests {
             command.usage
                 == "goingnuclear set <flux:number> <fuel:number> <rod:number> <temp:number> <mode:word>"
                 && command.level == 2
+        }));
+        assert!(commands.iter().any(|command| {
+            command.usage == "goingnuclear step <ticks:integer>" && command.level == 2
         }));
     }
 
@@ -995,5 +1206,201 @@ mod tests {
             "unexpected feedback: {:?}",
             host.commands.feedback
         );
+    }
+
+    #[test]
+    fn nbt_v1_migrates_to_v2_without_losing_fields() {
+        let legacy = sample_reactor();
+        let v1 = v1_payload(&legacy);
+
+        let decoded = Reactor::decode(&v1).expect("version 1 is accepted");
+        assert_eq!(decoded.reactor_id, legacy.reactor_id);
+        assert_eq!(decoded.name, legacy.name);
+        assert_eq!(decoded.kinetics.neutron_flux, legacy.kinetics.neutron_flux);
+        assert_eq!(decoded.kinetics.fuel, legacy.kinetics.fuel);
+        assert_eq!(decoded.kinetics.control_rod, legacy.kinetics.control_rod);
+        assert_eq!(decoded.kinetics.temperature, legacy.kinetics.temperature);
+        assert_eq!(decoded.kinetics.mode, legacy.kinetics.mode);
+        assert_eq!(decoded.kinetics.time, 0.0);
+        assert_eq!(
+            decoded.kinetics.precursors,
+            Kinetics::equilibrium_precursors(legacy.kinetics.neutron_flux)
+        );
+
+        let upgraded = decoded.encode();
+        assert_eq!(field(&upgraded, "version"), Some(&Tag::Int(2)));
+        assert_eq!(Reactor::decode(&upgraded), Ok(decoded));
+    }
+
+    #[test]
+    fn nbt_v2_round_trip_keeps_precursors_and_time() {
+        let reactor = sample_reactor();
+        let encoded = reactor.encode();
+        let decoded = Reactor::decode(&encoded).expect("valid version 2");
+        assert_eq!(decoded, reactor);
+        for (left, right) in decoded
+            .kinetics
+            .precursors
+            .iter()
+            .zip(reactor.kinetics.precursors.iter())
+        {
+            assert_eq!(left.to_bits(), right.to_bits());
+        }
+        assert_eq!(
+            decoded.kinetics.time.to_bits(),
+            reactor.kinetics.time.to_bits()
+        );
+    }
+
+    #[test]
+    fn invalid_v2_precursors_and_time_are_refused() {
+        let base = Reactor::marker([0, 64, 0]).encode();
+
+        assert!(Reactor::decode(&with_precursors(base.clone(), &[1.0; 5])).is_err());
+        assert!(Reactor::decode(&with_precursors(base.clone(), &[1.0; 7])).is_err());
+        assert!(
+            Reactor::decode(&with_precursors(
+                base.clone(),
+                &[-1.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+            ))
+            .is_err()
+        );
+        assert!(
+            Reactor::decode(&with_precursors(
+                base.clone(),
+                &[MAX_FLUX + 1.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+            ))
+            .is_err()
+        );
+        assert!(Reactor::decode(&without(base.clone(), "precursors")).is_err());
+        assert!(Reactor::decode(&without(base, "time")).is_err());
+
+        let mut wrong_element = Reactor::marker([0, 64, 0]).encode();
+        wrong_element.insert(
+            "precursors".into(),
+            Tag::List(vec![
+                Tag::Double(0.0f64.to_bits()),
+                Tag::Int(1),
+                Tag::Double(0.0f64.to_bits()),
+                Tag::Double(0.0f64.to_bits()),
+                Tag::Double(0.0f64.to_bits()),
+                Tag::Double(0.0f64.to_bits()),
+            ]),
+        );
+        assert!(Reactor::decode(&wrong_element).is_err());
+    }
+
+    #[test]
+    fn step_command_refuses_out_of_range_and_accepts_the_limits() {
+        let one = invocation(&["goingnuclear", "step"], vec![int_arg("ticks", 1)]);
+        assert_eq!(step_ticks(&one), Ok(1));
+        let max = invocation(&["goingnuclear", "step"], vec![int_arg("ticks", 200)]);
+        assert_eq!(step_ticks(&max), Ok(200));
+
+        for value in [0, -1, 201, i32::MAX, i32::MIN] {
+            let refused = invocation(&["goingnuclear", "step"], vec![int_arg("ticks", value)]);
+            assert!(step_ticks(&refused).is_err(), "{value} was accepted");
+        }
+
+        let missing = invocation(&["goingnuclear", "step"], vec![]);
+        assert!(step_ticks(&missing).is_err());
+
+        let wrong_type = invocation(&["goingnuclear", "step"], vec![word_arg("ticks", "10")]);
+        assert!(step_ticks(&wrong_type).is_err());
+    }
+
+    #[test]
+    fn console_step_is_refused_without_touching_a_block_entity() {
+        let mut host = FakeHost::new();
+        let source = CommandSource::Console {
+            permission: PermissionLevel::Owners,
+        };
+        let command = invocation(&["goingnuclear", "step"], vec![int_arg("ticks", 10)]);
+        let mut event = RunModCommandEvent {
+            source: &source,
+            command: &command,
+            cancelled: false,
+        };
+        assert_eq!(Mod.run_mod_command(&mut host, &mut event), Flow::Cancel);
+        assert_eq!(host.commands.feedback.len(), 1);
+        assert!(
+            format!("{:?}", host.commands.feedback[0]).contains("run this as a player"),
+            "unexpected feedback: {:?}",
+            host.commands.feedback
+        );
+    }
+
+    #[test]
+    fn tick_advances_the_kinetics_and_publishes_v2() {
+        let mut reactor = Reactor::marker([2, 64, 5]);
+        reactor.kinetics.seed_equilibrium(1_000.0);
+        reactor.kinetics.fuel = 1.0;
+        reactor.kinetics.control_rod = 0.0;
+
+        let mut entity = ModBlockEntity::new(CONTROLLER_ID.to_owned(), Default::default());
+        entity.nbt = reactor.encode();
+        let mut host = FakeHost::new();
+        let mut reply = BlockEntityTickReply::Unchanged;
+        let mut event = BlockEntityTickEvent {
+            reply: &mut reply,
+            pos: [2, 64, 5],
+            entity: ModBlockEntityView::new(&mut entity),
+        };
+        ReactorPart.block_entity_tick(&mut host, &mut event);
+
+        assert_eq!(reply, BlockEntityTickReply::Changed);
+        let advanced = Reactor::decode(&entity.nbt).expect("ticked payload is valid");
+        assert_eq!(field(&entity.nbt, "version"), Some(&Tag::Int(2)));
+        assert_eq!(advanced.kinetics.time, kinetics::TICK_SECONDS);
+        assert!(advanced.kinetics.neutron_flux > 1_000.0);
+        assert_ne!(advanced.kinetics.precursors, reactor.kinetics.precursors);
+
+        let mut update = BlockEntityUpdateTagEvent {
+            pos: [2, 64, 5],
+            entity: &entity,
+        };
+        let tag = ReactorPart
+            .block_entity_update_tag(&mut update)
+            .expect("valid payload");
+        assert_eq!(Reactor::decode(&tag), Ok(advanced));
+    }
+
+    #[test]
+    fn set_with_same_flux_keeps_precursors_and_time() {
+        let mut base = Reactor::marker([1, 64, 2]);
+        base.kinetics.seed_equilibrium(500.0);
+        base.kinetics.time = 12.5;
+        let precursors = base.kinetics.precursors;
+
+        let same_flux = invocation(
+            &["goingnuclear", "set"],
+            vec![
+                number_arg("flux", 500.0),
+                number_arg("fuel", 1.0),
+                number_arg("rod", 0.5),
+                number_arg("temp", 100.0),
+                word_arg("mode", "realistic"),
+            ],
+        );
+        let updated = with_set_arguments(base.clone(), &same_flux).expect("same flux is valid");
+        assert_eq!(updated.kinetics.precursors, precursors);
+        assert_eq!(updated.kinetics.time, 12.5);
+        assert_eq!(updated.kinetics.mode, Mode::Realistic);
+
+        let new_flux = invocation(
+            &["goingnuclear", "set"],
+            vec![
+                number_arg("flux", 600.0),
+                number_arg("fuel", 1.0),
+                number_arg("rod", 0.5),
+                number_arg("temp", 100.0),
+            ],
+        );
+        let updated = with_set_arguments(base, &new_flux).expect("new flux is valid");
+        assert_eq!(
+            updated.kinetics.precursors,
+            Kinetics::equilibrium_precursors(600.0)
+        );
+        assert_eq!(updated.kinetics.time, 12.5);
     }
 }

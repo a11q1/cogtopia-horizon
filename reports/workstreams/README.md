@@ -87,10 +87,12 @@ mesuré. Il faudrait une règle trapézoïdale/midpoint pour aller plus loin.
 - **Unités Sable** : convention numérique `SABLE_MASS_UNIT_KG=1.0`, pierre
   2,0 kg/m³, plateforme 7×7 = 98 kg, impulsion 98 N·s → Δv 1,0 ; le banc du
   rover visqueux est supprimé.
-- **Mods P0** : `sable:subworld_anchor` (8 tests, 22 314 o),
+- **Mods P0/P1** : `sable:subworld_anchor` (8 tests, 22 314 o),
   `powergrid:connector` (11 tests, 23 265 o), `goingnuclear:reactor_controller`
-  (12 tests, 23 887 o) ; les trois passent `cargo horizon-mod check` + `build`.
-  Persistance seulement, aucune physique/rendu.
+  (27 tests, 36 519 o, NBT v2 + cinétique six-groupes) ; les trois passent
+  `cargo horizon-mod check` + `build`. Going Nuclear simule la cinétique
+  ponctuelle ; toujours aucune vapeur, aucun rayonnement, aucun multibloc ni
+  rendu.
 - **Joints Simulated** : `rotary` par défaut rigide (écart 88 µm), servo swivel
   k=1600/d=40 (statique 1652,6, +3,3 %), analogue Rust = `Fixed` k=1600/d=40.
   [`java-joints.md`](java-joints.md).
