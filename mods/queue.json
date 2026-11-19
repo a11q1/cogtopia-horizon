@@ -57,7 +57,7 @@
       "name": "Polymorph",
       "family": "server",
       "priority": 6,
-      "status": "queued",
+      "status": "in_progress",
       "depends_on": [],
       "license": "check",
       "notes": "Native recipe-choice screen if conflicts remain"

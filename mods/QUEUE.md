@@ -10,6 +10,7 @@ already running. Statuses are honest: `partial`, `blocked`, `decision`,
 | Priority | Mod | P0 target |
 |---:|---|---|
 | 5 | **Gravestone** | grave block entity, inventory/XP snapshot, restore/remove commands |
+| 6 | **Polymorph** | per-player recipe choices, `/polymorph choose\|list\|clear` |
 
 ## Next in queue
 
