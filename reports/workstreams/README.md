@@ -6,7 +6,7 @@
 | Workstream | Livrable | Tests | Rapport |
 |---|---|---:|---|
 | Contrat | `crates/cogtopia-physics-api` | 13 | — |
-| PG1 — Power Grid core | `crates/powergrid-core` (DC solver) | 11 | [`powergrid-core.md`](powergrid-core.md) |
+| PG1 — Power Grid core | `crates/powergrid-core` (DC solver + world adapter) | 16 | [`powergrid-core.md`](powergrid-core.md) |
 | S1 — Sable | `crates/sable-core` sur Rapier 0.36 + profil d'intégration | 59 | [`sable.md`](sable.md) |
 | S2 — Simulated | `crates/simulated-core` + warm start + hinge motor | 73 | [`simulated.md`](simulated.md) |
 | S3 — Aeronautics | `crates/aeronautics-core` + `spin` + `SailPropeller` mesuré | 35 | [`aeronautics.md`](aeronautics.md) |
@@ -15,7 +15,7 @@
 | K1 — SDK spike | `mods/sable-spike` | `check` + `build` | [`sdk-spike.md`](sdk-spike.md) |
 | P0 — Sable ancre | `mods/sable` : block entity + NBT + commande | `check` + `build` + 8 tests | [`sable-p0.md`](sable-p0.md) |
 
-**Total : 274 tests verts** (`cargo test --workspace` sur CT 152), `cargo fmt
+**Total : 279 tests verts** (`cargo test --workspace` sur CT 152), `cargo fmt
 --all --check` et `cargo clippy --workspace --all-targets -D warnings` propres.
 Le P0 Sable ajoute 8 tests de mod (`cargo test` dans `/work/sable-p0`), hors
 total workspace.

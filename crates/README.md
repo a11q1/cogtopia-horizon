@@ -10,6 +10,7 @@ Cogtopia pack:
 | `simulated-core` | Simulated 1.3.0 | assemblies, exposed faces, soft constraints, controls |
 | `aeronautics-core` | Aeronautics 1.3.0 | lift, drag, stall, propellers, buoyancy |
 | `offroad-core` | Offroad 1.3.0 | suspension, tyres, engine, brakes, steering |
+| `powergrid-core` | Power Grid 0.5.5.1 | deterministic DC solver and world topology/persistence |
 | `cogtopia-testkit` | — | deterministic scenarios, snapshot replay, JSON reports |
 
 **These are not playable mods.** No block, item, entity, recipe, asset or

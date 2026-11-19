@@ -89,6 +89,8 @@
 
 #![forbid(unsafe_code)]
 
+pub mod world;
+
 use std::fmt;
 
 /// The reference mod bounds world networks before simulation. Keep a hard

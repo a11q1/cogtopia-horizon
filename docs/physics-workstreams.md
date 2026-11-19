@@ -20,7 +20,7 @@ manifests, IDs, assets, persistence, network sync and in-game validation.
 
 ## Status — 2026-11-18
 
-All engine workstreams are delivered as cores: 274 workspace tests green
+All engine workstreams are delivered as cores: 279 workspace tests green
 (`cargo test --workspace` on CT 152), fmt and clippy clean. The testkit flies a
 hovercraft to 4.9967 m, drives a rover 42.881 m, restores both from a mid-run
 snapshot and reproduces byte-identical snapshots on a second run. A Java parity

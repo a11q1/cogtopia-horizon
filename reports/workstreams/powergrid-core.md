@@ -209,11 +209,25 @@ données persistant, sans électricité.
 
 - Aucun test en jeu : la crate ne connaît ni bloc, ni chunk, ni client. Le
   nombre de tests ne prouve pas un comportement de monde.
-- `power_grid_world.rs` n'est pas encore extrait ; ses cinq tests ne comptent
-  donc pas dans les 11 ci-dessus.
+- `power_grid_world.rs` **est maintenant extrait** dans `src/world.rs` (5 tests
+  supplémentaires, 15 + 1 doctest au total). L'adaptateur ne dépend que de
+  `std` ; les identités de bornes, fils durables, découverte d'îlots et
+  snapshots sont dans la crate.
 - Les deux retouches clippy changent la forme du code d'élimination, pas son
   résultat ; la preuve est le test bit-identique, pas une revue ligne à ligne de
   la source.
 - `crates/README.md` (table « vehicle engine cores ») et le total de
   `reports/workstreams/README.md` n'ont pas été mis à jour : hors périmètre de
-  cette mission, à faire lors de la passe documentaire (+11 tests → 274).
+  cette mission, à faire lors de la passe documentaire (+16 tests → 279).
+
+## 11. Adaptateur monde (mise à jour)
+
+`upstream/create-horizon/mixins/create/engine/src/core/power_grid_world.rs`
+a été copié dans `crates/powergrid-core/src/world.rs` avec les imports
+`crate::BranchId` / `Circuit` / `CircuitError` / `NodeId`. Le module expose
+`Terminal`, `WireId`, `ElementId`, `Wire`, `ElementKind`, `WorldSnapshot`,
+`WorldGrid`, `WorldSolution`, `MAX_WORLD_BRANCHES` et `REFERENCE_G_MIN`.
+Les cinq tests d'origine passent, plus les dix du solveur et le doctest.
+
+Prochaine étape : le registre serveur dans `mods/powergrid` (connecteur P0 →
+`WorldGrid` → commande `/powergrid solve`). Aucun test en jeu à ce stade.
