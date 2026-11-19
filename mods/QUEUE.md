@@ -39,7 +39,8 @@ These addons start only after the relevant Create subsystem is stable.
 
 - FTB Teams → FTB Chunks → FTB Quests: **ARR reimplementation**, no code copy.
 - Simple Voice Chat: **ARR**, new protocol and permissions.
-- Auth `mr_auth`: decision — drop if `online_mode=true` is enough.
+- Auth `mr_auth`: **dropped** — `online_mode=true` is sufficient; no distinct
+  Cogtopia need is documented.
 - KubeJS: rewrite the **16 scripts** (~1,036 lines) natively; Rhino disappears.
 
 ## Blocked

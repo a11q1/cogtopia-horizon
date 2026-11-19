@@ -258,10 +258,10 @@
       "name": "Auth (mr_auth)",
       "family": "server",
       "priority": 23,
-      "status": "decision",
+      "status": "dropped",
       "depends_on": [],
       "license": "check",
-      "notes": "Drop if online_mode=true is enough"
+      "notes": "online_mode=true is sufficient; no distinct need documented"
     },
     {
       "id": "sable",

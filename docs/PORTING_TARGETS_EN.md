@@ -79,7 +79,7 @@ modules, not one opaque JAR.
 
 | Mod | Selected JAR | Mod ID | Horizon action | Status |
 |---|---|---|---|---|
-| Auth | `auth-v1.5.1.jar` | `mr_auth` | Drop if `online_mode = true` is enough | Decision pending |
+| Auth | `auth-v1.5.1.jar` | `mr_auth` | Drop: `online_mode=true` is sufficient; no distinct need documented | Dropped |
 | Gravestone | `gravestone-neoforge-1.21.1-1.0.37.jar` | `gravestone` | Small native death/inventory mod | Not started |
 | Gravestone Curios Compat | `gravestonecurioscompat-1.21.1-NeoForge-4.0.2.jar` | `gravestonecurioscompat` | After slots and backpacks exist | Not started |
 | Polymorph | `polymorph-neoforge-1.1.0+1.21.1.jar` | `polymorph` | Native recipe-choice screen if conflicts remain | Not started |
