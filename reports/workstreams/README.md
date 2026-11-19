@@ -94,9 +94,10 @@ mesuré. Il faudrait une règle trapézoïdale/midpoint pour aller plus loin.
 - **Mods P0/P1/P2** : `sable:subworld_anchor` (8 tests, 22 314 o),
   `powergrid:connector` (34 tests, 44 128 o), `goingnuclear:reactor_controller`
   (39 tests, 47 513 o, NBT v3 + cinétique + thermique/vapeur),
-  `farmersdelight:cooking_pot` (15 tests, 27 952 o, inventaire + timer) ; les
-  quatre passent `cargo horizon-mod check` + `build`. Aucune turbine, aucun
-  fluide réel, aucun rayonnement, aucun rendu.
+  `farmersdelight:cooking_pot` (15 tests, 27 952 o, inventaire + timer),
+  `storagedrawers:drawer` (19 tests, 31 315 o, 4 slots) ; les cinq passent
+  `cargo horizon-mod check` + `build`. Aucune turbine, aucun fluide réel, aucun
+  rayonnement, aucun rendu.
 - **Joints Simulated** : `rotary` par défaut rigide (écart 88 µm), servo swivel
   k=1600/d=40 (statique 1652,6, +3,3 %), analogue Rust = `Fixed` k=1600/d=40.
   [`java-joints.md`](java-joints.md).

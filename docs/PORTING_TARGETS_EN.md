@@ -41,7 +41,7 @@ modules, not one opaque JAR.
 
 | Mod | Selected JAR | Mod ID | Horizon action | Status |
 |---|---|---|---|---|
-| Storage Drawers | `StorageDrawers-neoforge-1.21.1-13.11.4.jar` | `storagedrawers` | Native port: drawers, upgrades, controller, rendering | Not started |
+| Storage Drawers | `StorageDrawers-neoforge-1.21.1-13.11.4.jar` | `storagedrawers` | Native port: drawers, upgrades, controller, rendering | P0 drawer built (19 tests, 31 315 o); upgrades/controller/rendering pending |
 | Storage Drawers Create Compat | `storage-drawers-create-compat-1.0.1.jar` | `mr_storage_drawerscreatecompat` | Integration after both systems exist | Not started |
 | Sophisticated Backpacks | `sophisticatedbackpacks-1.21.1-3.25.64.1933.jar` | `sophisticatedbackpacks` | **ARR**: permission or replacement required | Blocked |
 | Sophisticated Backpacks Create Integration | `sophisticatedbackpackscreateintegration-1.21.1-0.1.7.119.jar` | `sophisticatedbackpackscreateintegration` | Integration after backpacks and Create | Not started |

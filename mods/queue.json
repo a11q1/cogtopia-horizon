@@ -7,10 +7,10 @@
       "name": "Storage Drawers",
       "family": "storage",
       "priority": 1,
-      "status": "in_progress",
+      "status": "mod-p0-done",
       "depends_on": [],
       "license": "check",
-      "notes": "P0 drawer block entity, inventory, /drawers commands"
+      "notes": "P0 drawer block entity, 4-slot inventory, capacity 32, /drawers (19 tests, 31,315 B)"
     },
     {
       "id": "farmersdelight",

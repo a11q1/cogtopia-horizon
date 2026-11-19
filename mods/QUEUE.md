@@ -7,9 +7,7 @@ already running. Statuses are honest: `partial`, `blocked`, `decision`,
 
 ## In progress
 
-| Priority | Mod | P0/P1 target |
-|---:|---|---|
-| 1 | **Storage Drawers** | drawer block entity, 4-slot inventory, capacity, lock/void, `/drawers` |
+No active slot. The next two queued items (AppleSkin, Jade) start now.
 
 ## Next in queue
 
@@ -62,6 +60,7 @@ These addons start only after the relevant Create subsystem is stable.
 | Power Grid | P2 connector + registry + DC solver | 34 | 44,128 B |
 | Going Nuclear | P2 kinetics + thermal/steam | 39 | 47,513 B |
 | Farmer's Delight | P0 cooking pot (inventory, heat, timer) | 15 | 27,952 B |
+| Storage Drawers | P0 drawer (4 slots, capacity, lock/void) | 19 | 31,315 B |
 
 ## Not mods
 
