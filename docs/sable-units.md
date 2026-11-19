@@ -219,19 +219,25 @@ Le pneu standard a un rayon de modèle de **1,0 m** ; l'offset de contact
 1,4662 m inclut la suspension. Le pneu s'installe sans joueur par
 `/data merge block <mount> {CurrentStack:{id:"offroad:tire",count:1}}`.
 
-**Écart avec `offroad-core`** : le noyau Rust utilise un ressort linéaire et un
-frottement de Coulomb `μ·Fz` ; Java utilise une raideur `400·ScrollValue`, un
-amortisseur dépendant de la vitesse et une **traînée visqueuse anisotrope**
-(λ_roll/λ_lat), sans plateau de Coulomb jusqu'à 20 m/s. Les constantes mesurées
-restent à intégrer dans `offroad-core` ; le modèle Coulomb reste le défaut des
-scénarios tant que le mode visqueux n'est pas ajouté.
+**Intégration dans `offroad-core`** : la loi mesurée est portée par
+`Wheel::from_scroll_value(local_mount, scroll_value, Tyre)`
+(`k = 400·ScrollValue`, `d = 0,0265·k`, rayon du pneu, extension
+`ride_height − radius`) et la traînée anisotrope par le mode opt-in
+`TyreModel::Viscous { rolling_lambda, lateral_lambda }` (testé à 0,64 % en
+roulement et 0,60 % en latéral). Le défaut `Vehicle::step` reste le modèle
+Coulomb synthétique, inchangé bit à bit, et le rover du testkit ne l'utilise
+pas. Restent hors modèle : le degré de liberté de rotation de roue,
+l'amortisseur dépendant de la vitesse (ζ 0,09–0,15 en petit déplacement,
+0,32–0,45 à l'impact) et la rentrée sous le rayon du pneu.
 
 ## Ce qui reste à mesurer
 
-- Courbe poussée/RPM Aeronautics : **non balayable en l'état**, le plot Sable
-  jette l'état cinétique après assemblage ; il faut un build qui le sérialise.
+- Courbe poussée/RPM Aeronautics : le RPM est lisible (4/8/16/32/64), mais le
+  **rotor du propeller bearing est gelé** ; la poussée ne dépend pas du RPM.
+  Il faut un build Sable/Aeronautics qui ticke le rotor dans le plot.
   `thrust_coeff`, `lift_slope` et `stall_aoa` restent `null`.
 - Joints Simulated : mesurés (servo k=1600/d=40, joint rotary rigide) ; reste
   à calibrer les autres types et charges.
-- Comportement Offroad (roues, suspension) : le TOML ne contient que du stress.
+- Offroad : suspension et traînée mesurées (k=400·ScrollValue, d≈0,0265·k,
+  λ_roll/λ_lat) ; le mode visqueux opt-in est en cours d'intégration.
 - Confirmation de l'unité absolue de masse par une poussée connue ou une balance.

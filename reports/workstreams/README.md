@@ -9,11 +9,11 @@
 | S1 — Sable | `crates/sable-core` sur Rapier 0.36 + profil d'intégration | 58 | [`sable.md`](sable.md) |
 | S2 — Simulated | `crates/simulated-core` + warm start + hinge motor | 73 | [`simulated.md`](simulated.md) |
 | S3 — Aeronautics | `crates/aeronautics-core` + `spin` | 28 | [`aeronautics.md`](aeronautics.md) |
-| S4 — Offroad | `crates/offroad-core` | 22 | [`offroad.md`](offroad.md) |
+| S4 — Offroad | `crates/offroad-core` + loi mesurée + `TyreModel::Viscous` | 27 | [`offroad.md`](offroad.md) |
 | T1 — Testkit | `crates/cogtopia-testkit` + parité Java + hinge servo | 48 | [`testkit.md`](testkit.md) |
 | K1 — SDK spike | `mods/sable-spike` | `check` + `build` | [`sdk-spike.md`](sdk-spike.md) |
 
-**Total : 242 tests verts** (`cargo test --workspace` sur CT 152), `cargo fmt
+**Total : 247 tests verts** (`cargo test --workspace` sur CT 152), `cargo fmt
 --all --check` et `cargo clippy --workspace --all-targets -D warnings` propres.
 
 ## Correctifs inclus dans ces chiffres

@@ -122,6 +122,55 @@
 //! inner radius falls below 0.5 m. A positive angle points the wheel toward
 //! `+Z`, i.e. a starboard turn, which yaws negatively about `+Y`.
 //!
+//! ## Measured suspension and tyre law
+//!
+//! `tests/java-oracles/offroad_runtime.json` (Offroad 1.3.0, Java lab CT 154,
+//! 2026-11-19) measured the real hardware. The numbers below are that law, not
+//! the synthetic constants [`Vehicle::step`] uses:
+//!
+//! ```text
+//! k       = 400 · ScrollValue N/m per wheel      4 000 at the default 10
+//! d       = 0.0265 · k N·s/m per wheel           106 at the default (ζ 0.33)
+//! travel  = 0.9687 m                             1.4662 extended, 0.4975 retracted
+//! ride    = 1.4662 m axle above contact          standard tyre, radius 1.0 m
+//! drag    = 0.880 s⁻¹ rolling, 7.624 s⁻¹ lateral  viscous; no Coulomb μ exists
+//! ```
+//!
+//! [`Wheel::from_scroll_value`] builds a wheel from that law and
+//! [`TyreModel::Viscous`] reproduces the measured drag. [`TyreModel::Coulomb`]
+//! — and therefore [`Vehicle::step`] — keeps the synthetic Coulomb model and is
+//! the default.
+//!
+//! The ride height is `radius + suspension_rest` at full extension. Suspension
+//! travel is 0.9687 m, but the Java wheel retracts *below* the tyre radius
+//! (axle at 0.4975 m with a 1.0 m tyre, chassis resting on the mount blocks),
+//! which a raycast wheel bottoming out at `radius` cannot represent: the
+//! measured **extension** length `ride_height − radius` (0.4662 m standard,
+//! 0.4975 m for the other tyres, a 3.1 cm model artefact) is what
+//! `suspension_rest` carries.
+//!
+//! ## Tyre models
+//!
+//! [`Vehicle::step_with_tyre_model`] selects the tyre law. In
+//! [`TyreModel::Viscous`] the Coulomb block above is replaced by a linear drag
+//! on each **contacting** wheel, each carrying `m / n_contact` of the body:
+//!
+//! ```text
+//! F_long = drive + brake + handbrake - λ_roll · share · (v · heading)
+//! F_lat  = -λ_lat · grip · share · (v · wheel_right)
+//! ```
+//!
+//! The velocity is the body's linear velocity, so the sum over the contacting
+//! wheels is exactly the measured deceleration `-λ·v` (rolling) and
+//! `-λ_lat·v` (lateral). There is no friction circle, no Coulomb clamp, no `μ`,
+//! and `Vehicle::rolling_resistance` is not applied — λ_roll replaces it.
+//! `slip_ratio` stays 0 because no slip limit exists. The suspension normal
+//! force, the engine torque, the service/handbrake demands and every finite
+//! guard are unchanged. The Java lab published no brake law, so the viscous
+//! service brake is a **1 g demand per wheel** (`brake_bias` scales it) and the
+//! handbrake halves the lateral drag of the rear wheels, which preserves the
+//! documented oversteer.
+//!
 //! ## Missing or invalid input
 //!
 //! [`Vehicle::step`] returns a zeroed telemetry (correct `wheel_contacts`
@@ -164,6 +213,106 @@ pub const HANDBRAKE_LATERAL_GRIP: f64 = 0.5;
 
 /// Largest accepted absolute gear number.
 pub const MAX_GEAR: i32 = 8;
+
+/// Suspension strength `ScrollValue` the Java block entity ships with.
+pub const DEFAULT_SCROLL_VALUE: i32 = 10;
+
+/// Measured spring law: `k = 400 · ScrollValue` N/m **per wheel**.
+pub const SUSPENSION_K_PER_SCROLL: f64 = 400.0;
+
+/// Measured damper ratio: `d = 0.0265 · k`, in seconds
+/// (10.8 N·s/m at S=1, 21.7 at S=2, ≈106 at the default S=10).
+pub const SUSPENSION_DAMPING_PER_K: f64 = 0.0265;
+
+/// Measured suspension travel, from the fully retracted mount to full
+/// extension, in metres (1.4662 − 0.4975).
+///
+/// A raycast wheel bottoms out at its tyre radius and cannot use all of it; see
+/// the crate-level "Measured suspension and tyre law" section.
+pub const SUSPENSION_TRAVEL_M: f64 = 0.9687;
+
+/// Axle height above the contact with a small tyre at full extension, in
+/// metres.
+pub const TYRE_RIDE_HEIGHT_SMALL_M: f64 = 1.2475;
+
+/// Axle height above the contact with the standard tyre at full extension, in
+/// metres. This is the measured 1.4662 m the Java lab reported.
+pub const TYRE_RIDE_HEIGHT_STANDARD_M: f64 = 1.4662;
+
+/// Axle height above the contact with a large tyre at full extension, in
+/// metres.
+pub const TYRE_RIDE_HEIGHT_LARGE_M: f64 = 1.7475;
+
+/// Axle height above the contact with a monstrous tyre at full extension, in
+/// metres.
+pub const TYRE_RIDE_HEIGHT_MONSTROUS_M: f64 = 2.4975;
+
+/// Small tyre radius from the mod model (1.5 blocks diameter), in metres.
+pub const TYRE_RADIUS_SMALL_M: f64 = 0.75;
+
+/// Standard tyre radius: the model bounding box is 2.00 blocks across, and the
+/// measured ride-height differences between the four tyres confirm it.
+pub const STANDARD_TYRE_RADIUS_M: f64 = 1.0;
+
+/// Large tyre radius from the mod model (2.5 blocks diameter), in metres.
+pub const TYRE_RADIUS_LARGE_M: f64 = 1.25;
+
+/// Monstrous tyre radius from the mod model (4.0 blocks diameter), in metres.
+pub const TYRE_RADIUS_MONSTROUS_M: f64 = 2.0;
+
+/// Measured rolling drag, per second: `F = -λ_roll · m · v_long`.
+pub const ROLLING_DRAG_PER_S: f64 = 0.880;
+
+/// Measured lateral drag, per second: `F = -λ_lat · m · v_lat`.
+pub const LATERAL_DRAG_PER_S: f64 = 7.624;
+
+/// The four tyres Offroad 1.3.0 ships.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum Tyre {
+    /// `offroad:small_tire`, 1.5 blocks across.
+    Small,
+    /// `offroad:tire`, 2.0 blocks across. The measured reference tyre.
+    Standard,
+    /// `offroad:large_tire`, 2.5 blocks across.
+    Large,
+    /// `offroad:monstrous_tire`, 4.0 blocks across.
+    Monstrous,
+}
+
+impl Tyre {
+    /// Tyre radius in metres.
+    ///
+    /// Only the standard value is measured (model bbox + ride-height
+    /// differences); the other three come from the mod models.
+    pub const fn radius_m(self) -> f64 {
+        match self {
+            Self::Small => TYRE_RADIUS_SMALL_M,
+            Self::Standard => STANDARD_TYRE_RADIUS_M,
+            Self::Large => TYRE_RADIUS_LARGE_M,
+            Self::Monstrous => TYRE_RADIUS_MONSTROUS_M,
+        }
+    }
+
+    /// Measured axle height above the contact at full extension, in metres.
+    pub const fn ride_height_m(self) -> f64 {
+        match self {
+            Self::Small => TYRE_RIDE_HEIGHT_SMALL_M,
+            Self::Standard => TYRE_RIDE_HEIGHT_STANDARD_M,
+            Self::Large => TYRE_RIDE_HEIGHT_LARGE_M,
+            Self::Monstrous => TYRE_RIDE_HEIGHT_MONSTROUS_M,
+        }
+    }
+
+    /// Free length of the strut above the tyre bottom at full extension, in
+    /// metres (`ride_height − radius`).
+    ///
+    /// 0.4662 m for the standard tyre and 0.4975 m for the other three: the
+    /// standard tyre sits 3.1 cm lower than the same law, a model artefact the
+    /// Java lab measured.
+    pub const fn extension_m(self) -> f64 {
+        self.ride_height_m() - self.radius_m()
+    }
+}
 
 /// Engine curve, gearing and wheel radius.
 ///
@@ -258,6 +407,94 @@ pub struct Wheel {
     pub driven: bool,
     /// Service brake gain in `[0, 1]`; see the crate docs.
     pub brake_bias: f64,
+}
+
+impl Wheel {
+    /// Wheel built from the measured Offroad 1.3.0 suspension law.
+    ///
+    /// `stiffness = 400 · scroll_value` N/m per wheel and
+    /// `damping = 0.0265 · stiffness`, both from the Java lab. `radius` comes
+    /// from `tyre` and `suspension_rest` is the measured strut extension
+    /// `ride_height − radius`, so [`Self::ride_height`] is the measured axle
+    /// height: 1.4662 m for the standard tyre, 1.2475 / 1.7475 / 2.4975 m for
+    /// the small, large and monstrous ones.
+    ///
+    /// `scroll_value` is the block entity's `ScrollValue` (Suspension
+    /// Strength): negative values clamp to `0`, which is the fully retracted
+    /// wheel. The default is [`DEFAULT_SCROLL_VALUE`] = 10, giving
+    /// k = 4 000 N/m and d = 106 N·s/m per wheel (the measured 4 007 and
+    /// extrapolated 106).
+    ///
+    /// `friction` is left at `0.0`: the Java tyre has **no** Coulomb
+    /// coefficient (`mu = null`), only the viscous drag of
+    /// [`TyreModel::Viscous`]. `steerable` and `driven` default to `false`;
+    /// set them on the returned value.
+    ///
+    /// The Java travel is [`SUSPENSION_TRAVEL_M`] (0.9687 m), but the wheel
+    /// retracts below the tyre radius there, which a raycast wheel cannot do;
+    /// `suspension_rest` therefore carries the extension length above the tyre
+    /// bottom, and the usable compression is bounded by `rest`.
+    #[must_use]
+    pub fn from_scroll_value(local_mount: DVec3, scroll_value: i32, tyre: Tyre) -> Self {
+        let scroll = scroll_value.max(0) as f64;
+        let stiffness = SUSPENSION_K_PER_SCROLL * scroll;
+        Self {
+            local_mount,
+            radius: tyre.radius_m(),
+            suspension_rest: tyre.extension_m().max(0.0),
+            stiffness,
+            damping: SUSPENSION_DAMPING_PER_K * stiffness,
+            friction: 0.0,
+            steerable: false,
+            driven: false,
+            brake_bias: 1.0,
+        }
+    }
+
+    /// Axle height above the contact when the spring is fully extended, in
+    /// metres (`radius + suspension_rest`).
+    ///
+    /// With [`Self::from_scroll_value`] this is the measured ride height of the
+    /// tyre. For an arbitrary wheel it is only the geometric full-extension
+    /// height of the ray, which is what the crate's `Fz = k·x` law reaches at
+    /// zero load.
+    #[must_use]
+    pub fn ride_height(&self) -> f64 {
+        let radius = finite_or(self.radius, 0.0).max(0.0);
+        let rest = finite_or(self.suspension_rest, 0.0).max(0.0);
+        radius + rest
+    }
+}
+
+/// Which tyre law [`Vehicle::step_with_tyre_model`] applies.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub enum TyreModel {
+    /// The synthetic model of [`Vehicle::step`]: Coulomb friction
+    /// `|(Fx, Fy)| <= μ·Fz`, a friction circle, rolling resistance and a slip
+    /// proxy. This is the default and has not changed.
+    Coulomb,
+    /// The **measured** Java model: a linear drag `-λ·v` on every contacting
+    /// wheel, split evenly. There is no Coulomb clamp, no friction circle and
+    /// no `μ`; the drag does not saturate, which is what the Java lab measured
+    /// up to 20 m/s.
+    Viscous {
+        /// Rolling drag, per second (1/s). Measured 0.880.
+        rolling_lambda: f64,
+        /// Lateral drag, per second (1/s). Measured 7.624.
+        lateral_lambda: f64,
+    },
+}
+
+impl TyreModel {
+    /// The measured Offroad 1.3.0 coefficients: [`ROLLING_DRAG_PER_S`] and
+    /// [`LATERAL_DRAG_PER_S`].
+    #[must_use]
+    pub const fn measured() -> Self {
+        Self::Viscous {
+            rolling_lambda: ROLLING_DRAG_PER_S,
+            lateral_lambda: LATERAL_DRAG_PER_S,
+        }
+    }
 }
 
 /// One vehicle: body, wheels, mass, engine and rolling resistance.
@@ -489,18 +726,70 @@ impl Vehicle {
         }
     }
 
-    /// Applies one step of wheel, suspension, engine and brake forces.
+    /// Applies one step of wheel, suspension, engine and brake forces with the
+    /// default [`TyreModel::Coulomb`] tyre.
     ///
     /// The body comes from `world.state(self.body)`; missing or non-finite state
     /// returns a zeroed telemetry instead of panicking. `dt` is only used to
     /// document the caller's step: the model is force-based and needs no
     /// integration of its own.
+    ///
+    /// This is exactly `step_with_tyre_model(input, world, dt, &TyreModel::Coulomb)`;
+    /// the measured Java tyre is opt-in.
     #[must_use]
     pub fn step(
         &self,
         input: &DriveInput,
         world: &mut dyn PhysicsWorld,
         dt: f64,
+    ) -> VehicleTelemetry {
+        self.step_inner::<false>(input, world, dt, 0.0, 0.0)
+    }
+
+    /// Applies one step with an explicit tyre law.
+    ///
+    /// [`TyreModel::Coulomb`] is bit-identical to [`Self::step`].
+    /// [`TyreModel::Viscous`] replaces the Coulomb demand with the measured
+    /// linear drag: each contacting wheel carries `m / n_contact` of the body
+    /// and pushes back `-λ_roll · share · v_long` along its heading and
+    /// `-λ_lat · share · v_lat` along its lateral axis, with no friction clamp.
+    /// Suspension, engine, brakes and the finite guards are shared.
+    #[must_use]
+    pub fn step_with_tyre_model(
+        &self,
+        input: &DriveInput,
+        world: &mut dyn PhysicsWorld,
+        dt: f64,
+        model: &TyreModel,
+    ) -> VehicleTelemetry {
+        match *model {
+            TyreModel::Coulomb => self.step_inner::<false>(input, world, dt, 0.0, 0.0),
+            TyreModel::Viscous {
+                rolling_lambda,
+                lateral_lambda,
+            } => self.step_inner::<true>(
+                input,
+                world,
+                dt,
+                finite_or(rolling_lambda, 0.0).max(0.0),
+                finite_or(lateral_lambda, 0.0).max(0.0),
+            ),
+        }
+    }
+
+    /// Shared body of [`Self::step`] and [`Self::step_with_tyre_model`].
+    ///
+    /// `VISCOUS` is a compile-time switch: the Coulomb instantiation removes
+    /// every viscous statement, so its arithmetic is exactly the historical
+    /// one (the measured step cost in the report covers the small codegen
+    /// difference of the two monomorphisations).
+    fn step_inner<const VISCOUS: bool>(
+        &self,
+        input: &DriveInput,
+        world: &mut dyn PhysicsWorld,
+        dt: f64,
+        rolling_lambda: f64,
+        lateral_lambda: f64,
     ) -> VehicleTelemetry {
         let input = input.sanitised();
         let idle = clamp_rpm(
@@ -570,6 +859,20 @@ impl Vehicle {
         };
         let rolling_coefficient = finite_or(self.rolling_resistance, 0.0).max(0.0);
 
+        // Viscous coefficients, or (0, 0) in the Coulomb instantiation. The
+        // drag is split over the *contacting* wheels, so their number is
+        // resolved before any force is applied; only the count is kept.
+        let contacting = if VISCOUS {
+            contacting_wheels(self, &*world, state.translation, rotation, down)
+        } else {
+            0
+        };
+        let viscous_share = if contacting > 0 {
+            self.mass / contacting as f64
+        } else {
+            0.0
+        };
+
         let mut contacts = Vec::with_capacity(self.wheels.len());
         let mut total_force = DVec3::ZERO;
         let mut max_slip = 0.0_f64;
@@ -620,52 +923,99 @@ impl Vehicle {
 
                     let f_max = mu * normal_force;
                     let drive = if spec.driven { drive_per_wheel } else { 0.0 };
-                    let service_brake = -input.brake
-                        * brake_bias
-                        * f_max
-                        * smooth_sign(v_long, BRAKE_SLIP_REFERENCE);
                     let rear = self.is_rear_wheel(index);
-                    let handbrake_demand = if rear { input.handbrake * f_max } else { 0.0 };
-                    let rolling = -rolling_coefficient
-                        * normal_force
-                        * smooth_sign(v_long, ROLLING_SLIP_REFERENCE);
-                    let lateral_grip = if rear {
-                        1.0 - (1.0 - HANDBRAKE_LATERAL_GRIP) * input.handbrake
+
+                    // `VISCOUS` is const, so exactly one arm survives.
+                    let tangential = if VISCOUS {
+                        // Measured Java tyre: linear drag on the body velocity,
+                        // no Coulomb clamp and no friction circle. The drag is
+                        // the whole tyre force, so `friction` (μ) is ignored.
+                        {
+                            let body_v_long = state.linear_velocity.dot(heading);
+                            let body_v_lat = state.linear_velocity.dot(wheel_right);
+                            let lateral_grip = if rear {
+                                1.0 - (1.0 - HANDBRAKE_LATERAL_GRIP) * input.handbrake
+                            } else {
+                                1.0
+                            };
+                            let service_brake = -input.brake
+                                * brake_bias
+                                * viscous_share
+                                * MC_GRAVITY
+                                * smooth_sign(body_v_long, BRAKE_SLIP_REFERENCE);
+                            let handbrake_demand = if rear {
+                                -input.handbrake
+                                    * viscous_share
+                                    * MC_GRAVITY
+                                    * smooth_sign(body_v_long, BRAKE_SLIP_REFERENCE)
+                            } else {
+                                0.0
+                            };
+                            let drag_long = -rolling_lambda * viscous_share * body_v_long;
+                            let drag_lat =
+                                -lateral_lambda * lateral_grip * viscous_share * body_v_lat;
+
+                            heading * (drive + service_brake + handbrake_demand + drag_long)
+                                + wheel_right * drag_lat
+                        }
                     } else {
-                        1.0
+                        // Coulomb: unchanged arithmetic, identical statement
+                        // order, so `TyreModel::Coulomb` stays bit-identical to
+                        // the historical `step`.
+                        {
+                            let service_brake = -input.brake
+                                * brake_bias
+                                * f_max
+                                * smooth_sign(v_long, BRAKE_SLIP_REFERENCE);
+                            let handbrake_demand = if rear { input.handbrake * f_max } else { 0.0 };
+                            let rolling = -rolling_coefficient
+                                * normal_force
+                                * smooth_sign(v_long, ROLLING_SLIP_REFERENCE);
+                            let lateral_grip = if rear {
+                                1.0 - (1.0 - HANDBRAKE_LATERAL_GRIP) * input.handbrake
+                            } else {
+                                1.0
+                            };
+                            let fy = -f_max
+                                * lateral_grip
+                                * (v_lat / LATERAL_SLIP_REFERENCE).clamp(-1.0, 1.0);
+
+                            // A handbraked wheel that can overpower everything
+                            // else is locked: it cannot transmit engine torque
+                            // and slides at the friction limit.
+                            let unbraked = drive + service_brake + rolling;
+                            let locked = rear
+                                && handbrake_demand > 0.0
+                                && v_long.abs() > 0.05
+                                && handbrake_demand >= unbraked.abs();
+                            let fx_demand = if locked {
+                                -handbrake_demand.min(f_max)
+                                    * smooth_sign(v_long, BRAKE_SLIP_REFERENCE)
+                            } else {
+                                unbraked
+                                    - handbrake_demand * smooth_sign(v_long, BRAKE_SLIP_REFERENCE)
+                            };
+                            let demand_magnitude = fx_demand.hypot(fy);
+                            let (fx, fy) = if f_max > 0.0
+                                && demand_magnitude > f_max
+                                && demand_magnitude > 1e-12
+                            {
+                                (
+                                    fx_demand * f_max / demand_magnitude,
+                                    fy * f_max / demand_magnitude,
+                                )
+                            } else {
+                                (fx_demand, fy)
+                            };
+
+                            if f_max > 0.0 {
+                                max_slip = max_slip.max((fx_demand / f_max).clamp(-1.0, 1.0).abs());
+                            }
+
+                            heading * fx + wheel_right * fy
+                        }
                     };
-                    let fy =
-                        -f_max * lateral_grip * (v_lat / LATERAL_SLIP_REFERENCE).clamp(-1.0, 1.0);
 
-                    // A handbraked wheel that can overpower everything else
-                    // is locked: it cannot transmit engine torque and slides
-                    // at the friction limit.
-                    let unbraked = drive + service_brake + rolling;
-                    let locked = rear
-                        && handbrake_demand > 0.0
-                        && v_long.abs() > 0.05
-                        && handbrake_demand >= unbraked.abs();
-                    let fx_demand = if locked {
-                        -handbrake_demand.min(f_max) * smooth_sign(v_long, BRAKE_SLIP_REFERENCE)
-                    } else {
-                        unbraked - handbrake_demand * smooth_sign(v_long, BRAKE_SLIP_REFERENCE)
-                    };
-                    let demand_magnitude = fx_demand.hypot(fy);
-                    let (fx, fy) =
-                        if f_max > 0.0 && demand_magnitude > f_max && demand_magnitude > 1e-12 {
-                            (
-                                fx_demand * f_max / demand_magnitude,
-                                fy * f_max / demand_magnitude,
-                            )
-                        } else {
-                            (fx_demand, fy)
-                        };
-
-                    if f_max > 0.0 {
-                        max_slip = max_slip.max((fx_demand / f_max).clamp(-1.0, 1.0).abs());
-                    }
-
-                    let tangential = heading * fx + wheel_right * fy;
                     let force = tangential + normal * normal_force;
                     world.apply_force_at(self.body, force, hit.point);
                     total_force += force;
@@ -714,6 +1064,43 @@ impl Vehicle {
             slip_ratio: 0.0,
         }
     }
+}
+
+/// Number of wheels whose suspension ray hits ground within range.
+///
+/// The viscous drag is split over the contacting wheels, so their number has to
+/// be known before the first force is applied. The world is not mutated between
+/// this pass and the main loop, so the count matches the hits that follow. The
+/// Coulomb instantiation never calls this, so its `m / n` share stays a
+/// compile-time zero.
+fn contacting_wheels(
+    vehicle: &Vehicle,
+    world: &dyn PhysicsWorld,
+    translation: DVec3,
+    rotation: DQuat,
+    down: DVec3,
+) -> usize {
+    vehicle
+        .wheels
+        .iter()
+        .filter(|spec| {
+            let radius = finite_or(spec.radius, 0.0).max(0.0);
+            let rest = finite_or(spec.suspension_rest, 0.0).max(0.0);
+            let max_distance = rest + radius;
+            if max_distance <= 0.0 {
+                return false;
+            }
+            let mount = translation + rotation * spec.local_mount;
+            world
+                .raycast(
+                    mount,
+                    down,
+                    max_distance,
+                    RayFilter::excluding(vehicle.body),
+                )
+                .is_some_and(|hit| hit.distance.is_finite() && hit.point.is_finite())
+        })
+        .count()
 }
 
 /// Clamped, NaN-safe value in `[0, 1]`.

@@ -104,6 +104,14 @@ impl FlatWorld {
         self.state
     }
 
+    /// Replaces the linear velocity without touching the pose, for lateral and
+    /// rolling drag tests. Non-finite input is ignored.
+    pub fn set_linear_velocity(&mut self, velocity: DVec3) {
+        if velocity.is_finite() {
+            self.state.linear_velocity = velocity;
+        }
+    }
+
     /// Current linear velocity.
     pub fn velocity(&self) -> DVec3 {
         self.state.linear_velocity

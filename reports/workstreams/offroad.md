@@ -13,17 +13,21 @@ documents de tête.
 
 | Fichier | Lignes | Contenu |
 | --- | ---: | --- |
-| `src/lib.rs` | 795 | types publics, modèle physique, `Vehicle::step`, helpers |
-| `src/flat_world.rs` | 319 | faux `PhysicsWorld` **de test uniquement** (`#[cfg(test)]`) |
-| `src/tests.rs` | 767 | 22 tests unitaires |
+| `src/lib.rs` | 1179 | types publics, modèle physique, `Vehicle::step`, loi mesurée + `TyreModel`, helpers |
+| `src/flat_world.rs` | 327 | faux `PhysicsWorld` **de test uniquement** (`#[cfg(test)]`) |
+| `src/tests.rs` | 1061 | 27 tests unitaires |
 
 API publique :
 
 - `EngineSpec { max_torque, idle_rpm, max_rpm, final_drive, gear_ratios, wheel_radius }`
   avec `torque_factor`, `torque_at`, `gear_ratio`, `is_reverse`.
-- `Wheel { local_mount, radius, suspension_rest, stiffness, damping, friction, steerable, driven, brake_bias }`.
+- `Wheel { local_mount, radius, suspension_rest, stiffness, damping, friction, steerable, driven, brake_bias }`
+  avec `from_scroll_value` (loi Java mesurée) et `ride_height`.
+- `Tyre` (`Small`, `Standard`, `Large`, `Monstrous`) avec `radius_m`, `ride_height_m`, `extension_m`.
+- `TyreModel` (`Coulomb` par défaut, `Viscous { rolling_lambda, lateral_lambda }`) + `TyreModel::measured()`.
 - `Vehicle { body, wheels, mass, engine, rolling_resistance }` avec `validate`,
-  `wheelbase`, `static_load_per_wheel`, `steer_angle`, `is_rear_wheel`, `step`.
+  `wheelbase`, `static_load_per_wheel`, `steer_angle`, `is_rear_wheel`, `step`,
+  `step_with_tyre_model`.
 - `DriveInput { throttle, steer, brake, handbrake, gear }` + `sanitised()`.
 - `VehicleTelemetry { wheel_contacts, engine_rpm, gear, speed, longitudinal_accel, lateral_accel, slip_ratio }` + `Default` (télémétrie vide, régime 0, rapport 0).
 - `WheelContact { wheel, contact, compression, normal_force, friction_force }`.
@@ -154,10 +158,12 @@ roues, rayon/pont/rapports/RPM invalides.
 | Ackermann | implémenté | demandé, testé (intérieure > extérieure) |
 | Roulement | rampe douce à basse vitesse | évite le jitter et l'inversion de vitesse |
 
-## 4. Tests : 21, tous verts
+## 4. Tests : 27, tous verts
 
-Exécutés localement et sur CT 152 (`tools/ct_test.sh offroad offroad-core`,
-`CT_JOBS=2`) : **22 passés, 0 échec, 0 ignoré** (run v0.2).
+Exécutés localement et sur CT 152 (`tools/ct_test.sh offroadv offroad-core`,
+`CT_JOBS=4`) : **27 passés, 0 échec, 0 ignoré** (run offroadv). Les 22 tests
+d'origine sont inchangés et restent verts ; les 5 nouveaux couvrent la loi
+mesurée et le mode visqueux.
 
 | # | Test | Ce qui est prouvé |
 | ---: | --- | --- |
@@ -181,8 +187,13 @@ Exécutés localement et sur CT 152 (`tools/ct_test.sh offroad offroad-core`,
 | 18 | `missing_body_returns_zero_telemetry` | corps absent ⇒ télémétrie nulle, pas de panique |
 | 19 | `neutral_gear_applies_no_traction` | point mort ⇒ vitesse exactement nulle |
 | 20 | `canonical_axes_drive_toward_plus_x_and_steer_starboard` | `BODY_FORWARD/UP/RIGHT` main droite ; roue en `+X` ⇒ force vers `+X`, pas de fuite latérale ; rotation identité ⇒ déplacement vers `+X` sans dérive ; `steer > 0` ⇒ couple de lacet négatif selon `+Y` |
-| 21 | `step_cost_is_reported` | coût mesuré, garde-fou < 100 µs |
+| 21 | `step_cost_is_reported` | coût mesuré (Coulomb et visqueux), garde-fou < 100/200 µs |
 | 22 | `vehicle_telemetry_default_is_empty` | `Default` : contacts vides, régime 0, rapport 0, vitesses et accélérations nulles, slip 0 |
+| 23 | `from_scroll_value_reproduces_measured_suspension` | S=10 ⇒ k = 4 000 ±1 %, d = 106 ±5 %, assise 1,4662 ±2 cm ; S=1/2 retrouvent 398,6/797,5 et 10,8/21,7 ; S=0 et négatif ⇒ k = 0 ; les 4 pneus retrouvent leur hauteur mesurée |
+| 24 | `viscous_rolling_drag_matches_measured_lambda` | 10 m/s, sans entrée, λ_roll = 0,88 : 4,121 m/s après 1 s contre 4,148 théoriques (**0,64 %**), pas de fuite latérale, slip 0 |
+| 25 | `viscous_lateral_drag_matches_measured_lambda` | 3,77 m/s latéral, λ_lat = 7,624 : 0,38054 m/s après 0,3 s contre 0,38285 (**0,60 %**), pas de fuite longitudinale |
+| 26 | `coulomb_mode_is_bit_identical_to_step` | trace 300 pas identique bit à bit entre `step` et `step_with_tyre_model(Coulomb)` + position finale gelée (−64,257058, 0,665341, 108,826863) à 1e-12 |
+| 27 | `viscous_four_wheel_vehicle_stays_finite` | véhicule 4 roues construit par `from_scroll_value(10)` : 900 pas, télémétrie finie, `Fz` jamais négative, assise 1,2262 m, 13,2 m/s |
 
 ## 5. Mesures
 
@@ -210,13 +221,15 @@ du backend.
 
 ## 6. Ce qui reste à comparer au Java
 
-Offroad 1.3.0 n'a pas encore été instrumenté : les valeurs ci-dessous sont des
-constantes de test, pas des valeurs du mod.
+La **suspension et les pneus ont été mesurés** depuis (CT 154, 19 novembre
+2026) : voir §10, qui remplace les points 1 et 2 ci-dessous. Les valeurs de
+cette section restent des constantes de test pour tout ce qui n'a pas été
+instrumenté.
 
-1. **Suspension par type de roue** : `suspension_rest`, raideur, amortissement,
-   rayon, débattement réel, butée.
-2. **Pneumatiques** : coefficient de frottement par type de roue et par bloc de
-   sol, éventuelle courbe non linéaire, comportement route/herbe/sable.
+1. ~~**Suspension par type de roue**~~ : mesurée (`k = 400·ScrollValue`,
+   `d ≈ 0,0265·k`, course 0,9687 m, rayons et assises par pneu) → §10.
+2. ~~**Pneumatiques**~~ : mesurés (traînée visqueuse `λ_roll = 0,880 s⁻¹`,
+   `λ_lat = 7,624 s⁻¹`, μ `null`, indépendant de la surface) → §10.
 3. **Moteur** : courbe de couple réelle, `idle_rpm`, `max_rpm`, rapports de
    boîte, pont final, sens et rapport de marche arrière.
 4. **Freins** : répartition avant/arrière, couple de frein à main, ABS
@@ -235,9 +248,9 @@ couvre aussi une **pente**. Elle n'est pas encore reproductible ici :
 pente devra être fournie par Sable dans le scénario `rover` du testkit, avec un
 vrai terrain.
 
-Tant que ces valeurs ne sont pas extraites du Java, le noyau ne peut pas être
-déclaré « conforme Offroad » : il est seulement cohérent avec ses propres
-équations.
+Tant que le moteur, les freins et la direction ne sont pas extraits du Java, le
+noyau ne peut pas être déclaré « conforme Offroad » : il est seulement cohérent
+avec ses propres équations pour ces sous-systèmes.
 
 ## 7. Lacunes de l'API gelée (à remonter, non corrigées ici)
 
@@ -268,7 +281,10 @@ déclaré « conforme Offroad » : il est seulement cohérent avec ses propres
 - **Butée rigide** : pas de ressort progressif ni de fin de course réaliste.
 - **Géométrie** : pas de carrossage, pincement, chasse, barre anti-roulis,
   longueur de relaxation de pneu, Pacejka, température ou usure.
-- **Cercle de friction isotrope** : mêmes μ longitudinal et latéral.
+- **Cercle de friction isotrope** : mêmes μ longitudinal et latéral. En mode
+  `TyreModel::Viscous`, il n'y a ni cercle ni μ : la traînée est linéaire et ne
+  sature pas, ce qui est conforme à la mesure Java mais interdit tout
+  comportement de type « limite d'adhérence ».
 - **Pas de frottement statique** : la demande d'adhérence est nulle à vitesse
   nulle, donc sur une pente le véhicule rampe lentement (≈ 0,09 m/s pour 10° à
   μ 0,8) au lieu de rester strictement immobile.
@@ -286,21 +302,145 @@ déclaré « conforme Offroad » : il est seulement cohérent avec ses propres
 
 ```sh
 cd /root/vault/20-projects/cogtopia/horizon/crates
-CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=/root/work/target/v02 cargo test -p offroad-core
-CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=/root/work/target/v02 cargo fmt --all
-CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=/root/work/target/v02 cargo clippy -p offroad-core --all-targets -- -D warnings
+CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=/root/work/target/offroadv cargo test -p offroad-core
+CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=/root/work/target/offroadv cargo fmt -p offroad-core
+CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=/root/work/target/offroadv cargo clippy -p offroad-core --all-targets -- -D warnings
 ```
 
-Résultats : `22 passed; 0 failed; 0 ignored` ; `cargo fmt --all` propre ;
-`clippy -D warnings` propre. Sur le nœud de build :
+Résultats : `27 passed; 0 failed; 0 ignored` ; `cargo fmt -p offroad-core`
+propre ; `clippy -D warnings` propre. Sur le nœud de build :
 
 ```sh
-CT_JOBS=4 tools/ct_test.sh v02 offroad-core
+CT_JOBS=4 tools/ct_test.sh offroadv offroad-core
 ```
 
-Tests 22/22 en local et sur CT 152 (run v0.2). `cargo test --workspace` passe également sur les cinq crates du workstream.
+Tests 27/27 en local et sur CT 152 (run offroadv). Le rover du testkit, les
+crates Aeronautics/Simulated et l'API ne sont pas modifiés.
 
-## 10. Suite
+## 10. Loi mesurée Java (CT 154) et mode visqueux
+
+Source : `reports/workstreams/java-offroad.md` et
+`tests/java-oracles/offroad_runtime.json` (Offroad 1.3.0, 19 novembre 2026).
+Ce lot **ajoute** la loi mesurée à `offroad-core` sans toucher au défaut
+Coulomb : `Vehicle::step` garde son arithmétique (test 26) et le rover du
+testkit ne change pas.
+
+### 10.1 Constantes ajoutées
+
+| Constante | Valeur | Origine |
+| --- | ---: | --- |
+| `SUSPENSION_K_PER_SCROLL` | 400 N/m par unité de `ScrollValue` | pente masse–hauteur, résidu < 1,5 % |
+| `SUSPENSION_DAMPING_PER_K` | 0,0265 s | anneaux S=1/S=2 (26,9 et 26,2 ms) |
+| `SUSPENSION_TRAVEL_M` | 0,9687 m | 1,4662 détente − 0,4975 rentrée |
+| `TYRE_RIDE_HEIGHT_SMALL_M` | 1,2475 m | essieu au sol, pneu small |
+| `TYRE_RIDE_HEIGHT_STANDARD_M` | 1,4662 m | pneu standard, défaut |
+| `TYRE_RIDE_HEIGHT_LARGE_M` | 1,7475 m | pneu large |
+| `TYRE_RIDE_HEIGHT_MONSTROUS_M` | 2,4975 m | pneu monstrous |
+| `STANDARD_TYRE_RADIUS_M` | 1,0 m | bbox du modèle 2,00 blocs |
+| `TYRE_RADIUS_SMALL/LARGE/MONSTROUS_M` | 0,75 / 1,25 / 2,0 m | modèles, pas mesures |
+| `ROLLING_DRAG_PER_S` | 0,880 s⁻¹ | glissade roulement, herbe et pierre |
+| `LATERAL_DRAG_PER_S` | 7,624 s⁻¹ | glissade latérale (anisotropie 8,7×) |
+| `DEFAULT_SCROLL_VALUE` | 10 | NBT par défaut du block entity |
+
+`Tyre` expose `radius_m`, `ride_height_m` et `extension_m`. À `ScrollValue`
+négatif, `Wheel::from_scroll_value` clampe à 0 (roue entièrement rentrée).
+
+### 10.2 `Wheel::from_scroll_value`
+
+```text
+k        = 400 · ScrollValue            N/m par roue
+d        = 0,0265 · k                   N·s/m par roue
+radius   = rayon du pneu                m
+rest     = ride_height − radius         extension à détente complète
+μ        = 0                            le pneu Java n'a pas de Coulomb
+```
+
+À S=10 (défaut) : **k = 4 000 N/m**, **d = 106 N·s/m**, **assise 1,4662 m**,
+rayon 1,0 m — mesuré 4 007 et extrapolé 106, donc dans les tolérances
+(±1 % et ±5 %) du test 23.
+
+**Relation d'assise.** L'assise vaut `radius + suspension_rest` à détente
+complète. La course Java est de 0,9687 m, mais la roue se rentre *sous* le
+rayon du pneu (essieu à 0,4975 m pour un rayon de 1,0 m, châssis posé sur les
+blocs de mount) : une roue raycast qui talonne à `radius` ne peut pas la
+représenter. `suspension_rest` porte donc l'**extension** mesurée
+(0,4662 m standard, 0,4975 m pour les trois autres — le pneu standard est
+3,1 cm plus bas que la même loi, écart de modèle).
+
+### 10.3 `TyreModel::Viscous` (opt-in)
+
+`Vehicle::step_with_tyre_model(..., &TyreModel::Viscous { .. })` remplace le
+bloc Coulomb par une traînée linéaire sur chaque roue en contact, chacune
+portant `m / n_contact` :
+
+```text
+v_long = v_corps · heading        v_lat = v_corps · wheel_right
+F_long = moteur + frein + frein à main − λ_roll · part · v_long
+F_lat  = − λ_lat · grip · part · v_lat
+```
+
+La vitesse est celle du **corps** (pas du point de contact) : la somme sur les
+roues en contact redonne exactement `−λ·v` et `−λ_lat·v`. Il n'y a ni cercle de
+friction, ni clamp de Coulomb, ni `μ` ; `Vehicle::rolling_resistance` n'est
+**pas** appliqué (λ_roll le remplace, sinon double comptage) et `slip_ratio`
+reste à 0 (aucune limite de glissement). La force normale de suspension, le
+couple moteur, les freins et tous les gardes-fous finis sont partagés avec
+`step`.
+
+Points non mesurés, donc explicites : le laboratoire Java n'a publié aucune loi
+de freinage, le mode visqueux utilise donc une **demande de 1 g par roue**
+(`brake_bias` l'échelle) ; le frein à main divise la traînée latérale des roues
+arrière par deux, ce qui conserve le survirage documenté. `TyreModel::measured()`
+retourne les deux coefficients mesurés.
+
+### 10.4 Erreurs mesurées
+
+| Test | Mesure | Théorie | Erreur |
+| --- | ---: | ---: | ---: |
+| Roulement 10 m/s, 1 s, λ=0,88 | 4,1211 m/s | 4,1478 m/s (`10·e^-0.88`) | **0,64 %** |
+| Latéral 3,77 m/s, 0,3 s, λ_lat=7,624 | 0,38054 m/s | 0,38285 m/s | **0,60 %** |
+| `from_scroll_value(10)` | k 4 000, d 106,0, assise 1,4662 | 4 007 / ≈106 / 1,4662 | 0,17 % / 0 % / 0 |
+| 4 roues visqueuses, 900 pas | `Fz` 960 N ×4, assise 1,2262 m | `m·g/4 = 960`, `1,4662 − 0,24` | exact |
+
+Le pas d'intégration explique le sens de l'erreur : l'Euler semi-implicite
+donne `(1 − λ·dt)^n < e^{−λt}` pour λ > 0. Pour λ_lat (7,624 s⁻¹) le test
+utilise `dt = 1/960 s` sur 0,3 s, sinon l'erreur de discrétisation dépasse
+2 % à elle seule.
+
+### 10.5 Coût
+
+| Pas (release, 4 roues, monde gelé) | Valeur |
+| --- | ---: |
+| `step` Coulomb (défaut) | **0,81 µs** (était 0,65 µs) |
+| `step_with_tyre_model(Viscous)` | **0,92 µs** |
+| debug, Coulomb / visqueux | 4,8 µs / 5,5 µs |
+
+Le mode visqueux paie un pré-comptage des roues en contact (4 raycasts
+supplémentaires) pour répartir la traînée ; c'est le seul surcoût réel. Le
+défaut passe de 0,65 à 0,81 µs parce que les deux lois sont monomorphisées
+depuis le même corps (`step_inner::<VISCOUS>`) : l'arithmétique est identique
+(position finale gelée à 1e-12, test 26), l'écart est un effet de mise en page
+et de taille de code, pas un travail par pas. À 60 Hz c'est 0,005 % d'une
+frame pour un véhicule.
+
+### 10.6 Écarts restants avec le Java
+
+- **Pas de degré de liberté de rotation de roue** : la traînée visqueuse est
+  une force au point de contact, pas une dynamique de roue ; le `slip_ratio`
+  Coulomb reste un proxy.
+- **Amortisseur non dépendant de la vitesse** : la loi mesurée donne
+  `ζ ≈ 0,09–0,15` en petit déplacement mais `0,32–0,45` à l'impact ; le modèle
+  garde un `d = 0,0265·k` linéaire.
+- **Butée de détente** : le raycast talonne à `radius` ; la rentrée Java
+  jusqu'à 0,4975 m (sous le rayon) n'est pas représentable, donc la course
+  utile est plus courte que 0,9687 m.
+- **Freinage visqueux** : 1 g par roue est un substitut explicite, non mesuré.
+- **Surface ignorée** : c'est conforme à la mesure Java (0,880 sur herbe,
+  0,886 sur pierre), mais le noyau ne peut donc pas distinguer herbe et route.
+- **`μ` de Coulomb** : conservé pour le défaut synthétique et le rover ; un
+  pneu `from_scroll_value` porte `friction = 0` et n'a de sens qu'en visqueux.
+
+## 11. Suite
 
 Le noyau est prêt à être consommé par la couche mod (enregistrement des blocs
 et objets, sièges/passagers, sons, particules, persistance, synchronisation) et

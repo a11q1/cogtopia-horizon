@@ -559,7 +559,7 @@ fn engine_rpm_follows_gear_ratio() {
     assert_eq!(rpm_for(&rig.vehicle, &mut rig.world, 1), 7_000.0);
 }
 
-fn recorded_trace() -> (Vec<VehicleTelemetry>, DVec3) {
+fn recorded_trace_with(model: Option<&TyreModel>) -> (Vec<VehicleTelemetry>, DVec3) {
     let mut rig = Rig::new(MASS, STIFFNESS, DAMPING, 0.9, 600.0, true);
     rig.world.place(0.7, 8.0);
     let config = step_config();
@@ -573,10 +573,20 @@ fn recorded_trace() -> (Vec<VehicleTelemetry>, DVec3) {
             handbrake: if step > 260 { 0.5 } else { 0.0 },
             gear: 2,
         };
-        trace.push(rig.vehicle.step(&input, &mut rig.world, DT));
+        let telemetry = match model {
+            Some(model) => rig
+                .vehicle
+                .step_with_tyre_model(&input, &mut rig.world, DT, model),
+            None => rig.vehicle.step(&input, &mut rig.world, DT),
+        };
+        trace.push(telemetry);
         rig.world.step(&config);
     }
     (trace, rig.world.body_state().translation)
+}
+
+fn recorded_trace() -> (Vec<VehicleTelemetry>, DVec3) {
+    recorded_trace_with(None)
 }
 
 #[test]
@@ -764,4 +774,288 @@ fn step_cost_is_reported() {
     let nanos = start.elapsed().as_secs_f64() * 1e9 / f64::from(iterations);
     println!("offroad-core: {nanos:.0} ns per four-wheel step (frozen FlatWorld)");
     assert!(nanos < 100_000.0, "step cost {nanos} ns");
+}
+
+#[test]
+fn from_scroll_value_reproduces_measured_suspension() {
+    let standard = Wheel::from_scroll_value(DVec3::ZERO, 10, Tyre::Standard);
+    assert!(
+        (standard.stiffness - 4_000.0).abs() <= 4_000.0 * 0.01,
+        "k {} at S=10 (measured 4 007)",
+        standard.stiffness
+    );
+    assert!(
+        (standard.damping - 106.0).abs() <= 106.0 * 0.05,
+        "d {} at S=10 (measured extrapolation 106)",
+        standard.damping
+    );
+    assert!(
+        (standard.ride_height() - TYRE_RIDE_HEIGHT_STANDARD_M).abs() <= 0.02,
+        "ride height {} (measured 1.4662)",
+        standard.ride_height()
+    );
+    assert_eq!(standard.radius, STANDARD_TYRE_RADIUS_M);
+    assert_eq!(
+        standard.friction, 0.0,
+        "the measured tyre has no Coulomb mu"
+    );
+    assert!(
+        standard.suspension_rest < SUSPENSION_TRAVEL_M,
+        "the raycast wheel cannot use the full 0.9687 m of Java travel"
+    );
+
+    // The two measured ring-down points: k = 398.6 / 797.5 N/m, d = 10.8 / 21.7.
+    for (scroll, stiffness, damping) in [(1, 398.6, 10.8), (2, 797.5, 21.7)] {
+        let wheel = Wheel::from_scroll_value(DVec3::ZERO, scroll, Tyre::Standard);
+        assert!(
+            (wheel.stiffness - stiffness).abs() / stiffness <= 0.01,
+            "S={scroll} k {} vs {stiffness}",
+            wheel.stiffness
+        );
+        assert!(
+            (wheel.damping - damping).abs() / damping <= 0.05,
+            "S={scroll} d {} vs {damping}",
+            wheel.damping
+        );
+    }
+
+    // S=0 is the fully retracted wheel; negative NBT values clamp to it.
+    for scroll in [0, -3] {
+        assert_eq!(
+            Wheel::from_scroll_value(DVec3::ZERO, scroll, Tyre::Standard).stiffness,
+            0.0
+        );
+    }
+
+    // Every tyre reproduces the measured axle height above the contact.
+    for (tyre, height, radius) in [
+        (Tyre::Small, TYRE_RIDE_HEIGHT_SMALL_M, TYRE_RADIUS_SMALL_M),
+        (
+            Tyre::Standard,
+            TYRE_RIDE_HEIGHT_STANDARD_M,
+            STANDARD_TYRE_RADIUS_M,
+        ),
+        (Tyre::Large, TYRE_RIDE_HEIGHT_LARGE_M, TYRE_RADIUS_LARGE_M),
+        (
+            Tyre::Monstrous,
+            TYRE_RIDE_HEIGHT_MONSTROUS_M,
+            TYRE_RADIUS_MONSTROUS_M,
+        ),
+    ] {
+        let wheel = Wheel::from_scroll_value(DVec3::ZERO, DEFAULT_SCROLL_VALUE, tyre);
+        assert_eq!(wheel.radius, radius);
+        assert!(
+            (wheel.ride_height() - height).abs() < 1e-9,
+            "{tyre:?} ride height {} vs {height}",
+            wheel.ride_height()
+        );
+    }
+    assert!((Tyre::Standard.extension_m() - 0.4662).abs() < 1e-9);
+    assert!((Tyre::Large.extension_m() - 0.4975).abs() < 1e-9);
+
+    println!(
+        "from_scroll_value(10): k = {:.1} N/m, d = {:.2} N.s/m, ride = {:.4} m, radius = {:.2} m",
+        standard.stiffness,
+        standard.damping,
+        standard.ride_height(),
+        standard.radius
+    );
+}
+
+/// Runs `steps` steps of the viscous model on a level body and returns the
+/// world.
+fn viscous_decay(
+    initial: DVec3,
+    lambda: f64,
+    lateral_lambda: f64,
+    dt: f64,
+    steps: usize,
+) -> FlatWorld {
+    let mut rig = Rig::new(MASS, STIFFNESS, DAMPING, 0.0, 400.0, false);
+    rig.world.place(ride_height(MASS, STIFFNESS), 0.0);
+    rig.world.set_linear_velocity(initial);
+    let config = StepConfig {
+        dt,
+        max_substeps: 1,
+        gravity: DVec3::new(0.0, -MC_GRAVITY, 0.0),
+    };
+    let input = DriveInput::default();
+    let model = TyreModel::Viscous {
+        rolling_lambda: lambda,
+        lateral_lambda,
+    };
+    let mut world = rig.world;
+    let mut telemetry = rig
+        .vehicle
+        .step_with_tyre_model(&input, &mut world, dt, &model);
+    for _ in 0..steps {
+        world.step(&config);
+        telemetry = rig
+            .vehicle
+            .step_with_tyre_model(&input, &mut world, dt, &model);
+    }
+    assert_finite_telemetry(&telemetry);
+    assert_eq!(
+        telemetry.slip_ratio, 0.0,
+        "no Coulomb limit in viscous mode"
+    );
+    world
+}
+
+#[test]
+fn viscous_rolling_drag_matches_measured_lambda() {
+    let world = viscous_decay(
+        DVec3::X * 10.0,
+        ROLLING_DRAG_PER_S,
+        LATERAL_DRAG_PER_S,
+        DT,
+        60,
+    );
+    let measured = world.velocity().x;
+    let expected = 10.0 * (-ROLLING_DRAG_PER_S * 1.0).exp();
+    let error = (measured - expected).abs() / expected;
+    assert!(
+        error <= 0.02,
+        "rolling drag: {measured:.4} m/s vs {expected:.4} m/s after 1 s ({:.2} %)",
+        error * 100.0
+    );
+    assert!(
+        world.velocity().z.abs() < 1e-9,
+        "rolling drag leaked laterally"
+    );
+    println!(
+        "viscous rolling: {measured:.4} m/s vs 10·e^-0.88 = {expected:.4} m/s, error {:.2} %",
+        error * 100.0
+    );
+}
+
+#[test]
+fn viscous_lateral_drag_matches_measured_lambda() {
+    // λ_lat = 7.624 s⁻¹ needs a small step to stay within 2 % of the
+    // exponential: 1/960 s over 0.3 s (2.3 time constants).
+    let dt = 1.0 / 960.0;
+    let steps = 288;
+    let initial = 3.77;
+    let world = viscous_decay(
+        DVec3::Z * initial,
+        ROLLING_DRAG_PER_S,
+        LATERAL_DRAG_PER_S,
+        dt,
+        steps,
+    );
+    let measured = world.velocity().z;
+    let expected = initial * (-LATERAL_DRAG_PER_S * steps as f64 * dt).exp();
+    let error = (measured - expected).abs() / expected;
+    assert!(
+        error <= 0.02,
+        "lateral drag: {measured:.5} m/s vs {expected:.5} m/s after 0.3 s ({:.2} %)",
+        error * 100.0
+    );
+    assert!(
+        world.velocity().x.abs() < 1e-9,
+        "lateral drag leaked longitudinally"
+    );
+    println!(
+        "viscous lateral: {measured:.5} m/s vs 3.77·e^-7.624·0.3 = {expected:.5} m/s, error {:.2} %",
+        error * 100.0
+    );
+}
+
+#[test]
+fn coulomb_mode_is_bit_identical_to_step() {
+    let direct = recorded_trace();
+    let via_model = recorded_trace_with(Some(&TyreModel::Coulomb));
+    assert_eq!(direct, via_model, "Coulomb model diverged from step");
+
+    // Frozen reference measured on the pre-viscous crate (commit 4f6cb0b,
+    // examples of the same 300-step trace), so a refactor of the Coulomb arm
+    // cannot move the default silently.
+    let (_, position) = direct;
+    assert!(
+        (position - FROZEN_TRACE_POSITION).length() < 1e-12,
+        "default step position moved: {position:?} vs {FROZEN_TRACE_POSITION:?}"
+    );
+    println!("coulomb identity: final position {position:?}");
+}
+
+/// Final body position of the 300-step Coulomb trace, measured before the
+/// viscous model was added.
+const FROZEN_TRACE_POSITION: DVec3 = DVec3::new(
+    -64.257_058_121_871_04,
+    0.665_340_959_421_536_4,
+    108.826_863_287_953_26,
+);
+
+#[test]
+fn viscous_four_wheel_vehicle_stays_finite() {
+    let mass = 120.0;
+    let wheel = |x: f64, z: f64, steerable: bool, driven: bool| Wheel {
+        steerable,
+        driven,
+        ..Wheel::from_scroll_value(DVec3::new(x, 0.0, z), DEFAULT_SCROLL_VALUE, Tyre::Standard)
+    };
+    let vehicle = Vehicle {
+        body: BODY,
+        wheels: vec![
+            wheel(1.2, -0.8, true, false),
+            wheel(1.2, 0.8, true, false),
+            wheel(-1.2, -0.8, false, true),
+            wheel(-1.2, 0.8, false, true),
+        ],
+        mass,
+        engine: EngineSpec {
+            max_torque: 200.0,
+            idle_rpm: 800.0,
+            max_rpm: 5_000.0,
+            final_drive: 3.5,
+            gear_ratios: vec![4.0, 2.1, 1.5],
+            wheel_radius: STANDARD_TYRE_RADIUS_M,
+        },
+        rolling_resistance: 0.015,
+    };
+    assert_eq!(vehicle.validate(), Ok(()));
+
+    let mut world = FlatWorld::new(mass, BODY);
+    world.place(TYRE_RIDE_HEIGHT_STANDARD_M, 0.0);
+    let config = step_config();
+    let input = DriveInput {
+        throttle: 0.6,
+        gear: 1,
+        ..Default::default()
+    };
+    let model = TyreModel::measured();
+    let mut telemetry = vehicle.step_with_tyre_model(&input, &mut world, DT, &model);
+    for _ in 0..900 {
+        world.step(&config);
+        telemetry = vehicle.step_with_tyre_model(&input, &mut world, DT, &model);
+    }
+
+    assert_finite_telemetry(&telemetry);
+    for contact in &telemetry.wheel_contacts {
+        assert!(contact.contact, "wheel {} airborne", contact.wheel);
+        assert!(
+            contact.normal_force >= 0.0,
+            "wheel {} normal force {} is negative",
+            contact.wheel,
+            contact.normal_force
+        );
+        assert!(contact.normal_force.is_finite());
+        assert!(contact.compression >= 0.0);
+        assert!(contact.compression <= SUSPENSION_TRAVEL_M);
+    }
+    let state = world.body_state();
+    assert!(state.translation.is_finite());
+    assert!(state.linear_velocity.is_finite());
+    assert!(state.translation.y > 0.5, "body sank: {state:?}");
+    assert!(telemetry.speed > 1.0, "vehicle did not accelerate");
+    println!(
+        "viscous 4-wheel: y {:.4} m, speed {:.3} m/s, Fz {:?} N",
+        state.translation.y,
+        telemetry.speed,
+        telemetry
+            .wheel_contacts
+            .iter()
+            .map(|c| c.normal_force.round())
+            .collect::<Vec<_>>()
+    );
 }
