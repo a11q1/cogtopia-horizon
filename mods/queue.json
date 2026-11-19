@@ -211,12 +211,12 @@
       "name": "FTB Chunks",
       "family": "community",
       "priority": 19,
-      "status": "in_progress",
+      "status": "mod-p0-done",
       "depends_on": [
         "ftbteams"
       ],
       "license": "ARR",
-      "notes": "Claims/protections reimplementation"
+      "notes": "Cogtopia Claims P0: /claim registry, 17 tests, 29,661 B; no enforcement hook"
     },
     {
       "id": "ftbquests",
