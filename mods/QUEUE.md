@@ -10,13 +10,12 @@ already running. Statuses are honest: `partial`, `blocked`, `decision`,
 | Priority | Mod | P0 target |
 |---:|---|---|
 | 4 | **Jade** | client inspection overlay, target block/entity id/position if exposed |
+| 5 | **Gravestone** | grave block entity, inventory/XP snapshot, restore/remove commands |
 
 ## Next in queue
 
 | Priority | Mod | Target | Depends on |
 |---:|---|---|---|
-| 3 | **AppleSkin** | native HUD extension (hunger/saturation) | — |
-| 4 | **Jade** | native inspection overlay | — |
 | 5 | **Gravestone** | death inventory snapshot + grave block entity | — |
 | 6 | **Polymorph** | native recipe-choice screen if conflicts remain | — |
 | 7 | **Gravestone Curios Compat** | slots/backpack integration | Gravestone, Curios contract |
@@ -64,6 +63,7 @@ These addons start only after the relevant Create subsystem is stable.
 | Farmer's Delight | P0 cooking pot (inventory, heat, timer) | 15 | 27,952 B |
 | Storage Drawers | P0 drawer (4 slots, capacity, lock/void) | 19 | 31,315 B |
 | AppleSkin | P0 client HUD (hunger/saturation) | 15 | 11,474 B |
+| Jade | P0 client inspection overlay | 13 | 16,081 B |
 
 ## Not mods
 

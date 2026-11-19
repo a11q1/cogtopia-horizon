@@ -37,17 +37,17 @@
       "name": "Jade",
       "family": "client",
       "priority": 4,
-      "status": "in_progress",
+      "status": "mod-p0-done",
       "depends_on": [],
       "license": "check",
-      "notes": "Native inspection overlay; client-only"
+      "notes": "P0 client inspection overlay, /jade toggle, 13 tests, 16,081 B"
     },
     {
       "id": "gravestone",
       "name": "Gravestone",
       "family": "server",
       "priority": 5,
-      "status": "queued",
+      "status": "in_progress",
       "depends_on": [],
       "license": "check",
       "notes": "Death inventory snapshot, grave block entity, admin commands"
