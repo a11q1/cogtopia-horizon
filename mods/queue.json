@@ -223,7 +223,7 @@
       "name": "FTB Quests",
       "family": "community",
       "priority": 20,
-      "status": "queued",
+      "status": "in_progress",
       "depends_on": [
         "ftbteams"
       ],
