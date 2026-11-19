@@ -1,0 +1,80 @@
+# Aeronautics RPM sweep - third pass (plot access) - raw transcript
+# CT 153 cogtopia-java-oracle, /srv/java-oracle-aero, ports 25569/25576
+# MC 1.21.1 / NeoForge 21.1.234 / Create 6.0.10 / create-aeronautics-bundled 1.3.0
+# date: 2026-11-19
+# protocol: /tick freeze, setblock build, /tick sprint N, /sable assemble area,
+#           /sable info @l[name=<tag>], /tick unfreeze
+# gravity (measured on this oracle): g = 10.951 m/s^2, dt = 1/20 s
+
+
+== 1. Plot coordinate mapping (verified) ==================================
+The assembled blocks are removed from the world but their block entities are
+addressable with /data get block at their PLOT coordinates. Mapping:
+
+  plot_x = GX * 2048 + 1032 + (world_x - bbox_min_x)
+  plot_y = 128            + (world_y - bbox_min_y)
+  plot_z = GZ * 2048 + 1032 + (world_z - bbox_min_z)
+
+where (GX,GZ) is the 'global_plot' returned by
+  /data get sub_level @l[name=<tag>]
+and bbox_min is the minimum block coordinate of the assembled body.
+
+Verification (five sub-levels, gauge = create:speedometer on the bearing shaft):
+
+  global_plot   plot base                gauge plot coords        gauge BE id
+  10000,10003   (20481032,128,20487176)  (20481035,131,20487179)  create:speedometer
+  10000,10004   (20481032,128,20489224)  (20481035,131,20489228)  create:speedometer
+  10000,10005   (20481032,128,20491272)  (20481035,132,20491276)  create:speedometer
+  10000,10006   (20481032,128,20493320)  (20481035,132,20493324)  create:speedometer
+  10000,10007   (20481032,128,20495368)  (20481036,133,20495373)  create:speedometer
+  10000,10008   (20481032,128,20497416)  (20481036,133,20497421)  create:speedometer
+
+The previous blocker ("no plot access") is WITHDRAWN: /data get block works on
+the plot, and /data merge block works too (but see s4: it detaches kinetic BEs).
+
+== 2. Speedometer pre vs post assembly ====================================
+Same shaft, read before /sable assemble area and after (plot coords):
+
+  gear train      pre-assembly      post-assembly     network stress
+  1:1 small-small     -16.0 RPM        -16.0 RPM          64.0
+  2:1 large-small     -32.0 RPM        -32.0 RPM         128.0
+  1:2 small-large      -8.0 RPM         -8.0 RPM          32.0
+  4:1 two steps       +64.0 RPM        +64.0 RPM         256.0
+  1:4 two steps        +4.0 RPM         +4.0 RPM          16.0
+
+Stress = AddedStress(4.0 SU) x RPM, so the network speed itself is preserved:
+the gear ratio is NOT dropped. This CORRECTS the second pass (s8.3), which
+concluded the opposite from thrust trajectories alone.
+
+== 3. The propeller bearing does not rotate inside the plot ===============
+Post-assembly NBT of aeronautics:propeller_bearing in every run:
+
+  {Angle: 0.0f, RotationSpeed: 0.0f, Speed: <network RPM>, LastGenerated: <network RPM>,
+   Running: 1b, AddedStress: 4.0f, Source: [I; <gauge plot pos>]}
+
+  - Speed and LastGenerated are correct (-8/-16/-32/+64).
+  - Angle and RotationSpeed stay 0.0 forever (30 ticks observed, with and without
+    /tick freeze); at t=0 they still hold the pre-assembly values (e.g. Angle
+    -93.125336, RotationSpeed -8.991972) and are reset on the first plot tick.
+  - Mechanical press/other test not needed: the gauge proves BEs tick (its
+    NeedsSpeedUpdate flag clears), but the bearing's rotor never advances.
+
+Consequence: the force measured on the body is INDEPENDENT of the network RPM.
+Two same-geometry pairs, only the gear ratio changed:
+  -8 RPM (1:2) vs -32 RPM (2:1): max|dvx| = 0.000000 m/s over 24 ticks
+                                   (0.000055 for 25 sails)
+  +4 RPM (1:4) vs +64 RPM (4:1):  max|dvx| = 0.000000 m/s over 20 ticks
+The scripted merges cannot fix it: /data merge on the bearing or motor detaches
+them from the network (Speed -> 0.0f), and /setblock ... replace on a sub-level
+block is refused ("Could not set the block"). A NEW block can be placed in the
+plot (a fresh create:speedometer at (20481035,133,20515852) was created, Speed
+0.0), but it does not join the existing kinetic network.
+
+== 4. What /data merge does to kinetic BEs (plot coords) ==================
+  /data merge block <plot bearing> {Angle:45.0f}
+  -> "Modified block data" but read-back Angle stays 0.0 and Speed drops to 0.0f
+     (bearing detached from the network; upstream gauge still reads the old value)
+  /data merge block <plot motor> {ScrollValue:64}
+  -> motor {Speed: 0.0f, ScrollValue: 64}; gauge does not follow.
+  => no NBT-based RPM actuator.
+

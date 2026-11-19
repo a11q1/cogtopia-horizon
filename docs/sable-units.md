@@ -124,33 +124,53 @@ passage avait avancé un `T₀ ≈ 2 179 N` et une saturation à 5,42 m/s ; ces
 valeurs sont **retirées** : la deuxième passe montre que la force n'est pas
 axiale et que le RPM n'était pas contrôlé.
 
-Mesures à **16 RPM** (moteur créatif par défaut, vitesse lue au speedometer
-avant assemblage), plaque 7×7 en pierre, axe +X, `g = 10,951 m/s²` :
+Trois passes sur CT 153 (`reports/workstreams/java-aeronautics.md`). La
+deuxième passe avait conclu que le RPM n'était pas balayable ; la troisième
+montre que c'était faux : le speedometer est lisible dans le plot, et les
+rapports d'engrenages **survivent à l'assemblage**. Le vrai blocage est le
+**rotor** du propeller bearing.
 
-| Voiles | Masse | Fx moyen t=5→fin | Pic Fx au départ | Fy au départ | vx max |
-|---:|---:|---:|---:|---:|---:|
-| 9 | 103,0 | **63,4 N** | 1 051,0 N | 1 129,9 N | 1,064 m/s |
-| 25 | 106,5 | **147,0 N** | 1 032,7 N | 1 255,6 N | 1,725 m/s |
-| 49 | 112,0 | **221,3 N** | 1 049,0 N | 1 584,4 N | 2,439 m/s |
+Accès au plot (vérifié sur six sous-niveaux) :
 
-Contrôles : voiles statiques → pas de poussée +X ; bearing sans voile → 0 ;
-voiles `axis=x` → 0. `create:white_sail` et les blocs `aeronautics:*_propeller`
-ne poussent pas (bug de comptage de voiles, #1177) ; ballon chaud → 0 N.
+```text
+plot = (GX*2048+1032, 128, GZ*2048+1032) + (world − body_bbox_min)
+```
 
-Le RPM après assemblage n'est pas balayable : le speedometer lit 16 RPM par
-défaut, 8/32/64/4 avec les engrenages **avant** assemblage, mais le plot jette
-l'état cinétique (`The target block is not a block entity` ensuite) ; les
-trains −8 et −32 donnent des trajectoires identiques. Un seul point de
-fonctionnement réel : **16 RPM**.
+`/data get block` fonctionne. `/data merge` fonctionne mais **détache les block
+entities cinétiques** (`Speed → 0`) ; `/setblock replace` sur un bloc de
+sous-niveau est refusé.
 
-Aucun des deux modèles publiés ne colle : `T = ω·C_T·n^1.5·bar` prédit
-7,8/36,1/99,1 N (résidus +55,6/+110,9/+122,2), `T₀ ∝ n^2.5` prédit
-63,4/815/4 385 N (résidus −668/−4 164). Le mieux ajusté est une loi libre
-`T ≈ 12,6 · n_sail^0.745`, purement effective. La force est à 45–55° de l'axe
-(Fy 1,1–1,6 kN contre Fx 1,0 kN), le corps prend `ωz ≈ 1,3 rad/s`, et le pic de
-1,04 kN est indépendant du nombre de voiles (transitoire de départ).
-`thrust_coeff`, `saturation_speed`, `lift_slope` et `stall_aoa` restent
-**`null`** : aucune valeur n'est inventée.
+RPM après assemblage, lu au speedometer du plot (12 runs, 9/25/49 voiles) :
+
+| Train | Avant | Après | Stress réseau |
+|---|---:|---:|---:|
+| 1:2 | −8 | **−8** | 32 |
+| 1:1 | −16 | **−16** | 64 |
+| 2:1 | −32 | **−32** | 128 |
+| 4:1 | +64 | **+64** | 256 |
+| 1:4 | +4 | **+4** | 16 |
+
+Les rapports sont donc **préservés** ; « engrenages perdus » et « 16 RPM
+seulement » sont retirés. Le stress réseau suit `4,0 SU × RPM`.
+
+Mais le **propeller bearing ne tourne pas dans le plot** : `Angle` et
+`RotationSpeed` restent à 0,0 pendant 30 ticks, avec et sans `/tick freeze`,
+alors que `Speed`/`LastGenerated` suivent le réseau. La poussée mesurée est donc
+un **transitoire d'assemblage + aérodynamique de voilure statique**, pas une
+poussée d'hélice.
+
+Conséquence : le RPM n'a **aucun effet** sur la trajectoire. −8 vs −32 (×4) et
++4 vs +64 (×16) donnent `max|Δvx| = 0,000000 m/s` sur 20 ticks. La loi publiée
+`T = ω·C_T·n^1.5·bar` ne colle pas (RMSE 86,6 N ; il faudrait 60,6 RPM pour
+expliquer 25 voiles alors que la jauge lit 8). La loi libre
+`T = 9,57·ω^0·n^0,797` a un exposant ω **nul** : ce n'est pas une hélice.
+
+La force est à 43,9–56,3° de +X, `Fy` 0,94–1,91 kN contre `Fx` 0,98–1,27 kN,
+avec un tangage `|ωz|` de 1,07–1,35 rad/s. `thrust_coeff`, `saturation_speed`,
+`lift_slope` et `stall_aoa` restent **`null`** : aucun coefficient d'hélice
+n'est inventé. Débloquer exige un build Sable/Aeronautics qui ticke le rotor
+dans le sous-niveau, ou un bloc de propulsion qui applique une force depuis
+`Speed` sans rotation.
 
 ## Simulated — joints (CT 154)
 

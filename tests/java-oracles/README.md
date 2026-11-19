@@ -27,7 +27,7 @@ The servers are stopped; the worlds are kept for reproducibility. Start with
 | `sable_runtime.json` | mass table, COM, inertia, free fall, impulse, rest, friction, restitution, persistence |
 | `sable_command_lang.json` | observable `/sable` command keys |
 | `aeronautics_config.json` | TOML values, propeller multipliers, floating materials |
-| `aeronautics_runtime.json` | 16 RPM thrust points, sail counts, RPM/null blockers |
+| `aeronautics_runtime.json` | RPM sweep (4/8/16/32/64), thrust at 9/25/49 sails, frozen rotor, null fits |
 | `simulated_config.json` | Simulated TOML and stress values |
 | `simulated_runtime.json` | default rotary joint, swivel servo k/d fits |
 | `offroad_config.json` | Offroad TOML (stress values only) |
@@ -46,11 +46,14 @@ The servers are stopped; the worlds are kept for reproducibility. Start with
 
 ## Known limits
 
-- **Aeronautics**: after `/sable assemble area`, the sublevel plot discards the
-  Create kinetic state. A speedometer is unreadable (`The target block is not a
-  block entity`), gear ratios collapse to the same trajectory, and only the
-  motor's default **16 RPM** remains. `thrust_coeff`, `lift_slope` and
-  `stall_aoa` are `null` until Sable serialises the kinetic network.
+- **Aeronautics**: the RPM **is** readable after assembly (gear ratios 4/8/16/
+  32/64 survive; the speedometer is at its plot coordinates), but the
+  `aeronautics:propeller_bearing` **rotor stays frozen** (`Angle` and
+  `RotationSpeed` = 0) while `Speed`/`LastGenerated` follow the network. The
+  measured force is an assembly transient plus static-sail aero, not propeller
+  thrust; RPM has no effect on the trajectory. `thrust_coeff`, `lift_slope` and
+  `stall_aoa` are `null` until a Sable/Aeronautics build ticks the rotor inside
+  the sub-level.
 - **Offroad**: no player is needed. The tyre lives in the wheel-mount block
   entity NBT (`CurrentStack`), so `/data merge block` installs it; assembled
   block entities stay readable at their plot coordinates
