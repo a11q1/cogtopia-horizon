@@ -51,7 +51,7 @@ modules, not one opaque JAR.
 
 | Mod | Selected JAR | Mod ID | Horizon action | Status |
 |---|---|---|---|---|
-| Farmer's Delight | `FarmersDelight-1.21.1-1.3.2.jar` | `farmersdelight` | Native port: crops, knives, cooking pot, cutting board, stove, meals | Not started |
+| Farmer's Delight | `FarmersDelight-1.21.1-1.3.2.jar` | `farmersdelight` | Native port: crops, knives, cooking pot, cutting board, stove, meals | P0 cooking pot built (15 tests, 27 952 o); crops, knives, recipes, assets pending |
 | Create Central Kitchen | `create-central-kitchen-2.5.0.jar` | `create_central_kitchen` | Create automation for the retained recipes | Not started |
 | Slice & Dice | `sliceanddice-forge-4.2.4.jar` | `sliceanddice` | Slicer/sprinkler integration after FD and Create | Not started |
 

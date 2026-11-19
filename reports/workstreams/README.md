@@ -93,10 +93,10 @@ mesuré. Il faudrait une règle trapézoïdale/midpoint pour aller plus loin.
   registre de niveau + `/powergrid solve|prune`, 34 tests, 44 128 o).
 - **Mods P0/P1/P2** : `sable:subworld_anchor` (8 tests, 22 314 o),
   `powergrid:connector` (34 tests, 44 128 o), `goingnuclear:reactor_controller`
-  (39 tests, 47 513 o, NBT v3 + cinétique + thermique/vapeur) ; les trois passent
-  `cargo horizon-mod check` + `build`. Going Nuclear simule la cinétique et la
-  vapeur ; toujours aucune turbine, aucun fluide réel, aucun rayonnement, aucun
-  multibloc ni rendu.
+  (39 tests, 47 513 o, NBT v3 + cinétique + thermique/vapeur),
+  `farmersdelight:cooking_pot` (15 tests, 27 952 o, inventaire + timer) ; les
+  quatre passent `cargo horizon-mod check` + `build`. Aucune turbine, aucun
+  fluide réel, aucun rayonnement, aucun rendu.
 - **Joints Simulated** : `rotary` par défaut rigide (écart 88 µm), servo swivel
   k=1600/d=40 (statique 1652,6, +3,3 %), analogue Rust = `Fixed` k=1600/d=40.
   [`java-joints.md`](java-joints.md).

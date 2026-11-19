@@ -10,7 +10,6 @@ already running. Statuses are honest: `partial`, `blocked`, `decision`,
 | Priority | Mod | P0/P1 target |
 |---:|---|---|
 | 1 | **Storage Drawers** | drawer block entity, 4-slot inventory, capacity, lock/void, `/drawers` |
-| 2 | **Farmer's Delight** | cooking-pot block entity, 6-slot inventory, heat/timer, `/cookingpot` |
 
 ## Next in queue
 
@@ -62,6 +61,7 @@ These addons start only after the relevant Create subsystem is stable.
 | Sable | P0 anchor | 8 | 22,314 B |
 | Power Grid | P2 connector + registry + DC solver | 34 | 44,128 B |
 | Going Nuclear | P2 kinetics + thermal/steam | 39 | 47,513 B |
+| Farmer's Delight | P0 cooking pot (inventory, heat, timer) | 15 | 27,952 B |
 
 ## Not mods
 
