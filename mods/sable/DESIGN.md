@@ -1,8 +1,11 @@
-# `mods/sable` — design de la couche mod (bloquée)
+# `mods/sable` — design de la couche mod
 
-Statut au **2026-11-19** : **conception seulement, aucun code de gameplay**.
-La couche mod ne peut pas être écrite proprement tant que trois API amont
-manquent. Le spike `mods/sable-spike` prouve la toolchain, pas Sable.
+Statut au **2026-11-19** : **P0 livré — ancre persistante
+`sable:subworld_anchor` (block entity + NBT + commande).** Aucune physique,
+aucun corps, aucun rendu : ces trois briques restent bloquées par #18407,
+#18408 et #18409. Le détail du P0 est dans `README.md` et
+`reports/workstreams/sable-p0.md`. Le spike `mods/sable-spike` prouve la
+toolchain ; `mods/sable` est le vrai projet natif.
 
 ## Ce qui existe déjà
 
@@ -13,6 +16,11 @@ manquent. Le spike `mods/sable-spike` prouve la toolchain, pas Sable.
 - `mods/sable-spike` : projet natif Horizon `0b14f8a` qui compile, packe et
   passe `cargo horizon-mod check` ; commande serveur + bloc
   `sable:subworld_anchor` (données seulement).
+- `mods/sable` : **P0 réel**. Block entity natif `sable:subworld_anchor` avec
+  NBT validé (`origin`, `blocks`, `body_id`, `mass`, `name`), initialisation au
+  premier tick, publication client via `block_entity_update_tag`, et commande
+  serveur `/sable-anchor set|get`. Toujours aucune physique, aucun corps,
+  aucune collision, aucun rendu.
 
 ## Blocages amont
 
@@ -48,10 +56,11 @@ Ce n'est pas acceptable au sens de `PORTING_PLAN.md` §2.
 
 ## Phases
 
-- **P0 — toolchain** : spike (fait).
-- **P1 — corps et ancre** : commande d'assemblage, entité `sable:body`,
-  application des transforms, sauvegarde NBT. Bloqué par #18407 pour le spawn
-  propre ; possible en `/summon` seulement en laboratoire, pas en release.
+- **P0 — toolchain et ancre** : spike (fait) ; `mods/sable` livre l'ancre
+  persistante le 2026-11-19 (fait, voir `README.md` et `sable-p0.md`).
+- **P1 — corps** : commande d'assemblage, entité `sable:body`, application des
+  transforms, sauvegarde NBT. Bloqué par #18407 pour le spawn propre ; possible
+  en `/summon` seulement en laboratoire, pas en release.
 - **P2 — collision** : terrain via requêtes, puis colliders composés si #18408.
 - **P3 — client** : renderer et interpolation ; #18409 sinon buffer maison.
 - **P4 — gameplay** : simulateur de vol, roues, contraintes Simulated,
