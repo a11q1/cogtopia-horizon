@@ -47,10 +47,10 @@
       "name": "Gravestone",
       "family": "server",
       "priority": 5,
-      "status": "in_progress",
+      "status": "mod-p0-done",
       "depends_on": [],
       "license": "check",
-      "notes": "Death inventory snapshot, grave block entity, admin commands"
+      "notes": "P0 grave block entity, 41-slot inventory/XP snapshot, death/restore/remove/expire commands (28 tests, 39,907 B)"
     },
     {
       "id": "polymorph",

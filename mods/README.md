@@ -14,7 +14,9 @@ package format 6, API 0.2. The SDK is fetched by `cargo horizon-mod` into
 | `storagedrawers/` | **P0 built** | `storagedrawers:drawer`, 4-slot inventory, capacity 32, lock/void, `/drawers info\|insert\|extract\|lock\|void` | rendering/upgrades/controller/Create compat later |
 | `appleskin/` | **P0 built** | client HUD (hunger/saturation), `/appleskin on\|off\|toggle\|status` | in-game client validation later |
 | `jade/` | **P0 built** | client inspection overlay, `crosshair_target`, `/jade on\|off\|toggle\|status` | entity type API gap; in-game validation later |
+| `gravestone/` | **P0 built** | `gravestone:grave` block entity, 41-slot inventory/XP death snapshot, `/gravestone info\|restore\|remove\|expire` | in-game validation of death placement later |
 | `polymorph/` | **P0 built** | per-player recipe choices, `/polymorph choose\|list\|clear` | crafting hook/GUI missing |
+| `gravestone/` | **P0 built** | `gravestone:grave`, 41 slots + XP, death capture/restore/expire | in-game capture/restore validation; Curios slots later |
 | `jade/` | **P0 built** | client inspection overlay: crosshair block/entity id, position, block entity NBT summary, `/jade on\|off\|toggle\|status` | in-game client validation later |
 | `polymorph/` | **P0 built** | `polymorph:recipe_choices` player attachment, NBT v1, `/polymorph choose\|list\|clear`, client stub | crafting-screen / GUI API for the real hook |
 | `sable-spike/` | spike | Minimal native command + content block; toolchain proof | none (not gameplay) |

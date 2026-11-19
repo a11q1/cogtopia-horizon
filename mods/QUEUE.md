@@ -9,14 +9,12 @@ already running. Statuses are honest: `partial`, `blocked`, `decision`,
 
 | Priority | Mod | P0 target |
 |---:|---|---|
-| 5 | **Gravestone** | grave block entity, inventory/XP snapshot, restore/remove commands |
 | 18 | **FTB Teams → Cogtopia Teams** | teams data + `/team` commands, no claims/quests |
 
 ## Next in queue
 
 | Priority | Mod | Target | Depends on |
 |---:|---|---|---|
-| 5 | **Gravestone** | death inventory snapshot + grave block entity | — |
 | 7 | **Gravestone Curios Compat** | slots/backpack integration | Gravestone, Curios contract |
 | 8 | **Central Kitchen** | Create automation for FD recipes | Farmer's Delight, Create |
 | 9 | **Slice & Dice** | slicer/sprinkler | Farmer's Delight, Create |
@@ -65,6 +63,7 @@ These addons start only after the relevant Create subsystem is stable.
 | Storage Drawers | P0 drawer (4 slots, capacity, lock/void) | 19 | 31,315 B |
 | AppleSkin | P0 client HUD (hunger/saturation) | 15 | 11,474 B |
 | Jade | P0 client inspection overlay | 13 | 16,081 B |
+| Gravestone | P0 grave (41 slots, XP, death/restore) | 28 | 39,907 B |
 
 ## Not mods
 

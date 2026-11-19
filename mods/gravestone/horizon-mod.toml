@@ -1,0 +1,18 @@
+id = "gravestone"
+name = "Gravestone"
+version = "0.1.0"
+description = "Gravestone P0: a persistent gravestone:grave block entity that snapshots a player's inventory and XP on death, restores it, and expires on a TTL. No rendering, no grave model, no Curios or backpack slots."
+authors = ["Cogtopia Horizon port"]
+license = "MIT"
+api = "0.2"
+side = "both"
+# registries: the mod declares the gravestone:grave block entity type.
+capabilities = ["registries"]
+# The mod id `gravestone` already owns the `gravestone` namespace. Listing it
+# again in `namespaces` is refused by cargo-horizon-mod ("namespace gravestone is
+# listed twice"), so the manifest relies on the id's implicit namespace.
+
+[native]
+game = "26.3"
+horizon = "0b14f8acfd97fa2c750e42795249dcc981178ca4"
+mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
