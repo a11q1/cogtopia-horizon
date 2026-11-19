@@ -96,6 +96,9 @@ Le spike SDK
 programmatique, colliders composés et transformation client, la couche mod de
 Sable resterait un ensemble de contournements non validables.
 
+La liste anglaise des mods à porter, groupe par groupe, est dans
+[`docs/PORTING_TARGETS_EN.md`](docs/PORTING_TARGETS_EN.md).
+
 Le nœud de compilation dédié est le conteneur Proxmox **CT 152**
 `cogtopia-horizon-agents` (`10.10.10.60`, 8 vCPU, 24 Gio, 100 Gio, étiquettes
 `cogtopia;horizon;rust;build;agents`). Il ne contient ni monde ni asset de jeu.

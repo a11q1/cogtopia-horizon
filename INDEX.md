@@ -23,6 +23,7 @@ Le suivi du portage est rangé ici, dans le Vault Hermès.
 - [Rapport de compatibilité Horizon](reports/horizon-coverage.md)
 - [Test natif du serveur](reports/create-native-smoke.json)
 - [Test natif du client](reports/create-client-native-smoke.json)
+- [Liste anglaise des mods à porter](docs/PORTING_TARGETS_EN.md)
 - [Contrat des socles véhicules](docs/physics-workstreams.md)
 - [Scènes de comparaison Java des véhicules](docs/java-oracles-vehicles.md)
 - [Unités Sable mesurées et profils Rust](docs/sable-units.md)
