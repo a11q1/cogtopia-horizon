@@ -223,12 +223,12 @@
       "name": "FTB Quests",
       "family": "community",
       "priority": 20,
-      "status": "in_progress",
+      "status": "mod-p0-done",
       "depends_on": [
         "ftbteams"
       ],
       "license": "ARR",
-      "notes": "Data converter + native quests"
+      "notes": "Cogtopia Quests P0: /quest progress, 16 tests, 24,143 B; no GUI/converter"
     },
     {
       "id": "voicechat",

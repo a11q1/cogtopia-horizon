@@ -9,7 +9,6 @@ already running. Statuses are honest: `partial`, `blocked`, `decision`,
 
 | Priority | Mod | P0 target |
 |---:|---|---|
-| 20 | **FTB Quests → Cogtopia Quests** | per-player quest progress + `/quest` commands, no GUI/converter |
 | 22 | **KubeJS → Cogtopia Scripts** | inventory 16 scripts, port data-only + simple native hooks |
 
 ## Next in queue
@@ -67,6 +66,7 @@ These addons start only after the relevant Create subsystem is stable.
 | Gravestone | P0 grave (41 slots, XP, death/restore) | 28 | 39,907 B |
 | Cogtopia Teams | P0 /team data + commands | 16 | 29,667 B |
 | Cogtopia Claims | P0 /claim registry | 17 | 29,661 B |
+| Cogtopia Quests | P0 /quest progress | 16 | 24,143 B |
 
 ## Not mods
 

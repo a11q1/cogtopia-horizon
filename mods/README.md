@@ -19,6 +19,7 @@ package format 6, API 0.2. The SDK is fetched by `cargo horizon-mod` into
 | `gravestone/` | **P0 built** | `gravestone:grave`, 41 slots + XP, death capture/restore/expire | in-game capture/restore validation; Curios slots later |
 | `cogtopiateams/` | **P0 built** | `/team create\|invite\|join\|leave\|info\|kick\|disband`, level attachment | claims/quests integration later |
 | `cogtopiaclaims/` | **P0 built** | `/claim here\|unclaim\|info\|list\|transfer`, chunk registry | no protection hook yet; Teams bridge later |
+| `cogtopiaquests/` | **P0 built** | `/quest list\|start\|progress\|complete\|claim`, 3 built-in quests | no GUI/converter/item rewards yet |
 | `jade/` | **P0 built** | client inspection overlay: crosshair block/entity id, position, block entity NBT summary, `/jade on\|off\|toggle\|status` | in-game client validation later |
 | `polymorph/` | **P0 built** | `polymorph:recipe_choices` player attachment, NBT v1, `/polymorph choose\|list\|clear`, client stub | crafting-screen / GUI API for the real hook |
 | `sable-spike/` | spike | Minimal native command + content block; toolchain proof | none (not gameplay) |
