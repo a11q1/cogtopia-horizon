@@ -245,7 +245,7 @@
       "name": "KubeJS scripts",
       "family": "scripts",
       "priority": 22,
-      "status": "rewrite",
+      "status": "in_progress",
       "depends_on": [
         "create",
         "server APIs"

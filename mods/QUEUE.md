@@ -10,6 +10,7 @@ already running. Statuses are honest: `partial`, `blocked`, `decision`,
 | Priority | Mod | P0 target |
 |---:|---|---|
 | 20 | **FTB Quests → Cogtopia Quests** | per-player quest progress + `/quest` commands, no GUI/converter |
+| 22 | **KubeJS → Cogtopia Scripts** | inventory 16 scripts, port data-only + simple native hooks |
 
 ## Next in queue
 
