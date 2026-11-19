@@ -1,0 +1,316 @@
+{
+  "updated": "2026-11-19",
+  "policy": "P0 = persistence/content; P1/P2 = behaviour; no playable claim without in-game validation",
+  "items": [
+    {
+      "id": "storagedrawers",
+      "name": "Storage Drawers",
+      "family": "storage",
+      "priority": 1,
+      "status": "in_progress",
+      "depends_on": [],
+      "license": "check",
+      "notes": "P0 drawer block entity, inventory, /drawers commands"
+    },
+    {
+      "id": "farmersdelight",
+      "name": "Farmer's Delight",
+      "family": "food",
+      "priority": 2,
+      "status": "in_progress",
+      "depends_on": [],
+      "license": "check",
+      "notes": "P0 cooking-pot block entity, inventory, timer"
+    },
+    {
+      "id": "appleskin",
+      "name": "AppleSkin",
+      "family": "client",
+      "priority": 3,
+      "status": "queued",
+      "depends_on": [],
+      "license": "check",
+      "notes": "Native HUD extension; client-only"
+    },
+    {
+      "id": "jade",
+      "name": "Jade",
+      "family": "client",
+      "priority": 4,
+      "status": "queued",
+      "depends_on": [],
+      "license": "check",
+      "notes": "Native inspection overlay; client-only"
+    },
+    {
+      "id": "gravestone",
+      "name": "Gravestone",
+      "family": "server",
+      "priority": 5,
+      "status": "queued",
+      "depends_on": [],
+      "license": "check",
+      "notes": "Death inventory snapshot, grave block entity, admin commands"
+    },
+    {
+      "id": "polymorph",
+      "name": "Polymorph",
+      "family": "server",
+      "priority": 6,
+      "status": "queued",
+      "depends_on": [],
+      "license": "check",
+      "notes": "Native recipe-choice screen if conflicts remain"
+    },
+    {
+      "id": "gravestonecurioscompat",
+      "name": "Gravestone Curios Compat",
+      "family": "server",
+      "priority": 7,
+      "status": "queued",
+      "depends_on": ["gravestone", "curios"],
+      "license": "check",
+      "notes": "Only after slots/backpacks exist"
+    },
+    {
+      "id": "create_central_kitchen",
+      "name": "Create Central Kitchen",
+      "family": "food",
+      "priority": 8,
+      "status": "queued",
+      "depends_on": ["farmersdelight", "create"],
+      "license": "check",
+      "notes": "Create automation for retained FD recipes"
+    },
+    {
+      "id": "sliceanddice",
+      "name": "Slice & Dice",
+      "family": "food",
+      "priority": 9,
+      "status": "queued",
+      "depends_on": ["farmersdelight", "create"],
+      "license": "check",
+      "notes": "Slicer/sprinkler integration"
+    },
+    {
+      "id": "mr_storage_drawerscreatecompat",
+      "name": "Storage Drawers Create Compat",
+      "family": "storage",
+      "priority": 10,
+      "status": "queued",
+      "depends_on": ["storagedrawers", "create"],
+      "license": "check",
+      "notes": "Extraction/insertion/contraptions"
+    },
+    {
+      "id": "create",
+      "name": "Create",
+      "family": "core",
+      "priority": 11,
+      "status": "partial",
+      "depends_on": [],
+      "license": "MIT",
+      "notes": "Finish trains, UI, machines; prerequisite for addons"
+    },
+    {
+      "id": "railways",
+      "name": "Steam 'n' Rails",
+      "family": "create-addon",
+      "priority": 12,
+      "status": "queued",
+      "depends_on": ["create"],
+      "license": "check",
+      "notes": "After Create trains"
+    },
+    {
+      "id": "createrailwaysnavigator",
+      "name": "Create Railways Navigator",
+      "family": "create-addon",
+      "priority": 13,
+      "status": "queued",
+      "depends_on": ["railways"],
+      "license": "check",
+      "notes": "After stations/schedules"
+    },
+    {
+      "id": "create_enchantment_industry",
+      "name": "Create Enchantment Industry",
+      "family": "create-addon",
+      "priority": 14,
+      "status": "queued",
+      "depends_on": ["create"],
+      "license": "check",
+      "notes": "Liquid XP, machines, recipes"
+    },
+    {
+      "id": "createshufflefilter",
+      "name": "Create Shuffle Filter",
+      "family": "create-addon",
+      "priority": 15,
+      "status": "queued",
+      "depends_on": ["create"],
+      "license": "check",
+      "notes": "Small machine/UI"
+    },
+    {
+      "id": "create_dragons_plus",
+      "name": "Create Dragons Plus",
+      "family": "create-addon",
+      "priority": 16,
+      "status": "queued",
+      "depends_on": ["create"],
+      "license": "check",
+      "notes": "Audit then port retained features"
+    },
+    {
+      "id": "stam1ocreatetweaks",
+      "name": "Stam1o Create Tweaks",
+      "family": "create-addon",
+      "priority": 17,
+      "status": "queued",
+      "depends_on": ["create"],
+      "license": "check",
+      "notes": "Server rules only"
+    },
+    {
+      "id": "ftbteams",
+      "name": "FTB Teams",
+      "family": "community",
+      "priority": 18,
+      "status": "queued",
+      "depends_on": [],
+      "license": "ARR",
+      "notes": "Cogtopia reimplementation, no code copy"
+    },
+    {
+      "id": "ftbchunks",
+      "name": "FTB Chunks",
+      "family": "community",
+      "priority": 19,
+      "status": "queued",
+      "depends_on": ["ftbteams"],
+      "license": "ARR",
+      "notes": "Claims/protections reimplementation"
+    },
+    {
+      "id": "ftbquests",
+      "name": "FTB Quests",
+      "family": "community",
+      "priority": 20,
+      "status": "queued",
+      "depends_on": ["ftbteams"],
+      "license": "ARR",
+      "notes": "Data converter + native quests"
+    },
+    {
+      "id": "voicechat",
+      "name": "Simple Voice Chat",
+      "family": "server",
+      "priority": 21,
+      "status": "queued",
+      "depends_on": [],
+      "license": "ARR",
+      "notes": "New protocol/permissions; no code copy"
+    },
+    {
+      "id": "kubejs",
+      "name": "KubeJS scripts",
+      "family": "scripts",
+      "priority": 22,
+      "status": "rewrite",
+      "depends_on": ["create", "server APIs"],
+      "license": "n/a",
+      "notes": "16 scripts, ~1036 lines; rewrite as native Cogtopia data/hooks"
+    },
+    {
+      "id": "mr_auth",
+      "name": "Auth (mr_auth)",
+      "family": "server",
+      "priority": 23,
+      "status": "decision",
+      "depends_on": [],
+      "license": "check",
+      "notes": "Drop if online_mode=true is enough"
+    },
+    {
+      "id": "sable",
+      "name": "Sable",
+      "family": "core",
+      "priority": 24,
+      "status": "mod-p0-done",
+      "depends_on": ["#18407", "#18408", "#18409"],
+      "license": "PolyForm Shield",
+      "notes": "P0 anchor built; body/collision/rendering blocked"
+    },
+    {
+      "id": "powergrid",
+      "name": "Power Grid",
+      "family": "energy",
+      "priority": 25,
+      "status": "mod-p2-done",
+      "depends_on": ["#18408"],
+      "license": "Apache-2.0",
+      "notes": "Connector/registry/solver; wires/rendering/UI pending"
+    },
+    {
+      "id": "goingnuclear",
+      "name": "Going Nuclear",
+      "family": "energy",
+      "priority": 26,
+      "status": "mod-p2-done",
+      "depends_on": ["powergrid"],
+      "license": "private-authorized",
+      "notes": "Kinetics + thermal/steam; turbine/radiation/UI pending"
+    },
+    {
+      "id": "create_pattern_schematics",
+      "name": "Create Pattern Schematics",
+      "family": "create-addon",
+      "priority": 27,
+      "status": "blocked",
+      "depends_on": [],
+      "license": "ARR",
+      "notes": "Written permission or replacement required"
+    },
+    {
+      "id": "sophisticatedbackpacks",
+      "name": "Sophisticated Backpacks",
+      "family": "storage",
+      "priority": 28,
+      "status": "blocked",
+      "depends_on": [],
+      "license": "ARR",
+      "notes": "Permission or clean-room replacement required"
+    },
+    {
+      "id": "sophisticatedbackpackscreateintegration",
+      "name": "Sophisticated Backpacks Create Integration",
+      "family": "storage",
+      "priority": 29,
+      "status": "blocked",
+      "depends_on": ["sophisticatedbackpacks", "create"],
+      "license": "ARR",
+      "notes": "After the backpack decision"
+    },
+    {
+      "id": "libraries",
+      "name": "Architectury / BaguetteLib / Curios / DragonLib / KotlinForForge",
+      "family": "dependency",
+      "priority": 30,
+      "status": "not-a-mod",
+      "depends_on": [],
+      "license": "mixed",
+      "notes": "Minimal Rust contracts, not separate mods"
+    },
+    {
+      "id": "jei",
+      "name": "JEI",
+      "family": "client",
+      "priority": 31,
+      "status": "not-a-mod",
+      "depends_on": [],
+      "license": "check",
+      "notes": "Dropped; native recipe UI is the target"
+    }
+  ]
+}

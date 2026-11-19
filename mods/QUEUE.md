@@ -1,0 +1,70 @@
+# Mod queue
+
+Machine-readable source: [`queue.json`](queue.json). The orchestrator starts the
+highest-priority `queued` item when a slot is free; `in_progress` items are
+already running. Statuses are honest: `partial`, `blocked`, `decision`,
+`rewrite` and `not-a-mod` are not “done”.
+
+## In progress
+
+| Priority | Mod | P0/P1 target |
+|---:|---|---|
+| 1 | **Storage Drawers** | drawer block entity, 4-slot inventory, capacity, lock/void, `/drawers` |
+| 2 | **Farmer's Delight** | cooking-pot block entity, 6-slot inventory, heat/timer, `/cookingpot` |
+
+## Next in queue
+
+| Priority | Mod | Target | Depends on |
+|---:|---|---|---|
+| 3 | **AppleSkin** | native HUD extension (hunger/saturation) | — |
+| 4 | **Jade** | native inspection overlay | — |
+| 5 | **Gravestone** | death inventory snapshot + grave block entity | — |
+| 6 | **Polymorph** | native recipe-choice screen if conflicts remain | — |
+| 7 | **Gravestone Curios Compat** | slots/backpack integration | Gravestone, Curios contract |
+| 8 | **Central Kitchen** | Create automation for FD recipes | Farmer's Delight, Create |
+| 9 | **Slice & Dice** | slicer/sprinkler | Farmer's Delight, Create |
+| 10 | **Storage Drawers Create Compat** | extraction/insertion/contraptions | Storage Drawers, Create |
+
+## Waiting on Create
+
+Create is `partial`: trains, several machines and the UI are still missing.
+These addons start only after the relevant Create subsystem is stable.
+
+- Steam 'n' Rails (after trains)
+- Create Railways Navigator (after stations/schedules)
+- Create Enchantment Industry
+- Create Shuffle Filter
+- Create Dragons Plus (audit first)
+- Stam1o Create Tweaks (server rules only)
+
+## Community / server
+
+- FTB Teams → FTB Chunks → FTB Quests: **ARR reimplementation**, no code copy.
+- Simple Voice Chat: **ARR**, new protocol and permissions.
+- Auth `mr_auth`: decision — drop if `online_mode=true` is enough.
+- KubeJS: rewrite the **16 scripts** (~1,036 lines) natively; Rhino disappears.
+
+## Blocked
+
+- **Sable P1** (body, collisions, compound colliders, client transform):
+  Horizon issues #18407, #18408, #18409.
+- **Create Pattern Schematics**: ARR, written permission or replacement.
+- **Sophisticated Backpacks** (+ Create integration): ARR, permission or
+  clean-room replacement.
+- **Power Grid** wires/rendering/UI: needs block placement/rendering work.
+- **Going Nuclear** turbine/fluid/radiation/multiblock/UI: needs fluid and
+  hazard layers.
+
+## Done
+
+| Mod | State | Tests | Package |
+|---|---|---:|---:|
+| Sable | P0 anchor | 8 | 22,314 B |
+| Power Grid | P2 connector + registry + DC solver | 34 | 44,128 B |
+| Going Nuclear | P2 kinetics + thermal/steam | 39 | 47,513 B |
+
+## Not mods
+
+JEI is dropped in favour of the native recipe UI. Architectury, BaguetteLib,
+Curios, DragonLib and KotlinForForge become minimal Rust contracts; FTB Library
+and Sophisticated Core are replaced by internal contracts, not ported.

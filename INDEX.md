@@ -31,6 +31,7 @@ Le suivi du portage est rangé ici, dans le Vault Hermès.
 - [Manques de l'API Horizon](docs/horizon-api-gaps.md)
 - [Crates véhicules](crates/README.md)
 - [Index des mods Horizon](mods/README.md)
+- [Queue des mods](mods/QUEUE.md)
 - [Mod Sable P0 — ancre persistante](mods/sable/README.md)
 - [Spike SDK Horizon](mods/sable-spike/README.md)
 - [Index des rapports de workstreams](reports/workstreams/README.md)
