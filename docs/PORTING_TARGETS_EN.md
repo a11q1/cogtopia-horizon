@@ -72,7 +72,7 @@ modules, not one opaque JAR.
 | EMI | `emi-1.1.24+1.21.1+neoforge.jar` | `emi` | Native recipe/uses UI, not a port | Not started |
 | EMI Loot | `emi_loot-0.7.9+1.21+neoforge.jar` | `emi_loot` | Only the useful loot/uses functions | Not started |
 | JEI | `jei-1.21.1-neoforge-19.27.0.343.jar` | `jei` | Drop; retained only so EMI can consume JEI-only plugins | N/A |
-| Jade | `Jade-1.21.1-NeoForge-15.10.5.jar` | `jade` | Native inspection overlay | Not started |
+| Jade | `Jade-1.21.1-NeoForge-15.10.5.jar` | `jade` | Native inspection overlay | P0 client overlay built (13 tests, 16 081 o); `EntityRef::kind` client contract gap; in-game validation pending |
 | Jade Addons | `JadeAddons-1.21.1-NeoForge-6.1.0.jar` | `jadeaddons` | Small integrations after their mods exist | Not started |
 
 ## Server services

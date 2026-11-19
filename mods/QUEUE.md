@@ -9,7 +9,6 @@ already running. Statuses are honest: `partial`, `blocked`, `decision`,
 
 | Priority | Mod | P0 target |
 |---:|---|---|
-| 4 | **Jade** | client inspection overlay, target block/entity id/position if exposed |
 | 5 | **Gravestone** | grave block entity, inventory/XP snapshot, restore/remove commands |
 
 ## Next in queue

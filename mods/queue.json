@@ -40,7 +40,7 @@
       "status": "mod-p0-done",
       "depends_on": [],
       "license": "check",
-      "notes": "P0 client inspection overlay, /jade toggle, 13 tests, 16,081 B"
+      "notes": "P0 client inspection overlay, crosshair_target, 13 tests, 16,081 B"
     },
     {
       "id": "gravestone",

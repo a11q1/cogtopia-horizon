@@ -13,6 +13,8 @@ package format 6, API 0.2. The SDK is fetched by `cargo horizon-mod` into
 | `farmersdelight/` | **P0 built** | `farmersdelight:cooking_pot`, 6-slot inventory, heat/timer, `/cookingpot info\|insert\|heat\|start` | recipes/assets/crops/effects later |
 | `storagedrawers/` | **P0 built** | `storagedrawers:drawer`, 4-slot inventory, capacity 32, lock/void, `/drawers info\|insert\|extract\|lock\|void` | rendering/upgrades/controller/Create compat later |
 | `appleskin/` | **P0 built** | client HUD (hunger/saturation), `/appleskin on\|off\|toggle\|status` | in-game client validation later |
+| `jade/` | **P0 built** | client inspection overlay, `crosshair_target`, `/jade on\|off\|toggle\|status` | entity type API gap; in-game validation later |
+| `jade/` | **P0 built** | client inspection overlay: crosshair block/entity id, position, block entity NBT summary, `/jade on\|off\|toggle\|status` | in-game client validation later |
 | `sable-spike/` | spike | Minimal native command + content block; toolchain proof | none (not gameplay) |
 
 Current work queue: [`QUEUE.md`](QUEUE.md) / [`queue.json`](queue.json).
@@ -34,6 +36,7 @@ behaviour: the labs have no Horizon client.
 
 ## What P0 is not
 
-P0 is **persistence and content registration only**. It does not spawn a body,
-simulate physics, render a vehicle, or claim parity. The playable layers still
-need the Horizon API issues listed in `docs/horizon-api-gaps.md`.
+P0 is **persistence and content registration for server-side mods**, and a
+**read-only HUD/overlay** for client mods. It does not spawn a body, simulate
+physics, render a vehicle, or claim parity. The playable layers still need the
+Horizon API issues listed in `docs/horizon-api-gaps.md`.

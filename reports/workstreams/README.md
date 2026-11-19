@@ -14,6 +14,7 @@
 | T1 — Testkit | `crates/cogtopia-testkit` + parité Java + hinge servo + modèles mesurés | 56 | [`testkit.md`](testkit.md) |
 | K1 — SDK spike | `mods/sable-spike` | `check` + `build` | [`sdk-spike.md`](sdk-spike.md) |
 | P0 — Sable ancre | `mods/sable` : block entity + NBT + commande | `check` + `build` + 8 tests | [`sable-p0.md`](sable-p0.md) |
+| P0 — Jade overlay | `mods/jade` : overlay client + `/jade` | `check` + `build` + 13 tests | [`jade-p0.md`](jade-p0.md) |
 
 **Total : 279 tests verts** (`cargo test --workspace` sur CT 152), `cargo fmt
 --all --check` et `cargo clippy --workspace --all-targets -D warnings` propres.
@@ -96,7 +97,8 @@ mesuré. Il faudrait une règle trapézoïdale/midpoint pour aller plus loin.
   (39 tests, 47 513 o, NBT v3 + cinétique + thermique/vapeur),
   `farmersdelight:cooking_pot` (15 tests, 27 952 o, inventaire + timer),
   `storagedrawers:drawer` (19 tests, 31 315 o, 4 slots),
-  `appleskin` client HUD (15 tests, 11 474 o) ; les six passent
+  `appleskin` client HUD (15 tests, 11 474 o),
+  `jade` client inspection overlay (13 tests, 16 081 o) ; les sept passent
   `cargo horizon-mod check` + `build`. Aucune turbine, aucun fluide réel, aucun
   rayonnement, aucun rendu côté serveur.
 - **Joints Simulated** : `rotary` par défaut rigide (écart 88 µm), servo swivel

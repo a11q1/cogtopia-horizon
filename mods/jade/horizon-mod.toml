@@ -1,0 +1,17 @@
+id = "jade"
+name = "Jade"
+version = "0.1.0"
+description = "Jade P0: a client-only block/entity inspection overlay. /jade toggles it; the crosshair target's block id or entity network id and position are drawn in the HUD, plus a block entity NBT key summary when the client holds one. No server registry, no item, no mixin."
+authors = ["Cogtopia Horizon port"]
+license = "MIT"
+api = "0.2"
+# Client-only: the package is local content, not compared with the server's mods on join.
+side = "client"
+# Required by the 0.2 manifest schema (it is the only capability it knows); this
+# mod declares no block, item, entity type or block entity type.
+capabilities = ["registries"]
+
+[native]
+game = "26.3"
+horizon = "0b14f8acfd97fa2c750e42795249dcc981178ca4"
+mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
