@@ -887,6 +887,8 @@ impl SableWorld {
         let mass = if rigid_body.is_dynamic() {
             f64::from(rigid_body.mass())
         } else {
+            // The descriptor's inertial mass, not zero: `body_kind` is the
+            // immovability signal for a static/kinematic body with geometry.
             record
                 .desc
                 .mass_properties()
@@ -919,6 +921,16 @@ impl SableWorld {
 impl ForceSink for SableWorld {
     fn state(&self, body: BodyId) -> Option<BodyState> {
         self.state_of(body)
+    }
+
+    /// The kind the body was spawned with, read from its [`BodyDesc`].
+    ///
+    /// This is the authoritative immovability signal: [`BodyState::mass`] for a
+    /// non-dynamic body is the descriptor's inertial mass, not zero, because a
+    /// fixed 3 × 1 × 3 stone base really is 18 000 kg. Solvers must consult
+    /// this method rather than infer "static" from the state mass.
+    fn body_kind(&self, body: BodyId) -> Option<BodyKind> {
+        self.bodies.get(&body).map(|record| record.desc.kind)
     }
 
     /// World-space centre of mass, read from Rapier's rigid body.

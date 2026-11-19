@@ -15,13 +15,13 @@ type Create, aucun enregistrement de jeu. `#![forbid(unsafe_code)]`.
 
 | Fichier | Lignes | Contenu |
 | --- | ---: | --- |
-| `src/lib.rs` | 62 | documentation, ré-exports, marqueur de workstream |
+| `src/lib.rs` | 65 | documentation, ré-exports, marqueur de workstream |
 | `src/plan.rs` | 382 | `AssemblyPlan`, `AttachmentPoint`, `BlockPlacement`, masses, faces |
 | `src/constraint.rs` | 254 | `ConstraintId`, `ConstraintKind`, `ConstraintSpec` |
-| `src/motor.rs` | 292 | `HingeMotor`, servo d'angle sur l'axe libre d'un hinge |
-| `src/solver.rs` | 1102 | `ConstraintSolver`, `SolveStats`, lignes de contrainte, cache de warm start |
+| `src/motor.rs` | 334 | `HingeMotor`, servo d'angle sur l'axe libre d'un hinge |
+| `src/solver.rs` | 1212 | `ConstraintSolver`, `SolveStats`, lignes de contrainte, cache de warm start |
 | `src/control.rs` | 139 | `ControlState` et bornage |
-| `src/assembly.rs` | 471 | `Assembly` (plan + corps + contraintes + moteurs + `step`) |
+| `src/assembly.rs` | 647 | `Assembly` (plan + corps + contraintes + moteurs + `step`) |
 | `src/source.rs` | 72 | `ContraptionSource`, `SimpleContraption` |
 | `tests/core.rs` | 1643 | 34 tests d'intégration, monde de test à inertie scalaire, COM décalable et gravité |
 
@@ -43,10 +43,13 @@ API publique principale :
   d'impulsions lui-même est privé et `#[serde(skip)]`.
 - `HingeMotor { constraint, target_angle, stiffness, damping, max_torque }` +
   `new`, `with_target_angle`, `with_stiffness`, `with_damping`,
-  `with_max_torque`, `is_valid`, `torque`, et `DEFAULT_MOTOR_MAX_TORQUE`.
+  `with_max_torque`, `is_valid`, `torque`, et `DEFAULT_MOTOR_MAX_TORQUE`
+  (10 MN·m, plafond de sécurité).
 - `Assembly { plan, body, constraints, motors, solver }` + `attach`, `detach`,
   `constraint`, `constraint_ids`, `bodies`, `register_inertia`, `attach_motor`,
-  `detach_motor`, `motors`, `step`.
+  `detach_motor`, `motors`, `hinge_angle`, `step`.
+- `signed_twist(q_rel, axis)` public : la projection exacte que le moteur
+  pilote, réexportée par `simulated_core`.
 - `ControlState { throttle, steer, pitch, roll, yaw, brake }` + `sanitized`,
   `is_finite`, `is_neutral`, `combined`, `neutral`, `forward`.
 - `ContraptionSource { blocks, origin, local_transform }` et
@@ -246,9 +249,10 @@ mod devra fournir la frame, la valider côté serveur et la sérialiser.
 
 ## 6. Tests
 
-**67 tests, 0 ignoré, 0 échec** : 33 tests unitaires dans les modules et 34 tests
-d'intégration dans `tests/core.rs`. `cargo clippy --all-targets -D warnings` et
-`cargo fmt --check` passent.
+**73 tests, 0 ignoré, 0 échec** : 39 tests unitaires dans les modules et 34
+tests d'intégration dans `tests/core.rs`. `cargo clippy --all-targets -D
+warnings` et `cargo fmt --check` passent. Le total inclut les 6 tests ajoutés
+par les correctifs `core-gaps` (§13).
 
 Les 12 cas exigés, tous couverts :
 
@@ -349,7 +353,9 @@ par la construction des 384 lignes, pas par les itérations. Il n'y a pas de
    de `wake`. Le warm start apprend une charge constante *a posteriori* (§4.1),
    mais le solveur ne peut pas lire la gravité du pas courant : une charge
    variable garde un retard d'un pas, et le premier pas d'une chute n'est pas
-   pré-compensé. Sable doit réveiller les corps endormis.
+   pré-compensé. Sable doit réveiller les corps endormis. `ForceSink::body_kind`
+   expose désormais le type du corps (`Static`, `Kinematic`, `Dynamic`) et clôt
+   la détection d'immobilité (§13).
 3. **Pas de pose de référence dans les contraintes**. `Fixed` aligne les
    orientations relatives sur l'identité, pas sur la pose au moment de la
    création ; les limites hinge/slider partent de la rotation relative nulle.
@@ -399,6 +405,9 @@ par la construction des 384 lignes, pas par les itérations. Il n'y a pas de
   est brièvement périmée ; le solveur la corrige dans le même pas, mais un
   mouvement très rapide peut produire un petit transitoire.
 - Inertie scalaire, pas de tenseur ; les couples gyroscopiques sont ignorés.
+- Un corps `Static`/`Kinematic` n'est immobile que si le sink surcharge
+  `ForceSink::body_kind` ; un sink qui garde le défaut `Dynamic` doit rapporter
+  `mass <= 0`, règle historique. `SableWorld` surcharge la méthode.
 - `Fixed` aligne sur l'identité, pas sur la pose de création.
 - Les limites de hinge s'enroulent à ±π (extraction du twist en arc court).
 - Les points d'attache sont par face, non fusionnés en surfaces.
@@ -430,7 +439,7 @@ cd /root/vault/20-projects/cogtopia/horizon
 CT_JOBS=2 tools/ct_test.sh simulated simulated-core
 ```
 
-Résultats : **67 tests** passent en local et sur CT 152, `fmt --check` et
+Résultats : **73 tests** passent en local, `fmt --check` et
 `clippy -D warnings` propres. Aucun `#[ignore]`, aucun `unsafe`, aucun
 `cargo test --workspace`. Mesures reproduites sur CT 152 : sag warm 3,56 cm,
 sag froid 14,22 cm, vitesse au repos chargé `4,8 × 10⁻¹⁶ m/s`, 64 contraintes
@@ -461,10 +470,10 @@ pub struct HingeMotor {
     pub target_angle: f64,        // rad, signé
     pub stiffness: f64,           // 1/s², défaut 1600
     pub damping: f64,             // 1/s, défaut 40
-    pub max_torque: f64,          // N·m, défaut 1e6
+    pub max_torque: f64,          // N·m, défaut 1e7 (plafond de sécurité)
 }
 
-pub const DEFAULT_MOTOR_MAX_TORQUE: f64 = 1.0e6;
+pub const DEFAULT_MOTOR_MAX_TORQUE: f64 = 1.0e7;
 
 impl HingeMotor {
     pub fn new(constraint: ConstraintId, target_angle: f64) -> Self;
@@ -476,6 +485,14 @@ impl HingeMotor {
     pub fn torque(&self, effective_inertia: f64, angle: f64,
                   angular_velocity: f64) -> f64;
 }
+
+impl Assembly {
+    /// Twist signé du hinge, dans [-π, π], même convention que le moteur.
+    pub fn hinge_angle(&self, constraint: ConstraintId,
+                       world: &dyn ForceSink) -> Option<f64>;
+}
+
+pub fn signed_twist(q_rel: DQuat, axis: DVec3) -> f64;
 ```
 
 - `Assembly::attach_motor(spec) -> bool` refuse : valeur non finie, `k`/`d`
@@ -484,6 +501,10 @@ impl HingeMotor {
 - `Assembly::detach_motor(constraint) -> Option<HingeMotor>` ;
   `Assembly::motors() -> &[HingeMotor]` trié par `ConstraintId` ;
   `Assembly::detach(id)` retire aussi le moteur de la contrainte.
+- `Assembly::hinge_angle(id, &sink)` est le **lecteur public** du twist que le
+  moteur pilote : même projection, même signe, même enroulement `[-π, π]`.
+  `signed_twist` est public pour les lectures hors contrainte (angle absolu
+  d'un corps dans le testkit).
 - `HingeMotor` est `Serialize`/`Deserialize` (défauts serde pour les quatre
   champs optionnels). `Assembly` est désormais sérialisable et son champ
   `motors` est `#[serde(default)]` : un JSON écrit sans moteurs se désérialise
@@ -523,8 +544,10 @@ la cible.
 
 Cas dégradés : contrainte absente, contrainte non-hinge, corps absent du sink,
 état non fini, axe nul ou non fini, moteur non valide → aucun couple, aucun
-panic. Un corps statique (`mass <= 0`) a une inertie inverse nulle et ne reçoit
-rien ; si les deux corps sont statiques, le moteur est inerte.
+panic. Un corps `Static` ou `Kinematic` au sens de `ForceSink::body_kind` a une
+inertie inverse nulle **même si `BodyState::mass` est réelle** (base de 18 t) ;
+un corps de masse `<= 0` reste immobile pour les sinks qui n'exposent pas de
+kind. Si les deux corps sont non dynamiques, le moteur est inerte.
 
 ### 12.3 Mesures
 
@@ -536,8 +559,9 @@ indiquée, corps B de 1 kg et `I = 0.25 kg·m²`.
 | Cible 0,3 rad, hinge libre sans gravité, 240 pas | angle **0,30000000000000000 rad**, erreur **0,0** (valeur f64 exacte, < 1 %) |
 | Sag statique `k=1600`, `d=40`, couple de gravité 16 N·m | **0,039968 rad** (2,29°) |
 | Sag statique `k=400`, `d=40`, même couple | **0,158007 rad** (9,05°), rapport 3,953 |
-| Couple à cible 0,4 rad, `I_eff = 0,125` | **80 N·m** sur B, **-80 N·m** sur A, `|τ| <= 1e6` |
+| Couple à cible 0,4 rad, `I_eff = 0,125` | **80 N·m** sur B, **-80 N·m** sur A, `\|τ\| <= 1e7` |
 | Saturation `max_torque = 0,75`, cible 1,0 rad | **0,75 N·m** exactement (200 N·m avant écrêtage) |
+| Bras 2 t, `I_eff = 1 809,52`, cible 0,5 rad, défaut | **1 447 619 N·m** non écrêtés, sous le plafond de 1e7 |
 | 100 moteurs + 100 hinges + 101 corps, 30 pas, debug | **30,244 ms** CT 152, **30,6 ms** local, **1,008 / 1,021 ms par pas** |
 
 Le sag suit `θ = τ_g/(I_eff · k)` : 16/(0,25 × 1600) = 0,04 rad prédit,
@@ -548,8 +572,9 @@ sur un banc différent : le couple de gravité du banc Rust est 16 N·m, pas 591
 
 ### 12.4 Tests
 
-**67 tests, 0 ignoré, 0 échec** : 33 tests unitaires et 34 tests d'intégration
-(51 avant ce workstream, +16). Les 7 tests d'intégration ajoutés :
+**73 tests, 0 ignoré, 0 échec** : 39 tests unitaires et 34 tests d'intégration
+(67 avant les correctifs `core-gaps`, +6). Les 7 tests d'intégration du moteur
+(ajoutés au workstream précédent) restent inchangés :
 
 | Exigence | Test |
 | --- | --- |
@@ -565,6 +590,17 @@ Les 9 tests unitaires couvrent le twist signé et son repli à ±π, la validati
 (non fini, négatif, cap nul), l'échelle par l'inertie, l'écrêtage, les défauts
 serde, l'attache (hinge seulement, doublon), le tri par id, le détachement, le
 couple pur et l'aller-retour JSON de l'`Assembly` (dont un JSON sans `motors`).
+
+Les 6 tests unitaires ajoutés par `core-gaps` :
+
+| Exigence | Test |
+| --- | --- |
+| `Static`/`Kinematic` ne reçoivent ni force ni couple de contrainte | `solver::tests::static_and_kinematic_bodies_receive_no_constraint_force` |
+| deux corps non dynamiques : aucune force, aucune ligne | `solver::tests::two_non_dynamic_bodies_produce_no_force` |
+| paire dynamique inchangée (impulsion partagée, opposée) | `solver::tests::dynamic_pairs_still_split_the_impulse` |
+| `hinge_angle` : signe, swing ignoré, enroulement à ±π | `assembly::tests::hinge_angle_reads_the_signed_twist_with_wrapping` |
+| moteur : base statique de 18 t sans couple, paire statique inerte | `assembly::tests::motor_gives_nothing_to_a_static_body_with_a_real_mass` |
+| plafond par défaut non atteint par le bras de 2 t, cap bas écrête | `motor::tests::default_cap_does_not_clamp_a_two_tonne_arm` |
 
 ### 12.5 Ce qui reste différent du servo Java
 
@@ -600,7 +636,76 @@ CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=/root/work/target/motor cargo test -p simula
 cd /root/vault/20-projects/cogtopia/horizon && CT_JOBS=4 tools/ct_test.sh motor simulated-core
 ```
 
-`fmt --check` et `clippy -D warnings` propres, 67 tests verts en local et sur
-CT 152. Le champ `motors` de `Assembly` est additif mais un littéral de
-structure exhaustif externe doit maintenant le renseigner (utiliser
-`Assembly::new`, comme pour `warm_start`).
+`fmt --check` et `clippy -D warnings` propres, 73 tests verts en local ; le
+testkit est validé sur CT 152 (48 tests). Le champ `motors` de `Assembly` est
+additif mais un littéral de structure exhaustif externe doit maintenant le
+renseigner (utiliser `Assembly::new`, comme pour `warm_start`).
+
+## 13. Correctifs des gaps `hinge-servo` (workstream `core-gaps`, 19 novembre 2026)
+
+Trois manques mesurés par le banc hinge sont fermés sans casser l'API publique.
+
+### 13.1 Corps statiques et cinématiques immobiles
+
+- `ForceSink::body_kind(body) -> Option<BodyKind>` est une méthode **avec
+  défaut** : `state(body).map(|_| BodyKind::Dynamic)`. Tous les implémenteurs
+  existants compilent et gardent la règle historique « masse nulle =
+  statique ».
+- `SableWorld` la surcharge depuis `BodyDesc::kind`, seule source fiable :
+  `BodyState::mass` d'un corps fixe est la masse inerte de son descripteur
+  (18 000 kg pour la base 3 × 1 × 3), pas zéro.
+- `ConstraintSolver::solve` calcule `movable = body_kind != Static|Kinematic`
+  et construit le `BodyCache` avec `inv_mass = inv_inertia = 0` pour un corps
+  immobile. Une paire non dynamique ne produit aucune ligne ; pour une paire
+  mixte, le côté dynamique reçoit la totalité de l'impulsion.
+- `Assembly::apply_motors` applique la même règle à `I_eff` : une base statique
+  de 18 t ne prend aucun couple et le bras voit `I_eff = I_bras`.
+- `RecordingSink` gagne un champ additif `kinds` et `with_kind`, pour tester le
+  chemin sans Rapier.
+- Le rig `HingeRig::anchored` utilise désormais la **vraie base statique
+  3 × 1 × 3** (18 000 kg rapportés par `BodyState`), posée 1 m sous le hinge
+  pour que le bras qui plonge ne la touche pas. Le sag mesuré est inchangé :
+  **0,039968 rad** à `k = 1600`, **0,158007 rad** à `k = 400` (rapport 3,953),
+  exactement les valeurs de l'ancienne ancre sans masse. C'est la
+  non-régression du correctif : le moteur rend au bras son inertie pleine
+  (2 000 kg·m²) malgré la masse réelle de la base, et le solveur ne lui envoie
+  aucune force.
+
+### 13.2 Lecture publique de l'angle
+
+- `Assembly::hinge_angle(constraint, &dyn ForceSink) -> Option<f64>` renvoie le
+  twist signé de `q_a⁻¹ · q_b` autour de l'axe local A,
+  `wrap_to_pi(2 · atan2(dot(q_rel.xyz, axis_local), q_rel.w))`, normalisé dans
+  `[-π, π]`. `None` pour une contrainte inconnue ou non-hinge, une spec
+  invalide, un corps absent ou une pose non finie.
+- `simulated_core::signed_twist` devient public (et réexporté) pour les lectures
+  hors contrainte.
+- Le testkit n'a plus de copie de la convention : `HingeRig::angle_rad()` appelle
+  `hinge_angle` et `absolute_angle_rad` appelle `signed_twist`.
+- Test unitaire `hinge_angle_reads_the_signed_twist_with_wrapping` : `+0,35`,
+  `-0,6`, `3,5 → -2,783` (enroulement), rotation X seule → 0 (swing ignoré),
+  contrainte fixe ou inconnue → `None`.
+
+### 13.3 Plafond de couple par défaut
+
+- `DEFAULT_MOTOR_MAX_TORQUE = 1.0e7` N·m (10 MN·m), documenté comme **plafond
+  de sécurité, pas limite physique**.
+- Le bras de 2 t à `k = 1600` demande `1 447 619 N·m` au premier pas : l'ancien
+  défaut de 1 MN·m écrêtait deux pas. Le test
+  `default_cap_does_not_clamp_a_two_tonne_arm` vérifie que la demande passe
+  intacte et qu'un cap explicite de 1 MN·m écrête toujours.
+- Dans le rapport `hinge.json` la course traquée ne sature plus : angle final
+  **0,50000197 rad**, erreur **2,17 × 10⁻⁶ rad**, réaction de base
+  **−0,3155 rad**. La saturation reste testée séparément avec
+  `CLAMP_MAX_TORQUE_NM = 1 N·m`.
+
+### 13.4 Validation et total
+
+- `cargo fmt --all`, `cargo clippy --workspace --all-targets -- -D warnings`,
+  `cargo test --workspace` : **242 tests, 0 échec, 0 ignoré** (233 avant, +9).
+- `cogtopia-testkit` : **48 tests** (13 unitaires + 35 d'intégration), dont deux
+  nouveaux tests d'intégration sur un vrai `SableWorld` :
+  `static_sable_base_never_moves_and_the_arm_responds` et
+  `two_static_sable_bodies_produce_no_motion`.
+- Reste hors périmètre : inertie scalaire (pas de tenseur), warm start absent
+  des snapshots, hinge soft, moteur explicite.

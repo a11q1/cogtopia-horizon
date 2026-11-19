@@ -448,6 +448,23 @@ impl Default for StepConfig {
 /// fixed step; implementations must be additive and order-independent.
 pub trait ForceSink {
     fn state(&self, body: BodyId) -> Option<BodyState>;
+    /// How `body` participates in the simulation, when the backend knows.
+    ///
+    /// The default reports every body the sink can read as
+    /// [`BodyKind::Dynamic`], which keeps existing implementors source
+    /// compatible and preserves the mass-based rule: a sink that does not
+    /// override this must report `mass <= 0` for an immovable body.
+    ///
+    /// Backends that spawn static or kinematic bodies **must** override it.
+    /// [`BodyState::mass`] alone is not enough: a fixed body can carry real
+    /// colliders and a real mass (a static 3 × 1 × 3 stone base weighs
+    /// 18 000 kg), and a constraint solver that trusted that mass would send
+    /// half of every impulse to a body the backend refuses to move.
+    ///
+    /// Returns `None` for an unknown id.
+    fn body_kind(&self, body: BodyId) -> Option<BodyKind> {
+        self.state(body).map(|_| BodyKind::Dynamic)
+    }
     /// World position of the body's centre of mass.
     ///
     /// `BodyState::translation` is the body frame's origin, which need not be
@@ -564,9 +581,15 @@ pub trait PhysicsWorld: ForceSink {
 
 /// A [`ForceSink`] that only records forces. Used by unit tests for flight and
 /// wheels without a physics backend.
+///
+/// Bodies are dynamic unless [`RecordingSink::with_kind`] says otherwise, which
+/// lets a test model a static body that still reports a real inertial mass
+/// exactly as a Sable static body does.
 #[derive(Debug, Default, Clone)]
 pub struct RecordingSink {
     pub bodies: std::collections::BTreeMap<BodyId, BodyState>,
+    /// Explicit body kinds; a body absent from this map is dynamic.
+    pub kinds: std::collections::BTreeMap<BodyId, BodyKind>,
     pub forces: std::collections::BTreeMap<BodyId, DVec3>,
     pub torques: std::collections::BTreeMap<BodyId, DVec3>,
 }
@@ -574,6 +597,13 @@ pub struct RecordingSink {
 impl RecordingSink {
     pub fn with_body(mut self, id: BodyId, state: BodyState) -> Self {
         self.bodies.insert(id, state);
+        self
+    }
+
+    /// Marks `id` as static or kinematic. The state is left untouched, so the
+    /// body can keep the descriptor mass a backend reports for it.
+    pub fn with_kind(mut self, id: BodyId, kind: BodyKind) -> Self {
+        self.kinds.insert(id, kind);
         self
     }
 
@@ -589,6 +619,12 @@ impl RecordingSink {
 impl ForceSink for RecordingSink {
     fn state(&self, body: BodyId) -> Option<BodyState> {
         self.bodies.get(&body).copied()
+    }
+
+    fn body_kind(&self, body: BodyId) -> Option<BodyKind> {
+        self.bodies
+            .get(&body)
+            .map(|_| self.kinds.get(&body).copied().unwrap_or(BodyKind::Dynamic))
     }
 
     fn apply_force(&mut self, body: BodyId, force: DVec3) {
@@ -692,6 +728,32 @@ mod tests {
         let sink = RecordingSink::default().with_body(id, state);
         assert_eq!(sink.centre_of_mass(id), Some(state.translation));
         assert_eq!(sink.centre_of_mass(BodyId(99)), None);
+    }
+
+    #[test]
+    fn body_kind_defaults_to_dynamic_for_readable_bodies() {
+        let id = BodyId(9);
+        let state = BodyState {
+            translation: DVec3::ZERO,
+            rotation: DQuat::IDENTITY,
+            linear_velocity: DVec3::ZERO,
+            angular_velocity: DVec3::ZERO,
+            mass: 1000.0,
+            asleep: false,
+        };
+        let sink = RecordingSink::default().with_body(id, state);
+        assert_eq!(sink.body_kind(id), Some(BodyKind::Dynamic));
+        assert_eq!(sink.body_kind(BodyId(99)), None);
+
+        let static_sink = sink
+            .with_kind(id, BodyKind::Static)
+            .with_kind(BodyId(99), BodyKind::Kinematic);
+        assert_eq!(static_sink.body_kind(id), Some(BodyKind::Static));
+        assert_eq!(
+            static_sink.body_kind(BodyId(99)),
+            None,
+            "an unknown body is unknown whatever the kinds map says"
+        );
     }
 
     #[test]

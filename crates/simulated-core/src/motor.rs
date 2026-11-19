@@ -27,12 +27,16 @@
 //! `I_eff = 1 / (1/I_a + 1/I_b)` is the reduced scalar inertia about the axis,
 //! using the same per-body inertias as the solver
 //! ([`ConstraintSolver::set_inertia`](crate::ConstraintSolver::set_inertia),
-//! else `mass * radius_of_gyration²`). A static or missing body contributes a
-//! zero inverse inertia, so a hinge between a static body and a dynamic one
-//! uses the dynamic body's inertia. The inertia factor is what makes `k` an
-//! **angular acceleration per radian**: Java configures the servo with `k * I`
-//! in N·m, so the closed-loop acceleration stays `α = k * Δθ` and the response
-//! does not depend on the driven mass, as measured in the oracle.
+//! else `mass * radius_of_gyration²`). A body reported as
+//! [`BodyKind::Static`](cogtopia_physics_api::BodyKind::Static) or
+//! [`BodyKind::Kinematic`](cogtopia_physics_api::BodyKind::Kinematic) by
+//! [`ForceSink::body_kind`](cogtopia_physics_api::ForceSink::body_kind)
+//! contributes a zero inverse inertia even when its descriptor mass is real, so
+//! a hinge between a static body and a dynamic one uses the dynamic body's
+//! inertia. The inertia factor is what makes `k` an **angular acceleration per
+//! radian**: Java configures the servo with `k * I` in N·m, so the closed-loop
+//! acceleration stays `α = k * Δθ` and the response does not depend on the
+//! driven mass, as measured in the oracle.
 //!
 //! # Sign convention
 //!
@@ -69,10 +73,16 @@ use crate::constraint::ConstraintId;
 
 /// Default torque cap of a [`HingeMotor`], in newton-metres.
 ///
-/// Large compared with the loads of one Minecraft assembly (a 1000 kg body on a
-/// 10 m arm under 32 m/s² needs about 0.32 MN·m), but finite so a saturated
-/// motor is always representable. Saturation is opt-in: lower this value.
-pub const DEFAULT_MOTOR_MAX_TORQUE: f64 = 1.0e6;
+/// **This is a safety cap, not a physical limit.** It exists so a saturated or
+/// runaway servo is always representable and can never produce a non-finite
+/// torque; it is not the strength of a joint and it does not model a motor.
+///
+/// Ten meganewton-metres covers the worst load this test suite builds: a 2 t arm
+/// on a 4 m lever with `k = 1600 s⁻²` and a 0.5 rad target asks for
+/// `I_eff · k · Δθ = 1809.52 × 1600 × 0.5 ≈ 1.448 MN·m` on its first step. The
+/// previous `1 MN·m` default silently clipped that demand. Lower the value on
+/// the motor when saturation is the behaviour under test (`with_max_torque`).
+pub const DEFAULT_MOTOR_MAX_TORQUE: f64 = 1.0e7;
 
 /// Angle servo on the free twist axis of a hinge.
 ///
@@ -112,7 +122,8 @@ fn default_max_torque() -> f64 {
 
 impl HingeMotor {
     /// Motor at `target_angle` with the measured swivel coefficients:
-    /// `k = 1600 s⁻²`, `d = 40 s⁻¹`, `max_torque = 1 MN·m`.
+    /// `k = 1600 s⁻²`, `d = 40 s⁻¹`, `max_torque = 10 MN·m` (the safety cap,
+    /// not a physical limit; see [`DEFAULT_MOTOR_MAX_TORQUE`]).
     pub fn new(constraint: ConstraintId, target_angle: f64) -> Self {
         Self {
             constraint,
@@ -190,9 +201,13 @@ impl HingeMotor {
 /// Signed twist of `q_rel = q_a⁻¹ * q_b` about a body-A-local `axis`, in
 /// radians, normalized to `[-π, π]`.
 ///
-/// The projection is taken on the axis itself, so the axis must be unit
-/// length. A non-finite result maps to `0.0` instead of a NaN.
-pub(crate) fn signed_twist(q_rel: DQuat, axis: DVec3) -> f64 {
+/// This is the exact projection [`HingeMotor`] drives; [`Assembly::hinge_angle`]
+/// wraps it with a constraint lookup. The projection is taken on the axis
+/// itself, so the axis must be unit length. A non-finite result maps to `0.0`
+/// instead of a NaN.
+///
+/// [`Assembly::hinge_angle`]: crate::Assembly::hinge_angle
+pub fn signed_twist(q_rel: DQuat, axis: DVec3) -> f64 {
     wrap_to_pi(2.0 * q_rel.xyz().dot(axis).atan2(q_rel.w))
 }
 
@@ -272,6 +287,33 @@ mod tests {
         assert_eq!(motor.torque(0.125, f64::NAN, 0.0), 0.0);
         assert_eq!(motor.torque(0.125, 0.0, f64::INFINITY), 0.0);
         assert_eq!(motor.with_max_torque(f64::NAN).torque(0.125, 0.0, 0.0), 0.0);
+    }
+
+    #[test]
+    fn default_cap_does_not_clamp_a_two_tonne_arm() {
+        // Hinge rig of the testkit: 18 t base and 2 t arm, harmonic inertia
+        // 1 / (1/19 000 + 1/2 000) = 1 809.52 kg·m², target 0.5 rad.
+        let effective_inertia = 1.0 / (1.0 / 19_000.0 + 1.0 / 2_000.0);
+        let demand = effective_inertia * crate::SIMULATED_SWIVEL_STIFFNESS * 0.5;
+        assert!(
+            demand > 1.0e6,
+            "the old 1 MN·m cap would have clipped this {demand} N·m demand"
+        );
+        assert!(demand < DEFAULT_MOTOR_MAX_TORQUE);
+        assert_eq!(DEFAULT_MOTOR_MAX_TORQUE, 1.0e7);
+
+        let motor = HingeMotor::new(ConstraintId(1), 0.5);
+        let torque = motor.torque(effective_inertia, 0.0, 0.0);
+        assert!(
+            (torque - demand).abs() < 1e-9,
+            "expected the unsaturated {demand} N·m, got {torque}"
+        );
+
+        // An explicitly low cap still clamps: saturation is opt-in.
+        let explicit = motor
+            .with_max_torque(1.0e6)
+            .torque(effective_inertia, 0.0, 0.0);
+        assert_eq!(explicit, 1.0e6);
     }
 
     #[test]

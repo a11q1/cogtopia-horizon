@@ -99,7 +99,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use cogtopia_physics_api::{BodyId, BodyState, ForceSink};
+use cogtopia_physics_api::{BodyId, BodyKind, BodyState, ForceSink};
 use glam::{DQuat, DVec3};
 use serde::{Deserialize, Serialize};
 
@@ -291,10 +291,16 @@ impl ConstraintSolver {
     /// The sink is only read once per body (at the start of the step) and never
     /// stepped; callers run this before the backend integration so the impulses
     /// belong to the same fixed step. Constraints referencing a body the sink
-    /// does not know are skipped, and a body with zero or non-finite mass is
-    /// treated as static (infinite mass, infinite inertia). Constraint ids are
-    /// expected to be unique, as [`Assembly::attach`](crate::Assembly::attach)
-    /// enforces: the warm-start cache is keyed by id and row slot.
+    /// does not know are skipped. A body reported as
+    /// [`BodyKind::Static`](cogtopia_physics_api::BodyKind::Static) or
+    /// [`BodyKind::Kinematic`](cogtopia_physics_api::BodyKind::Kinematic) by
+    /// [`ForceSink::body_kind`] is treated as infinite mass and infinite
+    /// inertia: it receives no impulse or torque and the whole constraint force
+    /// goes to the dynamic side. Sinks that keep the default `body_kind` fall
+    /// back to the mass rule, where a zero or non-finite mass is static.
+    /// Constraint ids are expected to be unique, as
+    /// [`Assembly::attach`](crate::Assembly::attach) enforces: the warm-start
+    /// cache is keyed by id and row slot.
     pub fn solve(
         &mut self,
         constraints: &[ConstraintSpec],
@@ -367,8 +373,16 @@ impl ConstraintSolver {
             let mass = state.map(|s| s.mass).unwrap_or(0.0);
             let inertia = self.inertia_of(id, mass);
             let com = world.centre_of_mass(id);
+            // A static or kinematic body is immovable whatever its descriptor
+            // mass says. `body_kind` defaults to `Dynamic` for sinks that do
+            // not distinguish kinds, so a state mass of zero is still the
+            // fallback rule there.
+            let movable = !matches!(
+                world.body_kind(id),
+                Some(BodyKind::Static | BodyKind::Kinematic)
+            );
             index.insert(id, caches.len());
-            caches.push(BodyCache::new(state, inertia, com));
+            caches.push(BodyCache::new(state, inertia, com, movable));
         }
 
         let iterations = self.max_iterations.max(1);
@@ -704,7 +718,7 @@ struct BodyCache {
 }
 
 impl BodyCache {
-    fn new(state: Option<BodyState>, inertia: f64, com: Option<DVec3>) -> Self {
+    fn new(state: Option<BodyState>, inertia: f64, com: Option<DVec3>, movable: bool) -> Self {
         let Some(state) = state else {
             return Self {
                 active: false,
@@ -717,12 +731,13 @@ impl BodyCache {
                 ang_vel: DVec3::ZERO,
             };
         };
-        let inv_mass = if state.mass.is_finite() && state.mass > 0.0 {
+        let inv_mass = if movable && state.mass.is_finite() && state.mass > 0.0 {
             1.0 / state.mass
         } else {
             0.0
         };
         // A body with zero mass is static: it must not receive torque either.
+        // A static/kinematic kind is immovable even when its state mass is real.
         let inv_inertia = if inv_mass > 0.0 && inertia.is_finite() && inertia > 0.0 {
             1.0 / inertia
         } else {
@@ -1034,6 +1049,89 @@ mod tests {
         cogtopia_physics_api::RecordingSink::default()
             .with_body(BodyId(0), static_state)
             .with_body(BodyId(1), dynamic_state)
+    }
+
+    /// A zero-velocity body state at `translation` with `mass`.
+    fn body_state(translation: DVec3, mass: f64) -> BodyState {
+        BodyState {
+            translation,
+            rotation: DQuat::IDENTITY,
+            linear_velocity: DVec3::ZERO,
+            angular_velocity: DVec3::ZERO,
+            mass,
+            asleep: false,
+        }
+    }
+
+    #[test]
+    fn static_and_kinematic_bodies_receive_no_constraint_force() {
+        for kind in [BodyKind::Static, BodyKind::Kinematic] {
+            let mut sink = cogtopia_physics_api::RecordingSink::default()
+                .with_body(BodyId(0), body_state(DVec3::ZERO, 18_000.0))
+                .with_kind(BodyId(0), kind)
+                .with_body(BodyId(1), body_state(DVec3::new(0.0, -0.5, 0.0), 2_000.0));
+            let mut solver = ConstraintSolver::new();
+            let stats = solver.solve(
+                &[ConstraintSpec::fixed(ConstraintId(1), BodyId(0), BodyId(1))],
+                &mut sink,
+                cogtopia_physics_api::DEFAULT_DT,
+            );
+
+            assert!(stats.rows > 0, "{kind:?} constraint must build rows");
+            assert_eq!(
+                sink.force(BodyId(0)),
+                DVec3::ZERO,
+                "{kind:?} body must not take translational force"
+            );
+            assert_eq!(
+                sink.torque(BodyId(0)),
+                DVec3::ZERO,
+                "{kind:?} body must not take torque"
+            );
+            assert!(
+                sink.force(BodyId(1)).length() > 1.0,
+                "{kind:?} side must take the whole constraint force"
+            );
+        }
+    }
+
+    #[test]
+    fn two_non_dynamic_bodies_produce_no_force() {
+        let mut sink = cogtopia_physics_api::RecordingSink::default()
+            .with_body(BodyId(0), body_state(DVec3::ZERO, 18_000.0))
+            .with_kind(BodyId(0), BodyKind::Static)
+            .with_body(BodyId(1), body_state(DVec3::new(0.0, -0.5, 0.0), 18_000.0))
+            .with_kind(BodyId(1), BodyKind::Static);
+        let mut solver = ConstraintSolver::new();
+        let stats = solver.solve(
+            &[ConstraintSpec::fixed(ConstraintId(1), BodyId(0), BodyId(1))],
+            &mut sink,
+            cogtopia_physics_api::DEFAULT_DT,
+        );
+        assert_eq!(stats.rows, 0, "an infinite-mass pair has no solvable row");
+        assert!(sink.forces.is_empty());
+        assert!(sink.torques.is_empty());
+    }
+
+    #[test]
+    fn dynamic_pairs_still_split_the_impulse() {
+        let mut sink = cogtopia_physics_api::RecordingSink::default()
+            .with_body(BodyId(0), body_state(DVec3::ZERO, 1_000.0))
+            .with_body(BodyId(1), body_state(DVec3::new(0.0, -0.5, 0.0), 1_000.0));
+        let mut solver = ConstraintSolver::new();
+        solver.solve(
+            &[ConstraintSpec::fixed(ConstraintId(1), BodyId(0), BodyId(1))],
+            &mut sink,
+            cogtopia_physics_api::DEFAULT_DT,
+        );
+        let a = sink.force(BodyId(0));
+        let b = sink.force(BodyId(1));
+        assert!(a.length() > 1.0 && b.length() > 1.0);
+        assert!((a + b).length() < 1e-9, "equal and opposite");
+        assert!(
+            (a.length() - b.length()).abs() < 1e-9,
+            "symmetric equal masses"
+        );
     }
 
     #[test]

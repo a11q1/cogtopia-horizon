@@ -22,7 +22,8 @@
 //! arm:  1 × 1 × 4 blocks, density 500 → 2 000 kg, length 4 m
 //! hinge: axis +Z, base anchor at the top face centre (1.5, 1.501, 1.5),
 //!        arm anchor at the centre of its root face (0, 0.5, 0.5)
-//! motor: k = 1600 s⁻², d = 40 s⁻¹, max_torque = 1 MN·m, target 0.5 rad
+//! motor: k = 1600 s⁻², d = 40 s⁻¹, max_torque = 10 MN·m (safety cap),
+//!        target 0.5 rad
 //! ```
 //!
 //! The arm starts 1 mm above the base, so the two colliders never overlap and
@@ -41,18 +42,22 @@
 //!   at 0.5 rad the arm's own weight would add a static offset that is larger
 //!   than the 2 % band the servo is asked to hit, and a falling rig would make
 //!   the absolute snapshot comparison meaningless.
-//! * [`HingeRig::anchored`] uses a **static, massless** base as a fixed anchor
-//!   and gives the arm `gravity_scale = 1`, so the arm's weight loads the servo
-//!   and the measured twist is the static sag. This is the "static base"
-//!   branch: Sable reports `mass = 0` for a fixed body without blocks, which is
-//!   exactly what both the solver and the motor treat as an immovable body.
+//! * [`HingeRig::anchored`] uses a **real static Sable body** (the same
+//!   3 × 1 × 3 stone base) as a fixed anchor and gives the arm
+//!   `gravity_scale = 1`, so the arm's weight loads the servo and the measured
+//!   twist is the static sag. The base still reports its 18 000 kg descriptor
+//!   mass through [`BodyState`](cogtopia_physics_api::BodyState); the solver
+//!   and the motor know it is immovable because [`ForceSink::body_kind`]
+//!   returns `Static`. The base is sunk one metre so the drooping arm never
+//!   touches it.
 //!
-//! A **static body that carries blocks reports its real mass** through
+//! A static body that carries blocks reports its real mass through
 //! [`BodyState`](cogtopia_physics_api::BodyState), because `BodyState` has no
-//! `BodyKind`. The solver and the motor would then treat a 3 × 1 × 3 static
-//! base as an 18 t dynamic body and apply half of every impulse to a body the
-//! backend refuses to move. The anchored rig therefore uses a massless anchor;
-//! the gap is documented in `reports/workstreams/hinge-servo.md`.
+//! `BodyKind`. Before the `body_kind` contract addition the solver and the motor
+//! would have treated this base as an 18 t dynamic body and applied half of
+//! every impulse to a body the backend refuses to move. They now read the kind
+//! and give it infinite mass; the anchored rig exercises exactly that path on a
+//! real Sable body, including a static body with geometry.
 //!
 //! # Scalar inertia
 //!
@@ -101,14 +106,14 @@
 use std::time::Instant;
 
 use cogtopia_physics_api::{
-    BodyDesc, BodyId, BodyKind, BodySnapshot, ForceSink, PhysicsWorld, WorldSnapshot,
+    BodyId, BodyKind, BodySnapshot, ForceSink, PhysicsWorld, WorldSnapshot,
 };
 use glam::{DQuat, DVec3, IVec3};
 use sable_core::SableWorld;
 use serde::{Deserialize, Serialize};
 use simulated_core::{
     Assembly, AssemblyPlan, ConstraintId, ConstraintSpec, DEFAULT_DAMPING,
-    DEFAULT_MOTOR_MAX_TORQUE, DEFAULT_STIFFNESS, HingeMotor,
+    DEFAULT_MOTOR_MAX_TORQUE, DEFAULT_STIFFNESS, HingeMotor, signed_twist,
 };
 
 use crate::error::TestkitError;
@@ -169,8 +174,26 @@ pub const HINGE_AXIS: DVec3 = DVec3::Z;
 /// base.
 pub const HINGE_WORLD: DVec3 = DVec3::new(1.5, 1.501, 1.5);
 
-/// Hinge anchor on the base, in its body frame.
+/// Hinge anchor on the base, in its body frame (floating rig).
 pub const BASE_ANCHOR_LOCAL: DVec3 = DVec3::new(1.5, 1.501, 1.5);
+
+/// World translation of the static base in the anchored rig.
+///
+/// The same 3 × 1 × 3 stone body is spawned one metre below the floating base,
+/// so its top face is at y = 0 and the arm, which droops up to 0.16 rad at
+/// `k = 400`, stays clear of its colliders. The hinge itself does not move:
+/// [`HINGE_WORLD`] is unchanged.
+pub const STATIC_BASE_TRANSLATION: DVec3 = DVec3::new(0.0, -1.0, 0.0);
+
+/// Hinge anchor on the static base, in its body frame.
+///
+/// `HINGE_WORLD - STATIC_BASE_TRANSLATION`: the anchor is one metre above the
+/// static body's top face instead of on it.
+pub const STATIC_BASE_ANCHOR_LOCAL: DVec3 = DVec3::new(
+    HINGE_WORLD.x,
+    HINGE_WORLD.y - STATIC_BASE_TRANSLATION.y,
+    HINGE_WORLD.z,
+);
 
 /// Hinge anchor on the arm: the centre of its root face.
 pub const ARM_ANCHOR_LOCAL: DVec3 = DVec3::new(0.0, 0.5, 0.5);
@@ -185,6 +208,10 @@ pub const MOTOR_STIFFNESS_1_S2: f64 = 1600.0;
 pub const MOTOR_DAMPING_1_S: f64 = 40.0;
 
 /// Servo torque cap of the tracked run, in N·m.
+///
+/// The default is a **safety cap, not a physical limit**: 10 MN·m, above the
+/// 1.448 MN·m first-step demand of this rig. The low-cap saturation run uses
+/// [`CLAMP_MAX_TORQUE_NM`] instead.
 pub const MOTOR_MAX_TORQUE_NM: f64 = DEFAULT_MOTOR_MAX_TORQUE;
 
 /// Stiff servo used by the first sag measurement, in 1/s².
@@ -365,7 +392,7 @@ pub struct HingeRig {
     pub arm_anchor: DVec3,
     /// Scalar inertias registered for the solver and the motor.
     pub inertias: HingeInertias,
-    /// True when the base is a static massless anchor.
+    /// True when the base is the static anchor body.
     pub anchored: bool,
     /// Logical step counter (one `step` per fixed step).
     pub step: usize,
@@ -381,7 +408,7 @@ impl HingeRig {
         Self::build(false, settings)
     }
 
-    /// Builds the sag rig: static massless base + arm under real gravity.
+    /// Builds the sag rig: a real static stone base + arm under real gravity.
     pub fn anchored(settings: HingeSettings) -> Result<Self, TestkitError> {
         Self::build(true, settings)
     }
@@ -392,7 +419,10 @@ impl HingeRig {
         let arm_plan = arm_plan();
 
         let (base, base_anchor) = if anchored {
-            (spawn_static_anchor(&mut world, HINGE_WORLD)?, DVec3::ZERO)
+            (
+                spawn_static_plan(&mut world, &base_plan, STATIC_BASE_TRANSLATION)?,
+                STATIC_BASE_ANCHOR_LOCAL,
+            )
         } else {
             (
                 spawn_dynamic_plan(&mut world, &base_plan, 0.0)?,
@@ -510,15 +540,12 @@ impl HingeRig {
     }
 
     /// Relative twist of the arm about the hinge axis, in radians.
+    ///
+    /// This is [`Assembly::hinge_angle`], the same signed twist the motor
+    /// drives, so the scenario reads the angle instead of duplicating the
+    /// quaternion projection.
     pub fn angle_rad(&self) -> Option<f64> {
-        let base = self.world.state(self.base)?;
-        let arm = self.world.state(self.arm)?;
-        if !base.rotation.is_finite() || !arm.rotation.is_finite() {
-            return None;
-        }
-        let relative = base.rotation.conjugate() * arm.rotation;
-        let angle = signed_twist(relative, HINGE_AXIS);
-        angle.is_finite().then_some(angle)
+        self.assembly.hinge_angle(self.constraint, &self.world)
     }
 
     /// Relative angular speed about the hinge axis, in rad/s.
@@ -952,23 +979,24 @@ fn spawn_dynamic_plan(
     Ok(world.spawn_body(desc)?)
 }
 
-/// A fixed body with no blocks: Sable reports `mass = 0` for it, which is the
-/// only representation both the solver and the motor accept as immovable.
-fn spawn_static_anchor(world: &mut SableWorld, translation: DVec3) -> Result<BodyId, TestkitError> {
-    let desc = BodyDesc {
-        kind: BodyKind::Static,
-        subworld: None,
-        translation,
-        rotation: DQuat::IDENTITY,
-        linear_velocity: DVec3::ZERO,
-        angular_velocity: DVec3::ZERO,
-        blocks: Vec::new(),
-        mass_override: None,
-        linear_damping: 0.0,
-        angular_damping: 0.0,
-        gravity_scale: 0.0,
-        ccd: false,
-    };
+/// Spawns a plan as a static body at `translation`.
+///
+/// The body keeps its descriptor mass: a static 3 × 1 × 3 stone plan reports
+/// 18 000 kg through `BodyState`. That is deliberate; immovability comes from
+/// `BodyKind::Static` (`ForceSink::body_kind`), not from a zero state mass.
+fn spawn_static_plan(
+    world: &mut SableWorld,
+    plan: &AssemblyPlan,
+    translation: DVec3,
+) -> Result<BodyId, TestkitError> {
+    let mut desc = plan
+        .to_body_desc(BodyKind::Static)
+        .ok_or(TestkitError::Invariant("hinge plan has no mass"))?;
+    desc.translation = translation;
+    desc.gravity_scale = 0.0;
+    desc.linear_damping = 0.0;
+    desc.angular_damping = 0.0;
+    desc.ccd = false;
     Ok(world.spawn_body(desc)?)
 }
 
@@ -1041,28 +1069,6 @@ fn find_body(
 /// Gravity torque of the arm about the hinge at the spawn pose, in N·m.
 fn arm_weight_torque_nm() -> f64 {
     ARM_MASS_KG * TEST_GRAVITY.length() * ARM_GRAVITY_LEVER_M
-}
-
-/// Signed twist of `q_rel` about a body-A-local `axis`, in radians in `[-π, π]`.
-///
-/// This is the exact convention of `simulated_core::motor::signed_twist`, which
-/// is crate-private: the scenario has to duplicate the six lines to read the
-/// same angle the motor drives. A public read-back helper would remove the
-/// duplication (`reports/workstreams/hinge-servo.md`).
-fn signed_twist(q_rel: DQuat, axis: DVec3) -> f64 {
-    wrap_to_pi(2.0 * q_rel.xyz().dot(axis).atan2(q_rel.w))
-}
-
-fn wrap_to_pi(angle: f64) -> f64 {
-    if !angle.is_finite() {
-        return 0.0;
-    }
-    let wrapped = angle.rem_euclid(std::f64::consts::TAU);
-    if wrapped > std::f64::consts::PI {
-        wrapped - std::f64::consts::TAU
-    } else {
-        wrapped
-    }
 }
 
 /// Runs the anchored rig at `stiffness` and measures the static sag.
@@ -1480,10 +1486,23 @@ mod tests {
     }
 
     #[test]
-    fn signed_twist_wraps_like_the_motor() {
-        assert!((signed_twist(DQuat::from_rotation_z(0.75), DVec3::Z) - 0.75).abs() < 1e-12);
-        let wrapped = signed_twist(DQuat::from_rotation_z(3.5), DVec3::Z);
-        assert!((wrapped - (3.5 - std::f64::consts::TAU)).abs() < 1e-12);
+    fn hinge_angle_is_the_assembly_read_back() {
+        let mut rig = HingeRig::floating(HingeSettings::default()).expect("rig");
+        assert_eq!(
+            rig.angle_rad(),
+            rig.assembly.hinge_angle(rig.constraint, &rig.world)
+        );
+        assert_eq!(rig.angle_rad(), Some(0.0), "spawn pose has zero twist");
+        rig.run_steps(60, 0);
+        assert_eq!(
+            rig.angle_rad(),
+            rig.assembly.hinge_angle(rig.constraint, &rig.world)
+        );
+        assert!(
+            rig.angle_rad().is_some_and(|angle| angle > 0.1),
+            "the arm must have moved: {:?}",
+            rig.angle_rad()
+        );
     }
 
     #[test]
@@ -1496,10 +1515,16 @@ mod tests {
     }
 
     #[test]
-    fn anchored_rig_uses_a_massless_static_base() {
+    fn anchored_rig_uses_a_static_body_with_geometry() {
         let rig = HingeRig::anchored(HingeSettings::default()).expect("rig");
+        assert_eq!(rig.world.body_kind(rig.base), Some(BodyKind::Static));
+        assert_eq!(
+            rig.world.body_blocks(rig.base).map(|blocks| blocks.len()),
+            Some(BASE_BLOCKS)
+        );
         let base = rig.world.state(rig.base).expect("base state");
-        assert_eq!(base.mass, 0.0);
+        // Sable reports the descriptor mass, not zero: body_kind is the signal.
+        assert_eq!(base.mass, BASE_MASS_KG);
         assert!((rig.inertias.effective_kg_m2 - ARM_MEAN_INERTIA_KG_M2).abs() < 1e-9);
         assert_eq!(rig.assembly.bodies().len(), 2);
     }

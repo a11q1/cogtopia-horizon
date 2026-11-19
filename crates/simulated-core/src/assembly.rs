@@ -2,7 +2,7 @@
 
 use std::collections::BTreeSet;
 
-use cogtopia_physics_api::{BodyId, ForceSink, SubworldId};
+use cogtopia_physics_api::{BodyId, BodyKind, ForceSink, SubworldId};
 use glam::{DQuat, DVec3, IVec3};
 use serde::{Deserialize, Serialize};
 
@@ -166,6 +166,76 @@ impl Assembly {
         self.solver.set_inertia(body, inertia);
     }
 
+    /// Signed twist of the hinge `constraint`, in radians, normalized to
+    /// `[-π, π]`.
+    ///
+    /// # Axis convention
+    ///
+    /// The hinge axis is stored body-A-local. The returned angle is the twist of
+    /// `q_rel = q_a⁻¹ · q_b` about that **local** axis, projected on the axis
+    /// itself:
+    ///
+    /// ```text
+    /// angle = wrap_to_pi(2 · atan2(dot(q_rel.xyz, axis_local), q_rel.w))
+    /// ```
+    ///
+    /// Positive means body B rotates counter-clockwise about
+    /// `normalize(q_a · axis_local)`, i.e. it increases the twist of
+    /// `q_a⁻¹ · q_b`. That is exactly the angle and sign convention
+    /// [`HingeMotor`] drives, so a caller can compare this value with
+    /// [`HingeMotor::target_angle`] without duplicating the projection.
+    ///
+    /// The result is wrapped into `[-π, π]`: a physical rotation of `θ + 2πk`
+    /// reads as the equivalent angle on the short arc. A target outside that
+    /// range therefore drives toward the long arc; keep the target on the same
+    /// branch as this read-back.
+    ///
+    /// Returns `None` when the constraint is unknown, is not a hinge, has an
+    /// invalid spec or zero axis, references a body the sink does not know, or
+    /// reports a non-finite pose.
+    pub fn hinge_angle(&self, constraint: ConstraintId, world: &dyn ForceSink) -> Option<f64> {
+        let spec = self.constraint(constraint)?;
+        self.hinge_kinematics(spec, world).map(|hinge| hinge.angle)
+    }
+
+    /// Axis, twist and relative axial speed of one hinge, or `None` when the
+    /// spec or the body states are unusable. Shared by [`Self::hinge_angle`]
+    /// and the motor, so both read the same twist.
+    fn hinge_kinematics(
+        &self,
+        spec: &ConstraintSpec,
+        world: &dyn ForceSink,
+    ) -> Option<HingeKinematics> {
+        if !spec.is_valid() {
+            return None;
+        }
+        let ConstraintKind::Hinge { axis, .. } = spec.kind else {
+            return None;
+        };
+        let axis_local = axis.try_normalize()?;
+        let state_a = world.state(spec.body_a)?;
+        let state_b = world.state(spec.body_b)?;
+        if !state_a.rotation.is_finite()
+            || !state_b.rotation.is_finite()
+            || !state_a.angular_velocity.is_finite()
+            || !state_b.angular_velocity.is_finite()
+        {
+            return None;
+        }
+        let axis_world = (state_a.rotation * axis_local).try_normalize()?;
+        let q_rel = state_a.rotation.conjugate() * state_b.rotation;
+        let angle = signed_twist(q_rel, axis_local);
+        let omega = (state_b.angular_velocity - state_a.angular_velocity).dot(axis_world);
+        if !angle.is_finite() || !omega.is_finite() {
+            return None;
+        }
+        Some(HingeKinematics {
+            axis_world,
+            angle,
+            omega,
+        })
+    }
+
     /// Apply the constraint solver, then the hinge motors, for one fixed step.
     ///
     /// The solver runs first, so its blocked rows and warm start sample the same
@@ -199,56 +269,37 @@ impl Assembly {
             let Some(spec) = self.constraint(motor.constraint) else {
                 continue;
             };
-            if !spec.is_valid() {
-                continue;
-            }
-            let ConstraintKind::Hinge { axis, .. } = spec.kind else {
-                continue;
-            };
-            // The axis is body-A-local. Normalizing at use rejects a zero or
-            // non-finite axis and tolerates a hand-built spec with a non-unit
-            // one, which keeps the twist projection meaningful.
-            let Some(axis_local) = axis.try_normalize() else {
+            // The helper rejects a non-hinge spec, a zero axis, a missing body
+            // and a non-finite pose, and returns the exact twist the public
+            // `hinge_angle` reports.
+            let Some(hinge) = self.hinge_kinematics(spec, world) else {
                 continue;
             };
             let (Some(state_a), Some(state_b)) =
                 (world.state(spec.body_a), world.state(spec.body_b))
             else {
-                // A missing body is not an error: the solver skips the same
-                // constraint, and the motor must not panic.
                 continue;
             };
-            if !state_a.rotation.is_finite()
-                || !state_b.rotation.is_finite()
-                || !state_a.angular_velocity.is_finite()
-                || !state_b.angular_velocity.is_finite()
-            {
-                continue;
-            }
-            let Some(axis_world) = (state_a.rotation * axis_local).try_normalize() else {
-                continue;
-            };
-            let q_rel = state_a.rotation.conjugate() * state_b.rotation;
-            let angle = signed_twist(q_rel, axis_local);
-            let omega = (state_b.angular_velocity - state_a.angular_velocity).dot(axis_world);
             let inv_inertia_a = inverse_inertia(
                 self.solver.inertia_of(spec.body_a, state_a.mass),
                 state_a.mass,
+                is_movable(world.body_kind(spec.body_a)),
             );
             let inv_inertia_b = inverse_inertia(
                 self.solver.inertia_of(spec.body_b, state_b.mass),
                 state_b.mass,
+                is_movable(world.body_kind(spec.body_b)),
             );
             let inverse = inv_inertia_a + inv_inertia_b;
             if !inverse.is_finite() || inverse <= 0.0 {
-                // Both bodies are static: there is nothing to accelerate.
+                // Both bodies are static or kinematic: nothing to accelerate.
                 continue;
             }
-            let torque = motor.torque(1.0 / inverse, angle, omega);
+            let torque = motor.torque(1.0 / inverse, hinge.angle, hinge.omega);
             if torque == 0.0 {
                 continue;
             }
-            let world_torque = axis_world * torque;
+            let world_torque = hinge.axis_world * torque;
             if inv_inertia_b > 0.0 {
                 world.apply_torque(spec.body_b, world_torque);
             }
@@ -259,11 +310,27 @@ impl Assembly {
     }
 }
 
-/// Inverse inertia of a body, matching the solver: a body with zero, negative
-/// or non-finite mass is static and has no inverse inertia, even when an
-/// inertia was registered for its id.
-fn inverse_inertia(inertia: f64, mass: f64) -> f64 {
-    if mass.is_finite() && mass > 0.0 && inertia.is_finite() && inertia > 0.0 {
+/// A hinge's world axis, current twist and relative axial speed.
+#[derive(Debug, Clone, Copy)]
+struct HingeKinematics {
+    axis_world: DVec3,
+    angle: f64,
+    omega: f64,
+}
+
+/// Whether a body kind can receive forces.
+///
+/// `None` (a sink that does not report a kind for a body it otherwise knows)
+/// keeps the historical behaviour and is treated as dynamic.
+fn is_movable(kind: Option<BodyKind>) -> bool {
+    !matches!(kind, Some(BodyKind::Static | BodyKind::Kinematic))
+}
+
+/// Inverse inertia of a body, matching the solver: a static, kinematic, zero
+/// mass or non-finite body has no inverse inertia, even when an inertia was
+/// registered for its id.
+fn inverse_inertia(inertia: f64, mass: f64, movable: bool) -> f64 {
+    if movable && mass.is_finite() && mass > 0.0 && inertia.is_finite() && inertia > 0.0 {
         1.0 / inertia
     } else {
         0.0
@@ -435,6 +502,115 @@ mod tests {
         // k * target * I_eff = 1600 * 0.4 * 0.125 = 80 N·m about +Z.
         assert!((sink.torque(BodyId(1)) - DVec3::Z * 80.0).length() < 1e-9);
         assert!((sink.torque(BodyId(0)) + sink.torque(BodyId(1))).length() < 1e-9);
+    }
+
+    #[test]
+    fn hinge_angle_reads_the_signed_twist_with_wrapping() {
+        fn angle_of(rotation_b: DQuat) -> Option<f64> {
+            let state = cogtopia_physics_api::BodyState {
+                translation: DVec3::ZERO,
+                rotation: DQuat::IDENTITY,
+                linear_velocity: DVec3::ZERO,
+                angular_velocity: DVec3::ZERO,
+                mass: 1.0,
+                asleep: false,
+            };
+            let mut other = state;
+            other.rotation = rotation_b;
+            let sink = cogtopia_physics_api::RecordingSink::default()
+                .with_body(BodyId(0), state)
+                .with_body(BodyId(1), other);
+            let mut assembly = Assembly::new(plan(), BodyId(0));
+            assert!(assembly.attach(ConstraintSpec::hinge(
+                ConstraintId(1),
+                BodyId(0),
+                BodyId(1),
+                DVec3::ZERO,
+                DVec3::ZERO,
+                DVec3::Z,
+                None,
+            )));
+            assembly.hinge_angle(ConstraintId(1), &sink)
+        }
+
+        let positive = angle_of(DQuat::from_rotation_z(0.35)).expect("positive twist");
+        assert!((positive - 0.35).abs() < 1e-12, "{positive}");
+        let negative = angle_of(DQuat::from_rotation_z(-0.6)).expect("negative twist");
+        assert!((negative + 0.6).abs() < 1e-12, "{negative}");
+        assert!(angle_of(DQuat::IDENTITY).is_some_and(|angle| angle == 0.0));
+
+        // 3.5 rad is the same pose as -2.783 rad, the branch the motor drives.
+        let wrapped = angle_of(DQuat::from_rotation_z(3.5)).expect("wrapped twist");
+        assert!(
+            (wrapped - (3.5 - std::f64::consts::TAU)).abs() < 1e-12,
+            "{wrapped}"
+        );
+        assert!((-std::f64::consts::PI..=std::f64::consts::PI).contains(&wrapped));
+
+        // Swing is not twist: a rotation about X alone reads zero about Z.
+        let swing = angle_of(DQuat::from_rotation_x(0.5)).expect("swing");
+        assert!(swing.abs() < 1e-12, "{swing}");
+
+        // Unknown and non-hinge constraints have no angle.
+        let sink = cogtopia_physics_api::RecordingSink::default()
+            .with_body(BodyId(0), state_with_mass(1.0))
+            .with_body(BodyId(1), state_with_mass(1.0));
+        let mut assembly = Assembly::new(plan(), BodyId(0));
+        assert!(assembly.attach(ConstraintSpec::fixed(ConstraintId(2), BodyId(0), BodyId(1))));
+        assert_eq!(assembly.hinge_angle(ConstraintId(2), &sink), None);
+        assert_eq!(assembly.hinge_angle(ConstraintId(9), &sink), None);
+    }
+
+    fn state_with_mass(mass: f64) -> cogtopia_physics_api::BodyState {
+        cogtopia_physics_api::BodyState {
+            translation: DVec3::ZERO,
+            rotation: DQuat::IDENTITY,
+            linear_velocity: DVec3::ZERO,
+            angular_velocity: DVec3::ZERO,
+            mass,
+            asleep: false,
+        }
+    }
+
+    #[test]
+    fn motor_gives_nothing_to_a_static_body_with_a_real_mass() {
+        let mut sink = cogtopia_physics_api::RecordingSink::default()
+            .with_body(BodyId(0), state_with_mass(18_000.0))
+            .with_kind(BodyId(0), BodyKind::Static)
+            .with_body(BodyId(1), state_with_mass(2_000.0));
+        let mut assembly = motor_assembly();
+        assembly.register_inertia(BodyId(0), 19_000.0);
+        assembly.register_inertia(BodyId(1), 2_000.0);
+        assert!(assembly.attach(ConstraintSpec::hinge(
+            ConstraintId(1),
+            BodyId(0),
+            BodyId(1),
+            DVec3::ZERO,
+            DVec3::ZERO,
+            DVec3::Z,
+            None,
+        )));
+        assert!(assembly.attach_motor(HingeMotor::new(ConstraintId(1), 0.4)));
+        assembly.step(&mut sink, cogtopia_physics_api::DEFAULT_DT);
+
+        // The static side receives no torque; the whole couple goes to the arm.
+        assert_eq!(sink.torque(BodyId(0)), DVec3::ZERO);
+        // I_eff is the arm alone (2 000), so 2 000 * 1600 * 0.4 = 1.28 MN·m.
+        let expected = DVec3::Z * 1_280_000.0;
+        assert!(
+            (sink.torque(BodyId(1)) - expected).length() < 1e-6,
+            "{:?}",
+            sink.torque(BodyId(1))
+        );
+
+        // Two non-dynamic bodies: the motor is inert.
+        let mut sink = cogtopia_physics_api::RecordingSink::default()
+            .with_body(BodyId(0), state_with_mass(18_000.0))
+            .with_kind(BodyId(0), BodyKind::Static)
+            .with_body(BodyId(1), state_with_mass(18_000.0))
+            .with_kind(BodyId(1), BodyKind::Kinematic);
+        assembly.step(&mut sink, cogtopia_physics_api::DEFAULT_DT);
+        assert!(sink.torques.is_empty());
     }
 
     #[test]

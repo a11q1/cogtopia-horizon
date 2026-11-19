@@ -50,7 +50,7 @@ mod source;
 pub use assembly::Assembly;
 pub use constraint::{ConstraintId, ConstraintKind, ConstraintSpec};
 pub use control::{ControlState, clamp_signed, clamp_unit};
-pub use motor::{DEFAULT_MOTOR_MAX_TORQUE, HingeMotor};
+pub use motor::{DEFAULT_MOTOR_MAX_TORQUE, HingeMotor, signed_twist};
 pub use plan::{
     AssemblyPlan, AttachmentPoint, BlockPlacement, DEFAULT_BLOCK_DENSITY, FACE_DIRECTIONS,
 };

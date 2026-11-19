@@ -4,13 +4,17 @@
 //! real Sable world: target tracking, static sag under gravity, torque
 //! saturation, snapshot continuation and byte-for-byte determinism.
 
+use cogtopia_physics_api::{BodyKind, ForceSink};
 use cogtopia_testkit::MAX_BODY_DISTANCE_M;
 use cogtopia_testkit::hinge::{
-    ANGLE_TOLERANCE_RAD, CLAMP_MAX_ABS_ANGLE_RAD, CLAMP_MAX_TORQUE_NM,
+    ANGLE_TOLERANCE_RAD, BASE_BLOCKS, BASE_MASS_KG, CLAMP_MAX_ABS_ANGLE_RAD, CLAMP_MAX_TORQUE_NM,
     CLAMP_MIN_UNREACHED_ERROR_RAD, HingeRig, HingeSettings, SAG_SOFT_STIFFNESS_1_S2,
     SAG_STIFFNESS_1_S2, SCENARIO_STEPS, SETTLED_STEP_MAX, TARGET_ANGLE_RAD, build_report,
     clamp_measurement, determinism_entry, evaluate, sag_measurement, snapshot_continuation,
 };
+use cogtopia_testkit::{FIXED_DT, new_world};
+use glam::{DQuat, DVec3, IVec3};
+use simulated_core::{Assembly, AssemblyPlan, ConstraintId, ConstraintSpec, HingeMotor};
 
 #[test]
 fn hinge_arm_reaches_and_holds_the_target() {
@@ -205,6 +209,91 @@ fn hinge_report_passes_every_check() {
     let decoded: cogtopia_testkit::hinge::HingeReport =
         serde_json::from_str(&json).expect("hinge round-trip");
     assert_eq!(decoded, report);
+}
+
+#[test]
+fn static_sable_base_never_moves_and_the_arm_responds() {
+    let mut rig = HingeRig::anchored(HingeSettings::default()).expect("anchored rig");
+    assert_eq!(rig.world.body_kind(rig.base), Some(BodyKind::Static));
+    assert_eq!(
+        rig.world.body_blocks(rig.base).map(|blocks| blocks.len()),
+        Some(BASE_BLOCKS),
+        "the base must be a real body with geometry"
+    );
+    let base_before = rig.world.state(rig.base).expect("base state");
+    assert_eq!(
+        base_before.mass, BASE_MASS_KG,
+        "Sable reports the descriptor mass, not zero"
+    );
+    let arm_before = rig.world.state(rig.arm).expect("arm state");
+
+    rig.run_steps(120, 0);
+
+    let base_after = rig.world.state(rig.base).expect("base state");
+    assert_eq!(base_before.translation, base_after.translation);
+    assert_eq!(base_before.rotation, base_after.rotation);
+    assert_eq!(base_before.linear_velocity, base_after.linear_velocity);
+    assert_eq!(base_before.angular_velocity, base_after.angular_velocity);
+
+    let arm_after = rig.world.state(rig.arm).expect("arm state");
+    assert_ne!(
+        arm_before.translation, arm_after.translation,
+        "the arm must respond to the motor"
+    );
+    assert!(
+        rig.angle_rad().is_some_and(|angle| angle.abs() > 0.01),
+        "the servo must have driven the arm: {:?}",
+        rig.angle_rad()
+    );
+    assert!(rig.all_states_finite());
+}
+
+#[test]
+fn two_static_sable_bodies_produce_no_motion() {
+    let mut world = new_world();
+    let plan = AssemblyPlan::from_blocks_with_density(
+        IVec3::ZERO,
+        &[IVec3::ZERO],
+        None,
+        DVec3::ZERO,
+        DQuat::IDENTITY,
+        2_000.0,
+    );
+    let mut desc = plan
+        .to_body_desc(BodyKind::Static)
+        .expect("static block plan has mass");
+    desc.gravity_scale = 0.0;
+    desc.linear_damping = 0.0;
+    desc.angular_damping = 0.0;
+    desc.ccd = false;
+    let first = world.spawn_body(desc.clone()).expect("first static body");
+    desc.translation = DVec3::new(2.0, 0.0, 0.0);
+    let second = world.spawn_body(desc).expect("second static body");
+
+    let mut assembly = Assembly::new(plan, first);
+    assembly.register_inertia(second, 2_000.0);
+    assert!(assembly.attach(ConstraintSpec::hinge(
+        ConstraintId(1),
+        first,
+        second,
+        DVec3::ZERO,
+        DVec3::ZERO,
+        DVec3::Z,
+        None,
+    )));
+    assert!(assembly.attach_motor(HingeMotor::new(ConstraintId(1), 0.5)));
+
+    let first_before = world.state(first).expect("first state");
+    let second_before = world.state(second).expect("second state");
+    for _ in 0..60 {
+        assembly.step(&mut world, FIXED_DT);
+        world.advance(FIXED_DT);
+    }
+    let first_after = world.state(first).expect("first state");
+    let second_after = world.state(second).expect("second state");
+    assert_eq!(first_before, first_after);
+    assert_eq!(second_before, second_after);
+    assert!(assembly.hinge_angle(ConstraintId(1), &world).is_some());
 }
 
 #[test]

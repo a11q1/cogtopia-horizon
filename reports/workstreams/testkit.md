@@ -255,7 +255,7 @@ schéma est versionné (`schema: 1`) et un test vérifie le round-trip
 ## 8. Tests et validation
 
 33 tests d'intégration dans `tests/` + 13 tests unitaires dans la bibliothèque,
-soit **46 tests**, tous passent. Neuf couvrent la parité Java, sept le hinge
+soit **48 tests**, tous passent. Neuf couvrent la parité Java, sept le hinge
 servo, le reste les scénarios hovercraft/rover. Voir
 [`java-parity.md`](java-parity.md), [`hinge-servo.md`](hinge-servo.md) et
 `reports/testkit/java-parity.json`.
@@ -396,7 +396,7 @@ sont pas comparables à un build de production.
 Les quatre noyaux se composent sur un même corps Sable : le hovercraft tient
 5 m avec la contrainte Simulated chargée, le rover parcourt 42,9 m et s'arrête
 en 0,7 s, les deux scénarios survivent au snapshot/restore au pas 120 et sont
-**byte-identiques** sur deux mondes neufs. Les **46 tests** passent en local.
+**byte-identiques** sur deux mondes neufs. Les **48 tests** passent en local.
 La charge a retrouvé son collider sans changer la trajectoire (écart 0,000 m,
 budget 1 mm) et sans le coût de la paire spéculative (0,21 ms/pas contre
 3,02 ms non filtré, 0,19 ms sans collider). Les points 10.1 (sémantique de

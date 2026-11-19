@@ -5,15 +5,15 @@
 
 | Workstream | Livrable | Tests | Rapport |
 |---|---|---:|---|
-| Contrat | `crates/cogtopia-physics-api` | 12 | — |
+| Contrat | `crates/cogtopia-physics-api` | 13 | — |
 | S1 — Sable | `crates/sable-core` sur Rapier 0.36 + profil d'intégration | 58 | [`sable.md`](sable.md) |
-| S2 — Simulated | `crates/simulated-core` + warm start + hinge motor | 67 | [`simulated.md`](simulated.md) |
+| S2 — Simulated | `crates/simulated-core` + warm start + hinge motor | 73 | [`simulated.md`](simulated.md) |
 | S3 — Aeronautics | `crates/aeronautics-core` + `spin` | 28 | [`aeronautics.md`](aeronautics.md) |
 | S4 — Offroad | `crates/offroad-core` | 22 | [`offroad.md`](offroad.md) |
-| T1 — Testkit | `crates/cogtopia-testkit` + parité Java + hinge servo | 46 | [`testkit.md`](testkit.md) |
+| T1 — Testkit | `crates/cogtopia-testkit` + parité Java + hinge servo | 48 | [`testkit.md`](testkit.md) |
 | K1 — SDK spike | `mods/sable-spike` | `check` + `build` | [`sdk-spike.md`](sdk-spike.md) |
 
-**Total : 233 tests verts** (`cargo test --workspace` sur CT 152), `cargo fmt
+**Total : 242 tests verts** (`cargo test --workspace` sur CT 152), `cargo fmt
 --all --check` et `cargo clippy --workspace --all-targets -D warnings` propres.
 
 ## Correctifs inclus dans ces chiffres
@@ -31,6 +31,9 @@
   position (règle Java non symplectique).
 - **Moteur de hinge** : `HingeMotor` (`k=1600`, `d=40`, clamp), cible 0,3 rad
   exacte, sag 0,039968 rad à k=1600, 100 moteurs en 1,008 ms/pas debug.
+- **Core gaps** : `body_kind` (statique/kinématique à masse infinie),
+  `Assembly::hinge_angle` public, `DEFAULT_MOTOR_MAX_TORQUE` à 1e7 N·m. Base
+  statique réelle bit-identique sur 120 pas ; sag inchangé 0,039968 rad.
 - **Hinge servo testkit** : bras réel 2 t sur Sable, cible 0,5 rad atteinte à
   2,8e-6 rad, sag 0,039968/0,158007 rad à k=1600/400, snapshot et déterminisme.
   [`hinge-servo.md`](hinge-servo.md).
