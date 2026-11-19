@@ -7,7 +7,10 @@ already running. Statuses are honest: `partial`, `blocked`, `decision`,
 
 ## In progress
 
-No active slot. The next two queued items (AppleSkin, Jade) start now.
+| Priority | Mod | P0 target |
+|---:|---|---|
+| 3 | **AppleSkin** | client HUD toggle, hunger/saturation if exposed, else placeholder + gap report |
+| 4 | **Jade** | client inspection overlay, target block/entity id/position if exposed |
 
 ## Next in queue
 

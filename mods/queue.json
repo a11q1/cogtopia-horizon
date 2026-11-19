@@ -27,7 +27,7 @@
       "name": "AppleSkin",
       "family": "client",
       "priority": 3,
-      "status": "queued",
+      "status": "in_progress",
       "depends_on": [],
       "license": "check",
       "notes": "Native HUD extension; client-only"
@@ -37,7 +37,7 @@
       "name": "Jade",
       "family": "client",
       "priority": 4,
-      "status": "queued",
+      "status": "in_progress",
       "depends_on": [],
       "license": "check",
       "notes": "Native inspection overlay; client-only"
