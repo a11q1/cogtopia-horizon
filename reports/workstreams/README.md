@@ -6,6 +6,7 @@
 | Workstream | Livrable | Tests | Rapport |
 |---|---|---:|---|
 | Contrat | `crates/cogtopia-physics-api` | 13 | — |
+| PG1 — Power Grid core | `crates/powergrid-core` (DC solver) | 11 | [`powergrid-core.md`](powergrid-core.md) |
 | S1 — Sable | `crates/sable-core` sur Rapier 0.36 + profil d'intégration | 59 | [`sable.md`](sable.md) |
 | S2 — Simulated | `crates/simulated-core` + warm start + hinge motor | 73 | [`simulated.md`](simulated.md) |
 | S3 — Aeronautics | `crates/aeronautics-core` + `spin` + `SailPropeller` mesuré | 35 | [`aeronautics.md`](aeronautics.md) |
@@ -14,7 +15,7 @@
 | K1 — SDK spike | `mods/sable-spike` | `check` + `build` | [`sdk-spike.md`](sdk-spike.md) |
 | P0 — Sable ancre | `mods/sable` : block entity + NBT + commande | `check` + `build` + 8 tests | [`sable-p0.md`](sable-p0.md) |
 
-**Total : 263 tests verts** (`cargo test --workspace` sur CT 152), `cargo fmt
+**Total : 274 tests verts** (`cargo test --workspace` sur CT 152), `cargo fmt
 --all --check` et `cargo clippy --workspace --all-targets -D warnings` propres.
 Le P0 Sable ajoute 8 tests de mod (`cargo test` dans `/work/sable-p0`), hors
 total workspace.
@@ -87,6 +88,9 @@ mesuré. Il faudrait une règle trapézoïdale/midpoint pour aller plus loin.
 - **Unités Sable** : convention numérique `SABLE_MASS_UNIT_KG=1.0`, pierre
   2,0 kg/m³, plateforme 7×7 = 98 kg, impulsion 98 N·s → Δv 1,0 ; le banc du
   rover visqueux est supprimé.
+- **Power Grid core** : `crates/powergrid-core` extrait du solveur DC testé
+  (11 tests, zéro dépendance), API `Circuit`/`NodeId`/`Branch`/`Solution`.
+  L’adaptateur monde et le registre serveur restent à brancher.
 - **Mods P0/P1** : `sable:subworld_anchor` (8 tests, 22 314 o),
   `powergrid:connector` (11 tests, 23 265 o), `goingnuclear:reactor_controller`
   (27 tests, 36 519 o, NBT v2 + cinétique six-groupes) ; les trois passent

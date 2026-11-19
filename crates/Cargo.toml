@@ -6,6 +6,7 @@ members = [
     "simulated-core",
     "aeronautics-core",
     "offroad-core",
+    "powergrid-core",
     "cogtopia-testkit",
 ]
 
