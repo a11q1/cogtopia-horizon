@@ -56,6 +56,19 @@ d'intégration opt-in (`substeps`, `explicit_damping`) divise l'erreur de vitess
 par deux mais ne peut pas exprimer cette règle ; `substeps = 1` est l'optimum
 mesuré. Il faudrait une règle trapézoïdale/midpoint pour aller plus loin.
 
+## Oracles Java
+
+- **Sable 2.0.3** : gravité 10,951 m/s², amortissement 0,08962 s⁻¹, pierre
+  2,0 unités/bloc, inertie/COM exacts. [`java-oracle.md`](java-oracle.md),
+  `tests/java-oracles/sable_runtime.json`.
+- **Aeronautics** : poussée 25 voiles 2 179 N (pic 1 022 N, saturation
+  5,42 m/s), 9 voiles 163 N ; `create:white_sail` et `aeronautics:*_propeller`
+  à 0 N (bug #1177), ballon chaud 0 N, `lift_slope`/`stall_aoa` null.
+  [`java-aeronautics.md`](java-aeronautics.md).
+- **Joints Simulated** : `rotary` par défaut rigide (écart 88 µm), servo swivel
+  k=1600/d=40 (statique 1652,6, +3,3 %), analogue Rust = `Fixed` k=1600/d=40.
+  [`java-joints.md`](java-joints.md).
+
 ## Ce que ces rapports ne prouvent pas
 
 - Aucun mod jouable : pas de bloc, item, entité, asset, rendu, réseau,

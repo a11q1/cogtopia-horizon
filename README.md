@@ -85,6 +85,9 @@ règle de position non symplectique (fraction ≈ 0,58), Rapier est symplectique
 Le profil d'intégration opt-in (`substeps`, `explicit_damping`) divise par deux
 l'erreur de vitesse mais ne corrige pas la position ; la cause est documentée
 dans [`reports/workstreams/java-parity.md`](reports/workstreams/java-parity.md).
+Les joints Simulated sont mesurés : `rotary` par défaut rigide, servo swivel
+**k=1600 s⁻², d=40 s⁻¹** ; Aeronautics a une première courbe de poussée
+(2 179 N pour 25 voiles) mais `lift_slope`/`stall_aoa` restent `null`.
 Le spike SDK
 `mods/sable-spike` et les manques amont qu'il a révélés sont détaillés dans
 [`docs/horizon-api-gaps.md`](docs/horizon-api-gaps.md) : sans spawn

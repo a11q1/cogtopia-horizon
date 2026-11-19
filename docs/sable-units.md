@@ -137,6 +137,26 @@ hélices. Le RPM réel n'était pas observable après assemblage ; un balayage a
 speedometer + engrenages de rapport connu est en cours. `lift_slope` et
 `stall_aoa` restent non contraints.
 
+## Simulated — joints (CT 154)
+
+Mesures du 2026-11-19 (`reports/workstreams/java-joints.md`) :
+
+- `/sable debug joint add <sub1> <sub2> rotary <pos1> <pos2> <axis1> <axis2>` ;
+  `pos` en coordonnées de plot, pas en monde. Seul type accepté : `rotary`.
+- Le joint `rotary` par défaut est un **hinge rigide** : pas de paramètre
+  k/d, écart d'ancres max **88 µm** sous une impulsion de 180 unités, **2 µm**
+  sous 900 unités, angle relatif ≤ 2e-6 rad sur 2,6 s. Seul l'amortissement
+  global 0,0896 s⁻¹ subsiste.
+- Le servo du **swivel bearing** Simulated utilise `k = 1600 s⁻²`,
+  `d = 40 s⁻¹`. Le fit statique donne `k = 1652,6` (**+3,3 %**) ; le fit
+  dynamique à k=400 donne `k = 394,5` (**−1,4 %**). Le modèle Rust à
+  `dt = 1/60` reproduit les échantillons à **0,005 rad RMS**.
+- **Piège de sémantique** : le servo Java agit sur l'axe **libre** du hinge,
+  alors que `ConstraintSolver` applique k/d aux lignes **bloquées**. L'analogue
+  Rust correct est un `Fixed` à k=1600/d=40, ou un futur moteur de hinge — pas
+  un `Hinge` avec k=1600.
+- Constantes ajoutées : `SIMULATED_SWIVEL_STIFFNESS`, `SIMULATED_SWIVEL_DAMPING`.
+
 ## Ce qui reste à mesurer
 
 - Courbe poussée/RPM Aeronautics (speedometer + rapports d'engrenages) ;

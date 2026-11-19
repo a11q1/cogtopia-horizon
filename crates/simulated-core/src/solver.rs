@@ -109,6 +109,18 @@ use crate::constraint::{ConstraintId, ConstraintKind, ConstraintSpec};
 pub const DEFAULT_STIFFNESS: f64 = 400.0;
 /// Default velocity damping, in 1/s. Critical for [`DEFAULT_STIFFNESS`].
 pub const DEFAULT_DAMPING: f64 = 40.0;
+
+/// Stiffness of the Simulated 1.3.0 swivel-bearing servo, in 1/s².
+///
+/// Measured in the Java lab (CT 154, `simulated_runtime.json`): the public
+/// `setMotor(DEFAULT_AXIS, target, k·I, d·I, false, 0)` call uses `k = 1600`
+/// and `d = 40`, and the static sag fit gives `k = 1652.6` (+3.3 %). It acts
+/// on the **free** axis of a rotary hinge, so the Rust analogue is a fixed
+/// constraint with this stiffness, not a `Hinge` whose blocked rows use it.
+pub const SIMULATED_SWIVEL_STIFFNESS: f64 = 1600.0;
+
+/// Damping of the Simulated 1.3.0 swivel-bearing servo, in 1/s.
+pub const SIMULATED_SWIVEL_DAMPING: f64 = 40.0;
 /// Default number of Gauss-Seidel passes per step.
 pub const DEFAULT_MAX_ITERATIONS: u32 = 4;
 /// Position error below which a row is considered satisfied, in metres.

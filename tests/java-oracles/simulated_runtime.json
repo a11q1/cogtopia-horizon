@@ -1254,6 +1254,7 @@
   "The only joint type accepted by the command is 'rotary'; fixed/hinge/slider/swivel are not exposed.",
   "Sable physics only advances with /tick sprint; /tick step is a no-op for sub-levels, and one /tick sprint 1 = 0.1 s (2 game ticks), so k=1600 is under-sampled.",
   "The Simulated swivel bearing itself was not assembled as a block contraption (needs a player/kinetic network); its servo was reproduced at the API level with the same setMotor call and the same k/d scaling.",
-  "No schematic/asset/code was copied into the vault; only numeric JSON and command transcripts."
+  "No schematic/asset/code was copied into the vault; only numeric JSON and command transcripts.",
+  "physics_staff (2650/125 linear, 10000/850 angular), docking connector (1000 N) and redstone magnet (1000 N) were not measured: they are separate block/constraint mechanisms, not exposed by /sable debug joint, and no scene/command applies their forces."
  ]
 }
