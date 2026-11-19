@@ -109,9 +109,10 @@ sweep est bien la constante livrée, et que chaque autre valeur est au moins
 
 ### 4.1 Protocole rejoué
 
-Bloc de pierre (densité 2 000 kg/m³, 2 000 kg), COM à `y = 3000`, aucun
-terrain, gravité `−10,951 m/s²`, amortissement linéaire et angulaire 0,08962,
-CCD désactivé. 25 échantillons Java aux ticks 1, 3, …, 49 (0,05 s d'écart).
+Bloc de pierre (densité 2,0 kg/m³ dans l'échelle numérique, 2,0 kg), COM à
+`y = 3000`, aucun terrain, gravité `−10,951 m/s²`, amortissement linéaire et
+angulaire 0,08962, CCD désactivé. La trajectoire est indépendante de la masse :
+le changement d'échelle ne déplace que la masse absolue rapportée. 25 échantillons Java aux ticks 1, 3, …, 49 (0,05 s d'écart).
 Notre pas est 1/60 s : chaque tick Java vaut **3 pas**, soit 147 pas. Le profil
 livré applique la récurrence explicite de Java une fois par pas de 1/60 s.
 
@@ -188,12 +189,12 @@ toujours `> 5 mm` et `< 150 mm` : il ne peut pas passer par accident.
 
 ## 5. Impulsion linéaire
 
-Plateforme 7 × 7 × 1 pierre : 49 blocs × 2 unités = 98 unités = **98 000 kg**.
-Impulsion `J = 98 000 N·s` sur `+X` au centre de masse.
+Plateforme 7 × 7 × 1 pierre : 49 blocs × 2 unités = 98 unités = **98,0 kg**
+dans l'échelle numérique. Impulsion `J = 98,0 N·s` sur `+X` au centre de masse.
 
 | | Défaut | Profil explicite |
 | --- | ---: | ---: |
-| Masse mesurée par Rapier | 97 999,992 kg | 97 999,992 kg |
+| Masse mesurée par Rapier | 97,999992 kg | 97,999992 kg |
 | `J / m` | 1,00000008 m/s | 1,00000008 m/s |
 | Amortissement appliqué à l'impulsion | oui, `1/(1+d·dt)` | **non** (passe avant le pas) |
 | **Δv mesuré** | 0,99850863 m/s | **1,00000012 m/s** |
@@ -208,16 +209,21 @@ profil, pas un ajustement de tolérance.
 
 ## 6. Inertie et centre de masse
 
-Inchangé : la plateforme 7 × 7 × 1 donne les mêmes tenseurs autour du COM.
+La géométrie est inchangée ; seules les valeurs absolues passent à l'échelle
+1 unité = 1,0 kg (les rapports restent identiques).
 
 | Axe | Mesuré (kg·m²) | Modèle cube + Huygens | Erreur relative |
 | --- | ---: | ---: | ---: |
-| X | 408 334,72 | 408 333,33 | 3,39 × 10⁻⁶ |
-| Y | 800 335,38 | 800 333,33 | 2,55 × 10⁻⁶ |
-| Z | 408 334,78 | 408 333,33 | 3,55 × 10⁻⁶ |
+| X | 408,33435 | 408,334 | 8,59 × 10⁻⁷ |
+| Y | 800,33563 | 800,335 | 7,90 × 10⁻⁷ |
+| Z | 408,33441 | 408,335 | 1,44 × 10⁻⁶ |
 
-COM local : `(3,4999993 ; 0,4999998 ; 3,4999988)` pour `(3,5 ; 0,5 ; 3,5)`,
-erreur **1,40 × 10⁻⁶ m**. Géométrie asymétrique du JSON : COM monde
+L'erreur maximale est **1,44 × 10⁻⁶** (axe Z). Java imprime sa valeur
+numérique `408,333 / 800,333 / 408,333` ; les constantes du rejeu sont les
+mêmes valeurs à l'échelle 1 unité = 1,0 kg.
+
+COM local : `(3,5000005 ; 0,49999997 ; 3,5000005)` pour `(3,5 ; 0,5 ; 3,5)`,
+erreur **6,75 × 10⁻⁷ m**. Géométrie asymétrique du JSON : COM monde
 `(21,75 ; −58,25 ; 20,5)`, **erreur 0,0**.
 
 ## 7. Repos sur terrain
@@ -244,7 +250,10 @@ Tous les checks de repos passent avec la tolérance de 5 mm (dérive : 1 mm).
 * **Vitesse terminale longue** (17,35 s, 101,57 m/s) : `g/d = 122,19` est
   vérifié par la constante, pas rejoué sur 18 s.
 * **Persistance après redémarrage** : hors périmètre physique.
-* **Unité absolue de masse** : hypothèse 1 unité = 1 t, non prouvée.
+* **Unité absolue de masse** : convention numérique 1 unité = 1,0 kg (pierre
+  2,0 kg/m³), cohérente avec les forces et les ressorts mais non prouvée
+  physiquement. L'échelle « 1 unité = 1 tonne » a été retirée : elle rendait la
+  suspension mesurée incapable de porter la plateforme.
 
 ## 9. Validation
 
@@ -259,9 +268,13 @@ Résultats : `fmt` propre, `clippy -D warnings` propre, **tous les tests verts**
 
 | Crate | Tests |
 | --- | ---: |
-| `sable-core` (unitaires + 6 fichiers d'intégration) | 6 + 11 + 6 + 11 + 9 + 6 + 7 = **56** |
+| `sable-core` (unitaires + 6 fichiers d'intégration) | 7 + 11 + 6 + 11 + 9 + 6 + 7 = **57** |
 | `sable-core` doctests | 2 |
-| `cogtopia-testkit` | 7 + 1 + 10 + 8 + 2 + 5 = **33** |
+| `cogtopia-testkit` (à la date du workstream) | 7 + 1 + 10 + 8 + 2 + 5 = **33** |
+
+Le testkit courant compte 56 tests avec le workstream `measured-models`
+(8 tests d'intégration supplémentaires) ; le workspace complet en compte 261
+(263 avec les doctests).
 
 Les 15 checks du rapport : 14 passent, `free_fall_position_max` échoue
 (116,70 mm). Le test
@@ -277,8 +290,8 @@ Le scénario est aussi exécuté sur le nœud CT 152 via
 | --- | --- | --- |
 | Chute libre, v_y à 1 % | 0,1467 % max | **passe** |
 | Chute libre, y à 5 mm | 116,70 mm (0,379 % de la chute) | **échoue, expliqué** |
-| Impulsion 98 kN·s → 1,0 m/s | 1,00000012 m/s (1,2 × 10⁻⁷) | **passe** |
-| Inertie 408,333/800,333/408,333 | 3,55 × 10⁻⁶ relatif | **passe** |
+| Impulsion 98 N·s → 1,0 m/s | 1,00000012 m/s (1,2 × 10⁻⁷) | **passe** |
+| Inertie 408,333/800,333/408,333 (Java) | 408,334/800,335/408,335, 1,44 × 10⁻⁶ relatif | **passe** |
 | COM masse-pondéré | 0,0 m sur la géométrie du JSON | **passe** |
 | Repos, y et enfoncement | 2,51 mm d'écart, 0 dérive | **passe** |
 

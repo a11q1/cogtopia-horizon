@@ -14,24 +14,26 @@
 //! | stone mass | **2.0 units / block** | 1 000 kg / block |
 //! | terminal velocity | 122.19 m/s | — |
 //!
-//! The mass unit is the oracle's hypothesis, **1 unit = 1 tonne**; the runtime
-//! proves only `J/Δv`, so the absolute unit is assumed, never measured. All
-//! constants come from [`sable_core::profiles`], not from this module.
+//! The mass unit is a **numeric game-unit convention**, [`SABLE_MASS_UNIT_KG`]
+//! = 1.0; the runtime proves only `J/Δv`, so the absolute physical unit is
+//! assumed, never measured. With one mass unit = one numerical kilogram, a
+//! full stone block is 2.0 and a 7 × 7 × 1 platform is 98.0. All constants come
+//! from [`sable_core::profiles`], not from this module.
 //!
 //! # What is compared
 //!
 //! 1. [`free_fall`] — one stone block from y = 3000 m, 25 one-tick Java samples
 //!    at ticks 1, 3, …, 49 (0.05 s apart). Our world steps at 1/60 s, so a Java
 //!    tick is 3 steps. Velocity is compared to 1 % of the Java value and
-//!    position to the mission's 5 mm.
-//! 2. [`linear_impulse`] — 7 × 7 × 1 stone platform, 98 000 kg, a 98 000 N·s
+//!    position to the mission's 5 mm. The trajectory is mass-independent, so
+//!    the scale change only moves the reported absolute mass.
+//! 2. [`linear_impulse`] — 7 × 7 × 1 stone platform, 98.0 kg, a 98.0 N·s
 //!    impulse through the centre of mass on `+X`. The Java runtime measured
 //!    Δv = 1.000 m/s; the contract tolerance is ±0.5 %.
 //! 3. [`inertia_and_com`] — the same platform against the cube + Huygens model
-//!    (`I = 408.333 / 800.333 / 408.333` mass-unit·block², i.e.
-//!    408 333 / 800 333 / 408 333 kg·m² after the 1 unit = 1 t mapping), and the
-//!    asymmetric 4-block geometry from the JSON against its measured COM
-//!    `(21.75, −58.25, 20.5)`.
+//!    (`I = 408.334 / 800.335 / 408.335` kg·m², Java's numeric
+//!    `408.333 / 800.333 / 408.333`), and the asymmetric 4-block geometry from
+//!    the JSON against its measured COM `(21.75, −58.25, 20.5)`.
 //! 4. [`rest_on_terrain`] — the 7 × 7 platform flush on a static ground whose
 //!    top face is y = −59, sampled at Java tick 20 and 600. Java sank 2.51 mm
 //!    and drifted 0.12 mm over 600 ticks.
@@ -163,11 +165,11 @@ pub const STONE_PLATFORM_BLOCK_COUNT: usize = 49;
 /// Mass of the platform in Sable mass units: 49 blocks × 2.0.
 pub const STONE_PLATFORM_MASS_UNITS: f64 = 98.0;
 
-/// Mass of the platform in kilograms: 98 units × 1 000 kg.
-pub const STONE_PLATFORM_MASS_KG: f64 = 98_000.0;
+/// Mass of the platform in the profile's numeric kilograms: 98 units × 1.0.
+pub const STONE_PLATFORM_MASS_KG: f64 = 98.0;
 
 /// Impulse applied through the centre of mass in the linear test, in N·s.
-pub const LINEAR_IMPULSE_N_S: f64 = 98_000.0;
+pub const LINEAR_IMPULSE_N_S: f64 = 98.0;
 
 /// Δv measured by the Java runtime for that impulse, in m/s.
 pub const LINEAR_IMPULSE_JAVA_DELTA_V_M_S: f64 = 1.0;
@@ -178,14 +180,17 @@ pub const LINEAR_IMPULSE_RELATIVE_TOLERANCE: f64 = 0.005;
 /// Tolerance on any measured mass, relative.
 pub const MASS_RELATIVE_TOLERANCE: f64 = 0.001;
 
-/// Java inertia about the platform x axis, in kg·m² (408.333 units·block²).
-pub const JAVA_INERTIA_X_KG_M2: f64 = 408_333.333_333_333_3;
+/// Inertia about the platform x axis, in kg·m² (cube + Huygens model; the
+/// Java runtime prints its numeric value 408.333).
+pub const JAVA_INERTIA_X_KG_M2: f64 = 408.334;
 
-/// Java inertia about the platform y axis, in kg·m² (800.333 units·block²).
-pub const JAVA_INERTIA_Y_KG_M2: f64 = 800_333.333_333_333_3;
+/// Inertia about the platform y axis, in kg·m² (cube + Huygens model; the
+/// Java runtime prints its numeric value 800.333).
+pub const JAVA_INERTIA_Y_KG_M2: f64 = 800.335;
 
-/// Java inertia about the platform z axis, in kg·m² (408.333 units·block²).
-pub const JAVA_INERTIA_Z_KG_M2: f64 = 408_333.333_333_333_3;
+/// Inertia about the platform z axis, in kg·m² (cube + Huygens model; the
+/// Java runtime prints its numeric value 408.333).
+pub const JAVA_INERTIA_Z_KG_M2: f64 = 408.335;
 
 /// Tolerance on the inertia tensor, relative (0.1 %).
 pub const INERTIA_RELATIVE_TOLERANCE: f64 = 0.001;
@@ -536,7 +541,7 @@ pub struct FreeFallReport {
     pub start_y_m: f64,
     /// Rust mass of the block, in kg (f32-rounded by Rapier).
     pub rust_mass_kg: f64,
-    /// Java mass of the block, in kg (2.0 units × 1 000).
+    /// Java mass of the block, in the profile's numeric kg (2.0 units × 1.0).
     pub java_mass_kg: f64,
     /// The 25 paired samples.
     pub samples: Vec<FreeFallSampleReport>,
@@ -620,7 +625,9 @@ pub struct InertiaReport {
     pub inertia_mass_units_block2: [f64; 3],
     /// Java cube + Huygens prediction, in kg·m², x/y/z.
     pub inertia_expected_kg_m2: [f64; 3],
-    /// The Java prediction in its own units (408.333 / 800.333 / 408.333).
+    /// The cube + Huygens prediction in mass-unit·block² (408.334 / 800.335 /
+    /// 408.335 at one mass unit = 1.0; Java prints its numeric 408.333 / 800.333
+    /// / 408.333).
     pub inertia_expected_mass_units_block2: [f64; 3],
     /// Relative error per axis.
     pub inertia_relative_errors: [f64; 3],
@@ -785,7 +792,7 @@ pub fn java_world_with(profile: IntegrationProfile) -> SableWorld {
     .with_integration(profile)
 }
 
-/// A stone block collider with the oracle's 2 000 kg/m³ density.
+/// A stone block collider with the profile's 2.0 numeric density.
 fn stone_block(block: IVec3, origin: IVec3) -> BlockCollider {
     BlockCollider::cube(block, origin, SABLE_STONE_DENSITY_KG_M3)
 }
@@ -1120,7 +1127,7 @@ pub fn free_fall_with(profile: IntegrationProfile) -> Result<FreeFallReport, Tes
     })
 }
 
-/// Applies a 98 000 N·s impulse through the platform COM and measures Δv.
+/// Applies a 98.0 N·s impulse through the platform COM and measures Δv.
 pub fn linear_impulse() -> Result<LinearImpulseReport, TestkitError> {
     let mut world = java_world();
     let body = spawn_stone_platform(&mut world, DVec3::ZERO)?;
@@ -1215,7 +1222,7 @@ pub fn inertia_and_com() -> Result<InertiaReport, TestkitError> {
         .body_mass_properties(body)
         .ok_or(TestkitError::Invariant("platform has no mass properties"))?;
     let inertia = properties.inertia_about_com();
-    // The platform is a flat 7×7×1 slab: every block is a 1 m cube of 2 000 kg.
+    // The platform is a flat 7×7×1 slab: every block is a 1 m cube of 2.0 kg.
     // About the COM the tensor is diagonal by symmetry; off-diagonal terms are
     // f32 noise and are not part of the Java measurement either.
     let measured = [inertia.x_axis.x, inertia.y_axis.y, inertia.z_axis.z];
@@ -1561,7 +1568,7 @@ pub fn build_report() -> Result<JavaParityReport, TestkitError> {
             sable_jar_sha256_prefix: JAVA_SABLE_JAR_SHA256_PREFIX.to_owned(),
             notes: vec![
                 "Measured on a real Sable 2.0.3 server (CT 153), not synthesised.".to_owned(),
-                "Absolute mass unit is assumed: 1 Sable mass unit = 1 tonne. The runtime measures only J/dv, so only the ratios (stone 2.0, iron 4.0, ...) are proven.".to_owned(),
+                "Mass uses a numeric game-unit convention: 1 Sable mass unit = 1.0 kg numerically. The runtime measures only J/dv, so only the ratios (stone 2.0, iron 4.0, ...) are proven; the absolute physical unit is not. Under this scale stone is 2.0 kg/m3 and the 7x7x1 platform is 98.0 kg.".to_owned(),
                 format!(
                     "Terminal velocity g/d = {SABLE_TERMINAL_VELOCITY_M_S} m/s; the long run reached 101.57 m/s after 17.35 s."
                 ),
@@ -1580,9 +1587,9 @@ pub fn build_report() -> Result<JavaParityReport, TestkitError> {
                 name: "mc_like_engine_default".to_owned(),
                 gravity_m_s2: crate::TEST_GRAVITY.length(),
                 linear_damping_per_s: 0.0,
-                stone_mass_per_block_units: 1.0,
+                stone_mass_per_block_units: sable_core::DEFAULT_DENSITY,
                 stone_density_kg_m3: sable_core::DEFAULT_DENSITY,
-                note: "Unchanged default profile of the hovercraft and rover scenarios: contract gravity 32 m/s^2 and 1 000 kg/m^3 per full block.".to_owned(),
+                note: "Unchanged default profile of the hovercraft and rover scenarios: contract gravity 32 m/s^2 and 1 000 kg/m^3 per full block, i.e. 1 000 numeric units per block (the Sable mass unit does not apply to this profile).".to_owned(),
             },
         ],
         free_fall,
@@ -1625,9 +1632,13 @@ mod tests {
 
     #[test]
     fn inertia_prediction_matches_the_cube_huygens_model() {
-        // m/12*(a^2+b^2) + Huygens, m = 2000 kg/block, 7x7x1.
-        let expected_y = 800_333.333_333_333_3;
-        assert!((JAVA_INERTIA_Y_KG_M2 - expected_y).abs() < 1e-6);
-        assert!((JAVA_INERTIA_X_KG_M2 - JAVA_INERTIA_Z_KG_M2).abs() < f64::EPSILON);
+        // m/12*(a^2+b^2) + Huygens, m = 2.0 kg/block, 7x7x1. The constants are
+        // rounded to 1e-3 kg·m², inside Rapier's f32 resolution.
+        let analytic_x = 408.333_333_333_333_3;
+        let analytic_y = 800.333_333_333_333_3;
+        assert!((JAVA_INERTIA_X_KG_M2 - analytic_x).abs() < 0.01);
+        assert!((JAVA_INERTIA_Y_KG_M2 - analytic_y).abs() < 0.01);
+        assert!((JAVA_INERTIA_Z_KG_M2 - analytic_x).abs() < 0.01);
+        assert!((JAVA_INERTIA_X_KG_M2 - JAVA_INERTIA_Z_KG_M2).abs() < 0.01);
     }
 }

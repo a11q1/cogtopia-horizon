@@ -81,8 +81,10 @@ use crate::{FIXED_DT, MAX_BODY_DISTANCE_M, SNAPSHOT_STEP, TestEnvironment, new_w
 
 /// Block density of the hovercraft platform, in kg/m³.
 ///
-/// Sable's default is 1000 kg/m³ (a one-tonne block). 120 kg/m³ gives a
-/// 480 kg four-block platform, light enough for four 0.75 m propellers.
+/// The MC-like engine default ([`sable_core::DEFAULT_DENSITY`]) is 1000 kg/m³
+/// (a one-tonne block); the measured Java profile uses 2.0 in its own numeric
+/// scale. 120 kg/m³ gives a 480 kg four-block platform, light enough for four
+/// 0.75 m propellers.
 pub const PLATFORM_DENSITY_KG_M3: f64 = 120.0;
 
 /// The four platform blocks, in the Simulated plan's integer frame.

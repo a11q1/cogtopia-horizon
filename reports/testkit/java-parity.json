@@ -8,7 +8,7 @@
     "sable_jar_sha256_prefix": "da6c3b66",
     "notes": [
       "Measured on a real Sable 2.0.3 server (CT 153), not synthesised.",
-      "Absolute mass unit is assumed: 1 Sable mass unit = 1 tonne. The runtime measures only J/dv, so only the ratios (stone 2.0, iron 4.0, ...) are proven.",
+      "Mass uses a numeric game-unit convention: 1 Sable mass unit = 1.0 kg numerically. The runtime measures only J/dv, so only the ratios (stone 2.0, iron 4.0, ...) are proven; the absolute physical unit is not. Under this scale stone is 2.0 kg/m3 and the 7x7x1 platform is 98.0 kg.",
       "Terminal velocity g/d = 122.19 m/s; the long run reached 101.57 m/s after 17.35 s."
     ]
   },
@@ -18,16 +18,16 @@
       "gravity_m_s2": 10.951,
       "linear_damping_per_s": 0.08962,
       "stone_mass_per_block_units": 2.0,
-      "stone_density_kg_m3": 2000.0,
+      "stone_density_kg_m3": 2.0,
       "note": "Measured by the Java oracle; used by this scenario only."
     },
     {
       "name": "mc_like_engine_default",
       "gravity_m_s2": 32.0,
       "linear_damping_per_s": 0.0,
-      "stone_mass_per_block_units": 1.0,
+      "stone_mass_per_block_units": 1000.0,
       "stone_density_kg_m3": 1000.0,
-      "note": "Unchanged default profile of the hovercraft and rover scenarios: contract gravity 32 m/s^2 and 1 000 kg/m^3 per full block."
+      "note": "Unchanged default profile of the hovercraft and rover scenarios: contract gravity 32 m/s^2 and 1 000 kg/m^3 per full block, i.e. 1 000 numeric units per block (the Sable mass unit does not apply to this profile)."
     }
   ],
   "free_fall": {
@@ -100,8 +100,8 @@
     "rust_dt_s": 0.016666666666666666,
     "rust_steps_per_java_tick": 3,
     "start_y_m": 3000.0,
-    "rust_mass_kg": 1999.9998779296875,
-    "java_mass_kg": 2000.0,
+    "rust_mass_kg": 2.0,
+    "java_mass_kg": 2.0,
     "samples": [
       {
         "java_tick": 1,
@@ -459,16 +459,16 @@
   },
   "linear_impulse": {
     "block_count": 49,
-    "mass_kg": 97999.9921875,
+    "mass_kg": 97.99999237060547,
     "mass_units": 98.0,
-    "impulse_n_s": 98000.0,
+    "impulse_n_s": 98.0,
     "java_delta_v_m_s": 1.0,
     "measured_delta_v_m_s": 1.0000001192092896,
     "relative_error": 1.1920928955078125e-7,
-    "expected_without_damping_m_s": 1.0000000797193942,
+    "expected_without_damping_m_s": 1.0000000778509706,
     "damping_factor_per_tick": 0.9985085610459843,
     "damping_applied_to_impulse": false,
-    "expected_delta_v_m_s": 1.0000000797193942,
+    "expected_delta_v_m_s": 1.0000000778509706,
     "tolerance_relative": 0.005,
     "note": "Java applies the impulse instantaneously (Rapier apply_impulse) and reads 1.000 m/s. The contract exposes only one-shot forces, so the replay holds J/dt for one step. Under the explicit profile the damping pass runs before the step, so this tick's impulse is undamped and the measured delta-v is J/m; that matches Java better than the implicit default.",
     "checks": [
@@ -481,7 +481,7 @@
       },
       {
         "name": "linear_impulse_mass_relative",
-        "measured": 7.971938775510204e-8,
+        "measured": 7.785096460459183e-8,
         "op": "lt",
         "limit": 0.001,
         "passed": true
@@ -490,47 +490,47 @@
   },
   "inertia": {
     "block_count": 49,
-    "mass_kg": 97999.9921875,
-    "mass_expected_kg": 98000.0,
-    "mass_relative_error": 7.971938775510204e-8,
+    "mass_kg": 97.99999237060547,
+    "mass_expected_kg": 98.0,
+    "mass_relative_error": 7.785096460459183e-8,
     "com_local_m": [
-      3.4999992847442627,
-      0.4999998211860657,
-      3.4999988079071045
+      3.500000476837158,
+      0.4999999701976776,
+      3.500000476837158
     ],
     "com_expected_local_m": [
       3.5,
       0.5,
       3.5
     ],
-    "com_error_m": 1.401659967458826e-6,
+    "com_error_m": 6.750077994409874e-7,
     "inertia_kg_m2": [
-      408334.71875,
-      800335.375,
-      408334.78125
+      408.3343505859375,
+      800.3356323242188,
+      408.33441162109375
     ],
     "inertia_mass_units_block2": [
-      408.33471875,
-      800.335375,
-      408.33478125
+      408.3343505859375,
+      800.3356323242188,
+      408.33441162109375
     ],
     "inertia_expected_kg_m2": [
-      408333.3333333333,
-      800333.3333333333,
-      408333.3333333333
+      408.334,
+      800.335,
+      408.335
     ],
     "inertia_expected_mass_units_block2": [
-      408.3333333333333,
-      800.3333333333333,
-      408.3333333333333
+      408.334,
+      800.335,
+      408.335
     ],
     "inertia_relative_errors": [
-      3.3928571429046595e-6,
-      2.551020408260238e-6,
-      3.5459183673944552e-6
+      8.585764043572585e-7,
+      7.900744297245781e-7,
+      1.4409220523088553e-6
     ],
-    "max_inertia_relative_error": 3.5459183673944552e-6,
-    "asymmetric_mass_kg": 7999.99951171875,
+    "max_inertia_relative_error": 1.4409220523088553e-6,
+    "asymmetric_mass_kg": 8.0,
     "asymmetric_com_world_m": [
       21.75,
       -58.25,
@@ -548,21 +548,21 @@
     "checks": [
       {
         "name": "inertia_tensor_relative_max",
-        "measured": 3.5459183673944552e-6,
+        "measured": 1.4409220523088553e-6,
         "op": "lt",
         "limit": 0.001,
         "passed": true
       },
       {
         "name": "inertia_mass_relative",
-        "measured": 7.971938775510204e-8,
+        "measured": 7.785096460459183e-8,
         "op": "lt",
         "limit": 0.001,
         "passed": true
       },
       {
         "name": "inertia_com_platform",
-        "measured": 1.401659967458826e-6,
+        "measured": 6.750077994409874e-7,
         "op": "lt",
         "limit": 0.001,
         "passed": true
@@ -712,28 +712,28 @@
     },
     {
       "name": "linear_impulse_mass_relative",
-      "measured": 7.971938775510204e-8,
+      "measured": 7.785096460459183e-8,
       "op": "lt",
       "limit": 0.001,
       "passed": true
     },
     {
       "name": "inertia_tensor_relative_max",
-      "measured": 3.5459183673944552e-6,
+      "measured": 1.4409220523088553e-6,
       "op": "lt",
       "limit": 0.001,
       "passed": true
     },
     {
       "name": "inertia_mass_relative",
-      "measured": 7.971938775510204e-8,
+      "measured": 7.785096460459183e-8,
       "op": "lt",
       "limit": 0.001,
       "passed": true
     },
     {
       "name": "inertia_com_platform",
-      "measured": 1.401659967458826e-6,
+      "measured": 6.750077994409874e-7,
       "op": "lt",
       "limit": 0.001,
       "passed": true

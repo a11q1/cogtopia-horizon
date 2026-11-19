@@ -23,15 +23,27 @@
 //! `sable:volume` (0.25 / 0.5 / 1.0) does not scale it — a stone slab weighs
 //! 1.0, not 0.5.
 //!
-//! # The absolute mass unit is not proven
+//! # A consistent game-unit scale (the absolute unit is not proven)
 //!
 //! The runtime only measured `J / Δv`, so it proves the *ratios* (stone =
-//! 2.0 units, iron = 4.0, …), not the absolute unit. The oracle adopts the
-//! coherent hypothesis **1 mass unit = 1 tonne = 1 000 kg** (stone then has
-//! 2 000 kg/m³, a plausible density), and so does this module. That hypothesis
-//! is what turns `mass 2.0` into [`SABLE_STONE_DENSITY_KG_M3`]; a different
-//! absolute unit would scale every mass, impulse and inertia by the same
-//! factor without changing any trajectory.
+//! 2.0 units, iron = 4.0, …), not the absolute unit. This module therefore
+//! adopts a **numeric convention**: [`SABLE_MASS_UNIT_KG`] = 1.0, i.e. one
+//! Sable mass unit is one kilogram *numerically*. That is not a claim that a
+//! Sable mass unit is a physical kilogram; it is the choice that forces mass,
+//! force, spring rate and impulse to share one unit system.
+//!
+//! Under this convention a full stone block weighs 2.0 units = 2.0 numerical
+//! kilograms, i.e. [`SABLE_STONE_DENSITY_KG_M3`] = 2.0. The earlier
+//! "1 unit = 1 tonne" hypothesis made the same block 2 000 kg; the measured
+//! suspension `k = 400·ScrollValue N/m` then could not carry a 2 000 kg body
+//! (4 × 4 000 N/m × 0.9687 m = 15.5 kN against a 21.9 kN weight), a symptom of
+//! mixing a tonne-scale mass with a newton-scale spring. On the numeric scale
+//! the same 7 × 7 × 1 platform weighs 98 kg and the four wheels support it with
+//! about 0.067 m of static compression, inside their 0.9687 m travel.
+//!
+//! A different absolute unit would scale every mass, impulse and inertia by
+//! the same factor without changing a trajectory or a compression ratio; the
+//! physical unit still has to be pinned by a known thrust or a scale.
 //!
 //! # Which profile does what
 //!
@@ -70,11 +82,13 @@ pub const SABLE_ANGULAR_DAMPING_PER_S: f64 = 0.08962;
 /// 17.35 s, still accelerating.
 pub const SABLE_TERMINAL_VELOCITY_M_S: f64 = 122.19;
 
-/// The oracle's working hypothesis for the absolute mass unit, in kg.
+/// The Sable profile's numeric mass unit, in kg.
 ///
-/// The runtime measures only `J / Δv`, so this is an assumption, not a
-/// measurement: **1 Sable mass unit = 1 tonne**. See the module docs.
-pub const SABLE_MASS_UNIT_KG: f64 = 1000.0;
+/// The runtime measures only `J / Δv`, so this is a unit convention, not a
+/// measurement: one Sable mass unit is one kilogram **numerically**. It puts
+/// mass, force (N), spring rate (N/m) and impulse (N·s) in the same system;
+/// the absolute physical unit is unproven. See the module docs.
+pub const SABLE_MASS_UNIT_KG: f64 = 1.0;
 
 /// `sable:mass` of a full stone block, in Sable mass units.
 ///
@@ -97,12 +111,14 @@ pub const SABLE_WOOL_MASS_PER_BLOCK: f64 = 0.25;
 /// drives fluid displacement, never mass.
 pub const SABLE_STONE_SLAB_MASS_PER_BLOCK: f64 = 1.0;
 
-/// Density of stone under the 1 unit = 1 tonne hypothesis, in kg/m³.
+/// Density of a full stone block in the numeric game units, in kg/m³.
 ///
-/// A full block is 1 m³, so `2.0 units × 1 000 kg / 1 m³ = 2 000 kg/m³`.
-pub const SABLE_STONE_DENSITY_KG_M3: f64 = 2_000.0;
+/// A full block is 1 m³ and weighs 2.0 mass units, so the numeric density is
+/// `2.0 units × 1.0 kg / 1 m³ = 2.0 kg/m³`. This is the consistent game-unit
+/// scale, not a claim about real stone: the absolute unit is unproven.
+pub const SABLE_STONE_DENSITY_KG_M3: f64 = 2.0;
 
-/// Converts Sable mass units to kilograms under the oracle's hypothesis.
+/// Converts Sable mass units to the profile's numeric kilograms.
 ///
 /// This is [`SABLE_MASS_UNIT_KG`] multiplied by `units`; the absolute unit is
 /// not proven by the runtime, only the ratios are.
@@ -128,7 +144,13 @@ mod tests {
             block_density_kg_m3(SABLE_STONE_MASS_PER_BLOCK),
             SABLE_STONE_DENSITY_KG_M3
         );
-        assert_eq!(SABLE_STONE_DENSITY_KG_M3, 2_000.0);
+        assert_eq!(SABLE_STONE_DENSITY_KG_M3, 2.0);
+    }
+
+    #[test]
+    fn block_density_of_a_full_stone_block_is_two() {
+        assert_eq!(block_density_kg_m3(2.0), 2.0);
+        assert_eq!(mass_units_to_kg(SABLE_STONE_MASS_PER_BLOCK), 2.0);
     }
 
     #[test]

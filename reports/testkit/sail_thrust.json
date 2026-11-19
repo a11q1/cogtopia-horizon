@@ -1,0 +1,310 @@
+{
+  "schema": 1,
+  "scenario": "sail_thrust",
+  "environment": {
+    "gravity_m_s2": [
+      0.0,
+      -10.951,
+      0.0
+    ],
+    "air_density_kg_m3": 1.225,
+    "fluid": false
+  },
+  "constants": {
+    "dt_s": 0.016666666666666666,
+    "scenario_steps": 60,
+    "sample_every_steps": 5,
+    "gravity_m_s2": [
+      0.0,
+      -10.951,
+      0.0
+    ],
+    "air_density_kg_m3": 1.225,
+    "body_density_kg_m3": 100.0,
+    "body_mass_kg": 100.0,
+    "body_side_m": 1.0,
+    "propeller_count": 4,
+    "hub_positions_m": [
+      [
+        -0.5,
+        0.0,
+        -0.5
+      ],
+      [
+        0.5,
+        0.0,
+        -0.5
+      ],
+      [
+        -0.5,
+        0.0,
+        0.5
+      ],
+      [
+        0.5,
+        0.0,
+        0.5
+      ]
+    ],
+    "axis": [
+      0.0,
+      -1.0,
+      0.0
+    ],
+    "sails_per_propeller": 49,
+    "rpm": 64.0,
+    "omega_rad_s": 6.702064327658225,
+    "air_density_ratio": 1.0,
+    "thrust_coeff": 3.409,
+    "omega_exponent": 1.0598,
+    "sail_exponent": 0.6745,
+    "linear_damping_1_s": 0.0,
+    "sable_linear_damping_1_s": 0.08962,
+    "start_altitude_m": 10.0,
+    "acceleration_tolerance": 0.05,
+    "control_tolerance": 0.01,
+    "max_horizontal_offset_m": 0.01,
+    "max_tilt_deg": 0.01
+  },
+  "samples": [
+    {
+      "step": 0,
+      "t_s": 0.0,
+      "x_m": 0.0,
+      "altitude_m": 10.0,
+      "z_m": 0.0,
+      "vertical_speed_m_s": 0.0,
+      "upward_thrust_n": 1413.644195520856
+    },
+    {
+      "step": 5,
+      "t_s": 0.08333333333333333,
+      "x_m": 0.0,
+      "altitude_m": 10.011615753173828,
+      "z_m": 0.0,
+      "vertical_speed_m_s": 0.2654534876346588,
+      "upward_thrust_n": 1413.644195520856
+    },
+    {
+      "step": 10,
+      "t_s": 0.16666666666666666,
+      "x_m": 0.0,
+      "altitude_m": 10.045356750488281,
+      "z_m": 0.0,
+      "vertical_speed_m_s": 0.5309070348739624,
+      "upward_thrust_n": 1413.644195520856
+    },
+    {
+      "step": 15,
+      "t_s": 0.24999999999999997,
+      "x_m": 0.0,
+      "altitude_m": 10.10120964050293,
+      "z_m": 0.0,
+      "vertical_speed_m_s": 0.7963610887527466,
+      "upward_thrust_n": 1413.644195520856
+    },
+    {
+      "step": 20,
+      "t_s": 0.3333333333333333,
+      "x_m": 0.0,
+      "altitude_m": 10.179182052612305,
+      "z_m": 0.0,
+      "vertical_speed_m_s": 1.0618149042129517,
+      "upward_thrust_n": 1413.644195520856
+    },
+    {
+      "step": 25,
+      "t_s": 0.41666666666666663,
+      "x_m": 0.0,
+      "altitude_m": 10.279279708862305,
+      "z_m": 0.0,
+      "vertical_speed_m_s": 1.3272677659988403,
+      "upward_thrust_n": 1413.644195520856
+    },
+    {
+      "step": 30,
+      "t_s": 0.49999999999999994,
+      "x_m": 0.0,
+      "altitude_m": 10.40150260925293,
+      "z_m": 0.0,
+      "vertical_speed_m_s": 1.592720627784729,
+      "upward_thrust_n": 1413.644195520856
+    },
+    {
+      "step": 35,
+      "t_s": 0.5833333333333335,
+      "x_m": 0.0,
+      "altitude_m": 10.545848846435547,
+      "z_m": 0.0,
+      "vertical_speed_m_s": 1.8581734895706177,
+      "upward_thrust_n": 1413.644195520856
+    },
+    {
+      "step": 40,
+      "t_s": 0.6666666666666671,
+      "x_m": 0.0,
+      "altitude_m": 10.712303161621094,
+      "z_m": 0.0,
+      "vertical_speed_m_s": 2.1236274242401123,
+      "upward_thrust_n": 1413.644195520856
+    },
+    {
+      "step": 45,
+      "t_s": 0.7500000000000007,
+      "x_m": 0.0,
+      "altitude_m": 10.900882720947266,
+      "z_m": 0.0,
+      "vertical_speed_m_s": 2.389082670211792,
+      "upward_thrust_n": 1413.644195520856
+    },
+    {
+      "step": 50,
+      "t_s": 0.8333333333333343,
+      "x_m": 0.0,
+      "altitude_m": 11.111587524414062,
+      "z_m": 0.0,
+      "vertical_speed_m_s": 2.6545379161834717,
+      "upward_thrust_n": 1413.644195520856
+    },
+    {
+      "step": 55,
+      "t_s": 0.9166666666666679,
+      "x_m": 0.0,
+      "altitude_m": 11.344417572021484,
+      "z_m": 0.0,
+      "vertical_speed_m_s": 2.9199931621551514,
+      "upward_thrust_n": 1413.644195520856
+    },
+    {
+      "step": 60,
+      "t_s": 1.0000000000000013,
+      "x_m": 0.0,
+      "altitude_m": 11.599367141723633,
+      "z_m": 0.0,
+      "vertical_speed_m_s": 3.185448408126831,
+      "upward_thrust_n": 1413.644195520856
+    }
+  ],
+  "summary": {
+    "steps": 60,
+    "initial_vertical_speed_m_s": 0.0,
+    "final_vertical_speed_m_s": 3.185448408126831,
+    "measured_vertical_accel_m_s2": 3.185448408126831,
+    "total_thrust_n": 1413.644195520856,
+    "thrust_accel_m_s2": 14.13644195520856,
+    "expected_vertical_accel_m_s2": 3.18544195520856,
+    "relative_acceleration_error": 2.025752897580546e-6,
+    "max_abs_x_m": 0.0,
+    "max_abs_z_m": 0.0,
+    "max_tilt_deg": 0.0,
+    "max_body_distance_m": 11.599367141723633,
+    "non_finite_observations": 0,
+    "build_profile": "debug",
+    "wall_time_ms": 8.709364,
+    "step_cost_us": 145.1560666666667
+  },
+  "control": {
+    "steps": 60,
+    "initial_vertical_speed_m_s": 0.0,
+    "final_vertical_speed_m_s": -10.95101261138916,
+    "measured_vertical_accel_m_s2": -10.95101261138916,
+    "total_thrust_n": 0.0,
+    "thrust_accel_m_s2": 0.0,
+    "expected_vertical_accel_m_s2": -10.951,
+    "relative_acceleration_error": 1.151619866646394e-6,
+    "max_abs_x_m": 0.0,
+    "max_abs_z_m": 0.0,
+    "max_tilt_deg": 0.0,
+    "max_body_distance_m": 10.0,
+    "non_finite_observations": 0,
+    "build_profile": "debug",
+    "wall_time_ms": 8.203887,
+    "step_cost_us": 136.73145000000002
+  },
+  "determinism": {
+    "scenario": "sail_thrust",
+    "first_steps": 60,
+    "second_steps": 60,
+    "first_fnv1a64": "dbae4d860e52a746",
+    "second_fnv1a64": "dbae4d860e52a746",
+    "first_bytes": 632,
+    "second_bytes": 632,
+    "byte_identical": true
+  },
+  "checks": [
+    {
+      "name": "sail_total_upward_thrust",
+      "measured": 1413.644195520856,
+      "op": "gt",
+      "limit": 1000.0,
+      "passed": true
+    },
+    {
+      "name": "sail_vertical_acceleration_error",
+      "measured": 2.025752897580546e-6,
+      "op": "lt",
+      "limit": 0.05,
+      "passed": true
+    },
+    {
+      "name": "sail_net_vertical_acceleration",
+      "measured": 3.185448408126831,
+      "op": "gt",
+      "limit": 0.0,
+      "passed": true
+    },
+    {
+      "name": "sail_horizontal_offset",
+      "measured": 0.0,
+      "op": "lt",
+      "limit": 0.01,
+      "passed": true
+    },
+    {
+      "name": "sail_tilt",
+      "measured": 0.0,
+      "op": "lt",
+      "limit": 0.01,
+      "passed": true
+    },
+    {
+      "name": "sail_non_finite_observations",
+      "measured": 0.0,
+      "op": "le",
+      "limit": 0.0,
+      "passed": true
+    },
+    {
+      "name": "sail_body_distance",
+      "measured": 11.599367141723633,
+      "op": "lt",
+      "limit": 10000.0,
+      "passed": true
+    },
+    {
+      "name": "sail_deterministic",
+      "measured": 1.0,
+      "op": "ge",
+      "limit": 1.0,
+      "passed": true
+    },
+    {
+      "name": "control_fall_acceleration_error",
+      "measured": 1.151619866646394e-6,
+      "op": "lt",
+      "limit": 0.01,
+      "passed": true
+    },
+    {
+      "name": "control_falls",
+      "measured": -10.95101261138916,
+      "op": "lt",
+      "limit": 0.0,
+      "passed": true
+    }
+  ],
+  "verdict": {
+    "passed": true,
+    "failed": []
+  }
+}

@@ -8,7 +8,7 @@
 //! * **Aeronautics** applies wing, drag and propeller forces;
 //! * **Offroad** casts the suspension rays and applies tyre forces.
 //!
-//! Two scenarios are defined, matching `docs/testkit-scenarios.md`:
+//! The scenarios are defined below, matching `docs/testkit-scenarios.md`:
 //!
 //! * [`hovercraft`] climbs to and holds 5 m with four vertical propellers and
 //!   four wings, while a 12.5 kg cargo hangs from a fixed Simulated constraint;
@@ -19,7 +19,11 @@
 //!   target tracking, static sag under gravity, torque saturation and snapshot
 //!   continuation;
 //! * [`java_parity`] replays the Sable 2.0.3 Java oracle measurements (gravity,
-//!   damping, mass table, impulse, inertia, rest) on the same engine.
+//!   damping, mass table, impulse, inertia, rest) on the same engine;
+//! * [`measured`] proves the two **measured** models in the Sable profile
+//!   (10.951 m/s² gravity, 2.0 kg/m³ stone in the numeric game-unit scale):
+//!   sail-propeller thrust on a real body, and the viscous rolling decay of a
+//!   98 kg platform against its Coulomb control.
 //!
 //! The hovercraft, rover and hinge rigs also replay 120 steps, snapshot in
 //! the middle, restore into a fresh world and compare the continuation against
@@ -42,6 +46,7 @@ pub mod determinism;
 pub mod hinge;
 pub mod hovercraft;
 pub mod java_parity;
+pub mod measured;
 pub mod rover;
 
 pub use env::{TEST_AIR_DENSITY, TEST_GRAVITY, TestEnvironment};

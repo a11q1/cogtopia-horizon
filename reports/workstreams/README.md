@@ -6,15 +6,18 @@
 | Workstream | Livrable | Tests | Rapport |
 |---|---|---:|---|
 | Contrat | `crates/cogtopia-physics-api` | 13 | — |
-| S1 — Sable | `crates/sable-core` sur Rapier 0.36 + profil d'intégration | 58 | [`sable.md`](sable.md) |
+| S1 — Sable | `crates/sable-core` sur Rapier 0.36 + profil d'intégration | 59 | [`sable.md`](sable.md) |
 | S2 — Simulated | `crates/simulated-core` + warm start + hinge motor | 73 | [`simulated.md`](simulated.md) |
 | S3 — Aeronautics | `crates/aeronautics-core` + `spin` + `SailPropeller` mesuré | 35 | [`aeronautics.md`](aeronautics.md) |
 | S4 — Offroad | `crates/offroad-core` + loi mesurée + `TyreModel::Viscous` | 27 | [`offroad.md`](offroad.md) |
-| T1 — Testkit | `crates/cogtopia-testkit` + parité Java + hinge servo | 48 | [`testkit.md`](testkit.md) |
+| T1 — Testkit | `crates/cogtopia-testkit` + parité Java + hinge servo + modèles mesurés | 56 | [`testkit.md`](testkit.md) |
 | K1 — SDK spike | `mods/sable-spike` | `check` + `build` | [`sdk-spike.md`](sdk-spike.md) |
+| P0 — Sable ancre | `mods/sable` : block entity + NBT + commande | `check` + `build` + 8 tests | [`sable-p0.md`](sable-p0.md) |
 
-**Total : 254 tests verts** (`cargo test --workspace` sur CT 152), `cargo fmt
+**Total : 263 tests verts** (`cargo test --workspace` sur CT 152), `cargo fmt
 --all --check` et `cargo clippy --workspace --all-targets -D warnings` propres.
+Le P0 Sable ajoute 8 tests de mod (`cargo test` dans `/work/sable-p0`), hors
+total workspace.
 
 ## Correctifs inclus dans ces chiffres
 
@@ -53,8 +56,8 @@
 |---|---:|---|
 | Vitesse de chute libre (25 échantillons) | erreur max 0,1467 % | passe (< 1 %) |
 | Position de chute libre | erreur max **116,7 mm** | **échoue** (< 5 mm) |
-| Impulsion 98 000 N·s | Δv = 1,0000001 m/s (1,19e-7) | passe (< 0,5 %) |
-| Inertie 7×7×1 | erreur 3,55e-6 | passe |
+| Impulsion 98 N·s (plateforme 98 kg) | Δv = 1,0000001 m/s (1,19e-7) | passe (< 0,5 %) |
+| Inertie 7×7×1 | erreur 1,44e-6 | passe |
 | COM | 0,0 m sur la géométrie asymétrique | passe |
 | Repos sur terrain | enfoncement 0,0 mm vs Java 2,51 mm | passe (< 5 mm) |
 
@@ -78,6 +81,12 @@ mesuré. Il faudrait une règle trapézoïdale/midpoint pour aller plus loin.
 - **SailPropeller mesuré** : `SailPropeller` dans `aeronautics-core`, loi
   `T = 3,409·ω^1,0598·n^0,6745`, signe `-sign(ω)`, densité par ratio, 7 tests.
   Erreur max 3,8 % (RMSE 5,38 N) sur les 12 points mesurés.
+- **Modèles mesurés sur Sable** : `sail_thrust` 3,185448 m/s² vs 3,185442
+  théorie ; `viscous_roll` 4,120695 m/s (0,65 % du continu), compression
+  0,066596 m (théorie 0,067075). 8 tests testkit.
+- **Unités Sable** : convention numérique `SABLE_MASS_UNIT_KG=1.0`, pierre
+  2,0 kg/m³, plateforme 7×7 = 98 kg, impulsion 98 N·s → Δv 1,0 ; le banc du
+  rover visqueux est supprimé.
 - **Joints Simulated** : `rotary` par défaut rigide (écart 88 µm), servo swivel
   k=1600/d=40 (statique 1652,6, +3,3 %), analogue Rust = `Fixed` k=1600/d=40.
   [`java-joints.md`](java-joints.md).
@@ -88,8 +97,9 @@ mesuré. Il faudrait une règle trapézoïdale/midpoint pour aller plus loin.
 
 ## Ce que ces rapports ne prouvent pas
 
-- Aucun mod jouable : pas de bloc, item, entité, asset, rendu, réseau,
-  sauvegarde de monde ni validation à deux clients.
+- Aucun mod jouable au sens gameplay : `mods/sable` livre une ancre de données
+  (block entity, NBT, commande), mais pas de corps, collision, rendu, réseau ni
+  validation à deux clients.
 - Coefficients aérodynamiques, raideur de joint Simulated et comportement
   Offroad non mesurés côté Java.
 - Lots 5 et 6 de `PORTING_PLAN.md` toujours ouverts.

@@ -1,0 +1,373 @@
+{
+  "schema": 1,
+  "scenario": "viscous_roll",
+  "environment": {
+    "gravity_m_s2": [
+      0.0,
+      -10.951,
+      0.0
+    ],
+    "air_density_kg_m3": 1.225,
+    "fluid": false
+  },
+  "constants": {
+    "dt_s": 0.016666666666666666,
+    "scenario_steps": 60,
+    "sample_every_steps": 5,
+    "gravity_m_s2": [
+      0.0,
+      -10.951,
+      0.0
+    ],
+    "terrain_side_blocks": 32,
+    "terrain_block_count": 1024,
+    "terrain_block_y": -1,
+    "body_density_kg_m3": 2.0,
+    "body_mass_kg": 98.0,
+    "platform_side_blocks": 7,
+    "platform_thickness_blocks": 1,
+    "platform_block_count": 49,
+    "wheel_mounts_m": [
+      [
+        -2.5,
+        0.0,
+        -2.5
+      ],
+      [
+        -2.5,
+        0.0,
+        2.5
+      ],
+      [
+        2.5,
+        0.0,
+        -2.5
+      ],
+      [
+        2.5,
+        0.0,
+        2.5
+      ]
+    ],
+    "wheel_count": 4,
+    "tyre": "standard",
+    "tyre_radius_m": 1.0,
+    "ride_height_m": 1.4662,
+    "suspension_rest_m": 0.46619999999999995,
+    "scroll_value": 10,
+    "suspension_stiffness_n_m": 4000.0,
+    "suspension_damping_n_s_m": 106.0,
+    "wheel_friction": 0.0,
+    "rolling_lambda_1_s": 0.88,
+    "lateral_lambda_1_s": 7.624,
+    "initial_speed_m_s": 10.0,
+    "start_position_m": [
+      -8.0,
+      1.4652,
+      0.0
+    ],
+    "contact_preload_m": 0.001,
+    "angular_damping_1_s": 0.2,
+    "static_compression_m": 0.067074875,
+    "compression_tolerance": 0.05,
+    "exact_final_speed_m_s": 4.147829116815814,
+    "discrete_final_speed_m_s": 4.120885049226336,
+    "final_speed_tolerance": 0.02,
+    "lateral_tolerance_m_s": 0.001,
+    "max_ride_drift_m": 0.13,
+    "max_tilt_deg": 2.0,
+    "coulomb_min_final_speed_m_s": 9.5
+  },
+  "samples": [
+    {
+      "step": 0,
+      "t_s": 0.0,
+      "x_m": -8.0,
+      "y_m": 1.4651999473571777,
+      "z_m": 0.0,
+      "speed_m_s": 10.0,
+      "lateral_speed_m_s": 0.0,
+      "contacts": 0,
+      "normal_force_n": 0.0,
+      "max_compression_m": 0.0,
+      "mean_compression_m": 0.0
+    },
+    {
+      "step": 5,
+      "t_s": 0.08333333333333333,
+      "x_m": -7.198174476623535,
+      "y_m": 1.4317028522491455,
+      "z_m": 5.272822178881142e-10,
+      "speed_m_s": 9.28778076171875,
+      "lateral_speed_m_s": 2.2668302790407324e-8,
+      "contacts": 4,
+      "normal_force_n": 607.1165669212281,
+      "max_compression_m": 0.03894937629699702,
+      "mean_compression_m": 0.02381766433715815
+    },
+    {
+      "step": 10,
+      "t_s": 0.16666666666666666,
+      "x_m": -6.4534759521484375,
+      "y_m": 1.374875783920288,
+      "z_m": 6.257002027609815e-9,
+      "speed_m_s": 8.625835418701172,
+      "lateral_speed_m_s": 1.1596294768878579e-7,
+      "contacts": 4,
+      "normal_force_n": 1511.16348762316,
+      "max_compression_m": 0.1231513082504272,
+      "mean_compression_m": 0.0810232221603393
+    },
+    {
+      "step": 15,
+      "t_s": 0.24999999999999997,
+      "x_m": -5.761849880218506,
+      "y_m": 1.3515329360961914,
+      "z_m": 1.9377090154648613e-8,
+      "speed_m_s": 8.011299133300781,
+      "lateral_speed_m_s": 1.8433989623645175e-7,
+      "contacts": 4,
+      "normal_force_n": 1814.2717376131407,
+      "max_compression_m": 0.1547762214660644,
+      "mean_compression_m": 0.11397678251266474
+    },
+    {
+      "step": 20,
+      "t_s": 0.3333333333333333,
+      "x_m": -5.119472503662109,
+      "y_m": 1.3754619359970093,
+      "z_m": 3.492114331038465e-8,
+      "speed_m_s": 7.441028594970703,
+      "lateral_speed_m_s": 1.780812652896202e-7,
+      "contacts": 4,
+      "normal_force_n": 1368.831850757771,
+      "max_compression_m": 0.11825192565917964,
+      "mean_compression_m": 0.09811336393356318
+    },
+    {
+      "step": 25,
+      "t_s": 0.41666666666666663,
+      "x_m": -4.522820949554443,
+      "y_m": 1.414201021194458,
+      "z_m": 4.7810161163397424e-8,
+      "speed_m_s": 6.911308288574219,
+      "lateral_speed_m_s": 1.328658498778168e-7,
+      "contacts": 4,
+      "normal_force_n": 740.9142962283428,
+      "max_compression_m": 0.06896794433593745,
+      "mean_compression_m": 0.05875295991897578
+    },
+    {
+      "step": 30,
+      "t_s": 0.49999999999999994,
+      "x_m": -3.96864914894104,
+      "y_m": 1.4287850856781006,
+      "z_m": 5.768921340632005e-8,
+      "speed_m_s": 6.419225692749023,
+      "lateral_speed_m_s": 1.12569622956471e-7,
+      "contacts": 4,
+      "normal_force_n": 554.9840282495034,
+      "max_compression_m": 0.0551743566513061,
+      "mean_compression_m": 0.037408536624908395
+    },
+    {
+      "step": 35,
+      "t_s": 0.5833333333333335,
+      "x_m": -3.4539408683776855,
+      "y_m": 1.4113692045211792,
+      "z_m": 6.756315684697256e-8,
+      "speed_m_s": 5.962005615234375,
+      "lateral_speed_m_s": 1.260119830703843e-7,
+      "contacts": 4,
+      "normal_force_n": 890.481635718952,
+      "max_compression_m": 0.07524300212860102,
+      "mean_compression_m": 0.04959804410934443
+    },
+    {
+      "step": 40,
+      "t_s": 0.6666666666666671,
+      "x_m": -2.9758999347686768,
+      "y_m": 1.3857169151306152,
+      "z_m": 7.859247830310778e-8,
+      "speed_m_s": 5.5372467041015625,
+      "lateral_speed_m_s": 1.3583054681021167e-7,
+      "contacts": 4,
+      "normal_force_n": 1317.4496044867572,
+      "max_compression_m": 0.09838438625335688,
+      "mean_compression_m": 0.07612509126663203
+    },
+    {
+      "step": 45,
+      "t_s": 0.7500000000000007,
+      "x_m": -2.531911849975586,
+      "y_m": 1.3778338432312012,
+      "z_m": 8.989745481358113e-8,
+      "speed_m_s": 5.142871856689453,
+      "lateral_speed_m_s": 1.3473761839577492e-7,
+      "contacts": 4,
+      "normal_force_n": 1412.809541276968,
+      "max_compression_m": 0.10271573657989497,
+      "mean_compression_m": 0.08874220247268672
+    },
+    {
+      "step": 50,
+      "t_s": 0.8333333333333343,
+      "x_m": -2.1195404529571533,
+      "y_m": 1.390995979309082,
+      "z_m": 1.0102765202191222e-7,
+      "speed_m_s": 4.776681900024414,
+      "lateral_speed_m_s": 1.330742094296511e-7,
+      "contacts": 4,
+      "normal_force_n": 1163.8860791537847,
+      "max_compression_m": 0.08983469600677485,
+      "mean_compression_m": 0.07882130737304682
+    },
+    {
+      "step": 55,
+      "t_s": 0.9166666666666679,
+      "x_m": -1.7365294694900513,
+      "y_m": 1.4079712629318237,
+      "z_m": 1.123504702604805e-7,
+      "speed_m_s": 4.436601638793945,
+      "lateral_speed_m_s": 1.4035272499768325e-7,
+      "contacts": 4,
+      "normal_force_n": 886.9169223578294,
+      "max_compression_m": 0.07464910144805903,
+      "mean_compression_m": 0.06092173452377314
+    },
+    {
+      "step": 60,
+      "t_s": 1.0000000000000013,
+      "x_m": -1.3807885646820068,
+      "y_m": 1.412076711654663,
+      "z_m": 1.2469214993870992e-7,
+      "speed_m_s": 4.120695114135742,
+      "lateral_speed_m_s": 1.5500411620905652e-7,
+      "contacts": 4,
+      "normal_force_n": 849.1743548696543,
+      "max_compression_m": 0.06919599170684809,
+      "mean_compression_m": 0.053598111820220895
+    }
+  ],
+  "summary": {
+    "viscous": {
+      "steps": 60,
+      "initial_speed_m_s": 10.0,
+      "final_speed_m_s": 4.120695114135742,
+      "final_lateral_speed_m_s": 1.5500411620905652e-7,
+      "max_abs_lateral_speed_m_s": 1.9023438824206096e-7,
+      "min_contacts": 4,
+      "max_contacts": 4,
+      "max_abs_ride_height_drift_m": 0.11366706390380865,
+      "final_mean_compression_m": 0.053598111820220895,
+      "mean_compression_m": 0.0665962765137353,
+      "max_tilt_deg": 1.044657056521755,
+      "non_finite_observations": 0,
+      "build_profile": "debug",
+      "wall_time_ms": 39.863718,
+      "step_cost_us": 664.3953
+    },
+    "coulomb": {
+      "steps": 60,
+      "initial_speed_m_s": 10.0,
+      "final_speed_m_s": 9.836418151855469,
+      "final_lateral_speed_m_s": -1.730093290852608e-10,
+      "max_abs_lateral_speed_m_s": 1.730093290852608e-10,
+      "min_contacts": 4,
+      "max_contacts": 4,
+      "max_abs_ride_height_drift_m": 0.10955303211212164,
+      "final_mean_compression_m": 0.054715758514404245,
+      "mean_compression_m": 0.06542975301742539,
+      "max_tilt_deg": 0.02142838467650027,
+      "non_finite_observations": 0,
+      "build_profile": "debug",
+      "wall_time_ms": 37.071733,
+      "step_cost_us": 617.8622166666667
+    },
+    "relative_final_speed_error": 0.006541735909530814,
+    "speed_gap_m_s": 5.715723037719727
+  },
+  "checks": [
+    {
+      "name": "viscous_final_speed_error",
+      "measured": 0.006541735909530814,
+      "op": "lt",
+      "limit": 0.02,
+      "passed": true
+    },
+    {
+      "name": "viscous_final_speed",
+      "measured": 4.120695114135742,
+      "op": "gt",
+      "limit": 0.0,
+      "passed": true
+    },
+    {
+      "name": "viscous_speed_drop",
+      "measured": 5.879304885864258,
+      "op": "gt",
+      "limit": 5.0,
+      "passed": true
+    },
+    {
+      "name": "viscous_lateral_speed",
+      "measured": 1.9023438824206096e-7,
+      "op": "lt",
+      "limit": 0.001,
+      "passed": true
+    },
+    {
+      "name": "viscous_contacts",
+      "measured": 4.0,
+      "op": "ge",
+      "limit": 4.0,
+      "passed": true
+    },
+    {
+      "name": "viscous_static_compression_error",
+      "measured": 0.0071352870395167455,
+      "op": "lt",
+      "limit": 0.05,
+      "passed": true
+    },
+    {
+      "name": "viscous_ride_height_drift",
+      "measured": 0.11366706390380865,
+      "op": "lt",
+      "limit": 0.13,
+      "passed": true
+    },
+    {
+      "name": "viscous_tilt",
+      "measured": 1.044657056521755,
+      "op": "lt",
+      "limit": 2.0,
+      "passed": true
+    },
+    {
+      "name": "viscous_non_finite_observations",
+      "measured": 0.0,
+      "op": "le",
+      "limit": 0.0,
+      "passed": true
+    },
+    {
+      "name": "coulomb_control_final_speed",
+      "measured": 9.836418151855469,
+      "op": "gt",
+      "limit": 9.5,
+      "passed": true
+    },
+    {
+      "name": "coulomb_control_above_viscous",
+      "measured": 5.715723037719727,
+      "op": "gt",
+      "limit": 5.0,
+      "passed": true
+    }
+  ],
+  "verdict": {
+    "passed": true,
+    "failed": []
+  }
+}

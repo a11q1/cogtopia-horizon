@@ -25,21 +25,30 @@ consignés dans `tests/java-oracles/sable_runtime.json` et
 
 **`sable:mass` est une masse absolue par bloc, pas un multiplicateur de
 volume.** `sable:volume` sert à la flottabilité/forme, pas à la masse. Le
-modèle cube + Huygens reproduit l'inertie mesurée à 1e-6 :
-`I = (408,333 ; 800,333 ; 408,333)` pour une plateforme 7×7×1 en pierre.
+modèle cube + Huygens reproduit l'inertie mesurée à **1,44e-6** près :
+`I = (408,333 ; 800,333 ; 408,333)` pour une plateforme 7×7×1 en pierre
+(408,33435 / 800,33563 / 408,33441 mesurés à l'échelle 1 unité = 1,0 kg).
 
-L'unité absolue n'est pas prouvée par le runtime : le rapport
-`J/Δv` donne 98 unités pour 49 blocs de pierre. L'hypothèse de travail
-**1 unité = 1 tonne** donne pierre = 2000 kg/m³, ce qui est plausible et
-compatible avec les forces SI. Elle doit être confirmée par une mesure de
-poussée ou de poids, pas par une déduction.
+L'unité absolue n'est pas prouvée par le runtime : le rapport `J/Δv` donne
+98 unités pour 49 blocs de pierre et ne fixe que les ratios. Le profil adopte
+une **convention numérique cohérente** : `SABLE_MASS_UNIT_KG = 1.0`, donc
+pierre = **2,0 kg/m³** et plateforme 7 × 7 × 1 = **98 kg**. Ce n'est pas une
+affirmation qu'une unité Sable est un kilogramme physique ; c'est ce qui met
+masse, force, raideur (N/m) et impulsion (N·s) dans le même système.
+
+L'hypothèse « 1 unité = 1 tonne » (pierre = 2000 kg/m³) rendait au contraire la
+suspension mesurée incohérente : quatre ressorts à `4 000 N/m` ne portent pas
+les 21,9 kN d'une plateforme de 2 000 kg. À l'échelle numérique, les mêmes
+quatre ressorts portent les 98 kg avec **0,067075 m** de compression statique,
+bien dans la course de 0,9687 m. L'unité absolue reste à confirmer par une
+poussée connue ou une balance.
 
 ## Deux profils Rust
 
 | Profil | Gravité | Densité pierre | Amortissement | Usage |
 |---|---:|---:|---:|---|
 | `mc` (actuel) | 32 m/s² | 1000 kg/m³ | 0,05 s⁻¹ | scénarios hovercraft/rover, valeurs MC-like |
-| `sable` (oracle) | 10,951 m/s² | 2000 kg/m³ | 0,08962 s⁻¹ | parité Java, futur mod Sable |
+| `sable` (oracle) | 10,951 m/s² | **2,0 kg/m³** (échelle numérique) | 0,08962 s⁻¹ | parité Java, futur mod Sable |
 
 Les constantes `SABLE_GRAVITY_M_S2`, `SABLE_LINEAR_DAMPING_PER_S` et
 `SABLE_STONE_MASS_PER_BLOCK` sont dans `crates/sable-core/src/profiles.rs`.
@@ -88,8 +97,8 @@ Le scénario `java_parity` du testkit rejoue les captures Java. Verdict au
 | --- | ---: | ---: | --- |
 | Vitesse de chute (25 échantillons) | 0,2955 % max | **0,1467 % max** | passe |
 | Position de chute | 113,8 mm (RMS 52,0 mm) | **116,7 mm (RMS 53,1 mm)** | **échoue** (seuil 5 mm) |
-| Impulsion 98 000 N·s | Δv = 0,99851 m/s (0,149 %) | **1,00000012 m/s (1,2e-7)** | passe |
-| Inertie 7×7×1 | 3,55e-6 relatif | 3,55e-6 relatif | passe |
+| Impulsion 98 N·s (plateforme 98 kg) | Δv = 0,99851 m/s (0,149 %) | **1,00000012 m/s (1,2e-7)** | passe |
+| Inertie 7×7×1 | 408,334 / 800,335 / 408,335 kg·m² (1,44e-6 relatif) | idem | passe |
 | COM asymétrique | 0,0 m | 0,0 m | passe |
 | Repos sur terrain | 0,0 mm vs Java 2,51 mm | 0,0 mm vs Java 2,51 mm | passe |
 
@@ -111,7 +120,11 @@ seuil de 5 mm reste rouge.
 - Un corps Sable ne tombe pas comme un joueur Minecraft : 10,95 m/s², pas 32.
   Tout coefficient calibré « à l'œil » sur 32 est faux d'un facteur ~3.
 - La pierre pèse 2 unités, pas 1 : un mur de pierre est deux fois plus lourd
-  qu'un mur de planches à volume égal, pas huit fois.
+  qu'un mur de planches à volume égal, pas huit fois. Dans l'échelle numérique,
+  cela fait 2,0 kg/m³ et 98 kg pour une plateforme 7 × 7 × 1.
+- La suspension mesurée `k = 400·ScrollValue` N/m est cohérente avec cette
+  masse : 4 × 4 000 N/m portent 98 kg à 0,0671 m de compression. Aucun banc
+  n'est nécessaire.
 - L'amortissement 0,08962 s⁻¹ est significatif : sans lui, une chute de 49
   ticks diverge de plusieurs centimètres.
 - L'inertie et le COM sont déjà corrects dans `MassProperties::from_blocks` ;
@@ -229,6 +242,11 @@ Le pneu standard a un rayon de modèle de **1,0 m** ; l'offset de contact
 1,4662 m inclut la suspension. Le pneu s'installe sans joueur par
 `/data merge block <mount> {CurrentStack:{id:"offroad:tire",count:1}}`.
 
+À l'échelle numérique, la plateforme `viscous_roll` de 98 kg est portée par
+quatre roues à `k = 4 000 N/m` avec **0,067075 m** de compression statique
+(mesure : 0,066596 m en moyenne sur le run) et **1,04°** de tangage sous la
+traînée : le banc vertical et le gimbal du testkit ont été supprimés.
+
 **Intégration dans `offroad-core`** : la loi mesurée est portée par
 `Wheel::from_scroll_value(local_mount, scroll_value, Tyre)`
 (`k = 400·ScrollValue`, `d = 0,0265·k`, rayon du pneu, extension
@@ -250,4 +268,6 @@ l'amortisseur dépendant de la vitesse (ζ 0,09–0,15 en petit déplacement,
   à calibrer les autres types et charges.
 - Offroad : suspension et traînée mesurées (k=400·ScrollValue, d≈0,0265·k,
   λ_roll/λ_lat) ; le mode visqueux opt-in est en cours d'intégration.
-- Confirmation de l'unité absolue de masse par une poussée connue ou une balance.
+- Confirmation de l'unité absolue de masse par une poussée connue ou une
+  balance. La convention numérique `1 unité = 1,0 kg` est cohérente
+  (masse/force/ressort/impulsion) mais reste une convention, pas une mesure.

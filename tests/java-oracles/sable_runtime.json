@@ -977,7 +977,7 @@
    "iron_block_per_block_units": 4.0,
    "bedrock_per_block_units": 1000.0,
    "rust_default_density_kg_m3": 1000.0,
-   "note": "sable:mass=1.0 pour un bloc par defaut ; si 1 bloc = 1 m3 et pierre = 2000 kg/m3 alors 1 unite = 1 t. Le runtime ne mesure que le rapport J/dv : l'unite absolue n'est pas prouvee."
+   "note": "sable:mass=1.0 pour un bloc par defaut. Le runtime ne mesure que le rapport J/dv : les ratios (pierre 2.0, fer 4.0, ...) sont prouves, pas l'unite absolue. Le profil Horizon retient la convention numerique 1 unite = 1.0 kg (pierre 2.0 kg/m3) ; l'hypothese 1 unite = 1 t a ete ecartee car elle rend la suspension mesuree incapable de porter la plateforme."
   },
   "inertia": {
    "I_x_measured": 408.333,

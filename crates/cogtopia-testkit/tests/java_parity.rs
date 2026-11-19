@@ -195,6 +195,11 @@ fn linear_impulse_matches_the_java_delta_v() {
         impulse.mass_units
     );
     assert!(
+        (impulse.mass_kg - 98.0).abs() < 1e-4,
+        "platform mass {} kg",
+        impulse.mass_kg
+    );
+    assert!(
         impulse.relative_error < LINEAR_IMPULSE_RELATIVE_TOLERANCE,
         "delta-v relative error {} > {}",
         impulse.relative_error,
@@ -234,7 +239,7 @@ fn inertia_and_centre_of_mass_match_the_cube_model() {
         inertia.asymmetric_com_error_m
     );
     assert!(
-        (inertia.asymmetric_mass_kg - 8_000.0).abs() < 1.0,
+        (inertia.asymmetric_mass_kg - 8.0).abs() < 0.01,
         "asymmetric mass {} kg",
         inertia.asymmetric_mass_kg
     );

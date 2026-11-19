@@ -430,7 +430,7 @@ dans le code, non publiés.
 | Contraintes Simulated (hinge/slider) | `/sable debug joint add` existe mais n'a pas été exercé, faute de temps ; la syntaxe exacte (`rotary <pos1> <pos2> <axis1> <axis2>`) reste à valider |
 | Rover Offroad | aucune commande de spawn de rover ; il faudrait poser les blocs Offroad, les assembler, puis piloter |
 | `substeps`, `solver_iterations`, ressorts de contact | `sable debug config <clé> <valeur>` n'a pas de lecture ; seule l'écriture est possible |
-| Unité absolue de masse | le runtime ne mesure que `J/Δv` ; l'hypothèse « 1 unité = 1 t » (pierre 2000 kg/m³) est cohérente mais non prouvée par la cinématique seule |
+| Unité absolue de masse | le runtime ne mesure que `J/Δv` ; le profil retient une convention numérique cohérente (1 unité = 1,0 kg, pierre 2,0 kg/m³), non prouvée physiquement. L'échelle « 1 unité = 1 t » a été écartée : elle rend la suspension mesurée incapable de porter la plateforme |
 
 Aucune valeur n'a été inventée : tout champ non mesuré est `null` avec sa
 raison dans les JSON.
