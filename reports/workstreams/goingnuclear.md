@@ -1,10 +1,11 @@
-# Workstream Going Nuclear — contrôleur persistant (P0) puis cinétique six-groupes (P1)
+# Workstream Going Nuclear — contrôleur persistant (P0), cinétique six-groupes (P1), étage thermique/vapeur (P2)
 
-Dates : 2026-11-19 (P0 et P1)
+Dates : 2026-11-19 (P0, P1 et P2)
 Nœud de build : Proxmox CT 152 `cogtopia-horizon-agents` (`root@10.10.10.60`)
-Projets : `/work/goingnuclear-p0` (P0), `/work/goingnuclear-p1` (P1)
-Statut : **P0 livré et conservé ; P1 livré et validé au niveau SDK/paquet.
-Aucune vapeur, aucun rayonnement, aucun multibloc, aucune entité, aucun rendu.**
+Projets : `/work/goingnuclear-p0` (P0), `/work/goingnuclear-p1` (P1), `/work/goingnuclear-p2` (P2)
+Statut : **P0, P1 et P2 livrés et validés au niveau SDK/paquet. Le P2 ajoute un
+étage thermique/vapeur dans le même block entity. Aucun fluide réel, aucune
+turbine, aucun rayonnement, aucun multibloc, aucune entité, aucun rendu.**
 
 ## Partie I — P0 (livré, conservé)
 
@@ -510,14 +511,354 @@ Le premier `cargo horizon-mod check` sans SDK local demande un accès réseau au
 canal Nightly. Le build est refait contre le commit épinglé dans
 `horizon-mod.toml`, pas contre le Nightly courant.
 
+## Partie III — P2 (livré)
+
+### III.1 Résumé
+
+Le P2 étend le contrôleur P1 avec un étage thermique/vapeur **dans le même
+block entity**, sans nouveau bloc, sans capability fluide, sans rayonnement et
+sans rendu. `mods/goingnuclear` contient maintenant :
+
+- `src/thermal.rs` : température, vapeur, pression, coolant, puissance
+  thermique et efficacité, avec les constantes, les équations et les tests ;
+- un `Kinetics::substep` qui exécute la neutronique puis `Thermal::step` avec le
+  nouveau flux et le combustible restant, toujours en sous-pas fixes de 20 ms ;
+- un NBT v3 (`steam`, `pressure`, `coolant`, `heat_rate`, `efficiency` ajoutés)
+  avec migration v2 → v3 et v1 → v3 sans perte ;
+- `/goingnuclear coolant <0..1>` et `/goingnuclear vent <amount>` en plus de
+  `info`, `set` et `step` ;
+- **39 tests** : les 27 tests P0/P1 conservés et adaptés, plus 12 tests P2.
+
+Le P2 ne contient **toujours pas** de fluide réel, de tuyau, de réservoir, de
+turbine, de rotation, d'énergie, de rayonnement, de multibloc, d'entité, de
+rendu ni de cycle du combustible détaillé.
+
+### III.2 Modèle thermique et vapeur
+
+L'étage tourne après la neutronique dans chaque sous-pas de 20 ms. La puissance
+utilise le flux **et** le combustible : un cœur vide ou sans flux ne chauffe
+pas. Toutes les constantes sont dans `src/thermal.rs`.
+
+| Constante | Valeur |
+| --- | ---: |
+| Puissance thermique | `10 W` par unité de flux à combustible plein |
+| Masse thermique | `500 J/K` |
+| Conductance de base | `2 W/K` |
+| Conductance à `coolant = 1` | `90 W/K` |
+| Conductance à `control_rod = 1` | `6 W/K` |
+| Ébullition | `100 °C` |
+| Température nominale | `300 °C` |
+| Zéro d'efficacité thermique | `900 °C` |
+| Chaleur latente | `25 000 J/kg` |
+| Condensation vapeur | `2 %/s` |
+| Pression par kg à 100 °C | `0,6 bar` |
+| Seuil de soupape | `60 bar` |
+| Décharge | `5 /s` de l'excédent |
+| Pression d'efficacité max | `60 bar` |
+| Efficacité maximale | `0,35` |
+| Bornes | vapeur `0..=10 000 kg`, pression `0..=300 bar`, chaleur `0..=1e9 W`, efficacité `0..=0,35` |
+
+```text
+heat_rate   = 10 * flux * fuel                              [W]
+conductance = 2 + 90 * coolant + 6 * control_rod            [W/K]
+dT/dt       = (heat_rate - conductance * (T - 20)) / 500    [K/s]
+
+boiling     = clamp((T - 100) / (300 - 100), 0, 1)
+production  = heat_rate / 25 000 * boiling                  [kg/s]
+condensation= 0.02 * steam                                  [kg/s]
+steam      += (production - condensation) * h
+
+pressure_raw = 0.6 * steam * (T + 273.15) / 373.15          [bar]
+```
+
+Au-dessus de `60 bar`, la soupape retire la vapeur qui crée l'excédent à
+`5 /s`, puis la pression est recalculée et bornée à `300 bar`. La vapeur
+déchargée est retirée de l'état : ce n'est ni une turbine ni un bypass.
+
+L'efficacité est une valeur de disponibilité thermique, pas une sortie
+d'énergie :
+
+```text
+temp_factor     = 0 -> 1 entre 100 et 300 °C, puis 1 -> 0 entre 300 et 900 °C
+pressure_factor = clamp(pressure / 60, 0, 1)
+efficiency      = 0.35 * temp_factor * pressure_factor
+```
+
+La température est la même valeur que celle lue par la réactivité : le retour
+thermique négatif de `REALISTIC` reste branché. Le couplage est séquentiel dans
+le sous-pas (neutronique puis thermique), donc le retour a un retard d'un
+sous-pas de 20 ms, négligeable et déterministe.
+
+#### Points de fonctionnement
+
+Étage thermique seul, entrées constantes, `SIMPLE`, flux `2 500`, combustible
+`1`, barres `0,1` :
+
+| Grandeur | `coolant = 1` | `coolant = 0,8` | `coolant = 0` |
+| --- | ---: | ---: | ---: |
+| Température d'équilibre | **289,98 °C** | 355,12 °C | 5 000 °C (plafond) |
+| Vapeur d'équilibre | **47,49 kg** | 50,00 kg | ~7,28 kg (soupape) |
+| Pression | 43,01 bar | 50,51 bar | ~61,7 bar (soupape) |
+| Efficacité | 0,238 | 0,268 | 0 |
+
+Contrôleur complet avec combustion, après 200 s (10 000 sous-pas), flux initial
+`2 500`, barres `0,1`, `coolant = 1` : flux `2 265,96`, `fuel 0,9518`,
+température `254,25 °C`, vapeur `36,38 kg`, pression `30,85 bar`, efficacité
+`0,139`. Avec `coolant = 0` après 400 s : température `5 000 °C`, vapeur
+`7,17 kg`, pression `60,78 bar`, efficacité `0`.
+
+### III.3 NBT v3 et migrations
+
+| Champ | Type NBT | Contrainte |
+| --- | --- | --- |
+| `version` | `Int` | `3` ; `1` et `2` acceptés et migrés |
+| `reactor_id` | `Long` | `u64` stocké en bits ; `0` accepté |
+| `neutron_flux` | `Double` | fini, `0.0..=1_000_000.0` |
+| `precursors` | `List` de 6 `Double` | chaque valeur finie, `0.0..=1_000_000.0` |
+| `fuel` | `Double` | fini, `0.0..=1.0` |
+| `control_rod` | `Double` | fini, `0.0..=1.0` |
+| `temperature` | `Double` | fini, `0.0..=5_000.0` |
+| `steam` | `Double` | fini, `0.0..=10_000.0` kg |
+| `pressure` | `Double` | fini, `0.0..=300.0` bar |
+| `coolant` | `Double` | fini, `0.0..=1.0` |
+| `heat_rate` | `Double` | fini, `0.0..=1.0e9` W |
+| `efficiency` | `Double` | fini, `0.0..=0.35` |
+| `time` | `Double` | fini, `0.0..=1.0e12` |
+| `mode` | `String` | exactement `SIMPLE`, `REALISTIC` ou `CHAOS` |
+| `name` | `String` | UTF-16 valide, 64 caractères max |
+
+Migration **v2 → v3** : `temperature` est conservée, `steam`, `pressure`,
+`heat_rate` et `efficiency` valent `0`, `coolant` vaut `1` (valeur sûre), et
+flux, précurseurs, combustible, barres, temps, mode, nom et `reactor_id` sont
+conservés à l'identique. Migration **v1 → v3** : la même chaîne, avec en plus
+les précurseurs semés à l'équilibre du flux stocké et `time = 0`. Le tick suivant
+écrit la version 3.
+
+Le décodage reste défensif : version inconnue, type NBT incorrect, champ
+thermique manquant, valeur non finie ou hors bornes, mode inconnu, liste de
+précurseurs de mauvaise longueur ou nom trop long produisent un `Err(String)`.
+Aucun indexage avant vérification, aucun `unwrap`, aucun panic. Le zéro négatif
+est normalisé.
+
+### III.4 Tick et publication
+
+`block_entity_tick` ne change pas de forme :
+
+1. compound vide (placement) → marqueur v3 à `event.pos`, réponse `Changed` ;
+2. payload valide → décodage (v1/v2 acceptés), `advance_tick` (2 ou 3 sous-pas
+   de 20 ms), réencodage v3, réponse `Changed` ;
+3. payload invalide → laissé intact, réponse `Unchanged`.
+
+La différence P2 est à l'intérieur du sous-pas : la neutronique met à jour flux,
+précurseurs et combustible, puis `Thermal::step` calcule la chaleur, la
+température, la vapeur, la pression, la décharge et l'efficacité. Toutes les
+écritures sont `f64` bornées ; un `NaN` intermédiaire est remplacé par la borne
+basse, jamais propagé.
+
+`block_entity_update_tag` publie toujours le payload canonique aux clients à
+l'envoi du chunk ou au changement de bloc. Rien ne le dessine et il n'est pas
+appelé à chaque tick (limite inchangée).
+
+### III.5 Commandes
+
+| Usage | Niveau | Effet |
+| --- | --- | --- |
+| `/goingnuclear info` | 0 | Affiche l'état sous les pieds |
+| `/goingnuclear info <x> <y> <z>` | 0 | Affiche l'état aux coordonnées |
+| `/goingnuclear set <flux> <fuel> <rod> <temp> [mode]` | 2 | Écrit les valeurs |
+| `/goingnuclear step <ticks>` | 2 | Avance de `1..=200` ticks |
+| `/goingnuclear coolant <fraction>` | 2 | Règle le coolant, `0..=1` |
+| `/goingnuclear vent <amount>` | 2 | Décharge jusqu'à `amount` kg, borné au stock |
+
+`info` imprime désormais les huit valeurs demandées :
+
+```
+reactor at 10 63 5: mode=SIMPLE flux=321.500 rod=0.250 fuel=0.500000 temp=450.00 steam=12.500 pressure=3.25 coolant=0.500 efficiency=0.125 time=12.34s precursors=[...]
+```
+
+`set` conserve le coolant, la vapeur, la pression et l'efficacité ; il ne touche
+que flux, combustible, barres, température et mode. Changer le flux resème les
+précurseurs, réécrire le même flux les conserve.
+
+`coolant` valide la fraction avant tout accès au block entity et refuse
+`NaN`/`±inf` et tout valeur hors `0..=1`. `vent` valide la quantité (`0..=10 000`,
+finie) puis borne la décharge réelle à la vapeur stockée : `vent 10000` sur un
+contrôleur presque vide retire seulement ce qui reste, et la pression ne passe
+jamais sous zéro. Les deux commandes exigent un joueur, comme `set` et `step`.
+
+### III.6 Tests
+
+`cargo test` : **39 tests, 0 échec** (27 tests P0/P1 conservés et adaptés,
+12 tests P2).
+
+Nouveaux tests P2 de `src/thermal.rs` :
+
+| Test | Ce qu'il couvre |
+| --- | --- |
+| `zero_flux_cools_and_steam_decays_within_bounds` | flux nul : température revient à l'ambiant, vapeur décroît sous 0,1 kg, pression baisse et reste bornée |
+| `high_flux_full_coolant_reaches_steady_temperature_and_steam` | flux 2 500, coolant 1 : `289,98 °C`, `47,49 kg`, `43,01 bar`, efficacité `0,238`, stable sur 2 000 sous-pas |
+| `high_flux_without_coolant_rises_caps_pressure_and_drops_efficiency` | coolant 0 : température > 1 000 °C, pression tenue par la soupape, efficacité < 0,01 |
+| `more_coolant_lowers_temperature_steam_and_efficiency` | coolant 0,8 → 1 : température, vapeur, pression et efficacité baissent |
+| `vent_reduces_steam_and_pressure_without_going_negative` | décharge partielle puis totale, stock et pression à zéro, demande négative sans effet |
+| `ten_thousand_substeps_without_coolant_stay_finite` | 10 000 sous-pas à flux max sans coolant : tout reste fini et borné |
+| `thermal_steps_are_deterministic` | deux états identiques → mêmes bits pour température, vapeur, pression, efficacité |
+| `validation_refuses_non_finite_and_out_of_range_values` | bornes vapeur/pression/coolant/chaleur/efficacité |
+
+Nouveaux tests P2 de `src/lib.rs` :
+
+| Test | Ce qu'il couvre |
+| --- | --- |
+| `nbt_v2_migrates_to_v3_with_safe_thermal_defaults` | v2 → v3 : flux, précurseurs, fuel, barres, temps, mode conservés ; thermique à zéro et coolant 1 |
+| `coolant_and_vent_arguments_are_bounded` | `coolant` 0/1 acceptés, NaN/inf/-0,1/1,1 refusés ; `vent` 0/10 000 acceptés, NaN/-inf/-1/>10 000 refusés |
+| `console_coolant_and_vent_are_refused` | source console refusée pour les deux commandes via `FakeHost` |
+| `ten_thousand_substeps_on_the_controller_stay_finite` | contrôleur complet à flux max et coolant 0 : état fini, borné, réencodable |
+
+Les tests P1 restent, adaptés au NBT v3 (`nbt_v1_migrates_to_v3_through_the_chain`,
+`nbt_v3_round_trip_keeps_precursors_time_and_thermal_fields`,
+`invalid_precursors_time_and_thermal_fields_are_refused`,
+`tick_advances_kinetics_and_thermal_and_publishes_v3`). Le test de déterminisme
+P1 utilise désormais un point qui produit de la vapeur et compare aussi les
+champs thermiques via `state_json`.
+
+Le `FakeHost` ne stocke toujours pas de NBT de block entity : le chemin succès
+de `set`/`step`/`coolant`/`vent` et la lecture de `info` ne sont pas couverts
+par un faux monde. Le codec, le tick, la publication et les refus le sont.
+
+### III.7 Validation
+
+Nœud : `cogtopia-horizon-agents` (`root@10.10.10.60`), projet
+`/work/goingnuclear-p2`, SDK repris de `/work/goingnuclear-p1` (jamais poussé
+dans le Vault).
+
+#### `cargo horizon-mod check`
+
+```
+    Checking mod-goingnuclear v0.3.0 (/work/goingnuclear-p2)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+    Checking mod-goingnuclear v0.3.0 (/work/goingnuclear-p2)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+Going Nuclear uses 218 items of the API (2 Part kinds, 1 capability, 50 fields or variants, 2 functions, 8 hooks, 13 hook arguments, 2 macros, 67 methods, 16 traits, 57 types). Made for 0b14f8a.
+`BlockEntityTickEvent`: built field by field (src/lib.rs:1182). A new field in a later game build will break this line.
+`BlockEntityUpdateTagEvent`: built field by field (src/lib.rs:1235). A new field in a later game build will break this line.
+`RegisterCommandsEvent`: built field by field (src/lib.rs:1348). A new field in a later game build will break this line.
+`RunModCommandEvent`: built field by field (src/lib.rs:1424). A new field in a later game build will break this line.
+```
+
+Les passes hôte et `wasm32-unknown-unknown` sont vertes. Les quatre
+constructions champ par champ sont dans les tests ; une addition de champ dans
+un futur build cassera ces lignes, comportement attendu et documenté.
+`cargo fmt --check` et `cargo clippy --all-targets -- -D warnings` sont propres.
+
+#### `cargo test`
+
+```
+running 39 tests
+...
+test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+```
+
+#### `cargo horizon-mod build`
+
+```
+SDK 0b14f8a (build 0b14f8acfd97fa2c750e42795249dcc981178ca4) in ./.horizon/sdk
+Built ./target/horizon-mod/goingnuclear.hmod
+```
+
+#### `cargo horizon-mod check target/horizon-mod/goingnuclear.hmod`
+
+```
+goingnuclear 0.3.0 (native-mod, format
+native-1/0b14f8acfd97fa2c750e42795249dcc981178ca4/e59da9094f0c2fdda6c627fe9eff22dec6a906f0,
+for 26.3)
+  47513 bytes, SHA-256 3684b516cc39041271c7d645edac5799c63f1a425d27899d125e4be70fadaf93, unsigned
+  native source: unsandboxed; not executed by the registry check. Compile and test
+  against the exact pinned Horizon and Mixins revisions before review.
+```
+
+#### Paquet
+
+- Taille : **47 513 octets**.
+- SHA-256 : **`3684b516cc39041271c7d645edac5799c63f1a425d27899d125e4be70fadaf93`**.
+- Contenu : `horizon-mod.toml`, `Cargo.toml`, `Cargo.lock`, `README.md`,
+  `src/lib.rs`, `src/kinetics.rs`, `src/thermal.rs`, les quatre fichiers
+  `assets/`, le fichier `data/`, `uses.json` — **13 fichiers, 183 448 octets
+  décompressés**.
+
+`README.md` est embarqué dans le paquet : le digest ci-dessus est celui du
+paquet construit avec le README final. Le README renvoie au présent rapport au
+lieu d'inscrire son propre SHA (référence circulaire).
+
+### III.8 Ce qui reste bloqué
+
+| Besoin | État dans ce P2 | Conséquence |
+| --- | --- | --- |
+| Cinétique ponctuelle six-groupes | **livrée** | flux, précurseurs, température, barres et combustible évoluent |
+| Étage thermique, vapeur, pression | **livré** | puissance, température, vapeur, pression, soupape et efficacité persistent |
+| Fluide réel, tuyaux, réservoir, capability fluide | absent | la vapeur est un nombre, pas un fluide déplaçable |
+| Turbine, rotation, énergie, générateur | absent | aucune énergie produite ou déplacée ; l'efficacité n'est pas exploitée |
+| Rayonnement, doses, dangers | absent | aucun effet sur les entités ou le terrain |
+| Cycle du combustible, épuisement, rechargement | partiel | `fuel` brûle, mais pas de burnup, xénon, bore ni rechargement |
+| Multibloc, canaux, barres physiques | absent | un seul contrôleur ponctuel, pas de structure |
+| Interface, rendu, sons, alarmes | absent | le client reçoit le NBT, rien ne le dessine |
+| Synchronisation client tick par tick | absente | `block_entity_update_tag` n'est appelé qu'à l'envoi du chunk ou au changement de bloc |
+| Validation en jeu | impossible sur CT 152 | pas de client Horizon ni de `horizon-launcher` |
+| Résolution des ids de contenu à la construction | non prouvée | `minecraft:iron_block` est valide, mais `check` ne le résout pas (gap #5) |
+| Onglet créatif | absent | l'item s'obtient par `/give`, le bloc par `/setblock` |
+
+Le P2 ne compense pas ces manques par des paquets maison, des commandes
+détournées ou un rendu parallèle. Il s'arrête à la brique réellement supportée :
+un contrôleur de données persistant qui exécute une cinétique ponctuelle et un
+étage thermique de laboratoire.
+
+### III.9 Limites honnêtes
+
+- **Pas de validation en jeu** : CT 152 n'a ni client Horizon ni
+  `horizon-launcher`. La sortie de `/goingnuclear`, le rendu du bloc et la
+  persistance après redémarrage n'ont pas été exercés dans un monde.
+- **Pas de test du chemin succès avec `FakeHost`** : voir III.6.
+- **Pas de synchronisation client tick par tick** : voir III.4.
+- **Chunk sali chaque tick** : le temps change à chaque tick ; l'API n'offre pas
+  de drapeau « sale » séparé.
+- **Décroissance lente** : les groupes retardés gardent un flux non nul longtemps
+  après un arrêt ; c'est le modèle six-groupes, pas un bug.
+- **Vapeur et pression de laboratoire** : kilogrammes et bar simulés dans le
+  NBT, sans capability fluide, tuyau, réservoir ni client de fluide.
+- **Efficacité non exploitée** : valeur calculée et affichée, pas une sortie
+  d'énergie.
+- **`reactor_id` local** : dérivé des coordonnées seules, pas de la dimension ;
+  ce n'est pas un identifiant global ni un lien de multibloc.
+- **Modèle ponctuel** : un seul point de cinétique, pas de cinétique spatiale,
+  de xénon, de bore, de fluide réel, de turbine ni de rayonnement.
+- **Pas de `.horizon`/`target`/`.hmod` dans le Vault** : seuls les sources, le
+  manifeste, les data et les assets y sont.
+- **Toute montée de Nightly** exige `cargo horizon-mod update` puis une
+  revalidation ; le paquet est épinglé à `0b14f8a`.
+
+### III.10 Reproductibilité
+
+```sh
+cargo install --locked --git https://github.com/horizon-rust/horizon cargo-horizon-mod
+mkdir -p /work/goingnuclear-p2
+# copier source + assets + data + README dans /work/goingnuclear-p2
+cd /work/goingnuclear-p2
+# réutiliser .horizon/sdk du P1 0b14f8a, ou laisser check le télécharger
+cargo horizon-mod check
+cargo test
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo horizon-mod build
+cargo horizon-mod check target/horizon-mod/goingnuclear.hmod
+```
+
 ## Différences P0 → P1
 
-| Point | P0 | P1 |
-| --- | --- | --- |
-| Cinétique | aucune | six groupes, sous-pas 20 ms, 2–3 par tick |
-| NBT | version 1, 8 champs | version 2, 10 champs, migration v1 |
-| Tick | lecture seule après initialisation | avance et réécrit chaque tick |
-| Commandes | `info`, `set` | `info`, `set`, `step` |
-| Tests | 12 | 27 |
-| Paquet | 23 887 o, 11 fichiers | 36 519 o, 12 fichiers |
-| Version | 0.1.0 | 0.2.0 |
+| Point | P0 | P1 | P2 |
+| --- | --- | --- | --- |
+| Cinétique | aucune | six groupes, sous-pas 20 ms, 2–3 par tick | inchangée |
+| Étage thermique | aucun | aucun | température, vapeur, pression, coolant, chaleur, efficacité |
+| NBT | version 1, 8 champs | version 2, 10 champs, migration v1 | version 3, 15 champs, migrations v1/v2 |
+| Tick | lecture seule après initialisation | avance et réécrit chaque tick | avance neutronique **et** thermique |
+| Commandes | `info`, `set` | `info`, `set`, `step` | `info`, `set`, `step`, `coolant`, `vent` |
+| Tests | 12 | 27 | 39 |
+| Paquet | 23 887 o, 11 fichiers | 36 519 o, 12 fichiers | 47 513 o, 13 fichiers |
+| Version | 0.1.0 | 0.2.0 | 0.3.0 |

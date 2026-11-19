@@ -1,39 +1,50 @@
-//! `goingnuclear` P1: a persistent reactor controller that runs six-group
-//! point kinetics on its server tick.
+//! `goingnuclear` P2: a persistent reactor controller that runs six-group
+//! point kinetics and a thermal/steam stage on its server tick.
 //!
 //! This mod owns exactly one block and one block entity type, both named
 //! `goingnuclear:reactor_controller`. The block entity keeps a small, validated
 //! payload in its saved NBT, advances it once per server tick with the
-//! six-group core in [`kinetics`], and exposes it through `/goingnuclear`.
+//! six-group core in [`kinetics`] and the thermal stage in [`thermal`], and
+//! exposes it through `/goingnuclear`.
 //!
-//! It deliberately does not produce or move steam, emit radiation, form a
-//! multiblock, spawn an entity or render anything: those are later phases and
-//! depend on systems that are not part of this package (see `README.md`).
+//! The thermal stage stores steam and pressure as numbers in the same block
+//! entity. It deliberately does not create a fluid, a tank, a pipe, a turbine,
+//! radiation, a multiblock, an entity or any rendering: those are later phases
+//! and depend on systems that are not part of this package (see `README.md`).
 //!
-//! NBT schema, version 2:
+//! NBT schema, version 3:
 //!
 //! | Field | NBT type | Meaning |
 //! | --- | --- | --- |
-//! | `version` | `Int` | schema version, currently `2`; `1` migrates on load |
+//! | `version` | `Int` | schema version, currently `3`; `1` and `2` migrate on load |
 //! | `reactor_id` | `Long` | local controller id, stored as unsigned bits |
 //! | `neutron_flux` | `Double` | normalized flux, `0..=1_000_000` |
 //! | `precursors` | `List` of 6 `Double` | the six delayed groups, `BETA` order |
 //! | `fuel` | `Double` | fuel fraction, `0..=1` |
 //! | `control_rod` | `Double` | rod insertion, `0` withdrawn, `1` inserted |
 //! | `temperature` | `Double` | bounded temperature, `0..=5_000` |
+//! | `steam` | `Double` | stored steam, `0..=10_000` kg (lab units) |
+//! | `pressure` | `Double` | steam pressure, `0..=300` bar |
+//! | `coolant` | `Double` | coolant fraction, `0..=1` |
+//! | `heat_rate` | `Double` | thermal power, `0..=1e9` W |
+//! | `efficiency` | `Double` | computed efficiency, `0..=0.35` |
 //! | `time` | `Double` | simulated seconds, `0..=1_000_000_000_000` |
 //! | `mode` | `String` | `SIMPLE`, `REALISTIC` or `CHAOS` |
 //! | `name` | `String` | controller name, empty by default, 64 characters max |
 //!
-//! A version 1 payload (the P0 layout, without `precursors` and `time`) is
-//! decoded with the precursors seeded at equilibrium for its stored flux and
-//! `time = 0`; no field is lost. The next tick writes version 2.
+//! A version 1 payload (P0, without `precursors`, `time` or thermal fields) is
+//! decoded with the precursors seeded at equilibrium for its stored flux,
+//! `time = 0` and the thermal fields at their safe defaults. A version 2
+//! payload (P1) keeps its precursors and time and gains the same thermal
+//! defaults. No field is lost. The next tick writes version 3.
 
 mod kinetics;
+mod thermal;
 
 use std::sync::OnceLock;
 
 use kinetics::{DELAYED_GROUPS, Kinetics, Mode};
+use thermal::{MAX_STEAM, Thermal};
 
 use mod_api::{
     self, BlockEntityPart, BlockEntityRef, BlockEntityTickEvent, BlockEntityTickReply,
@@ -48,9 +59,11 @@ const CONTROLLER_ID: &str = "goingnuclear:reactor_controller";
 /// The type path passed to `Registrar::block_entity_type`; the namespace comes from the manifest.
 const CONTROLLER_PATH: &str = "reactor_controller";
 /// NBT schema version written by this build.
-const SCHEMA_VERSION: i32 = 2;
+const SCHEMA_VERSION: i32 = 3;
 /// The P0 schema, still accepted and migrated on read.
 const LEGACY_SCHEMA_VERSION: i32 = 1;
+/// The P1 schema, still accepted and migrated on read.
+const P1_SCHEMA_VERSION: i32 = 2;
 /// Upper bound for `name`, in Unicode scalar values.
 const MAX_NAME_CHARS: usize = 64;
 /// Vanilla's world bound, used to reject coordinates no block can occupy.
@@ -85,7 +98,7 @@ impl Reactor {
         }
     }
 
-    /// Encode the payload in the documented version 2 schema. Every value this
+    /// Encode the payload in the documented version 3 schema. Every value this
     /// build constructs is already valid; `decode` is the validating side.
     fn encode(&self) -> Compound {
         let mut nbt = Compound::new();
@@ -112,7 +125,27 @@ impl Reactor {
         );
         nbt.insert(
             "temperature".into(),
-            Tag::Double(self.kinetics.temperature.to_bits()),
+            Tag::Double(self.kinetics.thermal.temperature.to_bits()),
+        );
+        nbt.insert(
+            "steam".into(),
+            Tag::Double(self.kinetics.thermal.steam.to_bits()),
+        );
+        nbt.insert(
+            "pressure".into(),
+            Tag::Double(self.kinetics.thermal.pressure.to_bits()),
+        );
+        nbt.insert(
+            "coolant".into(),
+            Tag::Double(self.kinetics.thermal.coolant.to_bits()),
+        );
+        nbt.insert(
+            "heat_rate".into(),
+            Tag::Double(self.kinetics.thermal.heat_rate.to_bits()),
+        );
+        nbt.insert(
+            "efficiency".into(),
+            Tag::Double(self.kinetics.thermal.efficiency.to_bits()),
         );
         nbt.insert("time".into(), Tag::Double(self.kinetics.time.to_bits()));
         nbt.insert(
@@ -123,11 +156,14 @@ impl Reactor {
         nbt
     }
 
-    /// Decode and validate a saved payload. Version 1 is migrated to version 2
-    /// in memory: its name, flux, fuel, rod insertion, temperature, mode and id
-    /// are preserved, its precursors are seeded at equilibrium and its time is
-    /// zero. Every failure is a typed message; no field is indexed before its
-    /// length or type is checked.
+    /// Decode and validate a saved payload. Versions 1 and 2 are migrated to
+    /// version 3 in memory. A version 1 payload keeps its name, flux, fuel,
+    /// rod insertion, temperature, mode and id, seeds its precursors at
+    /// equilibrium and sets `time` to zero. A version 2 payload additionally
+    /// keeps its precursors and time. Both gain the safe thermal defaults:
+    /// stored temperature preserved, `steam = 0`, `pressure = 0`,
+    /// `heat_rate = 0`, `efficiency = 0`, `coolant = 1`. Every failure is a
+    /// typed message; no field is indexed before its length or type is checked.
     fn decode(nbt: &Compound) -> Result<Self, String> {
         let version = match field(nbt, "version") {
             Some(Tag::Int(value)) => *value,
@@ -141,18 +177,27 @@ impl Reactor {
                 precursors: Kinetics::equilibrium_precursors(common.neutron_flux),
                 fuel: common.fuel,
                 control_rod: common.control_rod,
-                temperature: common.temperature,
                 time: 0.0,
                 mode: common.mode,
+                thermal: Thermal::from_legacy(common.temperature),
+            },
+            P1_SCHEMA_VERSION => Kinetics {
+                neutron_flux: common.neutron_flux,
+                precursors: read_precursors(nbt)?,
+                fuel: common.fuel,
+                control_rod: common.control_rod,
+                time: read_double(nbt, "time")?,
+                mode: common.mode,
+                thermal: Thermal::from_legacy(common.temperature),
             },
             SCHEMA_VERSION => Kinetics {
                 neutron_flux: common.neutron_flux,
                 precursors: read_precursors(nbt)?,
                 fuel: common.fuel,
                 control_rod: common.control_rod,
-                temperature: common.temperature,
                 time: read_double(nbt, "time")?,
                 mode: common.mode,
+                thermal: read_thermal(nbt, common.temperature)?,
             },
             other => return Err(format!("unsupported version {other}")),
         };
@@ -186,13 +231,18 @@ impl Reactor {
             .collect::<Vec<_>>()
             .join(",");
         format!(
-            "{{version:{SCHEMA_VERSION},reactor_id:{}L,neutron_flux:{:?}d,precursors:[{}],fuel:{:?}d,control_rod:{:?}d,temperature:{:?}d,time:{:?}d,mode:{:?},name:{:?}}}",
+            "{{version:{SCHEMA_VERSION},reactor_id:{}L,neutron_flux:{:?}d,precursors:[{}],fuel:{:?}d,control_rod:{:?}d,temperature:{:?}d,steam:{:?}d,pressure:{:?}d,coolant:{:?}d,heat_rate:{:?}d,efficiency:{:?}d,time:{:?}d,mode:{:?},name:{:?}}}",
             self.reactor_id,
             self.kinetics.neutron_flux,
             precursors,
             self.kinetics.fuel,
             self.kinetics.control_rod,
-            self.kinetics.temperature,
+            self.kinetics.thermal.temperature,
+            self.kinetics.thermal.steam,
+            self.kinetics.thermal.pressure,
+            self.kinetics.thermal.coolant,
+            self.kinetics.thermal.heat_rate,
+            self.kinetics.thermal.efficiency,
             self.kinetics.time,
             self.kinetics.mode.as_str(),
             self.name,
@@ -251,7 +301,7 @@ impl Common {
     }
 }
 
-/// Read the version 2 precursor list: exactly six doubles, all finite and
+/// Read the precursor list (version 2 and later): exactly six doubles, finite and
 /// non-negative. A wrong length or element type is refused before indexing.
 fn read_precursors(nbt: &Compound) -> Result<[f64; DELAYED_GROUPS], String> {
     match field(nbt, "precursors") {
@@ -274,6 +324,20 @@ fn read_precursors(nbt: &Compound) -> Result<[f64; DELAYED_GROUPS], String> {
         Some(_) => Err("precursors must be a list".to_owned()),
         None => Err("missing precursors".to_owned()),
     }
+}
+
+/// Read the version 3 thermal group. The temperature is already in `Common`;
+/// the five new quantities are required and validated as a group.
+fn read_thermal(nbt: &Compound, temperature: f64) -> Result<Thermal, String> {
+    Thermal {
+        temperature,
+        steam: read_double(nbt, "steam")?,
+        pressure: read_double(nbt, "pressure")?,
+        coolant: read_double(nbt, "coolant")?,
+        heat_rate: read_double(nbt, "heat_rate")?,
+        efficiency: read_double(nbt, "efficiency")?,
+    }
+    .validated()
 }
 
 /// A stable, non-zero marker id derived from the block position. It is only a
@@ -306,7 +370,7 @@ impl BlockEntityPart for ReactorPart {
     /// Advance the reactor by one server tick. An empty compound is the state
     /// the engine creates on placement, so the first tick writes the marker at
     /// the real block position. A valid payload is decoded, advanced by two or
-    /// three fixed 20 ms substeps, and encoded back as version 2. An invalid tag
+    /// three fixed 20 ms substeps, and encoded back as version 3. An invalid tag
     /// is left untouched for `/goingnuclear info` to report: never repaired
     /// silently and never allowed to panic.
     fn block_entity_tick(&self, _host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
@@ -324,7 +388,7 @@ impl BlockEntityPart for ReactorPart {
         *event.reply = BlockEntityTickReply::Changed;
     }
 
-    /// Publish the canonical version 2 payload to clients when the chunk is
+    /// Publish the canonical version 3 payload to clients when the chunk is
     /// sent or the block changes. The client stores it in its copy of `nbt`;
     /// nothing draws it. The engine does not call this every tick, so a client
     /// only sees the state at chunk send or block change (documented limit).
@@ -355,9 +419,9 @@ impl Hooks for Mod {
         }
     }
 
-    /// `/goingnuclear info`, `set` and `step`. `set` and `step` change
-    /// persistent world data, so they need gamemaster permission; `info` is
-    /// readable by everyone.
+    /// `/goingnuclear info`, `set`, `step`, `coolant` and `vent`. Every command
+    /// except `info` changes persistent world data, so it needs gamemaster
+    /// permission; `info` is readable by everyone.
     fn register_commands(&self, _host: &mut dyn ServerHost, event: &mut RegisterCommandsEvent<'_>) {
         event.commands.push(Command::new("goingnuclear info"));
         event.commands.push(Command::new(
@@ -374,6 +438,12 @@ impl Hooks for Mod {
         event
             .commands
             .push(Command::op("goingnuclear step <ticks:integer>", 2));
+        event
+            .commands
+            .push(Command::op("goingnuclear coolant <fraction:number>", 2));
+        event
+            .commands
+            .push(Command::op("goingnuclear vent <amount:number>", 2));
     }
 
     /// Execute an already parsed `/goingnuclear` usage. The server has checked
@@ -390,8 +460,10 @@ impl Hooks for Mod {
             Some("info") => info_reactor(host, event),
             Some("set") => set_reactor(host, event),
             Some("step") => step_reactor(host, event),
+            Some("coolant") => coolant_reactor(host, event),
+            Some("vent") => vent_reactor(host, event),
             _ => Err(
-                "usage: /goingnuclear info [<x> <y> <z>] | /goingnuclear set <flux> <fuel> <rod> <temp> [SIMPLE|REALISTIC|CHAOS] | /goingnuclear step <1..=200>"
+                "usage: /goingnuclear info [<x> <y> <z>] | /goingnuclear set <flux> <fuel> <rod> <temp> [SIMPLE|REALISTIC|CHAOS] | /goingnuclear step <1..=200> | /goingnuclear coolant <0..1> | /goingnuclear vent <0..=10000>"
                     .to_owned(),
             ),
         };
@@ -512,6 +584,89 @@ fn step_reactor(
     }
 }
 
+/// `/goingnuclear coolant`: set the coolant fraction of the controller under
+/// the player's feet. The fraction is validated before the single write, so a
+/// refused value never touches the chunk. Steam, pressure, temperature and the
+/// kinetics are untouched; the next tick uses the new conductance.
+fn coolant_reactor(
+    host: &mut dyn ServerHost,
+    event: &RunModCommandEvent<'_>,
+) -> Result<String, String> {
+    let coolant = coolant_fraction(event.command)?;
+    let (level, pos) = player_feet(host, event)?;
+    let entity = find_controller(host, level, pos)?;
+    let mut reactor = read_payload(host, entity, pos)?;
+    reactor.kinetics.thermal.set_coolant(coolant);
+    let encoded = reactor.encode();
+    match entity.replace_data(host, encoded) {
+        Ok(true) => Ok(format!(
+            "coolant set to {:.3} at {}: {}",
+            coolant,
+            format_pos(pos),
+            describe(&reactor)
+        )),
+        Ok(false) => Ok(format!(
+            "no change at {}: {}",
+            format_pos(pos),
+            describe(&reactor)
+        )),
+        Err(error) => Err(format!(
+            "cannot write the block entity at {}: {error:?}",
+            format_pos(pos)
+        )),
+    }
+}
+
+/// `/goingnuclear vent`: release up to `amount` kilograms of steam from the
+/// controller under the player's feet. The release is clamped to the stored
+/// steam, so steam and pressure cannot go below zero. Pressure is recomputed
+/// from the remaining steam and the current temperature.
+fn vent_reactor(
+    host: &mut dyn ServerHost,
+    event: &RunModCommandEvent<'_>,
+) -> Result<String, String> {
+    let amount = vent_amount(event.command)?;
+    let (level, pos) = player_feet(host, event)?;
+    let entity = find_controller(host, level, pos)?;
+    let mut reactor = read_payload(host, entity, pos)?;
+    let (released, pressure_drop) = reactor.kinetics.thermal.vent(amount);
+    let encoded = reactor.encode();
+    match entity.replace_data(host, encoded) {
+        Ok(true) => Ok(format!(
+            "vented {released:.3} kg ({pressure_drop:.2} bar) at {}: {}",
+            format_pos(pos),
+            describe(&reactor)
+        )),
+        Ok(false) => Ok(format!(
+            "no change at {}: {}",
+            format_pos(pos),
+            describe(&reactor)
+        )),
+        Err(error) => Err(format!(
+            "cannot write the block entity at {}: {error:?}",
+            format_pos(pos)
+        )),
+    }
+}
+
+/// Load and decode the payload of a controller, refusing missing and empty
+/// data with the same messages as `step`.
+fn read_payload(host: &dyn Host, entity: BlockEntityRef, pos: [i32; 3]) -> Result<Reactor, String> {
+    let Some(nbt) = entity.data(host) else {
+        return Err(format!(
+            "the block entity at {} has no saved data",
+            format_pos(pos)
+        ));
+    };
+    if nbt.is_empty() {
+        return Err(format!(
+            "no payload at {} yet; it will be initialised on the next tick",
+            format_pos(pos)
+        ));
+    }
+    Reactor::decode(&nbt).map_err(|error| format!("invalid NBT at {}: {error}", format_pos(pos)))
+}
+
 /// Apply the four numeric arguments and the optional mode to `base`, then
 /// validate the whole candidate. Omitted mode keeps the stored mode.
 fn with_set_arguments(
@@ -535,7 +690,7 @@ fn with_set_arguments(
     base.kinetics.neutron_flux = neutron_flux;
     base.kinetics.fuel = fuel;
     base.kinetics.control_rod = control_rod;
-    base.kinetics.temperature = temperature;
+    base.kinetics.thermal.temperature = temperature;
     base.kinetics.mode = mode;
     if reseed {
         base.kinetics.precursors = Kinetics::equilibrium_precursors(neutron_flux);
@@ -563,7 +718,7 @@ fn step_ticks(invocation: &CommandInvocation) -> Result<u32, String> {
     }
 }
 
-/// The one-line state summary used by `info`, `set` and `step`.
+/// The one-line state summary used by every command.
 fn describe(reactor: &Reactor) -> String {
     let precursors = reactor
         .kinetics
@@ -573,12 +728,16 @@ fn describe(reactor: &Reactor) -> String {
         .collect::<Vec<_>>()
         .join(",");
     format!(
-        "mode={} flux={:.3} rod={:.3} fuel={:.6} temp={:.2} time={:.2}s precursors=[{}]",
+        "mode={} flux={:.3} rod={:.3} fuel={:.6} temp={:.2} steam={:.3} pressure={:.2} coolant={:.3} efficiency={:.3} time={:.2}s precursors=[{}]",
         reactor.kinetics.mode.as_str(),
         reactor.kinetics.neutron_flux,
         reactor.kinetics.control_rod,
         reactor.kinetics.fuel,
-        reactor.kinetics.temperature,
+        reactor.kinetics.thermal.temperature,
+        reactor.kinetics.thermal.steam,
+        reactor.kinetics.thermal.pressure,
+        reactor.kinetics.thermal.coolant,
+        reactor.kinetics.thermal.efficiency,
         reactor.kinetics.time,
         precursors,
     )
@@ -590,6 +749,29 @@ fn number_argument(invocation: &CommandInvocation, name: &str) -> Result<f64, St
         Some(_) => Err(format!("{name} must be a number")),
         None => Err(format!("missing {name}")),
     }
+}
+
+/// Read and bound the `coolant` fraction: finite and inside `0..=1`.
+fn coolant_fraction(invocation: &CommandInvocation) -> Result<f64, String> {
+    let value = number_argument(invocation, "fraction")?;
+    if !value.is_finite() || !(0.0..=1.0).contains(&value) {
+        return Err(format!(
+            "coolant fraction must be between 0 and 1, got {value}"
+        ));
+    }
+    Ok(value)
+}
+
+/// Read and bound the `vent` amount: finite kilograms in `0..=MAX_STEAM`.
+/// The release itself is clamped to the steam actually stored.
+fn vent_amount(invocation: &CommandInvocation) -> Result<f64, String> {
+    let value = number_argument(invocation, "amount")?;
+    if !value.is_finite() || !(0.0..=MAX_STEAM).contains(&value) {
+        return Err(format!(
+            "vent amount must be between 0 and {MAX_STEAM} kg, got {value}"
+        ));
+    }
+    Ok(value)
 }
 
 /// Resolve the target level and block position for `info`. Explicit coordinates
@@ -755,6 +937,7 @@ mod tests {
         BlockEntityUpdateTagEvent, CommandArgument, DimensionKey, ModBlockEntity,
         ModBlockEntityView, PermissionLevel,
     };
+    use thermal::{MAX_EFFICIENCY, MAX_HEAT_RATE, MAX_PRESSURE, MAX_STEAM};
 
     fn invocation(literals: &[&str], arguments: Vec<CommandArgument>) -> CommandInvocation {
         CommandInvocation::new(
@@ -819,13 +1002,32 @@ mod tests {
         );
         nbt.insert(
             "temperature".into(),
-            Tag::Double(reactor.kinetics.temperature.to_bits()),
+            Tag::Double(reactor.kinetics.thermal.temperature.to_bits()),
         );
         nbt.insert(
             "mode".into(),
             Tag::String(reactor.kinetics.mode.as_str().into()),
         );
         nbt.insert("name".into(), Tag::String(reactor.name.as_str().into()));
+        nbt
+    }
+
+    /// The exact P1 version 2 layout, for migration tests.
+    fn v2_payload(reactor: &Reactor) -> Compound {
+        let mut nbt = v1_payload(reactor);
+        nbt.insert("version".into(), Tag::Int(2));
+        nbt.insert(
+            "precursors".into(),
+            Tag::List(
+                reactor
+                    .kinetics
+                    .precursors
+                    .iter()
+                    .map(|value| Tag::Double(value.to_bits()))
+                    .collect(),
+            ),
+        );
+        nbt.insert("time".into(), Tag::Double(reactor.kinetics.time.to_bits()));
         nbt
     }
 
@@ -837,9 +1039,16 @@ mod tests {
                 precursors: [1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
                 fuel: 0.25,
                 control_rod: 0.75,
-                temperature: 640.5,
                 time: 12.25,
                 mode: Mode::Chaos,
+                thermal: Thermal {
+                    temperature: 640.5,
+                    steam: 12.5,
+                    pressure: 3.25,
+                    coolant: 0.5,
+                    heat_rate: 1_250.0,
+                    efficiency: 0.125,
+                },
             },
             name: "core-a".to_owned(),
         }
@@ -849,12 +1058,17 @@ mod tests {
     fn nbt_round_trip_keeps_every_field() {
         let reactor = sample_reactor();
         assert_eq!(Reactor::decode(&reactor.encode()), Ok(reactor.clone()));
-        assert!(reactor.snbt().contains("version:2"));
+        assert!(reactor.snbt().contains("version:3"));
         assert!(
             reactor
                 .snbt()
                 .contains("precursors:[1.0d,2.0d,3.0d,4.0d,5.0d,6.0d]")
         );
+        assert!(reactor.snbt().contains("steam:12.5d"));
+        assert!(reactor.snbt().contains("pressure:3.25d"));
+        assert!(reactor.snbt().contains("coolant:0.5d"));
+        assert!(reactor.snbt().contains("heat_rate:1250.0d"));
+        assert!(reactor.snbt().contains("efficiency:0.125d"));
         assert!(reactor.snbt().contains("time:12.25d"));
     }
 
@@ -875,6 +1089,32 @@ mod tests {
         assert!(Reactor::decode(&with_double(base.clone(), "control_rod", 2.0)).is_err());
         assert!(
             Reactor::decode(&with_double(base.clone(), "temperature", f64::NEG_INFINITY)).is_err()
+        );
+        assert!(Reactor::decode(&with_double(base.clone(), "steam", f64::NAN)).is_err());
+        assert!(Reactor::decode(&with_double(base.clone(), "steam", -1.0)).is_err());
+        assert!(Reactor::decode(&with_double(base.clone(), "steam", MAX_STEAM + 1.0)).is_err());
+        assert!(Reactor::decode(&with_double(base.clone(), "pressure", f64::NAN)).is_err());
+        assert!(Reactor::decode(&with_double(base.clone(), "pressure", -1.0)).is_err());
+        assert!(
+            Reactor::decode(&with_double(base.clone(), "pressure", MAX_PRESSURE + 1.0)).is_err()
+        );
+        assert!(Reactor::decode(&with_double(base.clone(), "coolant", f64::NAN)).is_err());
+        assert!(Reactor::decode(&with_double(base.clone(), "coolant", -0.1)).is_err());
+        assert!(Reactor::decode(&with_double(base.clone(), "coolant", 1.1)).is_err());
+        assert!(
+            Reactor::decode(&with_double(base.clone(), "heat_rate", f64::NEG_INFINITY)).is_err()
+        );
+        assert!(
+            Reactor::decode(&with_double(base.clone(), "heat_rate", MAX_HEAT_RATE + 1.0)).is_err()
+        );
+        assert!(Reactor::decode(&with_double(base.clone(), "efficiency", f64::NAN)).is_err());
+        assert!(
+            Reactor::decode(&with_double(
+                base.clone(),
+                "efficiency",
+                MAX_EFFICIENCY + 1.0
+            ))
+            .is_err()
         );
         assert!(
             Reactor::decode(&with_double(
@@ -917,6 +1157,16 @@ mod tests {
         let decoded =
             Reactor::decode(&with_double(base, "time", -0.0)).expect("negative zero is in range");
         assert_eq!(decoded.kinetics.time.to_bits(), 0.0f64.to_bits());
+
+        let base = Reactor::marker([0, 64, 0]).encode();
+        let decoded =
+            Reactor::decode(&with_double(base, "steam", -0.0)).expect("negative zero is in range");
+        assert_eq!(decoded.kinetics.thermal.steam.to_bits(), 0.0f64.to_bits());
+
+        let base = Reactor::marker([0, 64, 0]).encode();
+        let decoded = Reactor::decode(&with_double(base, "coolant", -0.0))
+            .expect("negative zero is in range");
+        assert_eq!(decoded.kinetics.thermal.coolant.to_bits(), 0.0f64.to_bits());
 
         assert_eq!(marker_id([1, 2, 3]), marker_id([1, 2, 3]));
         assert_ne!(marker_id([1, 2, 3]), marker_id([1, 2, 4]));
@@ -1019,7 +1269,8 @@ mod tests {
         assert_eq!(updated.kinetics.neutron_flux, 321.5);
         assert_eq!(updated.kinetics.fuel, 0.5);
         assert_eq!(updated.kinetics.control_rod, 0.25);
-        assert_eq!(updated.kinetics.temperature, 450.0);
+        assert_eq!(updated.kinetics.thermal.temperature, 450.0);
+        assert_eq!(updated.kinetics.thermal.coolant, 1.0);
         assert_eq!(updated.kinetics.mode, Mode::Simple);
         assert_eq!(updated.reactor_id, base.reactor_id);
         assert_eq!(
@@ -1099,7 +1350,7 @@ mod tests {
         };
         Mod.register_commands(&mut host, &mut event);
 
-        assert_eq!(commands.len(), 5);
+        assert_eq!(commands.len(), 7);
         assert!(
             commands
                 .iter()
@@ -1121,6 +1372,12 @@ mod tests {
         }));
         assert!(commands.iter().any(|command| {
             command.usage == "goingnuclear step <ticks:integer>" && command.level == 2
+        }));
+        assert!(commands.iter().any(|command| {
+            command.usage == "goingnuclear coolant <fraction:number>" && command.level == 2
+        }));
+        assert!(commands.iter().any(|command| {
+            command.usage == "goingnuclear vent <amount:number>" && command.level == 2
         }));
     }
 
@@ -1209,7 +1466,7 @@ mod tests {
     }
 
     #[test]
-    fn nbt_v1_migrates_to_v2_without_losing_fields() {
+    fn nbt_v1_migrates_to_v3_through_the_chain() {
         let legacy = sample_reactor();
         let v1 = v1_payload(&legacy);
 
@@ -1219,24 +1476,32 @@ mod tests {
         assert_eq!(decoded.kinetics.neutron_flux, legacy.kinetics.neutron_flux);
         assert_eq!(decoded.kinetics.fuel, legacy.kinetics.fuel);
         assert_eq!(decoded.kinetics.control_rod, legacy.kinetics.control_rod);
-        assert_eq!(decoded.kinetics.temperature, legacy.kinetics.temperature);
+        assert_eq!(
+            decoded.kinetics.thermal.temperature,
+            legacy.kinetics.thermal.temperature
+        );
         assert_eq!(decoded.kinetics.mode, legacy.kinetics.mode);
         assert_eq!(decoded.kinetics.time, 0.0);
+        assert_eq!(decoded.kinetics.thermal.steam, 0.0);
+        assert_eq!(decoded.kinetics.thermal.pressure, 0.0);
+        assert_eq!(decoded.kinetics.thermal.coolant, 1.0);
+        assert_eq!(decoded.kinetics.thermal.heat_rate, 0.0);
+        assert_eq!(decoded.kinetics.thermal.efficiency, 0.0);
         assert_eq!(
             decoded.kinetics.precursors,
             Kinetics::equilibrium_precursors(legacy.kinetics.neutron_flux)
         );
 
         let upgraded = decoded.encode();
-        assert_eq!(field(&upgraded, "version"), Some(&Tag::Int(2)));
+        assert_eq!(field(&upgraded, "version"), Some(&Tag::Int(3)));
         assert_eq!(Reactor::decode(&upgraded), Ok(decoded));
     }
 
     #[test]
-    fn nbt_v2_round_trip_keeps_precursors_and_time() {
+    fn nbt_v3_round_trip_keeps_precursors_time_and_thermal_fields() {
         let reactor = sample_reactor();
         let encoded = reactor.encode();
-        let decoded = Reactor::decode(&encoded).expect("valid version 2");
+        let decoded = Reactor::decode(&encoded).expect("valid version 3");
         assert_eq!(decoded, reactor);
         for (left, right) in decoded
             .kinetics
@@ -1253,7 +1518,7 @@ mod tests {
     }
 
     #[test]
-    fn invalid_v2_precursors_and_time_are_refused() {
+    fn invalid_precursors_time_and_thermal_fields_are_refused() {
         let base = Reactor::marker([0, 64, 0]).encode();
 
         assert!(Reactor::decode(&with_precursors(base.clone(), &[1.0; 5])).is_err());
@@ -1273,7 +1538,12 @@ mod tests {
             .is_err()
         );
         assert!(Reactor::decode(&without(base.clone(), "precursors")).is_err());
-        assert!(Reactor::decode(&without(base, "time")).is_err());
+        assert!(Reactor::decode(&without(base.clone(), "time")).is_err());
+        assert!(Reactor::decode(&without(base.clone(), "steam")).is_err());
+        assert!(Reactor::decode(&without(base.clone(), "pressure")).is_err());
+        assert!(Reactor::decode(&without(base.clone(), "coolant")).is_err());
+        assert!(Reactor::decode(&without(base.clone(), "heat_rate")).is_err());
+        assert!(Reactor::decode(&without(base, "efficiency")).is_err());
 
         let mut wrong_element = Reactor::marker([0, 64, 0]).encode();
         wrong_element.insert(
@@ -1331,11 +1601,12 @@ mod tests {
     }
 
     #[test]
-    fn tick_advances_the_kinetics_and_publishes_v2() {
+    fn tick_advances_kinetics_and_thermal_and_publishes_v3() {
         let mut reactor = Reactor::marker([2, 64, 5]);
-        reactor.kinetics.seed_equilibrium(1_000.0);
+        reactor.kinetics.seed_equilibrium(5_000.0);
         reactor.kinetics.fuel = 1.0;
         reactor.kinetics.control_rod = 0.0;
+        reactor.kinetics.thermal.temperature = 300.0;
 
         let mut entity = ModBlockEntity::new(CONTROLLER_ID.to_owned(), Default::default());
         entity.nbt = reactor.encode();
@@ -1350,10 +1621,15 @@ mod tests {
 
         assert_eq!(reply, BlockEntityTickReply::Changed);
         let advanced = Reactor::decode(&entity.nbt).expect("ticked payload is valid");
-        assert_eq!(field(&entity.nbt, "version"), Some(&Tag::Int(2)));
+        assert_eq!(field(&entity.nbt, "version"), Some(&Tag::Int(3)));
         assert_eq!(advanced.kinetics.time, kinetics::TICK_SECONDS);
-        assert!(advanced.kinetics.neutron_flux > 1_000.0);
+        assert!(advanced.kinetics.neutron_flux > 5_000.0);
         assert_ne!(advanced.kinetics.precursors, reactor.kinetics.precursors);
+        assert!(advanced.kinetics.thermal.temperature > 300.0);
+        assert!(advanced.kinetics.thermal.heat_rate > 0.0);
+        assert!(advanced.kinetics.thermal.steam > 0.0);
+        assert!(advanced.kinetics.thermal.pressure > 0.0);
+        assert!(advanced.kinetics.thermal.efficiency > 0.0);
 
         let mut update = BlockEntityUpdateTagEvent {
             pos: [2, 64, 5],
@@ -1402,5 +1678,138 @@ mod tests {
             Kinetics::equilibrium_precursors(600.0)
         );
         assert_eq!(updated.kinetics.time, 12.5);
+    }
+
+    #[test]
+    fn nbt_v2_migrates_to_v3_with_safe_thermal_defaults() {
+        let legacy = sample_reactor();
+        let v2 = v2_payload(&legacy);
+
+        let decoded = Reactor::decode(&v2).expect("version 2 is accepted");
+        assert_eq!(decoded.reactor_id, legacy.reactor_id);
+        assert_eq!(decoded.name, legacy.name);
+        assert_eq!(decoded.kinetics.neutron_flux, legacy.kinetics.neutron_flux);
+        assert_eq!(decoded.kinetics.precursors, legacy.kinetics.precursors);
+        assert_eq!(decoded.kinetics.fuel, legacy.kinetics.fuel);
+        assert_eq!(decoded.kinetics.control_rod, legacy.kinetics.control_rod);
+        assert_eq!(decoded.kinetics.time, legacy.kinetics.time);
+        assert_eq!(decoded.kinetics.mode, legacy.kinetics.mode);
+        assert_eq!(
+            decoded.kinetics.thermal.temperature,
+            legacy.kinetics.thermal.temperature
+        );
+        assert_eq!(decoded.kinetics.thermal.steam, 0.0);
+        assert_eq!(decoded.kinetics.thermal.pressure, 0.0);
+        assert_eq!(decoded.kinetics.thermal.coolant, 1.0);
+        assert_eq!(decoded.kinetics.thermal.heat_rate, 0.0);
+        assert_eq!(decoded.kinetics.thermal.efficiency, 0.0);
+
+        let upgraded = decoded.encode();
+        assert_eq!(field(&upgraded, "version"), Some(&Tag::Int(3)));
+        assert_eq!(Reactor::decode(&upgraded), Ok(decoded));
+    }
+
+    #[test]
+    fn coolant_and_vent_arguments_are_bounded() {
+        let zero = invocation(
+            &["goingnuclear", "coolant"],
+            vec![number_arg("fraction", 0.0)],
+        );
+        assert_eq!(coolant_fraction(&zero), Ok(0.0));
+        let one = invocation(
+            &["goingnuclear", "coolant"],
+            vec![number_arg("fraction", 1.0)],
+        );
+        assert_eq!(coolant_fraction(&one), Ok(1.0));
+        for value in [f64::NAN, f64::INFINITY, -0.1, 1.1] {
+            let refused = invocation(
+                &["goingnuclear", "coolant"],
+                vec![number_arg("fraction", value)],
+            );
+            assert!(coolant_fraction(&refused).is_err(), "{value} was accepted");
+        }
+        let missing = invocation(&["goingnuclear", "coolant"], vec![]);
+        assert!(coolant_fraction(&missing).is_err());
+        let wrong_type = invocation(
+            &["goingnuclear", "coolant"],
+            vec![word_arg("fraction", "half")],
+        );
+        assert!(coolant_fraction(&wrong_type).is_err());
+
+        let empty = invocation(&["goingnuclear", "vent"], vec![number_arg("amount", 0.0)]);
+        assert_eq!(vent_amount(&empty), Ok(0.0));
+        let full = invocation(
+            &["goingnuclear", "vent"],
+            vec![number_arg("amount", MAX_STEAM)],
+        );
+        assert_eq!(vent_amount(&full), Ok(MAX_STEAM));
+        for value in [f64::NAN, f64::NEG_INFINITY, -1.0, MAX_STEAM + 1.0] {
+            let refused = invocation(&["goingnuclear", "vent"], vec![number_arg("amount", value)]);
+            assert!(vent_amount(&refused).is_err(), "{value} was accepted");
+        }
+        let missing = invocation(&["goingnuclear", "vent"], vec![]);
+        assert!(vent_amount(&missing).is_err());
+        let wrong_type = invocation(&["goingnuclear", "vent"], vec![word_arg("amount", "10")]);
+        assert!(vent_amount(&wrong_type).is_err());
+    }
+
+    #[test]
+    fn console_coolant_and_vent_are_refused() {
+        let mut host = FakeHost::new();
+        let source = CommandSource::Console {
+            permission: PermissionLevel::Owners,
+        };
+
+        let coolant = invocation(
+            &["goingnuclear", "coolant"],
+            vec![number_arg("fraction", 0.5)],
+        );
+        let mut event = RunModCommandEvent {
+            source: &source,
+            command: &coolant,
+            cancelled: false,
+        };
+        assert_eq!(Mod.run_mod_command(&mut host, &mut event), Flow::Cancel);
+        assert_eq!(host.commands.feedback.len(), 1);
+        assert!(
+            format!("{:?}", host.commands.feedback[0]).contains("run this as a player"),
+            "unexpected feedback: {:?}",
+            host.commands.feedback
+        );
+
+        let vent = invocation(&["goingnuclear", "vent"], vec![number_arg("amount", 10.0)]);
+        let mut event = RunModCommandEvent {
+            source: &source,
+            command: &vent,
+            cancelled: false,
+        };
+        assert_eq!(Mod.run_mod_command(&mut host, &mut event), Flow::Cancel);
+        assert_eq!(host.commands.feedback.len(), 2);
+        assert!(
+            format!("{:?}", host.commands.feedback[1]).contains("run this as a player"),
+            "unexpected feedback: {:?}",
+            host.commands.feedback
+        );
+    }
+
+    #[test]
+    fn ten_thousand_substeps_on_the_controller_stay_finite() {
+        let mut reactor = Reactor::marker([3, 64, 1]);
+        reactor.kinetics.seed_equilibrium(MAX_FLUX);
+        reactor.kinetics.fuel = 1.0;
+        reactor.kinetics.control_rod = 0.0;
+        reactor.kinetics.thermal.coolant = 0.0;
+        reactor.kinetics.advance_substeps(10_000);
+
+        assert!(reactor.kinetics.thermal.temperature.is_finite());
+        assert!(reactor.kinetics.thermal.steam.is_finite());
+        assert!(reactor.kinetics.thermal.pressure.is_finite());
+        assert!(reactor.kinetics.thermal.heat_rate.is_finite());
+        assert!(reactor.kinetics.thermal.efficiency.is_finite());
+        assert!((0.0..=MAX_TEMPERATURE).contains(&reactor.kinetics.thermal.temperature));
+        assert!((0.0..=MAX_STEAM).contains(&reactor.kinetics.thermal.steam));
+        assert!((0.0..=MAX_PRESSURE).contains(&reactor.kinetics.thermal.pressure));
+        assert!((0.0..=MAX_EFFICIENCY).contains(&reactor.kinetics.thermal.efficiency));
+        assert!(Reactor::decode(&reactor.encode()).is_ok());
     }
 }

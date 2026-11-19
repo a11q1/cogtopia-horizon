@@ -1,7 +1,7 @@
 id = "goingnuclear"
 name = "Going Nuclear"
-version = "0.2.0"
-description = "Going Nuclear P1: a persistent goingnuclear:reactor_controller block entity running six-group point kinetics with NBT v2 and commands. No steam, radiation, multiblock, entity or rendering."
+version = "0.3.0"
+description = "Going Nuclear P2: a persistent goingnuclear:reactor_controller block entity running six-group point kinetics plus a thermal/steam stage with NBT v3 and commands. No fluid, turbine, radiation, multiblock, entity or rendering."
 authors = ["Cogtopia Horizon port"]
 license = "MIT"
 api = "0.2"

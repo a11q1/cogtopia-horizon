@@ -17,10 +17,12 @@
 //! # Model
 //!
 //! The state is the original seven-value point-kinetics snapshot (six
-//! precursors then power) plus fuel, rod insertion, temperature and time. One
-//! server tick is 50 ms; the reactor clock advances in fixed 20 ms substeps, so
-//! a tick performs two or three substeps (2.5 on average). The substep is the
-//! original exponential-source integration:
+//! precursors then power) plus fuel, rod insertion, time and the P2
+//! [`Thermal`] stage (temperature, steam, pressure, coolant, heat rate and
+//! efficiency). One server tick is 50 ms; the reactor clock advances in fixed
+//! 20 ms substeps, so a tick performs two or three substeps (2.5 on average).
+//! The neutronics part of the substep is the original exponential-source
+//! integration:
 //!
 //! ```text
 //! a  = beta / generation_time * (rho_dollars - 1)
@@ -52,8 +54,7 @@
 //! | rod worth fully inserted (dollars) | 1.00 | 2.00 | 3.00 |
 //! | temperature coefficient (dollars/K) | 0.0 | -5e-5 | 0.0 |
 //! | startup source (flux units) | 1e-7 | 1e-7 | 1e-6 |
-//! | heating (K/s per flux unit) | 0.05 | 0.05 | 0.20 |
-//! | cooling (1/s) | 0.10 | 0.08 | 0.02 |
+//! | thermal stage | shared P2 conductance, see `thermal.rs` | same | same |
 //! | burn (fuel/s per flux unit) | 1e-7 | 2e-7 | 1e-6 |
 //! | flux cap | 10_000 | 100_000 | 1_000_000 |
 //!
@@ -68,8 +69,22 @@
 //! Flux is a normalized power display value (`0..=1_000_000`), not a claim of
 //! neutrons per square centimetre per second. Temperature is degrees Celsius,
 //! time is simulated seconds.
+//!
+//! # Thermal stage
+//!
+//! After the neutronics update of every substep, [`Thermal::step`] derives the
+//! thermal power from the new flux and fuel, cools the core through the coolant
+//! and control-rod conductance, turns heat above boiling into stored steam,
+//! derives pressure from steam and temperature, opens a relief valve above
+//! 60 bar and computes an efficiency value. Insufficient coolant raises the
+//! temperature and lowers the efficiency; excess coolant lowers both the
+//! temperature and the steam. The temperature is the same value the reactivity
+//! uses, so the feedback loop remains closed. The stage is documented in
+//! `thermal.rs`; it creates no fluid, turbine, radiation or multiblock.
 
 use std::fmt;
+
+use crate::thermal::Thermal;
 
 /// Delayed-neutron groups.
 pub const DELAYED_GROUPS: usize = 6;
@@ -148,8 +163,6 @@ impl Mode {
                 rod_dollars: 1.00,
                 temperature_dollars_per_kelvin: 0.0,
                 source: 1.0e-7,
-                heating_kelvin_per_flux_second: 0.05,
-                cooling_per_second: 0.10,
                 burn_per_flux_second: 1.0e-7,
                 flux_cap: 10_000.0,
             },
@@ -159,8 +172,6 @@ impl Mode {
                 rod_dollars: 2.00,
                 temperature_dollars_per_kelvin: -5.0e-5,
                 source: 1.0e-7,
-                heating_kelvin_per_flux_second: 0.05,
-                cooling_per_second: 0.08,
                 burn_per_flux_second: 2.0e-7,
                 flux_cap: 100_000.0,
             },
@@ -170,8 +181,6 @@ impl Mode {
                 rod_dollars: 3.00,
                 temperature_dollars_per_kelvin: 0.0,
                 source: 1.0e-6,
-                heating_kelvin_per_flux_second: 0.20,
-                cooling_per_second: 0.02,
                 burn_per_flux_second: 1.0e-6,
                 flux_cap: MAX_FLUX,
             },
@@ -200,10 +209,6 @@ pub struct Params {
     pub temperature_dollars_per_kelvin: f64,
     /// Startup neutron source, in flux units; zero when the fuel is empty.
     pub source: f64,
-    /// Heating, in kelvin per second per flux unit.
-    pub heating_kelvin_per_flux_second: f64,
-    /// Newton cooling rate, in inverse seconds.
-    pub cooling_per_second: f64,
     /// Fuel burned, in fuel fraction per second per flux unit.
     pub burn_per_flux_second: f64,
     /// Hard flux cap for this mode.
@@ -221,26 +226,26 @@ pub struct Kinetics {
     pub fuel: f64,
     /// Rod insertion, `0` withdrawn and `1` fully inserted.
     pub control_rod: f64,
-    /// Reactor temperature in degrees Celsius, `0..=MAX_TEMPERATURE`.
-    pub temperature: f64,
     /// Simulated reactor time in seconds, `0..=MAX_TIME`.
     pub time: f64,
     /// The active parameter set.
     pub mode: Mode,
+    /// Temperature, steam, pressure, coolant, heat rate and efficiency.
+    pub thermal: Thermal,
 }
 
 impl Kinetics {
     /// A fresh controller: full fuel, rods fully inserted, no flux, ambient
-    /// temperature and no elapsed time. This is the P0 marker state.
+    /// temperature, no steam and no elapsed time. This is the P0 marker state.
     pub fn fresh(mode: Mode) -> Self {
         Self {
             neutron_flux: 0.0,
             precursors: [0.0; DELAYED_GROUPS],
             fuel: 1.0,
             control_rod: 1.0,
-            temperature: AMBIENT_TEMPERATURE,
             time: 0.0,
             mode,
+            thermal: Thermal::fresh(),
         }
     }
 
@@ -277,8 +282,8 @@ impl Kinetics {
         }
         check_range("fuel", self.fuel, 0.0, 1.0)?;
         check_range("control_rod", self.control_rod, 0.0, 1.0)?;
-        check_range("temperature", self.temperature, 0.0, MAX_TEMPERATURE)?;
         check_range("time", self.time, 0.0, MAX_TIME)?;
+        self.thermal = self.thermal.validated()?;
 
         self.neutron_flux = normalise_zero(self.neutron_flux);
         for value in &mut self.precursors {
@@ -286,7 +291,6 @@ impl Kinetics {
         }
         self.fuel = normalise_zero(self.fuel);
         self.control_rod = normalise_zero(self.control_rod);
-        self.temperature = normalise_zero(self.temperature);
         self.time = normalise_zero(self.time);
         Ok(self)
     }
@@ -331,7 +335,11 @@ impl Kinetics {
         let fuel = clamp_finite(self.fuel, 0.0, 1.0);
         let rod = clamp_finite(self.control_rod, 0.0, 1.0);
         let feedback = params.temperature_dollars_per_kelvin
-            * clamp_finite(self.temperature - AMBIENT_TEMPERATURE, 0.0, MAX_TEMPERATURE);
+            * clamp_finite(
+                self.thermal.temperature - AMBIENT_TEMPERATURE,
+                0.0,
+                MAX_TEMPERATURE,
+            );
         clamp_finite(
             params.base_dollars + params.fuel_dollars * fuel - params.rod_dollars * rod + feedback,
             -50.0,
@@ -340,7 +348,8 @@ impl Kinetics {
     }
 
     /// The exact six-group substep from the original core, plus fuel burn and
-    /// Newton cooling. Every write is clamped to a finite, documented range.
+    /// the P2 thermal/steam stage. Every write is clamped to a finite,
+    /// documented range.
     fn substep(&mut self) {
         let params = self.mode.params();
         let rho_dollars = self.reactivity_dollars(params);
@@ -383,14 +392,11 @@ impl Kinetics {
             self.fuel = clamp_finite(self.fuel - burned, 0.0, 1.0);
         }
 
-        // Newton cooling towards ambient plus flux heating, both bounded.
-        let heating = params.heating_kelvin_per_flux_second * self.neutron_flux;
-        let cooling = params.cooling_per_second * (self.temperature - AMBIENT_TEMPERATURE);
-        self.temperature = clamp_finite(
-            self.temperature + (heating - cooling) * h,
-            0.0,
-            MAX_TEMPERATURE,
-        );
+        // P2 thermal stage, after the neutronics update: the heat comes from
+        // the new flux and the remaining fuel, then temperature, steam,
+        // pressure and efficiency are integrated with the same 20 ms step.
+        self.thermal
+            .step(self.neutron_flux, self.fuel, self.control_rod, h);
     }
 
     /// A deterministic, JSON-shaped rendering of the full state. Used by the
@@ -404,12 +410,17 @@ impl Kinetics {
             .collect::<Vec<_>>()
             .join(",");
         format!(
-            "{{\"flux\":{:?},\"precursors\":[{}],\"fuel\":{:?},\"control_rod\":{:?},\"temperature\":{:?},\"time\":{:?},\"mode\":\"{}\"}}",
+            "{{\"flux\":{:?},\"precursors\":[{}],\"fuel\":{:?},\"control_rod\":{:?},\"temperature\":{:?},\"steam\":{:?},\"pressure\":{:?},\"coolant\":{:?},\"heat_rate\":{:?},\"efficiency\":{:?},\"time\":{:?},\"mode\":\"{}\"}}",
             self.neutron_flux,
             precursors,
             self.fuel,
             self.control_rod,
-            self.temperature,
+            self.thermal.temperature,
+            self.thermal.steam,
+            self.thermal.pressure,
+            self.thermal.coolant,
+            self.thermal.heat_rate,
+            self.thermal.efficiency,
             self.time,
             self.mode.as_str(),
         )
@@ -427,7 +438,7 @@ fn substeps_between(before: f64, after: f64) -> u32 {
     (last - first).clamp(0.0, 3.0) as u32
 }
 
-fn clamp_finite(value: f64, min: f64, max: f64) -> f64 {
+pub(crate) fn clamp_finite(value: f64, min: f64, max: f64) -> f64 {
     if value.is_nan() {
         min
     } else {
@@ -447,7 +458,7 @@ fn check_range(name: &str, value: f64, min: f64, max: f64) -> Result<(), String>
     Ok(())
 }
 
-fn normalise_zero(value: f64) -> f64 {
+pub(crate) fn normalise_zero(value: f64) -> f64 {
     if value == 0.0 { 0.0 } else { value }
 }
 
@@ -471,7 +482,7 @@ mod tests {
 
         assert!(kinetics.neutron_flux < initial * 0.5, "flux did not decay");
         assert!(kinetics.neutron_flux.is_finite());
-        assert!(kinetics.temperature.is_finite());
+        assert!(kinetics.thermal.temperature.is_finite());
         assert!(kinetics.precursors.iter().all(|value| value.is_finite()));
         assert!(kinetics.precursors.iter().all(|value| *value >= 0.0));
         assert_eq!(kinetics.fuel, 0.0);
@@ -489,38 +500,40 @@ mod tests {
             kinetics.neutron_flux
         );
         assert!(kinetics.neutron_flux.is_finite());
-        assert!(kinetics.temperature < MAX_TEMPERATURE);
+        assert!(kinetics.thermal.temperature < MAX_TEMPERATURE);
     }
 
     #[test]
     fn withdrawn_rods_and_fuel_raise_flux_and_temperature_within_bounds() {
         let mut kinetics = running(Mode::Simple, 100.0, 1.0, 0.0);
         let initial_flux = kinetics.neutron_flux;
-        let initial_temperature = kinetics.temperature;
+        let initial_temperature = kinetics.thermal.temperature;
         kinetics.advance_ticks(100);
 
         assert!(kinetics.neutron_flux > initial_flux, "flux did not rise");
         assert!(
-            kinetics.temperature > initial_temperature,
+            kinetics.thermal.temperature > initial_temperature,
             "temperature did not rise"
         );
         assert!(kinetics.neutron_flux <= Mode::Simple.params().flux_cap);
-        assert!(kinetics.temperature <= MAX_TEMPERATURE);
+        assert!(kinetics.thermal.temperature <= MAX_TEMPERATURE);
         assert!(kinetics.neutron_flux.is_finite());
-        assert!(kinetics.temperature.is_finite());
+        assert!(kinetics.thermal.temperature.is_finite());
         assert!(kinetics.fuel < 1.0, "fuel was not burned");
         assert!(kinetics.fuel >= 0.0);
     }
 
     #[test]
     fn twenty_millisecond_substeps_are_deterministic() {
-        let mut first = running(Mode::Realistic, 500.0, 1.0, 0.25);
+        let mut first = running(Mode::Realistic, 2_500.0, 1.0, 0.1);
         let mut second = first.clone();
         for _ in 0..73 {
             first.advance_tick();
             second.advance_tick();
         }
         assert_eq!(first.state_json(), second.state_json());
+        assert!(first.thermal.steam > 0.0, "steam did not form");
+        assert!(first.thermal.heat_rate > 0.0);
 
         // The JSON is exact, not rounded: two different flux values differ.
         let mut different = first.clone();
@@ -552,14 +565,27 @@ mod tests {
             kinetics.advance_substeps(10_000);
 
             assert!(kinetics.neutron_flux.is_finite(), "{mode:?} flux");
-            assert!(kinetics.temperature.is_finite(), "{mode:?} temperature");
+            assert!(
+                kinetics.thermal.temperature.is_finite(),
+                "{mode:?} temperature"
+            );
+            assert!(kinetics.thermal.steam.is_finite(), "{mode:?} steam");
+            assert!(kinetics.thermal.pressure.is_finite(), "{mode:?} pressure");
+            assert!(kinetics.thermal.heat_rate.is_finite(), "{mode:?} heat");
+            assert!(
+                kinetics.thermal.efficiency.is_finite(),
+                "{mode:?} efficiency"
+            );
             assert!(kinetics.fuel.is_finite(), "{mode:?} fuel");
             assert!(kinetics.time.is_finite(), "{mode:?} time");
             assert!(kinetics.precursors.iter().all(|value| value.is_finite()));
             assert!((0.0..=mode.params().flux_cap).contains(&kinetics.neutron_flux));
-            assert!((0.0..=MAX_TEMPERATURE).contains(&kinetics.temperature));
+            assert!((0.0..=MAX_TEMPERATURE).contains(&kinetics.thermal.temperature));
             assert!((0.0..=1.0).contains(&kinetics.fuel));
             assert!(kinetics.precursors.iter().all(|value| *value >= 0.0));
+            assert!(kinetics.thermal.steam >= 0.0);
+            assert!(kinetics.thermal.pressure >= 0.0);
+            assert!(kinetics.thermal.efficiency >= 0.0);
         }
     }
 
@@ -577,7 +603,7 @@ mod tests {
         assert_eq!(kinetics.precursors, before.precursors);
         assert_eq!(kinetics.fuel, before.fuel);
         assert_eq!(kinetics.control_rod, before.control_rod);
-        assert_eq!(kinetics.temperature, before.temperature);
+        assert_eq!(kinetics.thermal, before.thermal);
         assert_eq!(kinetics.time, before.time);
         assert_ne!(kinetics.state_json(), json_before);
     }
