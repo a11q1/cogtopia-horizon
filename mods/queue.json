@@ -57,10 +57,10 @@
       "name": "Polymorph",
       "family": "server",
       "priority": 6,
-      "status": "in_progress",
+      "status": "mod-p0-done",
       "depends_on": [],
       "license": "check",
-      "notes": "Native recipe-choice screen if conflicts remain"
+      "notes": "P0 per-player recipe choices, /polymorph choose|list|clear, 12 tests, 23,596 B; no crafting hook"
     },
     {
       "id": "gravestonecurioscompat",

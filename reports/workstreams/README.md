@@ -97,10 +97,10 @@ mesuré. Il faudrait une règle trapézoïdale/midpoint pour aller plus loin.
   (39 tests, 47 513 o, NBT v3 + cinétique + thermique/vapeur),
   `farmersdelight:cooking_pot` (15 tests, 27 952 o, inventaire + timer),
   `storagedrawers:drawer` (19 tests, 31 315 o, 4 slots),
-  `appleskin` client HUD (15 tests, 11 474 o),
-  `jade` client inspection overlay (13 tests, 16 081 o) ; les sept passent
-  `cargo horizon-mod check` + `build`. Aucune turbine, aucun fluide réel, aucun
-  rayonnement, aucun rendu côté serveur.
+  `appleskin` client HUD (15 tests, 11 474 o), `jade` client overlay
+  (13 tests, 16 081 o), `polymorph` recipe choices (12 tests, 23 596 o) ; les
+  huit passent `cargo horizon-mod check` + `build`. Aucune turbine, aucun
+  fluide réel, aucun rayonnement, aucun rendu serveur.
 - **Joints Simulated** : `rotary` par défaut rigide (écart 88 µm), servo swivel
   k=1600/d=40 (statique 1652,6, +3,3 %), analogue Rust = `Fixed` k=1600/d=40.
   [`java-joints.md`](java-joints.md).

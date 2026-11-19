@@ -10,14 +10,12 @@ already running. Statuses are honest: `partial`, `blocked`, `decision`,
 | Priority | Mod | P0 target |
 |---:|---|---|
 | 5 | **Gravestone** | grave block entity, inventory/XP snapshot, restore/remove commands |
-| 6 | **Polymorph** | per-player recipe choices, `/polymorph choose\|list\|clear` |
 
 ## Next in queue
 
 | Priority | Mod | Target | Depends on |
 |---:|---|---|---|
 | 5 | **Gravestone** | death inventory snapshot + grave block entity | — |
-| 6 | **Polymorph** | native recipe-choice screen if conflicts remain | — |
 | 7 | **Gravestone Curios Compat** | slots/backpack integration | Gravestone, Curios contract |
 | 8 | **Central Kitchen** | Create automation for FD recipes | Farmer's Delight, Create |
 | 9 | **Slice & Dice** | slicer/sprinkler | Farmer's Delight, Create |
@@ -59,6 +57,7 @@ These addons start only after the relevant Create subsystem is stable.
 | Mod | State | Tests | Package |
 |---|---|---:|---:|
 | Sable | P0 anchor | 8 | 22,314 B |
+| Polymorph | P0 per-player recipe choices | 12 | 23,596 B |
 | Power Grid | P2 connector + registry + DC solver | 34 | 44,128 B |
 | Going Nuclear | P2 kinetics + thermal/steam | 39 | 47,513 B |
 | Farmer's Delight | P0 cooking pot (inventory, heat, timer) | 15 | 27,952 B |

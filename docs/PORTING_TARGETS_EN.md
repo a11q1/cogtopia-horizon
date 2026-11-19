@@ -82,7 +82,7 @@ modules, not one opaque JAR.
 | Auth | `auth-v1.5.1.jar` | `mr_auth` | Drop: `online_mode=true` is sufficient; no distinct need documented | Dropped |
 | Gravestone | `gravestone-neoforge-1.21.1-1.0.37.jar` | `gravestone` | Small native death/inventory mod | Not started |
 | Gravestone Curios Compat | `gravestonecurioscompat-1.21.1-NeoForge-4.0.2.jar` | `gravestonecurioscompat` | After slots and backpacks exist | Not started |
-| Polymorph | `polymorph-neoforge-1.1.0+1.21.1.jar` | `polymorph` | Native recipe-choice screen if conflicts remain | Not started |
+| Polymorph | `polymorph-neoforge-1.1.0+1.21.1.jar` | `polymorph` | Native recipe-choice persistence/UI | P0 per-player choices built (12 tests, 23 596 o); no crafting hook/GUI yet |
 | Simple Voice Chat | `voicechat-neoforge-1.21.1-2.6.20.jar` | `voicechat;voicechat_api` | **ARR**: new protocol and permissions | Not started |
 
 ## Java libraries replaced by Rust contracts
