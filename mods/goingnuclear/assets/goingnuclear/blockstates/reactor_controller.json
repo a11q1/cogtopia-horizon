@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "goingnuclear:block/reactor_controller" }
+  }
+}

@@ -1,0 +1,18 @@
+id = "goingnuclear"
+name = "Going Nuclear"
+version = "0.1.0"
+description = "Going Nuclear P0: a persistent goingnuclear:reactor_controller block entity with validated NBT and commands. No reactor kinetics, radiation, multiblock or rendering."
+authors = ["Cogtopia Horizon port"]
+license = "MIT"
+api = "0.2"
+side = "both"
+# registries: the mod declares the goingnuclear:reactor_controller block entity type.
+capabilities = ["registries"]
+# The mod id `goingnuclear` already owns the `goingnuclear` namespace. Listing it
+# again in `namespaces` is refused by cargo-horizon-mod ("namespace goingnuclear
+# is listed twice"), so the manifest relies on the id's implicit namespace.
+
+[native]
+game = "26.3"
+horizon = "0b14f8acfd97fa2c750e42795249dcc981178ca4"
+mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
