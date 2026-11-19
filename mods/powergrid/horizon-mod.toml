@@ -1,7 +1,7 @@
 id = "powergrid"
 name = "Power Grid"
 version = "0.1.0"
-description = "Power Grid P0: a persistent powergrid:connector block entity. No solver, no wires, no rendering."
+description = "Power Grid P2: persistent powergrid:connector block entities bridged to a DC solver. No wires, no rendering."
 authors = ["Cogtopia Horizon port"]
 license = "Apache-2.0"
 api = "0.2"

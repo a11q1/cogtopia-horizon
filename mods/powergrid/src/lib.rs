@@ -1,10 +1,11 @@
-//! `powergrid` P0: a persistent connector block entity.
+//! `powergrid` P2: a persistent connector and the bridge to the DC solver.
 //!
-//! This mod owns exactly one block and one block entity type, both named
+//! This mod owns one block and one block entity type, both named
 //! `powergrid:connector`. The block entity keeps a small, validated payload in
-//! its saved NBT and exposes it through `/powergrid info` and `/powergrid set`.
-//! It deliberately does not call the DC solver, draw wires or spawn an entity:
-//! those layers are later phases (see `README.md`).
+//! its saved NBT; a per-level registry mirrors the loaded connectors and
+//! `/powergrid solve <network>` builds a real `Circuit` from it, returning node
+//! voltages and branch currents. Wires, rendering and Power Grid parity are
+//! later phases (see `README.md`).
 //!
 //! NBT schema, version 1:
 //!
@@ -13,19 +14,28 @@
 //! | `version` | `Int` | schema version, currently `1` |
 //! | `network_id` | `Long` | u64 network id; `0` means unassigned |
 //! | `node_id` | `Long` | u64 node id; `0` means unassigned |
-//! | `voltage` | `Double` | finite, within ±1 000 000 V |
+//! | `voltage` | `Double` | finite, within ±1 000 000 V; `0` means no source |
 //! | `resistance` | `Double` | finite, `0.0 ..= 1 000 000 000.0` Ω |
-//! | `connections` | `List<Long>` | u64 neighbour node ids, at most 64 |
+//! | `connections` | `List<Long>` | u64 neighbour node ids, at most 64; `0` is ground |
 //! | `name` | `String` | connector name, empty by default, 128 chars max |
+//!
+//! The derived registry is **not** saved: it is a codec-less level attachment,
+//! rebuilt from this NBT by `block_entity_tick` and refreshed by the solve
+//! command, so connector NBT stays the only persisted source of truth.
 use std::sync::OnceLock;
 
 use mod_api::{
-    self, BlockEntityPart, BlockEntityRef, BlockEntityTickEvent, BlockEntityTickReply,
-    BlockEntityTicksEvent, BlockEntityTypeKey, BlockEntityUpdateTagEvent, BlockPart, Command,
-    CommandArgumentValue, CommandInvocation, CommandSource, Compound, Flow, Hooks, Host, LevelRef,
-    RegisterCommandsEvent, Registrar, RegistrationContext, RunModCommandEvent, ServerHost, Tag,
-    Text,
+    self, AttachmentType, BlockEntityPart, BlockEntityRef, BlockEntityTickEvent,
+    BlockEntityTickReply, BlockEntityTicksEvent, BlockEntityTypeKey, BlockEntityUpdateTagEvent,
+    BlockPart, Command, CommandArgumentValue, CommandInvocation, CommandSource, Compound, Flow,
+    Holder, Hooks, Host, LevelRef, RegisterCommandsEvent, Registrar, RegistrationContext,
+    RunModCommandEvent, ServerHost, Tag, Text,
 };
+
+mod core;
+mod registry;
+
+use registry::{ConnectorRecord, GridRegistry};
 
 /// The block and block entity type id. The manifest owns the `powergrid` namespace.
 const CONNECTOR_ID: &str = "powergrid:connector";
@@ -34,18 +44,32 @@ const CONNECTOR_PATH: &str = "connector";
 /// NBT schema version written by this build.
 const SCHEMA_VERSION: i32 = 1;
 /// P0 bound for `connections`. Real wire networks refine this later.
-const MAX_CONNECTIONS: usize = 64;
+pub(crate) const MAX_CONNECTIONS: usize = 64;
 /// P0 bound for `name`, in Unicode scalar values.
 const MAX_NAME_CHARS: usize = 128;
 /// Vanilla's world bound, used to reject coordinates no block can occupy.
 const WORLD_LIMIT: i32 = 30_000_000;
 /// P0 voltage bound: 1 MV. The sign is meaningful (Power Grid source conventions).
-const MAX_VOLTAGE: f64 = 1_000_000.0;
+pub(crate) const MAX_VOLTAGE: f64 = 1_000_000.0;
 /// P0 resistance bound: 1 GΩ. Zero is an ideal connector, not a missing value.
-const MAX_RESISTANCE: f64 = 1_000_000_000.0;
+pub(crate) const MAX_RESISTANCE: f64 = 1_000_000_000.0;
 
 /// The key declared in `register`, kept so commands refuse block entities of other types.
 static CONNECTOR_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
+
+/// The per-level derived network cache.
+///
+/// `Holder::Level` names the host's current dimension, so a level carries one
+/// registry. No codec means the value is session-only: connector NBT remains the
+/// persisted source of truth, and every tick/solve rebuilds this view from it.
+static GRID: AttachmentType<GridRegistry> = AttachmentType {
+    namespace: "powergrid",
+    name: "grid",
+    default: GridRegistry::new,
+    codec: None,
+    copy_on_death: false,
+    sync: false,
+};
 
 #[derive(Default)]
 struct Mod;
@@ -194,18 +218,40 @@ impl BlockEntityPart for ConnectorPart {
         event.ticks = true;
     }
 
-    /// Read the saved payload every tick. An empty compound is the state the
-    /// engine creates on placement, so the first tick writes the marker. Later
-    /// ticks are read-only: an invalid tag is left untouched for
-    /// `/powergrid info` to report, never repaired silently or allowed to panic.
-    fn block_entity_tick(&self, _host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
+    /// Refresh the level registry from the saved payload.
+    ///
+    /// An empty compound is the state the engine creates on placement, so the
+    /// first tick writes the marker. Later ticks decode the payload and upsert
+    /// it when `network_id != 0`; an invalid payload, or one that becomes
+    /// unassigned, removes the record at this position instead of leaving a
+    /// dead node behind. The NBT itself is never repaired: `/powergrid info`
+    /// still reports an invalid tag exactly.
+    ///
+    /// The registry is a host attachment, not chunk data, so answering
+    /// `Unchanged` is correct even after a write. Steady state performs no
+    /// attachment write: the record is compared before `set`.
+    fn block_entity_tick(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
         if event.entity.nbt.is_empty() {
             event.entity.nbt = Connector::marker().encode();
+            if let Err(error) = remove_registered(host, event.pos) {
+                note_registry_error(&error);
+            }
             return;
         }
-        // Read-only validation. Answering Unchanged avoids dirtying the chunk
-        // when nothing was edited. There is no solver and no per-tick write.
-        let _ = Connector::decode(&event.entity.nbt);
+        let position = event.pos;
+        match Connector::decode(&event.entity.nbt) {
+            Ok(connector) => {
+                if let Err(error) = register_connector(host, position, &connector) {
+                    note_registry_error(&error);
+                }
+            }
+            Err(_) => {
+                if let Err(error) = remove_registered(host, position) {
+                    note_registry_error(&error);
+                }
+            }
+        }
+        // The block entity payload was not edited; no chunk dirtying.
         *event.reply = BlockEntityTickReply::Unchanged;
     }
 
@@ -238,7 +284,9 @@ impl Hooks for Mod {
         }
     }
 
-    /// `/powergrid info` reads, `/powergrid set` writes persistent world data.
+    /// `/powergrid info` reads, `/powergrid set` writes persistent world data,
+    /// `/powergrid solve` reads the derived registry and solves a network, and
+    /// `/powergrid prune` drops records whose connector is gone.
     fn register_commands(&self, _host: &mut dyn ServerHost, event: &mut RegisterCommandsEvent<'_>) {
         event.commands.push(Command::new("powergrid info"));
         event.commands.push(Command::new(
@@ -248,6 +296,10 @@ impl Hooks for Mod {
             "powergrid set <network:integer> <node:integer> <voltage:number> <resistance:number>",
             2,
         ));
+        event
+            .commands
+            .push(Command::op("powergrid solve <network:integer>", 2));
+        event.commands.push(Command::op("powergrid prune", 2));
     }
 
     /// Execute an already parsed `/powergrid` usage. The server has checked
@@ -263,8 +315,10 @@ impl Hooks for Mod {
         let outcome = match event.command.literals.get(1).map(String::as_str) {
             Some("info") => info_connector(host, event),
             Some("set") => set_connector(host, event),
+            Some("solve") => solve_network(host, event),
+            Some("prune") => prune_networks(host, event),
             _ => Err(
-                "usage: /powergrid info [<x> <y> <z>] | /powergrid set <network> <node> <voltage> <resistance>"
+                "usage: /powergrid info [<x> <y> <z>] | /powergrid set <network> <node> <voltage> <resistance> | /powergrid solve <network> | /powergrid prune"
                     .to_owned(),
             ),
         };
@@ -272,7 +326,11 @@ impl Hooks for Mod {
             Ok(line) => line,
             Err(error) => format!("powergrid: {error}"),
         };
-        let _ = host.commands().feedback(Text::literal(line));
+        // A solved network is reported one line per node/branch so chat keeps
+        // each reading readable; errors and single-line replies stay one message.
+        for line in line.split('\n') {
+            let _ = host.commands().feedback(Text::literal(line));
+        }
         Flow::Cancel
     }
 }
@@ -388,6 +446,223 @@ fn info_connector(
     Ok(format!("NBT at {}: {}", format_pos(pos), connector.snbt()))
 }
 
+/// The registry adapter: turn one decoded connector into a record and store it.
+///
+/// Called from `block_entity_tick` on every server tick. The attachment is
+/// compared first, so an unchanged connector performs no `set` and steady state
+/// costs one registry lookup.
+fn register_connector(
+    host: &mut dyn ServerHost,
+    position: [i32; 3],
+    connector: &Connector,
+) -> Result<(), String> {
+    let Some(record) = record_from(position, connector) else {
+        return remove_registered(host, position);
+    };
+    let unchanged = GRID
+        .with_decoded(host, Holder::Level, |current| {
+            current.is_some_and(|registry| registry.record_at(position) == Some(&record))
+        })
+        .map_err(|error| format!("cannot read the level grid registry: {error:?}"))?;
+    if unchanged {
+        return Ok(());
+    }
+    let mut registry = GRID
+        .get(host, Holder::Level)
+        .map_err(|error| format!("cannot read the level grid registry: {error:?}"))?;
+    registry.upsert(record).map_err(|error| {
+        format!(
+            "cannot store the connector at {}: {error}",
+            format_pos(position)
+        )
+    })?;
+    GRID.set(host, Holder::Level, registry)
+        .map_err(|error| format!("cannot write the level grid registry: {error:?}"))
+}
+
+/// Drop whatever record stands at `position`. Missing records are not an error:
+/// the tick calls this for unassigned and invalid connectors too.
+fn remove_registered(host: &mut dyn ServerHost, position: [i32; 3]) -> Result<(), String> {
+    let present = GRID
+        .with_decoded(host, Holder::Level, |current| {
+            current.is_some_and(|registry| registry.record_at(position).is_some())
+        })
+        .map_err(|error| format!("cannot read the level grid registry: {error:?}"))?;
+    if !present {
+        return Ok(());
+    }
+    let mut registry = GRID
+        .get(host, Holder::Level)
+        .map_err(|error| format!("cannot read the level grid registry: {error:?}"))?;
+    registry.remove_at(position);
+    GRID.set(host, Holder::Level, registry)
+        .map_err(|error| format!("cannot write the level grid registry: {error:?}"))
+}
+
+/// One log line per process: a failing attachment store would otherwise repeat
+/// on every tick.
+fn note_registry_error(error: &str) {
+    static LOGGED: OnceLock<()> = OnceLock::new();
+    if LOGGED.set(()).is_ok() {
+        eprintln!("powergrid: cannot update the level grid registry: {error}");
+    }
+}
+
+/// The single place where connector NBT semantics become registry semantics.
+/// Unassigned ids, non-finite values and out-of-range values yield `None`, which
+/// makes the caller remove the position rather than keep a dead node.
+fn record_from(position: [i32; 3], connector: &Connector) -> Option<ConnectorRecord> {
+    if connector.network_id == 0 || connector.node_id == 0 {
+        return None;
+    }
+    ConnectorRecord::new(
+        connector.network_id,
+        connector.node_id,
+        position,
+        connector.voltage,
+        connector.resistance,
+        connector.connections.clone(),
+    )
+    .ok()
+}
+
+/// What `refresh_registry` changed.
+#[derive(Debug, Default)]
+struct RefreshReport {
+    removed: usize,
+    updated: usize,
+    /// Positions kept because their chunk is not loaded. Solving a network that
+    /// contains one is refused instead of silently solving a partial network.
+    unloaded: Vec<[i32; 3]>,
+}
+
+/// Re-read every registered position from the block entity NBT. The registry is
+/// a cache: connector NBT remains the source of truth, so `/powergrid solve`
+/// never trusts values that a `/data merge block` or a removed block invalidated.
+fn refresh_registry(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+) -> Result<(GridRegistry, RefreshReport), String> {
+    let mut registry = GRID
+        .get(host, Holder::Level)
+        .map_err(|error| format!("cannot read the level grid registry: {error:?}"))?;
+    let mut positions: Vec<[i32; 3]> = registry.positions().collect();
+    positions.sort_unstable();
+    positions.dedup();
+
+    let mut report = RefreshReport::default();
+    let mut changed = false;
+    for position in positions {
+        let record = match host.block_entity(level, position) {
+            Some(entity) if is_connector(host, entity) => entity
+                .data(host)
+                .and_then(|nbt| Connector::decode(&nbt).ok())
+                .and_then(|connector| record_from(position, &connector)),
+            Some(_) => None,
+            None => {
+                if level.is_loaded(host, position) {
+                    None
+                } else {
+                    report.unloaded.push(position);
+                    continue;
+                }
+            }
+        };
+        match record {
+            Some(record) => {
+                if registry.record_at(position) != Some(&record) {
+                    registry.upsert(record).map_err(|error| {
+                        format!(
+                            "cannot refresh the connector at {}: {error}",
+                            format_pos(position)
+                        )
+                    })?;
+                    report.updated += 1;
+                    changed = true;
+                }
+            }
+            None => {
+                let removed = registry.remove_at(position);
+                if removed > 0 {
+                    report.removed += removed;
+                    changed = true;
+                }
+            }
+        }
+    }
+    if changed {
+        GRID.set(host, Holder::Level, registry.clone())
+            .map_err(|error| format!("cannot write the level grid registry: {error:?}"))?;
+    }
+    Ok((registry, report))
+}
+
+/// `/powergrid solve <network>`: refresh the cache, refuse incomplete networks,
+/// build the circuit and print every node voltage and branch current. Solver
+/// messages are returned verbatim by `SolveError`.
+fn solve_network(
+    host: &mut dyn ServerHost,
+    event: &RunModCommandEvent<'_>,
+) -> Result<String, String> {
+    let network = read_network_argument(event.command)?;
+    // Refuse an unknown network before resolving the level, so a console command
+    // gets the same clear error as a player and touches no world state.
+    let registered = GRID
+        .get(host, Holder::Level)
+        .map_err(|error| format!("cannot read the level grid registry: {error:?}"))?;
+    if registered.network(network).is_none() {
+        return Err(format!(
+            "network {network} is not registered; place {CONNECTOR_ID} blocks and assign them with /powergrid set"
+        ));
+    }
+
+    let level = execution_level(host, event)?;
+    let (registry, report) = refresh_registry(host, level)?;
+    if let Some(position) = report.unloaded.iter().find(|position| {
+        registry
+            .record_at(**position)
+            .is_some_and(|record| record.network_id == network)
+    }) {
+        return Err(format!(
+            "network {network} has a connector at {} in an unloaded chunk; load it and retry",
+            format_pos(*position)
+        ));
+    }
+
+    let solution = registry.solve(network).map_err(|error| error.to_string())?;
+    Ok(solution.lines().join("\n"))
+}
+
+/// `/powergrid prune`: re-read every registered position, drop records whose
+/// block is gone or invalid, and report what remains.
+fn prune_networks(
+    host: &mut dyn ServerHost,
+    event: &RunModCommandEvent<'_>,
+) -> Result<String, String> {
+    let level = execution_level(host, event)?;
+    let (registry, report) = refresh_registry(host, level)?;
+    Ok(format!(
+        "pruned {} stale connector record(s); refreshed {}; {} node(s) across {} network(s); {} record(s) kept in unloaded chunks",
+        report.removed,
+        report.updated,
+        registry.node_count(),
+        registry.network_count(),
+        report.unloaded.len()
+    ))
+}
+
+/// Read `<network:integer>`. Zero is unassigned, not network zero.
+fn read_network_argument(inv: &CommandInvocation) -> Result<u64, String> {
+    let network = int_argument(inv, "network")
+        .ok_or_else(|| "missing integer argument <network>".to_owned())?;
+    if network <= 0 {
+        return Err(format!(
+            "network must be a positive integer (0 means unassigned), got {network}"
+        ));
+    }
+    Ok(network as u64)
+}
+
 /// Resolve the target level and block position for `info`. Explicit coordinates
 /// use the execution dimension (so `execute in` is honoured); omitted
 /// coordinates use the block directly under the player's feet.
@@ -399,24 +674,30 @@ fn target(host: &dyn Host, event: &RunModCommandEvent<'_>) -> Result<(LevelRef, 
     };
 
     // Explicit coordinates use the execution dimension, so `execute in` is
-    // honoured. A player already in that dimension skips the id lookup.
+    // honoured.
+    Ok((execution_level(host, event)?, explicit))
+}
+
+/// The level a command executes in: the source player's own level when it is
+/// the execution dimension, otherwise the dimension id resolved to a loaded
+/// level. Used by `/powergrid solve`, `/powergrid prune` and explicit `info`.
+fn execution_level(host: &dyn Host, event: &RunModCommandEvent<'_>) -> Result<LevelRef, String> {
     let source_level = match event.source {
         CommandSource::Player { player, .. } => player.level(host),
         _ => None,
     };
-    let level = match source_level {
-        Some(level) if level.dimension() == event.command.dimension => level,
-        _ => {
-            let dimension = event
-                .command
-                .dimension
-                .id(host)
-                .ok_or_else(|| "the execution dimension has no id".to_owned())?;
-            host.level(&dimension)
-                .ok_or_else(|| format!("dimension {dimension} is not loaded"))?
-        }
-    };
-    Ok((level, explicit))
+    if let Some(level) = source_level
+        && level.dimension() == event.command.dimension
+    {
+        return Ok(level);
+    }
+    let dimension = event
+        .command
+        .dimension
+        .id(host)
+        .ok_or_else(|| "the execution dimension has no id".to_owned())?;
+    host.level(&dimension)
+        .ok_or_else(|| format!("dimension {dimension} is not loaded"))
 }
 
 /// The block under the source player's feet: `floor(x)`, `floor(y) - 1`,
@@ -614,6 +895,45 @@ mod tests {
 
     fn set_invocation(arguments: Vec<CommandArgument>) -> CommandInvocation {
         invocation(&["powergrid", "set"], arguments)
+    }
+
+    fn connector(
+        network_id: u64,
+        node_id: u64,
+        voltage: f64,
+        resistance: f64,
+        connections: &[u64],
+    ) -> Connector {
+        Connector {
+            network_id,
+            node_id,
+            voltage,
+            resistance,
+            connections: connections.to_vec(),
+            name: String::new(),
+        }
+    }
+
+    /// Run one server tick of the connector Part, as the engine would.
+    fn tick(
+        host: &mut FakeHost,
+        entity: &mut ModBlockEntity,
+        pos: [i32; 3],
+    ) -> BlockEntityTickReply {
+        let mut reply = BlockEntityTickReply::Changed;
+        let mut event = BlockEntityTickEvent {
+            reply: &mut reply,
+            pos,
+            entity: ModBlockEntityView::new(entity),
+        };
+        ConnectorPart.block_entity_tick(host, &mut event);
+        reply
+    }
+
+    /// Read the level registry through a `ServerHost` object.
+    fn registry(host: &mut FakeHost) -> GridRegistry {
+        let host: &mut dyn ServerHost = host;
+        GRID.get(host, Holder::Level).expect("level registry")
     }
 
     #[test]
@@ -920,5 +1240,155 @@ mod tests {
             "unexpected feedback: {:?}",
             host.commands.feedback
         );
+    }
+
+    #[test]
+    fn tick_registers_a_connector_and_removes_it_when_unassigned() {
+        let mut host = FakeHost::new();
+        let payload = connector(7, 9, 240.0, 0.5, &[11]);
+        let mut entity = ModBlockEntity::new(CONNECTOR_ID.to_owned(), Default::default());
+        entity.nbt = payload.encode();
+
+        assert_eq!(
+            tick(&mut host, &mut entity, [3, 64, 2]),
+            BlockEntityTickReply::Unchanged
+        );
+        let stored = registry(&mut host);
+        assert_eq!(stored.node_count(), 1);
+        let record = stored.record_at([3, 64, 2]).expect("registered record");
+        assert_eq!((record.network_id, record.node_id), (7, 9));
+        assert_eq!(record.connections, vec![11]);
+        assert_eq!(record.voltage, 240.0);
+
+        // `/powergrid set 0 0 ...` makes the connector unassigned: the record
+        // must disappear, not stay as a dead node.
+        entity.nbt = Connector::marker().encode();
+        assert_eq!(
+            tick(&mut host, &mut entity, [3, 64, 2]),
+            BlockEntityTickReply::Unchanged
+        );
+        assert!(registry(&mut host).is_empty());
+    }
+
+    #[test]
+    fn tick_drops_the_record_for_invalid_nbt() {
+        let mut host = FakeHost::new();
+        let payload = connector(7, 9, 5.0, 10.0, &[0]);
+        let mut entity = ModBlockEntity::new(CONNECTOR_ID.to_owned(), Default::default());
+        entity.nbt = payload.encode();
+        tick(&mut host, &mut entity, [3, 64, 2]);
+        assert_eq!(registry(&mut host).node_count(), 1);
+
+        entity.nbt.insert("version".into(), Tag::Int(99));
+        assert_eq!(
+            tick(&mut host, &mut entity, [3, 64, 2]),
+            BlockEntityTickReply::Unchanged
+        );
+        assert!(registry(&mut host).is_empty());
+    }
+
+    #[test]
+    fn solve_arguments_refuse_zero_negative_and_missing() {
+        let valid = invocation(&["powergrid", "solve"], vec![int_arg("network", 7)]);
+        assert_eq!(read_network_argument(&valid), Ok(7));
+
+        for network in [0, -1] {
+            let invalid = invocation(&["powergrid", "solve"], vec![int_arg("network", network)]);
+            assert!(
+                read_network_argument(&invalid).is_err(),
+                "network {network} should be refused"
+            );
+        }
+
+        let missing = invocation(&["powergrid", "solve"], vec![]);
+        assert!(read_network_argument(&missing).is_err());
+    }
+
+    #[test]
+    fn solve_command_refuses_an_unknown_network_without_a_level() {
+        let mut host = FakeHost::new();
+        let source = CommandSource::Console {
+            permission: PermissionLevel::All,
+        };
+        let command = invocation(&["powergrid", "solve"], vec![int_arg("network", 7)]);
+        let mut event = RunModCommandEvent {
+            source: &source,
+            command: &command,
+            cancelled: false,
+        };
+        assert_eq!(Mod.run_mod_command(&mut host, &mut event), Flow::Cancel);
+        assert_eq!(host.commands.feedback.len(), 1);
+        assert!(
+            format!("{:?}", host.commands.feedback[0]).contains("network 7 is not registered"),
+            "unexpected feedback: {:?}",
+            host.commands.feedback
+        );
+    }
+
+    #[test]
+    fn solve_report_prints_every_node_and_branch() {
+        let mut grid = GridRegistry::new();
+        grid.upsert(
+            ConnectorRecord::new(7, 1, [10, 64, 5], 5.0, 10.0, vec![2]).expect("valid node 1"),
+        )
+        .unwrap();
+        grid.upsert(
+            ConnectorRecord::new(7, 2, [12, 64, 5], 0.0, 20.0, vec![1, 0]).expect("valid node 2"),
+        )
+        .unwrap();
+
+        let lines = grid.solve(7).unwrap().lines();
+        assert_eq!(lines[0], "network 7: 2 node(s), 2 branch(es)");
+        assert!(
+            lines.iter().any(|line| line == "node 1 at 10 64 5: 5.0 V"),
+            "{lines:?}"
+        );
+        assert!(
+            lines
+                .iter()
+                .any(|line| line.starts_with("node 2 at 12 64 5: 3.333333333333333")),
+            "{lines:?}"
+        );
+        assert!(
+            lines
+                .iter()
+                .any(|line| line.starts_with("branch 1-2 (10.0 Ω): 0.1666666666666666")),
+            "{lines:?}"
+        );
+        assert!(
+            lines
+                .iter()
+                .any(|line| line.starts_with("branch 2-ground (20.0 Ω): 0.1666666666666666")),
+            "{lines:?}"
+        );
+        assert!(
+            lines
+                .iter()
+                .any(|line| line.contains("source node 1 -> ground (5.0 V)")
+                    && line.contains("delivered 0.1666666666666666")),
+            "{lines:?}"
+        );
+    }
+
+    #[test]
+    fn refresh_drops_a_record_whose_block_entity_is_not_a_connector() {
+        let mut host = FakeHost::new();
+        let level = host.level.level();
+        // FakeHost has no registered block entity type: a placeholder entity has
+        // no kind and is therefore not a connector. This exercises the removal
+        // path only; the keep path needs a real type key and is not testable here.
+        host.level.block_entity([1, 64, 1]);
+        let mut grid = GridRegistry::new();
+        grid.upsert(
+            ConnectorRecord::new(7, 1, [1, 64, 1], 5.0, 10.0, vec![]).expect("valid record"),
+        )
+        .unwrap();
+        let host: &mut dyn ServerHost = &mut host;
+        GRID.set(host, Holder::Level, grid).unwrap();
+
+        let (refreshed, report) = refresh_registry(host, level).unwrap();
+        assert_eq!(report.removed, 1);
+        assert_eq!(refreshed.node_count(), 0);
+        assert!(refreshed.is_empty());
     }
 }

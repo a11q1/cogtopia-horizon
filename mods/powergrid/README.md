@@ -1,9 +1,15 @@
-# `mods/powergrid` — connecteur persistant (P0)
+# `mods/powergrid` — connecteur persistant et pont solveur DC (P2)
 
-Projet natif Horizon du workstream Power Grid. Ce P0 livre **une seule brique
-réelle** : le block entity `powergrid:connector`, son NBT validé et les
-commandes serveur `/powergrid info` et `/powergrid set`. Il ne contient **ni
-solveur DC, ni fils, ni rendu, ni entité**.
+Projet natif Horizon du workstream Power Grid. Le P0 livrait le block entity
+`powergrid:connector`, son NBT validé et les commandes `info`/`set`. Le P2 ajoute
+le **pont vers le solveur DC extrait** : un registre de réseau par niveau et
+`/powergrid solve <network>` qui renvoie de vraies tensions de nœud et de vrais
+courants de branche, calculés par le solveur MNA de `crates/powergrid-core`
+(vendorisé dans le paquet).
+
+Ce n'est **pas** la parité Power Grid : pas de fils, pas de bornes, pas de rendu,
+pas d'entité, pas de machine. C'est un pont de laboratoire, avec des conventions
+explicites et des refus visibles.
 
 ## État honnête
 
@@ -13,14 +19,13 @@ solveur DC, ni fils, ni rendu, ni entité**.
 | NBT v1 validé | **livré** | réseau, nœud, tension, résistance, connexions, nom |
 | `/powergrid info [<x> <y> <z>]` | **livrée** | lecture seule, niveau 0 |
 | `/powergrid set <network> <node> <voltage> <resistance>` | **livrée** | niveau 2, refus explicites |
-| Publication client des données | **livrée** | `block_entity_update_tag` (données seulement) |
-| Solveur DC / topologie de réseau | **hors P0** | aucun appel, aucune prétention |
-| Fils, bornes, rendu | **hors P0** | aucun asset de fil, aucun renderer |
-| Entité, énergie Create, machines | **hors P0** | phases ultérieures |
-
-Le bloc s'appelle volontairement `powergrid:connector` : ce n'est pas encore
-l'id de parité du mod Java (`wire_connector`). Ce P0 est un socle de
-persistance, pas une revendication de gameplay.
+| Registre par niveau (`AttachmentType<GridRegistry>`) | **livré** | cache dérivé, non sauvegardé, reconstruit depuis le NBT |
+| `/powergrid solve <network>` | **livrée** | niveau 2, tensions de nœud et courants de branche |
+| `/powergrid prune` | **livrée** | niveau 2, purge les enregistrements morts |
+| Solveur DC | **vendorisé** | copie MIT de `crates/powergrid-core`, pas de dépendance `../../crates` |
+| Fils, bornes, rendu | **hors P2** | aucun asset de fil, aucun renderer |
+| Entité, énergie Create, machines | **hors P2** | phases ultérieures |
+| Parité `powergrid:wire_connector` | **hors P2** | id distinct, aucune revendication |
 
 ## Build épinglé
 
@@ -43,7 +48,10 @@ Le SDK est extrait dans `.horizon/sdk/` par la première commande
 mods/powergrid/
 ├── horizon-mod.toml          id = powergrid, side = both, capabilities = [registries]
 ├── Cargo.toml                dépend de .horizon/sdk/api/crates/horizon-mod-api
-├── src/lib.rs                block entity, NBT, commandes, tests
+├── src/lib.rs                block entity, NBT, registre, commandes, tests
+├── src/registry.rs           GridRegistry, construction du Circuit, tests du pont
+├── src/core/mod.rs           module vendorisé
+├── src/core/solver.rs        copie MIT du solveur MNA de powergrid-core
 ├── data/powergrid/horizon/block/connector.json
 ├── assets/powergrid/blockstates/connector.json
 ├── assets/powergrid/models/block/connector.json   (cube_all, texture copper_block)
@@ -55,9 +63,26 @@ mods/powergrid/
 
 Le bloc data copie `minecraft:copper_block` (dureté 3, résistance 6, outil
 requis, `map_color` 30) et réutilise `minecraft:block/copper_block` : aucune
-texture propre, donc aucun asset à licencier. Le type natif est déclaré avec
-`.blocks(&["powergrid:connector"])` ; le block entity est créé par le moteur
-lors du placement du bloc.
+texture propre, donc aucun asset à licencier.
+
+## Solveur vendorisé
+
+`src/core/solver.rs` est une copie **amputée** de `crates/powergrid-core/src/lib.rs`
+(révision `1acd121`, 2026-11-19), avec l'en-tête MIT d'origine conservé :
+
+```text
+Copyright (c) 2026 Cogtopia contributors
+SPDX-License-Identifier: MIT
+```
+
+La copie est nécessaire : le launcher construit le paquet depuis
+`mods/powergrid/` seul et ne peut pas lire `../../crates` chez le joueur. La crate
+`crates/powergrid-core` reste la source de référence et n'est pas modifiée ; elle
+garde ses 10 tests unitaires + 1 doc-test. La copie locale retire les éléments
+que le pont n'utilise pas (`world`, sources de courant, `add_generator`,
+`with_g_min`) et garde l'algorithme MNA, l'élimination de Gauss à pivot partiel,
+`MAX_NODES = 4096` et les messages d'erreur **mot pour mot**. Les tests du pont
+(diviseur, parallèle, réseau flottant, déterminisme) exercent cette copie.
 
 ## NBT persisté
 
@@ -68,33 +93,85 @@ Schéma `version = 1`, sauvegardé par le moteur avec le chunk :
 | `version` | `Int` | `1` ; toute autre valeur est refusée |
 | `network_id` | `Long` | id `u64` du réseau ; `0` = non assigné |
 | `node_id` | `Long` | id `u64` du nœud ; `0` = non assigné |
-| `voltage` | `Double` | fini, dans `±1_000_000` V ; le signe est conservé |
+| `voltage` | `Double` | fini, dans `±1_000_000` V ; `0.0` = aucune source |
 | `resistance` | `Double` | fini, dans `0.0 ..= 1_000_000_000.0` Ω |
-| `connections` | `List<Long>` | ids `u64` voisins, 0 à 64 entrées |
+| `connections` | `List<Long>` | ids `u64` voisins, 0 à 64 entrées ; `0` = masse |
 | `name` | `String` | nom du connecteur, vide par défaut, 128 caractères max |
 
-Les ids `u64` sont stockés en bits dans des `Long` (comme `body_id` dans Sable).
-Le décodage ne panique jamais : chaque champ est testé avant usage, et les
-erreurs sont des messages lisibles. `NaN`, `±inf`, une tension hors bornes, une
-résistance négative ou trop grande, une version inconnue, un type de champ
-incorrect, plus de 64 connexions ou un nom trop long produisent un `Err(String)`.
+Le NBT est la **seule** source d'autorité. Le registre est un cache dérivé,
+non sauvegardé : un redémarrage le vide, puis chaque connecteur le reconstruit à
+son premier tick. Un NBT invalide n'est jamais réparé en silence : le tick retire
+l'enregistrement et `/powergrid info` rapporte l'erreur exacte.
 
-### Cycle de vie
+## Registre par niveau
 
-1. Le moteur crée le block entity avec un compound vide au placement.
-2. Au **premier tick**, `block_entity_tick` voit le compound vide et écrit un
-   marqueur : `network_id = 0`, `node_id = 0`, `voltage = 0.0`,
-   `resistance = 0.0`, `connections = []`, `name = ""`. La réponse reste
-   `Changed`, donc le payload est sauvegardé.
-3. Aux ticks suivants, le payload est **lu et validé** ; la réponse est
-   `Unchanged` pour ne pas salir le chunk chaque tick. Aucun solveur, aucune
-   écriture périodique.
-4. Si le NBT est invalide (par exemple après un `/data merge block`), il est
-   laissé intact : `/powergrid info` rapporte l'erreur exacte. Il n'est ni
-   réparé silencieusement ni source de panic.
-5. `block_entity_update_tag` publie le payload canonique aux clients quand le
-   chunk est envoyé ou que le bloc change. Le client le stocke dans sa copie de
-   `nbt` ; rien ne le dessine.
+```rust
+static GRID: AttachmentType<GridRegistry> = AttachmentType {
+    namespace: "powergrid",
+    name: "grid",
+    default: GridRegistry::new,
+    codec: None,
+    copy_on_death: false,
+    sync: false,
+};
+```
+
+- Le type est attaché à `Holder::Level`, donc **un registre par dimension
+  courante du host**. `Holder::Level` ne permet pas de nommer une autre
+  dimension : c'est une limite du SDK, pas un choix du mod.
+- `codec: None` : valeur de session uniquement. Aucun NBT de registre, aucun
+  paquet client, aucune sauvegarde. Cohérent avec un cache reconstructible.
+- `GridRegistry` est un `BTreeMap<network_id, BTreeMap<node_id, ConnectorRecord>>`.
+  `ConnectorRecord` porte `position`, `voltage`, `resistance` et `connections`
+  (triées et dédupliquées).
+- `block_entity_tick` fait un `upsert` si `network_id != 0` et `node_id != 0` ;
+  un connecteur non assigné, invalide ou d'un autre type est retiré. Le tick
+  compare l'enregistrement avant d'écrire : au repos, aucun `set` d'attachment.
+- Un id de nœud est unique **par réseau**. Un déplacement de connecteur déplace
+  l'enregistrement et supprime l'ancienne position. Deux blocs qui revendiquent
+  le même `(network, node)` : le tick le plus récent gagne ; le registre ne peut
+  pas arbitrer entre deux identités électriques identiques, et ce cas n'est pas
+  prétendu supporté.
+- **Bloc cassé** : le hook `remove_block` du SDK est en lecture seule (il rend
+  l'état de remplacement), il ne peut pas écrire l'attachment. Les
+  enregistrements morts sont donc purgés par `/powergrid solve` et
+  `/powergrid prune`, qui relisent chaque position depuis le block entity avant
+  de construire le circuit. `/powergrid solve` refuse aussi un réseau dont un
+  nœud est dans un chunk non chargé, au lieu de résoudre un réseau partiel.
+- **Coût** : `solve`/`prune` relisent toutes les positions du niveau, pas
+  seulement le réseau demandé, et `record_at` est linéaire. C'est un cache de
+  laboratoire (dizaines à centaines de nœuds), pas 16 384 connecteurs à 20 TPS.
+
+## Modèle électrique du pont
+
+| Règle | Effet |
+| --- | --- |
+| `node_id` | nœud unique du réseau ; `0` est réservé à la masse |
+| `connections` | chaque paire non ordonnée devient **une** résistance |
+| `0` dans `connections` | résistance du nœud vers la masse (retour de courant) |
+| résistance d'une paire | celle du plus petit id de nœud qui déclare la paire ; sinon celle de l'autre extrémité |
+| `voltage != 0` | source de tension idéale du nœud vers la masse |
+| `voltage == 0` | **aucune source** sur ce nœud (sinon tout connecteur par défaut court-circuiterait son nœud) |
+| voisin absent du réseau | connexion ignorée avec un `warning:` explicite, jamais assimilée à la masse |
+| connexion du nœud à lui-même | réseau refusé (`node N connects to itself`) |
+| résistance de branche nulle | branche refusée par le solveur, message verbatim ; aucune petite résistance de remplacement |
+| réseau flottant | `SingularMatrix` du solveur, jamais 0 V inventé |
+| `g_min` | `0.0` (cœur exact) : un îlot sans ancre est une erreur, pas une fuite |
+
+Un réseau à deux nœuds `5 V` / masse via 10 Ω + 20 Ω donne :
+
+```
+network 7: 2 node(s), 2 branch(es)
+node 1 at 10 64 5: 5.0 V
+node 2 at 12 64 5: 3.333333333333333 V
+branch 1-2 (10.0 Ω): 0.16666666666666669 A, 0.27777777777777785 W
+branch 2-ground (20.0 Ω): 0.16666666666666666 A, 0.5555555555555555 W
+source node 1 -> ground (5.0 V): -0.16666666666666669 A (delivered 0.16666666666666669 A)
+```
+
+Les erreurs du solveur sont affichées telles quelles, par exemple
+`circuit has no unique solution at matrix pivot 1` ou
+`resistance must be finite and greater than zero, got 0`.
 
 ## Commandes
 
@@ -102,92 +179,101 @@ incorrect, plus de 64 connexions ou un nom trop long produisent un `Err(String)`
 | --- | --- | --- |
 | `/powergrid info` | 0 | Affiche le NBT du connecteur sous les pieds du joueur |
 | `/powergrid info <x> <y> <z>` | 0 | Affiche le NBT du connecteur aux coordonnées |
-| `/powergrid set <network> <node> <voltage> <resistance>` | 2 | Écrit les quatre valeurs sur le connecteur sous les pieds du joueur |
+| `/powergrid set <network> <node> <voltage> <resistance>` | 2 | Écrit les quatre valeurs sur le connecteur sous les pieds |
+| `/powergrid solve <network>` | 2 | Rafraîchit le registre, construit et résout le réseau, affiche nœuds et branches |
+| `/powergrid prune` | 2 | Rafraîchit le registre et supprime les enregistrements morts |
 
 « Sous les pieds » est `floor(x)`, `floor(y) - 1`, `floor(z)` dans le niveau du
-joueur. `set` exige un joueur : la console et les command blocks sont refusés.
-`info` sans coordonnées exige aussi un joueur ; avec `<x> <y> <z>`, la dimension
-d'exécution est utilisée, donc `execute in` est respecté.
+joueur. `solve` et `prune` utilisent la dimension d'exécution, donc `execute in`
+est respecté ; la console doit avoir une dimension d'exécution résoluble.
 
-`set` refuse, avec feedback et sans panic :
+Le P2 n'ajoute pas de commande de câblage : `connections` se règle avec
+`/data merge block <x> <y> <z> {connections:[2L,0L]}` (vanilla), ou une future
+commande dédiée. `solve` ne devine aucune connexion et ne relie pas deux
+connecteurs voisins par leur position.
 
-- un id `network` ou `node` négatif (les ids persistés sont non signés) ;
-- une tension `NaN`/infinie ou hors de `±1_000_000` V ;
-- une résistance `NaN`/infinie, négative ou supérieure à `1_000_000_000` Ω ;
-- un block entity absent ou d'un autre type ;
-- un NBT existant invalide (il n'est pas écrasé) ;
-- l'absence de joueur.
+Refus de `solve` :
 
-`set` ne touche pas aux champs qu'il ne possède pas : `connections` et `name`
-sont conservés. `info` affiche du SNBT :
+- `network` manquant, nul ou négatif (0 signifie « non assigné ») ;
+- réseau inconnu (aucun connecteur enregistré) ou vide ;
+- réseau dont un nœud est dans un chunk non chargé ;
+- valeur non finie ou hors bornes dans un enregistrement corrompu ;
+- connexion d'un nœud à lui-même ;
+- branche à résistance nulle ou source invalide ;
+- réseau sans solution unique.
 
-```
-NBT at 10 63 5: {version:1,network_id:7L,node_id:9L,voltage:240.0d,resistance:0.5d,connections:[11L,12L],name:"bus"}
-```
+## Tests
+
+**34 tests unitaires**, dont les 11 tests P0 conservés sans modification :
+
+| Groupe | Nombre | Ce qui est prouvé |
+| --- | ---: | --- |
+| P0 (NBT, tick, `set`, `info`, FakeHost) | 11 | inchangés |
+| Registre | 6 | upsert, déplacement, doublon, déduplication, suppression multi-réseau, refus de valeurs invalides |
+| Construction / résolution | 11 | réseaux 2–3 nœuds, diviseur série, division parallèle, réseau vide/inconnu, flottant, non fini, auto-connexion, voisin inconnu, résistance nulle, déterminisme bit-identique |
+| Adaptateur host / commande | 6 | tick upsert/retrait, NBT invalide, parsing de `solve`, réseau inconnu, format de rapport, purge d'un block entity étranger |
+
+Limite du double de test : `FakeHost` ne fournit pas de `BlockEntityTypeKey`
+enregistré, donc un connecteur **valide** simulé est toujours traité comme
+étranger par `refresh_registry`. Le chemin « conserver » est couvert par les
+tests purs du registre ; le chemin « retirer » est couvert via `FakeHost`. Le
+tick, lui, n'a pas besoin du type et est testé de bout en bout sur le registre
+du niveau.
 
 ## Validation sur CT 152
 
 Nœud : `cogtopia-horizon-agents` (`root@10.10.10.60`), projet
-`/work/powergrid-p0`, SDK copié depuis le spike et jamais poussé dans le Vault.
+`/work/powergrid-p2`, SDK copié depuis le spike et jamais poussé dans le Vault.
 
 ### `cargo horizon-mod check`
 
 ```
-Finished `dev` profile [unoptimized + debuginfo] target(s) in 38.93s
-Power Grid uses 214 items of the API (2 Part kinds, 1 capability, 48 fields or
-variants, 8 hooks, 13 hook arguments, 2 macros, 67 methods, 16 traits, 57
+Finished `dev` profile [unoptimized + debuginfo] target(s) in 50.69s
+Power Grid uses 254 items of the API (2 Part kinds, 1 capability, 65 fields or
+variants, 8 hooks, 14 hook arguments, 2 macros, 77 methods, 18 traits, 67
 types). Made for 0b14f8a.
 ```
 
-Les deux passes (hôte et `wasm32-unknown-unknown`) sont vertes. L'outil signale
-trois constructions champ par champ dans les tests (`BlockEntityTickEvent`,
-`BlockEntityUpdateTagEvent`, `RunModCommandEvent`) : une addition de champ dans
-un futur build cassera ces lignes, comportement attendu.
+L'outil signale `AttachmentType` construit champ par champ (attendu : un champ
+ajouté dans un futur build cassera la ligne), plus les trois événements de test
+déjà signalés par le P0.
 
 ### `cargo test`
 
 ```
-running 11 tests
+running 34 tests
 ...
-test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
 ```
 
-Les tests couvrent le round-trip NBT, le refus des valeurs non finies/hors
-bornes, les schémas malformés, l'initialisation au premier tick, le fait qu'un
-NBT invalide reste intact, la publication `block_entity_update_tag`,
-l'allocation des coordonnées de `info`, la validation des arguments de `set`,
-la conservation de `connections`/`name`, le refus console et le refus d'un block
-entity étranger via `FakeHost`.
+`cargo clippy --all-targets -- -D warnings` passe également sans warning.
 
-### `cargo horizon-mod build`
+### `cargo horizon-mod build` et `check` du paquet
 
 ```
 SDK 0b14f8a (build 0b14f8acfd97fa2c750e42795249dcc981178ca4) in ./.horizon/sdk
 Built ./target/horizon-mod/powergrid.hmod
 ```
 
-### `cargo horizon-mod check target/horizon-mod/powergrid.hmod`
-
 ```
 powergrid 0.1.0 (native-mod, format
 native-1/0b14f8acfd97fa2c750e42795249dcc981178ca4/e59da9094f0c2fdda6c627fe9eff22dec6a906f0,
 for 26.3)
-  ... bytes, SHA-256 ..., unsigned
-  native source: unsandboxed; not executed by the registry check. Compile and test
-  against the exact pinned Horizon and Mixins revisions before review.
+  <taille> bytes, SHA-256 <digest>, unsigned
+  native source: unsandboxed; not executed by the registry check.
 ```
 
-La taille et le SHA-256 exacts sont dans
-`reports/workstreams/powergrid-p0.md` : le README est lui-même embarqué dans le
-paquet, donc y inscrire son propre digest créerait une référence circulaire.
+La taille et le SHA-256 exacts sont dans `reports/workstreams/powergrid.md` :
+le README est embarqué dans le paquet, donc y inscrire son propre digest
+créerait une référence circulaire.
 
 ## Reproduire
 
 ```sh
 cargo install --locked --git https://github.com/horizon-rust/horizon cargo-horizon-mod
-mkdir -p /work/powergrid-p0
-# copier cette arborescence dans /work/powergrid-p0 (sans .horizon, target ni .hmod)
-cd /work/powergrid-p0
+mkdir -p /work/powergrid-p2
+# copier cette arborescence dans /work/powergrid-p2 (sans .horizon, target ni .hmod)
+cd /work/powergrid-p2
 cargo horizon-mod check       # récupère .horizon/sdk au premier appel
 cargo test
 cargo horizon-mod build
@@ -206,11 +292,30 @@ Le manifeste utilise `id = "powergrid"` et **ne répète pas**
 Le namespace effectif reste `powergrid`, et le bloc comme le type sont bien
 `powergrid:connector`.
 
-## Non validé ici
+## Non validé ici / limites restantes
 
-Aucun client Horizon ni `horizon-launcher` n'est installé sur CT 152. La sortie
-exacte en jeu de `/powergrid`, le rendu du bloc (texture cuivre) et la
-persistance après redémarrage du serveur n'ont **pas** été exercés dans un
-monde réel. `cargo horizon-mod check` valide le paquet et ses ids, pas le
-chargement en jeu. Ces points restent à faire sur le client de laboratoire
-avant toute conclusion de gameplay.
+- **Aucun test en jeu** : CT 152 n'a ni client Horizon ni `horizon-launcher`.
+  La sortie réelle de `/powergrid solve`, le tick d'un vrai block entity et la
+  persistance après redémarrage n'ont pas été exercés dans un monde.
+- **Pas de `WorldGrid`** : la crate expose `WorldGrid` (fils durables, îlots,
+  bornes), mais le pont P2 construit son `Circuit` depuis le registre de
+  connecteurs. Les fils, les bornes multiples et la topologie durable restent à
+  raccorder.
+- **Pas de rendu** : aucun câble, aucun voltmètre, aucun ampèremètre.
+- **`Holder::Level` est la dimension courante du host** : pas de registre
+  adressable par id de dimension, pas de résolution multi-dimension dans une
+  même commande.
+- **Pas de résolution par tick** : `solve` est une commande explicite ; aucun
+  calcul à chaque tick, aucun cache de solution, aucune publication client des
+  tensions.
+- **Doublons de nœud** : dernier tick gagnant, sans arbitrage physique.
+- **Chunk non chargé** : un réseau qui traverse un chunk non chargé est refusé
+  par `solve`, pas résolu partiellement.
+- **0 Ω** : valeur légale du connecteur P0 mais branche invalide pour le
+  solveur ; le pont refuse, il ne remplace pas par une petite résistance.
+- **Bornes P0** : 1 MV et 1 GΩ restent des garde-fous de persistance, pas une
+  spécification de parité Power Grid.
+- **Pas de `.horizon`/`target`/`.hmod` dans le Vault** : seuls les sources, le
+  manifeste, les data et les assets y sont.
+- Toute montée de Nightly exige `cargo horizon-mod update` puis une
+  revalidation ; le paquet est épinglé à `0b14f8a`.

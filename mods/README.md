@@ -8,7 +8,7 @@ package format 6, API 0.2. The SDK is fetched by `cargo horizon-mod` into
 | Project | State | What it does | Blocked by |
 |---|---|---|---|
 | `sable/` | **P0 built** | `sable:subworld_anchor` block entity, NBT v1, `/sable-anchor set\|get` | #18407 body spawn, #18408 colliders/joints/CCD, #18409 client transform |
-| `powergrid/` | **P0 built** | `powergrid:connector` block entity, NBT v1, `/powergrid info\|set` | solver, wire rendering, network layer |
+| `powergrid/` | **P2 built** | `powergrid:connector` + level registry + vendored DC solver, `/powergrid info\|set\|solve\|prune` | wire rendering / UI / full Power Grid parity |
 | `goingnuclear/` | **P1 built** | `goingnuclear:reactor_controller` block entity + six-group point kinetics (NBT v2, `/goingnuclear info\|set\|step`) | steam/radiation/multiblock/rendering layers |
 | `sable-spike/` | spike | Minimal native command + content block; toolchain proof | none (not gameplay) |
 

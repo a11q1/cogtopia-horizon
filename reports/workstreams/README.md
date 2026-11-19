@@ -88,9 +88,9 @@ mesuré. Il faudrait une règle trapézoïdale/midpoint pour aller plus loin.
 - **Unités Sable** : convention numérique `SABLE_MASS_UNIT_KG=1.0`, pierre
   2,0 kg/m³, plateforme 7×7 = 98 kg, impulsion 98 N·s → Δv 1,0 ; le banc du
   rover visqueux est supprimé.
-- **Power Grid core** : `crates/powergrid-core` extrait du solveur DC testé
-  (11 tests, zéro dépendance), API `Circuit`/`NodeId`/`Branch`/`Solution`.
-  L’adaptateur monde et le registre serveur restent à brancher.
+- **Power Grid core** : `crates/powergrid-core` (16 tests) : solveur DC +
+  topologie monde. Le mod `powergrid` P2 est branché dessus (connecteur +
+  registre de niveau + `/powergrid solve|prune`, 34 tests, 44 128 o).
 - **Mods P0/P1** : `sable:subworld_anchor` (8 tests, 22 314 o),
   `powergrid:connector` (11 tests, 23 265 o), `goingnuclear:reactor_controller`
   (27 tests, 36 519 o, NBT v2 + cinétique six-groupes) ; les trois passent
