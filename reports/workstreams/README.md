@@ -78,6 +78,10 @@ mesuré. Il faudrait une règle trapézoïdale/midpoint pour aller plus loin.
 - **Joints Simulated** : `rotary` par défaut rigide (écart 88 µm), servo swivel
   k=1600/d=40 (statique 1652,6, +3,3 %), analogue Rust = `Fixed` k=1600/d=40.
   [`java-joints.md`](java-joints.md).
+- **Offroad** : hauteur d'essieu 1,4662 m (standard), **k = 400·ScrollValue
+  N/m/roue** (4 007 à S=10), **d ≈ 0,0265·k**, course 0,9687 m ; frottement
+  visqueux `λ_roll=0,880 s⁻¹`, `λ_lat=7,624 s⁻¹`, μ **null**.
+  [`java-offroad.md`](java-offroad.md).
 
 ## Ce que ces rapports ne prouvent pas
 

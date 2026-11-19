@@ -1,0 +1,69 @@
+CT 154 java-offroad — dynamics (measured)
+gravity g = 10.951 m/s^2, Sable global linear damping = 0.0896 1/s (sable_runtime.json)
+dt = 1/20 s, one sample per tick (unless stated)
+
+== 1. vertical ring-down (teleport displacement, then free decay) ==
+protocol: settle 240 ticks -> /sable teleport @n <com_x> <y_eq-0.06> <com_z> -> sample 200 ticks
+fit: y = y_eq + A exp(-lambda t) cos(omega t + phi), grid search + 8 refinements
+-- ring_s1 (ScrollValue=1, mass 26, teleport displacement -0.06 m, 200 ticks at dt=0.05)
+   period from successive extrema : 0.800 s -> omega = 7.854 rad/s
+   K_total = m*omega^2 = 1603.8 N/m -> k = 401.0 N/m per wheel
+   log decrement on 4 successive extrema: lambda = 0.830 1/s -> zeta = 0.1057
+   d = 2*zeta*sqrt(k*m_wheel) = 10.8 N.s/m per wheel   (d/k = 0.0269 s)
+   cross-check: LS fit of the whole record gives a lower lambda (0.65 / 1.05) because
+   the residual solver jitter (~1-2 mm) flattens the tail; the extrema are used instead.
+
+-- ring_s2 (ScrollValue=2, mass 26, teleport displacement -0.06 m, 200 ticks at dt=0.05)
+   period from successive extrema : 0.557 s -> omega = 11.278 rad/s
+   K_total = m*omega^2 = 3307.0 N/m -> k = 826.7 N/m per wheel
+   log decrement on 4 successive extrema: lambda = 1.670 1/s -> zeta = 0.1480
+   d = 2*zeta*sqrt(k*m_wheel) = 21.7 N.s/m per wheel   (d/k = 0.0262 s)
+   cross-check: LS fit of the whole record gives a lower lambda (0.65 / 1.05) because
+   the residual solver jitter (~1-2 mm) flattens the tail; the extrema are used instead.
+
+Both rings give d/k = 0.0269 / 0.0262 s  ->  d ~ 0.0265 * k
+Extrapolated to the default ScrollValue=10 (k=4017): d = 106 N.s/m per wheel, zeta = 0.33.
+(Not directly measurable: at S>=4 the body rides on the full-extension stop.)
+
+== 2. drop tests ==
+-- drop56 : S=10, chassis assembled at y=-56 (2.034 m above the free-extension contact)
+   impact speed 6.67 m/s, max compression 0.1752 m below free extension
+   undamped linear prediction v/omega = 0.269 m -> zeta_eff = 0.322 (numeric fit)
+   rebound above equilibrium: 0.000 m (no visible bounce)
+-- drop57s2 : S=2, chassis assembled at y=-57 (1.034 m above the free-extension contact)
+   impact speed 4.76 m/s, max compression 0.2859 m below free extension = 0.2442 m below
+   the static equilibrium
+   undamped prediction 0.429 m -> zeta_eff = 0.454
+   rebound above equilibrium: 0.000 m
+=> the vertical damper is strongly non-linear: zeta ~0.09 at 6 cm amplitude,
+   0.32-0.45 at 4.7-6.7 m/s impacts.
+
+== 3. horizontal drag on the wheels ==
+protocol: settle -> /sable teleport @n (zeroes velocity) -> /sable physics impulse @n linear 0 0 J
+          -> sample 1 tick until stop.  J = m*dv.
+surface: grass (top face y=-59.0), except st5/st5lat on a stone slab (top face y=-58.0)
+
+run     surface  axis   v0     lambda_total  lambda_wheel  distance  ratio spread
+slid10   grass   z      9.67       0.969         0.880     10.23      0.1111
+slid20b  grass   z     19.32       0.968         0.878     20.46      0.1250
+st5      stone   z      4.83       0.976         0.886      3.67      0.0110
+st5lat   stone   x      3.77       7.713         7.624      0.59      0.0197
+
+lambda_wheel = lambda_total - 0.0896 (Sable global damping)
+axis z = rolling direction (wheel axles along x), axis x = lateral
+
+The decay is a pure exponential over the whole speed range: the ratio v(t+1)/v(t) is
+constant to 4 decimals from 19.3 m/s down to 1.7 m/s.  There is no Coulomb plateau, so
+no single mu exists.  Equivalent mu(v) = lambda_wheel*v/g :
+   v =  1 m/s -> mu_eq = 0.080
+   v =  5 m/s -> mu_eq = 0.402
+   v = 10 m/s -> mu_eq = 0.804
+   v = 20 m/s -> mu_eq = 1.607
+
+Anisotropy: lateral drag / rolling drag = 8.7
+
+== 4. control: same chassis without tires ==
+The no-tire body rests directly on the ground (COM y=-58.5025, block bottom on y=-59.0).
+Impulse 2 m/s along z -> moved 0.74 m and stopped abruptly (Coulomb-like, lambda~0.11 1/s),
+versus 3.67-10.23 m for the wheeled body.  The drag measured above is therefore the tire,
+not the sub-level or the world.

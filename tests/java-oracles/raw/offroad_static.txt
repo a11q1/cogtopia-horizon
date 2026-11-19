@@ -1,0 +1,78 @@
+CT 154 java-offroad — static ride height / stiffness (measured)
+Instance : cogtopia-java-joints clone -> /srv/java-offroad, game 25570 / rcon 25577
+World    : minecraft:flat seed 154, grass top block y=-60, walkable surface y=-59.0
+Scene    : 3x1x3 minecraft:stone chassis (9 blocks) + 4 offroad:wheel_mount (facing west/east)
+           at x=399/403, z=400/402, y=-58 ; 13 blocks, mass 2.0/block -> 26.0
+Sample   : /sable info (Position = centre of mass), /tick sprint N, dt = 1/20 s
+Note     : the axle sits at the chassis block centre (block y + 0.5 = -57.5).
+           offset = axle height above the walkable surface (-59.0).
+
+== 1. tire types, ScrollValue=10 (default), mass 26.0 ==
+tire              model_diameter  model_radius  offset_axle_ground  offset-radius  mass
+offroad:tire                 2.00          1.00              1.4662         0.4662  26.0
+offroad:small_tire           1.50          0.75              1.2475         0.4975  26.0
+offroad:large_tire           2.50          1.25              1.7475         0.4975  26.0
+offroad:monstrous_tire           4.00          2.00              2.4975         0.4975  26.0
+
+model_diameter = bounding box of assets/offroad/models/item/<tire>/block.obj (1 unit = 1 block)
+
+== 2. mass sweep at fixed ScrollValue (stone layers added above the chassis) ==
+mass = 26 + 18*L   (L layers of 9 stone blocks, 2.0 units each)
+
+-- ScrollValue=1
+  L  mass   offset   d(offset)  k_local (N/m per wheel)
+  0   26  1.3352
+  1   44  1.2114    -0.1238   398
+  2   62  1.0879    -0.1235   399
+
+-- ScrollValue=2
+  L  mass   offset   d(offset)  k_local (N/m per wheel)
+  0   26  1.4244
+  1   44  1.3626    -0.0618   797
+  2   62  1.3007    -0.0618   797
+
+-- ScrollValue=5
+  L  mass   offset   d(offset)  k_local (N/m per wheel)
+  4   98  1.3791
+  6  134  1.3296    -0.0495   1993
+
+-- ScrollValue=10
+  L  mass   offset   d(offset)  k_local (N/m per wheel)
+  0   26  1.4662
+  1   44  1.4640    -0.0022   22131
+  2   62  1.4708    +0.0068   stop/limit
+  3   80  1.4587    -0.0121   4071
+  4   98  1.4464    -0.0124   3986
+  5  116  1.4340    -0.0124   3987
+  6  134  1.4216    -0.0124   3987
+
+== 3. ScrollValue sweep at mass 26 (standard tire) ==
+  ScrollValue  offset   implied extension
+           0  0.4975
+           1  1.3352
+           2  1.4244
+           3  1.4541
+           4  1.4662
+           5  1.4662
+          10  1.4662
+          20  1.4662
+          50  1.4662
+
+The travel saturates at offset = 1.4662 for ScrollValue >= 4: the body then rides on the
+full-extension stop, which is why the static height stops depending on ScrollValue there.
+
+== 4. summary ==
+  k(ScrollValue) = 398.6 (S=1) / 797.5 (S=2) / 1991 (S=5) / 4017 (S=10) N/m per wheel
+  -> k = 400 * ScrollValue  N/m per wheel (fit residual < 1 %)
+  full extension (axle to contact) = 1.4662 m, identical for S = 4..50
+  at S=0 the wheel is fully retracted: the chassis rests on the mount blocks
+  (offset 0.4975 = half a block)
+
+== 5. 600-tick settle, mass 26, S=10 ==
+  y at assemble      : -57.5000 (chassis block centre)
+  first sample (0.5 s): -57.546787
+  equilibrium        : -57.533798 (median of the last 200 ticks)
+  settling depth     : 0.0338 m
+  drift 200->600 ticks: 0.000000 m (median identical to 6 decimals)
+  residual jitter    : 0.0088 m peak-to-peak (last 400 ticks), 0.002 m typical
+  y(k) 0,10,...,100 ticks: -57.5468 -57.5373 -57.5333 -57.5336 -57.5338 -57.5338 -57.5338 -57.5338 -57.5337 -57.5347 -57.5338

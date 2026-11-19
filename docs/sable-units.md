@@ -178,6 +178,34 @@ Mesures du 2026-11-19 (`reports/workstreams/java-joints.md`) :
   debug. La différence restante avec Java : le hinge Java est un revolute dur,
   notre hinge garde ses cinq autres lignes en soft k=400/d=40.
 
+## Offroad — suspension, pneus et traînée (CT 154)
+
+Mesures du 2026-11-19 (`reports/workstreams/java-offroad.md`) :
+
+| Grandeur | Valeur mesurée |
+|---|---:|
+| Hauteur d'essieu au contact (pneu standard) | **1,4662 m** |
+| Pneus small / standard / large / monstrous | 1,2475 / **1,4662** / 1,7475 / 2,4975 m |
+| Course de suspension | **0,9687 m** (détente 1,4662, rentrée 0,4975) |
+| Raideur | **k = 400 × ScrollValue N/m par roue** |
+| k aux ScrollValue 1 / 2 / 5 / 10 | 398,6 / 797,5 / 1 993 / **4 007** N/m |
+| Amortissement | **d ≈ 0,0265 × k** ; 10,8 (S=1), 21,7 (S=2), ≈106 extrapolé (S=10, ζ 0,33) |
+| Frottement Coulomb | **`null`** : la traînée est visqueuse |
+| Traînée longitudinale | **λ_roll = 0,880 s⁻¹** |
+| Traînée latérale | **λ_lat = 7,624 s⁻¹** (anisotropie 8,7×) |
+| μ équivalent à 1 / 5 / 10 / 20 m/s | 0,080 / 0,402 / 0,804 / 1,607 |
+
+Le pneu standard a un rayon de modèle de **1,0 m** ; l'offset de contact
+1,4662 m inclut la suspension. Le pneu s'installe sans joueur par
+`/data merge block <mount> {CurrentStack:{id:"offroad:tire",count:1}}`.
+
+**Écart avec `offroad-core`** : le noyau Rust utilise un ressort linéaire et un
+frottement de Coulomb `μ·Fz` ; Java utilise une raideur `400·ScrollValue`, un
+amortisseur dépendant de la vitesse et une **traînée visqueuse anisotrope**
+(λ_roll/λ_lat), sans plateau de Coulomb jusqu'à 20 m/s. Les constantes mesurées
+restent à intégrer dans `offroad-core` ; le modèle Coulomb reste le défaut des
+scénarios tant que le mode visqueux n'est pas ajouté.
+
 ## Ce qui reste à mesurer
 
 - Courbe poussée/RPM Aeronautics : **non balayable en l'état**, le plot Sable

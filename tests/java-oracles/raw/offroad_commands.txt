@@ -1,0 +1,151 @@
+
+# 0. cleanup + forceload
+$ forceload add 384 384 448 448
+No chunks were marked for force loading
+$ sable remove @e
+Removed canon_notire
+
+# 1. wheel mount: blockstate facing, default block entity NBT
+$ setblock 400 -58 400 offroad:wheel_mount[facing=north]
+Changed the block at 400, -58, 400
+$ data get block 400 -58 400
+400, -58, 400 has the following block data: {z: 400, x: 400, CurrentStack: {}, id: "offroad:wheel_mount", Speed: 0.0f, y: -58, ScrollValue: 10}
+$ setblock 400 -58 400 offroad:wheel_mount[facing=east]
+Changed the block at 400, -58, 400
+$ data get block 400 -58 400
+400, -58, 400 has the following block data: {z: 400, x: 400, CurrentStack: {}, id: "offroad:wheel_mount", Speed: 0.0f, y: -58, ScrollValue: 10}
+$ setblock 400 -58 400 offroad:wheel_mount[facing=south]
+Changed the block at 400, -58, 400
+$ setblock 400 -58 400 offroad:wheel_mount[facing=west]
+Changed the block at 400, -58, 400
+
+# 2. tire storage: no container slot -> BE NBT CurrentStack
+$ item replace block 400 -58 400 container.0 with offroad:tire
+Target position 400, -58, 400 is not a container
+$ data merge block 400 -58 400 {CurrentStack:{id:"offroad:tire",count:1}}
+Modified block data of 400, -58, 400
+$ data get block 400 -58 400
+400, -58, 400 has the following block data: {z: 400, x: 400, CurrentStack: {count: 1, id: "offroad:tire"}, id: "offroad:wheel_mount", Speed: 0.0f, y: -58, ScrollValue: 10}
+
+# 3. scene: 3x1x3 stone chassis + 4 wheel mounts, standard tires
+$ setblock 400 -58 400 minecraft:air
+Changed the block at 400, -58, 400
+$ fill 400 -58 400 402 -58 402 minecraft:stone
+Successfully filled 9 block(s)
+$ setblock 399 -58 400 offroad:wheel_mount[facing=west]
+Changed the block at 399, -58, 400
+$ setblock 403 -58 400 offroad:wheel_mount[facing=east]
+Changed the block at 403, -58, 400
+$ setblock 399 -58 402 offroad:wheel_mount[facing=west]
+Changed the block at 399, -58, 402
+$ setblock 403 -58 402 offroad:wheel_mount[facing=east]
+Changed the block at 403, -58, 402
+$ data merge block 399 -58 400 {CurrentStack:{id:"offroad:tire",count:1}}
+Modified block data of 399, -58, 400
+$ data merge block 403 -58 400 {CurrentStack:{id:"offroad:tire",count:1}}
+Modified block data of 403, -58, 400
+$ data merge block 399 -58 402 {CurrentStack:{id:"offroad:tire",count:1}}
+Modified block data of 399, -58, 402
+$ data merge block 403 -58 402 {CurrentStack:{id:"offroad:tire",count:1}}
+Modified block data of 403, -58, 402
+$ sable assemble area 399 -58 400 403 -58 402
+Assembled a region 15 blocks to a new sub-level
+$ sable name set @l canon_std
+Set name of sub-level to canon_std
+$ sable info @l[name=canon_std]
+Found 1 sub-levels:
+canon_std:
+    Position: 401.5 -57.5308723449707 401.5
+    Orientation: 0.0 0.0 0.0 1.0
+    Mass: 26.0
+    Linear Velocity: 0.0 -0.5337998867034912 0.0
+    Angular Velocity: 0.0 0.0 0.0
+
+# 4. 600-tick settle (sample every 10 ticks)
+$ wheelwatch canon_std 600 10 canon ; tick sprint 600
+  y(t) every 10 ticks:
+   t=0    y=-57.551682 vy=-0.0979
+   t=10   y=-57.534451 vy=+0.0578
+   t=20   y=-57.533062 vy=+0.0053
+   t=30   y=-57.533760 vy=-0.0024
+   t=40   y=-57.533833 vy=-0.0002
+   t=50   y=-57.533802 vy=+0.0001
+   t=60   y=-57.533798 vy=+0.0000
+   t=70   y=-57.533798 vy=+0.0000
+   ...
+   t=570  y=-57.533798 vy=+0.0000
+   t=580  y=-57.529064 vy=+0.0947
+   t=590  y=-57.532776 vy=-0.0118
+   t=600  y=-57.533981 vy=-0.0042
+  y_start=-57.551682  y_eq(median tail)=-57.533798  peak-to-peak tail=0.007195
+
+# 5. plot access: the assembled block entities are readable at plot coords
+$ subprobe canon_std
+
+$ plotline canon_std
+
+$ data get block 20481032 128 20481032
+20481032, 128, 20481032 has the following block data: {z: 20481032, x: 20481032, CurrentStack: {count: 1, id: "offroad:tire"}, id: "offroad:wheel_mount", Speed: 0.0f, y: 128, ScrollValue: 10}
+$ data get block 20481032 128 20481034
+20481032, 128, 20481034 has the following block data: {z: 20481034, x: 20481032, CurrentStack: {count: 1, id: "offroad:tire"}, id: "offroad:wheel_mount", Speed: 0.0f, y: 128, ScrollValue: 10}
+$ data get block 20481036 128 20481032
+20481036, 128, 20481032 has the following block data: {z: 20481032, x: 20481036, CurrentStack: {count: 1, id: "offroad:tire"}, id: "offroad:wheel_mount", Speed: 0.0f, y: 128, ScrollValue: 10}
+$ data get block 20481036 128 20481034
+20481036, 128, 20481034 has the following block data: {z: 20481034, x: 20481036, CurrentStack: {count: 1, id: "offroad:tire"}, id: "offroad:wheel_mount", Speed: 0.0f, y: 128, ScrollValue: 10}
+
+# 6. in-plot tire install (after assembly) on a second body
+$ sable remove @e
+Removed canon_std
+$ fill 400 -58 400 402 -58 402 minecraft:stone
+Successfully filled 9 block(s)
+$ setblock 399 -58 400 offroad:wheel_mount[facing=west]
+Changed the block at 399, -58, 400
+$ setblock 403 -58 400 offroad:wheel_mount[facing=east]
+Changed the block at 403, -58, 400
+$ setblock 399 -58 402 offroad:wheel_mount[facing=west]
+Changed the block at 399, -58, 402
+$ setblock 403 -58 402 offroad:wheel_mount[facing=east]
+Changed the block at 403, -58, 402
+$ sable assemble area 399 -58 400 403 -58 402
+Assembled a region 15 blocks to a new sub-level
+$ sable name set @l canon_notire
+Set name of sub-level to canon_notire
+$ tick sprint 200
+The game is sprinting
+$ sable info @l[name=canon_notire]
+Found 1 sub-levels:
+canon_notire:
+    Position: 401.5000305175781 -58.502525329589844 401.5
+    Orientation: 4.945994191984937E-7 -5.1817163893019824E-8 -1.775444928853176E-7 1.0
+    Mass: 26.0
+    Linear Velocity: 0.0 0.0 0.0
+    Angular Velocity: 0.0 0.0 0.0
+  plot BEs: [(20481032, 128, 20481032), (20481032, 128, 20481034), (20481036, 128, 20481032), (20481036, 128, 20481034)]
+$ data merge block 20481032 128 20481032 {CurrentStack:{id:"offroad:tire",count:1}}
+Modified block data of 20481032, 128, 20481032
+$ data merge block 20481032 128 20481034 {CurrentStack:{id:"offroad:tire",count:1}}
+Modified block data of 20481032, 128, 20481034
+$ data merge block 20481036 128 20481032 {CurrentStack:{id:"offroad:tire",count:1}}
+Modified block data of 20481036, 128, 20481032
+$ data merge block 20481036 128 20481034 {CurrentStack:{id:"offroad:tire",count:1}}
+Modified block data of 20481036, 128, 20481034
+$ tick sprint 200
+The game is sprinting
+$ sable info @l[name=canon_notire]
+Found 1 sub-levels:
+canon_notire:
+    Position: 401.9152526855469 -57.5302848815918 401.56207275390625
+    Orientation: 6.0964007175812185E-9 -0.004179002717137337 -1.0727939370180906E-10 0.9999912977218628
+    Mass: 26.0
+    Linear Velocity: -1.2899239835995058E-11 -0.18588340282440186 1.367081968461914E-11
+    Angular Velocity: 1.8584640315566503E-7 -6.5843713244022074E-18 0.0
+
+# 7. drift over the last 400 ticks of a long settle
+$ sable info @l[name=canon_notire]
+Found 1 sub-levels:
+canon_notire:
+    Position: 401.9152526855469 -57.53377151489258 401.56207275390625
+    Orientation: 4.287192476026824E-11 -0.004179002717137337 -8.198151185689895E-11 0.9999912977218628
+    Mass: 26.0
+    Linear Velocity: 1.195068436571356E-11 -0.13499276340007782 -1.0189078747391278E-11
+    Angular Velocity: 7.433855753191665E-9 -2.661043154017083E-15 -1.486770973002649E-8

@@ -1,0 +1,57 @@
+CT 154 java-offroad — extraits de log (KubeJS + Sable), 19 nov. 2026
+Aucun code de mod n'est copie ici : uniquement des sorties runtime.
+
+== 1. Demarrage ==
+[11:38:22] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[11:38:26] [Server thread/INFO] [minecraft/RconThread]: RCON running on 0.0.0.0:25577
+[11:38:26] [Server thread/WARN] [ModernFix/]: Dedicated server took 52.589 seconds to load
+[11:38:26] [Server thread/INFO] [minecraft/DedicatedServer]: Done (2.350s)! For help, type "help"
+
+== 2. Chargement du probe KubeJS de laboratoire ==
+[11:40:21] [Server thread/INFO] [KubeJS Server/]: server_scripts:wheelprobe.js#3: Loaded Java class 'net.minecraft.core.BlockPos'
+[11:40:21] [Server thread/INFO] [KubeJS Server/]: Loaded script server_scripts:wheelprobe.js in 0.003 s
+[11:40:31] [Server thread/INFO] [KubeJS Server/]: server_scripts:wheelprobe.js#10: [WHEELPING] ok
+
+== 3. Classe du block entity (runtime uniquement) ==
+[11:40:36] [Server thread/INFO] [KubeJS Server/]: [BEPROBE] level=ServerLevel[world]
+[11:40:36] [Server thread/ERROR] [KubeJS Server/]: server_scripts:wheelprobe.js#55: [BEPROBE] ERR TypeError: Cannot find function getClass in object dev.ryanhcode.offroad.content.blocks.wheel_mount.WheelMountBlockEntity@3ef655b8.
+   -> getClass() est filtre par KubeJS ; le nom de classe est lisible via toString()/le log PLOTLINE.
+[11:40:36] ... [JSTEST] typeof getClass=undefined | typeof getBlockPos=function | Class ERR InternalError: Failed to load Java class 'java.lang.Class': Class is not allowed by class filter!
+
+== 4. Acces au plot : les block entities assembles sont lisibles a leurs coordonnees de plot ==
+[11:50:45] [KubeJS Server/]: [SUBPROBE] SUB canon_std :: getName=function getPlot=function logicalPose=function getMass=undefined ... getLevel=function getUniqueId=function latestLinearVelocity=object
+[11:50:45] [KubeJS Server/]: [SUBPROBE] PLOT canon_std :: getBoundingBox=function plotPos=object getChunk=function ...
+[11:50:45] [KubeJS Server/]: [SUBPROBE] BB canon_std min=(20481032,128,20481032) max=(20481036,128,20481034)
+[11:50:45] [KubeJS Server/]: [PLOTLINE] BE 20481032,128,20481032 = dev.ryanhcode.offroad.content.blocks.wheel_mount.WheelMountBlockEntity@14ec7ca0
+[11:50:45] [KubeJS Server/]: [PLOTLINE] BE 20481032,128,20481034 = dev.ryanhcode.offroad.content.blocks.wheel_mount.WheelMountBlockEntity@fdd4a76
+[11:50:45] [KubeJS Server/]: [PLOTLINE] BE 20481036,128,20481032 = dev.ryanhcode.offroad.content.blocks.wheel_mount.WheelMountBlockEntity@61d435a9
+[11:50:45] [KubeJS Server/]: [PLOTLINE] BE 20481036,128,20481034 = dev.ryanhcode.offroad.content.blocks.wheel_mount.WheelMountBlockEntity@a954148
+[11:50:45] [KubeJS Server/]: [PLOTLINE] found=4
+
+  Lecture directe par commande a la meme position :
+  /data get block 20481032 128 20481032
+  -> 20481032, 128, 20481032 has the following block data:
+     {z: 20481032, x: 20481032, CurrentStack: {count: 1, id: "offroad:tire"},
+      id: "offroad:wheel_mount", Speed: 0.0f, y: 128, ScrollValue: 10}
+
+  C'est le deblocage cle : les blocs assembles ne sont plus dans le monde a leurs
+  coordonnees d'origine, mais leurs block entities sont bien vivantes dans le plot
+  et accessibles en /data get|merge block aux coordonnees du plot.
+
+== 5. Echantillonnage par tick (wheelwatch) ==
+[11:41:..] [KubeJS Server/]: [WATCH] start off_std ticks=240 every=4 tag=settle26
+[11:41:..] [KubeJS Server/]: [SAMPLE] tag=settle26 t=0 x=401.5 y=-57.55168151855469 z=401.5 vx=0.0 vy=-0.0978851318359375 ...
+[11:41:..] [KubeJS Server/]: [SAMPLE] tag=settle26 t=240 x=401.5 y=-57.53398132324219 z=401.5 vx=0.0 vy=-0.0041961669921875 ...
+
+  Remarque : latestLinearVelocity renvoie la vitesse d'entree du tick (avant la resolution
+  des contacts). Un corps immobile affiche un vy constant de -0.13 m/s alors que sa position
+  ne bouge pas ; seules les positions et les orientations ont servi aux mesures.
+
+== 6. Impulsion sur un corps endormi ==
+[ring1] /sable physics impulse @n linear 0 -10 0
+        -> aucun effet mesurable (vy reste ~0.003) : le corps est endormi.
+        -> /sable teleport @n <x> <y-0.06> <z> le reveille et remet la vitesse a zero ;
+           l'impulsion suivante est bien appliquee (vz passe de 0.000 a 1.967 pour J=52).
+
+== 7. Arret propre ==
+(voir le rapport ; RCON stop, Thread RCON Listener stopped, aucun process java restant)

@@ -1,0 +1,213 @@
+{
+  "source": {
+    "captured_utc": "2026-11-19",
+    "host": "CT 154 cogtopia-java-joints -> /srv/java-offroad (10.10.10.62), 4 vCPU, 12 GiB, Debian 13",
+    "java": "Temurin 21.0.13.1+2 (JRE, /opt/jdk21)",
+    "minecraft": "1.21.1",
+    "neoforge": "21.1.234",
+    "mods_in_mods_dir": 112,
+    "server_dir": "/srv/java-offroad",
+    "world": {
+      "path": "/srv/java-offroad/world",
+      "origin": "copie de /srv/java-joints ; le monde d'origine a ete deplace en /srv/java-offroad/world_from_joints et un monde neuf a ete genere",
+      "level_type": "minecraft:flat, seed 154",
+      "layers": "4x stone + 1x grass_block : bloc de grass a y=-60, surface marchable y=-59.0",
+      "ports": {
+        "game": 25570,
+        "rcon": 25577
+      }
+    },
+    "jars": {
+      "sable-neoforge-1.21.1-2.0.3.jar": "da6c3b66238586603d1dcaa2afb012d36815fbce0a2d5938fbb2936701d42279",
+      "create-aeronautics-bundled-1.21.1-1.3.0.jar": "482c90e0e6fe72f33fe7abb079e5fda581cd660ee53c38c44448a64283e1044c",
+      "bundled_jarjar.offroad": "dev.ryanhcode.offroad.offroad-neoforge-1.21.1-1.3.0.jar (830 335 o)"
+    },
+    "start_command": "cd /srv/java-offroad && setsid nohup ./start.sh > console.log 2>&1 < /dev/null &",
+    "start_sh": "cd /srv/java-offroad ; exec /opt/jdk21/bin/java @user_jvm_args.txt @libraries/net/neoforged/neoforge/21.1.234/unix_args.txt nogui",
+    "done_line": "Done (2.350s)! For help, type \"help\"",
+    "boot_s": 52.6
+  },
+  "protocol": {
+    "player": "aucun joueur connecte ; tout passe par RCON (client Source minimal, /root/work/offroad_lab/rcon.py)",
+    "scene": "chassis 3x1x3 minecraft:stone (9 blocs) + 4 offroad:wheel_mount (facing west/east) en x=399/403, z=400/402, y=-58 ; 13 blocs, 26.0 unites de masse ; assemblage par /sable assemble area 399 -58 400 403 -58 402",
+    "tire_install": "/data merge block <x> <y> <z> {CurrentStack:{id:\"offroad:tire\",count:1}} sur le block entity du wheel_mount, AVANT l'assemblage (ou sur ses coordonnees de plot apres l'assemblage)",
+    "sampling": "/tick sprint N + un /sable info (Position = centre de masse) ou le probe KubeJS wheelwatch (position/quaternion/vitesses f64 par tick) ; dt = 1/20 s",
+    "impulse": "/sable physics impulse @n linear <x> <y> <z>  (J en unites masse*m/s) apres /sable teleport (qui remet la vitesse a zero et reveille le corps)",
+    "static_measure": "mediane des echantillons de la fin de la serie (le solveur laisse un jitter de 2 a 7 mm)",
+    "mass": "/sable info -> Mass ; minecraft:stone = 2.0 unites/bloc (table Sable), offroad:wheel_mount = 2.0 (#sable:heavy), pneu = 0 (objet dans le BE, pas un bloc)",
+    "gravity": "g = 10.951 m/s^2 (mesure Sable, sable_runtime.json)",
+    "global_damping": "0.0896 s^-1 (mesure Sable, sable_runtime.json)",
+    "kubejs": "kubejs/server_scripts/offroadlab.js : commandes wheelwatch/wheelinfo/subprobe/plotline (API publique Sable + reflection runtime, aucun code de mod copie)"
+  },
+  "block_ids": {
+    "offroad:wheel_mount": {
+      "name": "Wheel Mount",
+      "blockstate": "facing = north|south|east|west (4 valeurs ; pas d'axe vertical)",
+      "block_entity": "dev.ryanhcode.offroad.content.blocks.wheel_mount.WheelMountBlockEntity",
+      "nbt_fields": ["CurrentStack (ItemStack, vide par defaut)", "Speed (float, reseau cinetique)", "ScrollValue (int, defaut 10 = Suspension Strength)"],
+      "mass_units": 2.0,
+      "tags": ["#sable:heavy", "#create:safe_nbt"],
+      "stress_impact_su": 16.0
+    },
+    "offroad:tire": {
+      "name": "Tire",
+      "model_diameter_blocks": 2.0,
+      "recipe": "dried_kelp x4 + create:shaft"
+    },
+    "offroad:small_tire": {
+      "name": "Small Tire",
+      "model_diameter_blocks": 1.5
+    },
+    "offroad:large_tire": {
+      "name": "Large Tire",
+      "model_diameter_blocks": 2.5
+    },
+    "offroad:monstrous_tire": {
+      "name": "Monstrous Tire",
+      "model_diameter_blocks": 4.0
+    },
+    "storage": "pas d'inventaire : /item replace block ... container.0 -> 'Target position is not a container'. Le pneu est un ItemStack dans le champ NBT CurrentStack du block entity ; il est serialise dans le plot (create:safe_nbt) et relu au runtime (preuve : installation dans le plot apres assemblage)."
+  },
+  "rows": {
+    "ride_height_by_tire": {
+      "protocol": "ScrollValue=10 (defaut), masse 26.0, 300 ticks, echantillon toutes les 2 ticks",
+      "unit": "m above the walkable surface y=-59.0, measured at the axle (chassis block centre y=-57.5, COM identical)",
+      "rows": [
+        {"tire": "offroad:small_tire", "model_radius": 0.75, "axle_above_ground": 1.2475, "offset_minus_radius": 0.4975},
+        {"tire": "offroad:tire", "model_radius": 1.0, "axle_above_ground": 1.4662, "offset_minus_radius": 0.4662},
+        {"tire": "offroad:large_tire", "model_radius": 1.25, "axle_above_ground": 1.7475, "offset_minus_radius": 0.4975},
+        {"tire": "offroad:monstrous_tire", "model_radius": 2.0, "axle_above_ground": 2.4975, "offset_minus_radius": 0.4975}
+      ],
+      "note": "les ecarts entre types suivent les rayons du modele (-0.219/+0.281/+1.031 mesure contre -0.25/+0.25/+1.00) ; le pneu standard est 3.1 cm plus bas que la meme loi, soit 1/32 de bloc"
+    },
+    "settle_600_ticks": {
+      "tire": "offroad:tire",
+      "scroll_value": 10,
+      "mass": 26.0,
+      "y_at_assembly": -57.5,
+      "y_first_sample_0_5s": -57.546787,
+      "y_equilibrium": -57.533798,
+      "settling_depth_m": 0.0338,
+      "residual_jitter_m_p2p_last_400_ticks": 0.0088,
+      "typical_jitter_m": 0.002,
+      "drift_200_to_600_ticks_m": 0.0
+    },
+    "mass_sweep": {
+      "protocol": "L couches de 9 blocs de pierre au-dessus du chassis ; masse = 26 + 18L ; offset = hauteur d'essieu au-dessus du sol ; k_local = dm*g/(4*d(offset))",
+      "rows": [
+        {"scroll": 1, "mass": 26, "offset": 1.3352},
+        {"scroll": 1, "mass": 44, "offset": 1.2114, "k_local": 398.6},
+        {"scroll": 1, "mass": 62, "offset": 1.0879, "k_local": 399.1},
+        {"scroll": 2, "mass": 26, "offset": 1.4244},
+        {"scroll": 2, "mass": 44, "offset": 1.3626, "k_local": 797.5},
+        {"scroll": 2, "mass": 62, "offset": 1.3007, "k_local": 796.2},
+        {"scroll": 5, "mass": 98, "offset": 1.3791},
+        {"scroll": 5, "mass": 134, "offset": 1.3296, "k_local": 1993.0},
+        {"scroll": 10, "mass": 26, "offset": 1.4662},
+        {"scroll": 10, "mass": 44, "offset": 1.4640},
+        {"scroll": 10, "mass": 62, "offset": 1.4708},
+        {"scroll": 10, "mass": 80, "offset": 1.4587, "k_local": 4071.0},
+        {"scroll": 10, "mass": 98, "offset": 1.4464, "k_local": 3986.0},
+        {"scroll": 10, "mass": 116, "offset": 1.4340, "k_local": 3987.0},
+        {"scroll": 10, "mass": 134, "offset": 1.4216, "k_local": 3987.0}
+      ],
+      "note": "a ScrollValue=10 la hauteur ne bouge pas jusqu'a m=62 (corps pose sur la butee de detente complete), puis la pente est constante a 4.0 kN/m ; les points m=44 et m=62 sont dans le bruit (+/- 7 mm)"
+    },
+    "strength_sweep": {
+      "protocol": "masse 26.0, pneu standard, 300 ticks",
+      "rows": [
+        {"scroll_value": 0, "offset": 0.4975},
+        {"scroll_value": 1, "offset": 1.3352},
+        {"scroll_value": 2, "offset": 1.4244},
+        {"scroll_value": 3, "offset": 1.4541},
+        {"scroll_value": 4, "offset": 1.4662},
+        {"scroll_value": 5, "offset": 1.4662},
+        {"scroll_value": 10, "offset": 1.4662},
+        {"scroll_value": 20, "offset": 1.4662},
+        {"scroll_value": 50, "offset": 1.4662}
+      ]
+    },
+    "ring_down": {
+      "protocol": "etat de repos -> /sable teleport @n (x, y_eq-0.06, z) -> 200 ticks, 1 echantillon/tick",
+      "rows": [
+        {"scroll_value": 1, "mass": 26, "omega_rad_s": 7.854, "lambda_1_s": 0.830, "zeta": 0.1057, "k_per_wheel": 401.0, "d_per_wheel": 10.8},
+        {"scroll_value": 2, "mass": 26, "omega_rad_s": 11.278, "lambda_1_s": 1.670, "zeta": 0.1480, "k_per_wheel": 826.7, "d_per_wheel": 21.7}
+      ],
+      "note": "lambda mesure par decrement logarithmique sur 4 extrema successifs ; un ajustement moindres carres sur tout l'enregistrement donne 0.65 / 1.05 (biais par le plancher de jitter de 1-2 mm)"
+    },
+    "drop_tests": [
+      {"scroll_value": 10, "fall_m": 2.034, "impact_speed": 6.67, "max_compression_below_free_extension_m": 0.1752, "undamped_prediction_m": 0.269, "zeta_eff": 0.322, "rebound_above_equilibrium_m": 0.0},
+      {"scroll_value": 2, "fall_m": 1.034, "impact_speed": 4.76, "max_compression_below_free_extension_m": 0.2859, "undamped_prediction_m": 0.429, "zeta_eff": 0.454, "rebound_above_equilibrium_m": 0.0}
+    ],
+    "horizontal_drag": [
+      {"run": "slid10", "surface": "grass", "axis": "z (roulement)", "v0": 9.67, "lambda_total_1_s": 0.969, "lambda_wheel_1_s": 0.880, "distance_m": 10.23},
+      {"run": "slid20b", "surface": "grass", "axis": "z (roulement)", "v0": 19.32, "lambda_total_1_s": 0.968, "lambda_wheel_1_s": 0.878, "distance_m": 20.46},
+      {"run": "st5", "surface": "stone", "axis": "z (roulement)", "v0": 4.83, "lambda_total_1_s": 0.976, "lambda_wheel_1_s": 0.886, "distance_m": 3.67},
+      {"run": "st5lat", "surface": "stone", "axis": "x (lateral)", "v0": 3.77, "lambda_total_1_s": 7.713, "lambda_wheel_1_s": 7.624, "distance_m": 0.59}
+    ]
+  },
+  "derived": {
+    "suspension_stiffness": {
+      "law": "k = 400 * ScrollValue  N/m par roue",
+      "measured_points": [
+        {"scroll_value": 1, "k_static": 398.6, "k_dynamic": 401.0},
+        {"scroll_value": 2, "k_static": 797.5, "k_dynamic": 826.7},
+        {"scroll_value": 5, "k_static": 1993.0},
+        {"scroll_value": 10, "k_static": 4007.0}
+      ],
+      "k_default_scroll10_n_m_per_wheel": 4007.0,
+      "k_total_default_n_m": 16028.0,
+      "residual_vs_law_percent": 1.0
+    },
+    "suspension_travel": {
+      "full_extension_axle_to_contact_m": 1.4662,
+      "retracted_offset_m": 0.4975,
+      "travel_m": 0.9687,
+      "note": "a ScrollValue 0 la roue est rentree et le chassis pose sur les blocs de mount (0.4975 = un demi-bloc) ; a ScrollValue >= 4 le corps est en butee de detente complete, d'ou une hauteur independante de la charge jusqu'a m=62"
+    },
+    "damping": {
+      "measured": [
+        {"scroll_value": 1, "d_per_wheel": 10.8, "zeta": 0.1057},
+        {"scroll_value": 2, "d_per_wheel": 21.7, "zeta": 0.1480}
+      ],
+      "law": "d ~ 0.0265 * k (d/k = 26.9 ms et 26.2 ms)",
+      "extrapolated_default": {"scroll_value": 10, "d_per_wheel": 106.0, "zeta": 0.33, "status": "extrapole, non mesurable directement (le corps est en butee)"},
+      "impact_note": "les chutes donnent zeta_eff = 0.32 (S=10) et 0.45 (S=2) : l'amortisseur est dependant de la vitesse, plus raide en compression rapide"
+    },
+    "wheel_radius": {
+      "standard_m": 1.0,
+      "source": "bounding box de assets/offroad/models/item/tire/block.obj (2.00 x 0.875 x 2.00 blocs), coherent avec les ecarts mesures entre les 4 pneus",
+      "contact_offset_standard_m": 1.4662,
+      "note": "le rayon physique n'est pas expose par /sable info ni par le NBT du block entity ; 1.0 m est la valeur du modele, l'offset de contact mesure vaut 1.4662 m"
+    },
+    "friction": {
+      "coulomb_mu": null,
+      "reason": "la trainee horizontale est purement visqueuse : v(t+1)/v(t) constant a 4 decimales de 19.3 m/s a 1.7 m/s, donc aucune saturation de Coulomb n'est atteinte jusqu'a 20 m/s",
+      "rolling_lambda_per_s": 0.880,
+      "lateral_lambda_per_s": 7.624,
+      "anisotropy": 8.7,
+      "equivalent_mu": [
+        {"v_m_s": 1, "mu_eq": 0.080},
+        {"v_m_s": 5, "mu_eq": 0.402},
+        {"v_m_s": 10, "mu_eq": 0.804},
+        {"v_m_s": 20, "mu_eq": 1.607}
+      ],
+      "surface_effect": "identique sur herbe (0.880) et sur pierre (0.886) : c'est une trainee interne de la roue, pas un frottement de surface"
+    },
+    "mass": {
+      "stone_per_block": 2.0,
+      "wheel_mount": 2.0,
+      "tire_item": 0.0,
+      "note": "le pneu n'ajoute aucune masse au sub-level"
+    }
+  },
+  "blockers": [
+    "Pas de joueur : le pneu ne peut pas etre pose par clic droit. Il est installe par /data merge block sur le champ NBT CurrentStack du block entity (aucun slot d'inventaire : /item replace block -> 'is not a container').",
+    "Les blocs assembles vivent dans un plot interne, mais leurs block entities SONT accessibles par /data get|merge block a leurs coordonnees de plot (20481032,128,20481030+...). C'est la voie utilisee et verifiee ; aucune dimension sable:plot n'existe.",
+    "Le rayon physique de la roue n'est expose ni par /sable info ni par le NBT ; seul le rayon du modele (1.0 m pour le pneu standard) et l'offset de contact mesure (1.4662 m) sont connus.",
+    "k et d ne sont pas exposables par une commande : ils se deduisent de la hauteur statique et de la decroissance libre. A ScrollValue >= 4 le corps est en butee de detente complete, donc k et d du reglage par defaut sont mesures par la pente masse-hauteur (k) et seulement extrapoles pour d (d ~ 0.0265 k).",
+    "/sable physics rotation add <sub> <x> <y> <z> repond 'Invalid sub-level selector' (l'argument n'est pas un vecteur) ; /sable physics impulse et /sable teleport fonctionnent, c'est ce qui a servi.",
+    "Les impulsions sont ignorees sur un corps endormi ; /sable teleport (meme de 1 mm) le reveille et remet la vitesse a zero, ce qui donne une condition initiale propre.",
+    "Pas de mesure de la rotation propre de la roue (le pneu n'est pas un corps separe visible) : le roulement est deduit de l'anisotropie 8.7x entre trainee longitudinale et laterale, pas observe directement."
+  ]
+}
