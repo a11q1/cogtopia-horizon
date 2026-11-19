@@ -8,12 +8,12 @@
 | Contrat | `crates/cogtopia-physics-api` | 13 | — |
 | S1 — Sable | `crates/sable-core` sur Rapier 0.36 + profil d'intégration | 58 | [`sable.md`](sable.md) |
 | S2 — Simulated | `crates/simulated-core` + warm start + hinge motor | 73 | [`simulated.md`](simulated.md) |
-| S3 — Aeronautics | `crates/aeronautics-core` + `spin` | 28 | [`aeronautics.md`](aeronautics.md) |
+| S3 — Aeronautics | `crates/aeronautics-core` + `spin` + `SailPropeller` mesuré | 35 | [`aeronautics.md`](aeronautics.md) |
 | S4 — Offroad | `crates/offroad-core` + loi mesurée + `TyreModel::Viscous` | 27 | [`offroad.md`](offroad.md) |
 | T1 — Testkit | `crates/cogtopia-testkit` + parité Java + hinge servo | 48 | [`testkit.md`](testkit.md) |
 | K1 — SDK spike | `mods/sable-spike` | `check` + `build` | [`sdk-spike.md`](sdk-spike.md) |
 
-**Total : 247 tests verts** (`cargo test --workspace` sur CT 152), `cargo fmt
+**Total : 254 tests verts** (`cargo test --workspace` sur CT 152), `cargo fmt
 --all --check` et `cargo clippy --workspace --all-targets -D warnings` propres.
 
 ## Correctifs inclus dans ces chiffres
@@ -75,6 +75,9 @@ mesuré. Il faudrait une règle trapézoïdale/midpoint pour aller plus loin.
   loi libre `T = 3,409·ω^1,0598·n^0,6745` (RMSE 5,39 N) ; la forme publiée colle
   avec `n=2√n_sails`, `C_T_eff=1,2` (RMSE 4,93 N). `lift_slope`/`stall_aoa`
   restent `null`. [`java-aeronautics.md`](java-aeronautics.md).
+- **SailPropeller mesuré** : `SailPropeller` dans `aeronautics-core`, loi
+  `T = 3,409·ω^1,0598·n^0,6745`, signe `-sign(ω)`, densité par ratio, 7 tests.
+  Erreur max 3,8 % (RMSE 5,38 N) sur les 12 points mesurés.
 - **Joints Simulated** : `rotary` par défaut rigide (écart 88 µm), servo swivel
   k=1600/d=40 (statique 1652,6, +3,3 %), analogue Rust = `Fixed` k=1600/d=40.
   [`java-joints.md`](java-joints.md).

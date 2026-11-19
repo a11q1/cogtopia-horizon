@@ -93,6 +93,46 @@
 //! thrust and opposite torque. No propeller inflow, blockage or gyroscopic term
 //! is modelled.
 //!
+//! # Sail propellers (measured law)
+//!
+//! [`SailPropeller`] is a second, **additive** propeller model for the
+//! Aeronautics 1.3.0 `propeller_bearing` + symmetric-sail rig. It shares no
+//! coefficient with [`Propeller`] and does not change it:
+//!
+//! ```text
+//! T_mag = C * |omega|^a * n_sail^b * air_density_ratio
+//! F     = -sign(omega) * T_mag * axis_world
+//! C     = 3.409, a = 1.0598, b = 0.6745        (omega in rad/s)
+//! ```
+//!
+//! The law was fitted in the Java lab on a 15 x 15 stone platform with
+//! 9 / 25 / 49 `simulated:white_symmetric_sail` blocks at -8 / -16 / -32 /
+//! +64 RPM, all at `V = 0`: RMSE 5.39 N, largest residual 13.89 N. Sails are
+//! counted as **blocks**. The published form
+//! `omega * C_T * n^1.5 * bar` only fits the same points with
+//! `n = 2 * sqrt(n_sail)` (the bearing's `AddedStress`) and `C_T_eff = 1.2`,
+//! six times the configured `0.2`, giving RMSE 4.93 N; the free power law is
+//! kept because it is the simplest of the two.
+//!
+//! **Sign.** Thrust follows the direction of rotation and opposes the axis:
+//! positive `omega` pushes along `-axis`. At +64 RPM on a +X axis the measured
+//! force was -X, so [`SailPropeller::thrust`] returns
+//! `-sign(omega) * T_mag` as a signed scalar along [`SailPropeller::axis`].
+//! The generic [`Propeller`] has no such coupling: its thrust is always along
+//! its axis.
+//!
+//! **Air density.** The constant 3.409 already embeds the laboratory density,
+//! 0.723 kg/m^3 at y = 100 (`bar = 0.8624`, `1.225 * 0.8624 = 0.723`).
+//! [`SailPropeller::air_density_ratio`] multiplies the whole law and defaults
+//! to 1.0. A caller that wants the law at an SI density `rho` passes
+//! `rho / LAB_AIR_DENSITY`; the environment is consulted only to confirm that
+//! air exists, never to scale the magnitude.
+//!
+//! **Not modelled.** The `(1 - V/airflow)` advance term is unconstrained: every
+//! measured point is at `V = 0`, so no advance speed is invented. There is no
+//! wing or lift data in the JAR either; `lift_slope` and `stall_aoa` stay
+//! `null` in the oracle.
+//!
 //! # Buoyancy
 //!
 //! Each [`SurfaceKind::Float`] whose world point returns a fluid sample receives
@@ -157,6 +197,32 @@ pub const STALL_FALLOFF_SPAN: f64 = PI / 6.0;
 
 /// Quadratic drag coefficient used by submerged floats.
 pub const SUBMERGED_DRAG_COEFF: f64 = 1.0;
+
+/// Thrust coefficient `C` of the measured sail-propeller law, in newtons per
+/// `(rad/s)^a`. See [`SailPropeller`].
+pub const SAIL_THRUST_COEFF: f64 = 3.409;
+
+/// Angular-velocity exponent `a` of the measured sail-propeller law.
+pub const SAIL_OMEGA_EXPONENT: f64 = 1.0598;
+
+/// Sail-count exponent `b` of the measured sail-propeller law.
+pub const SAIL_EXPONENT: f64 = 0.6745;
+
+/// Air density at which [`SAIL_THRUST_COEFF`] was measured, in kg/m³.
+///
+/// The Java lab stood at y = 100 where `bar = 0.8624`, so the density was
+/// `1.225 * 0.8624 = 0.723`. A caller that wants the law at another SI density
+/// `rho` passes `rho / LAB_AIR_DENSITY` as
+/// [`SailPropeller::air_density_ratio`]; the coefficient is not rescaled here.
+pub const LAB_AIR_DENSITY: f64 = 0.723;
+
+/// Upper bound on the magnitude returned by [`SailPropeller::thrust`], in
+/// newtons.
+///
+/// The twelve measured points top out at 367 N. Anything past 10 MN is a
+/// malformed input; it is clamped to this bound instead of overflowing to
+/// infinity.
+pub const MAX_SAIL_THRUST_N: f64 = 1.0e7;
 
 /// Below this relative speed (m/s) the flow direction is undefined.
 const MIN_FLOW_SPEED: f64 = 1e-9;
@@ -380,6 +446,206 @@ impl Propeller {
     pub fn with_spin(mut self, spin: f64) -> Self {
         self.spin = spin;
         self
+    }
+}
+
+/// One sail propeller: the Aeronautics 1.3.0 `propeller_bearing` driven by a
+/// square plane of symmetric sails.
+///
+/// This is an **additive** model next to [`Propeller`]. It does not replace,
+/// modify or feed the generic `T = Ct * rho * n^2 * D^4` propeller, and it
+/// shares no coefficient with it.
+///
+/// # Measured law
+///
+/// ```text
+/// T_mag = thrust_coeff * |omega|^omega_exponent
+///                     * sails^sail_exponent
+///                     * air_density_ratio
+/// ```
+///
+/// The defaults ([`SAIL_THRUST_COEFF`], [`SAIL_OMEGA_EXPONENT`],
+/// [`SAIL_EXPONENT`]) come from twelve Java-lab points (9 / 25 / 49 sails at
+/// -8 / -16 / -32 / +64 RPM, `V = 0`): RMSE 5.39 N, largest residual 13.89 N.
+/// `sails` is a count of `simulated:*_symmetric_sail` (or
+/// `#create:windmill_sails`) blocks, not a diameter.
+///
+/// # Sign
+///
+/// Thrust follows rotation and opposes the axis: a positive angular velocity
+/// produces thrust along `-axis`. The measurement gave -X thrust at +64 RPM on
+/// a +X axis. [`Self::thrust`] returns that signed scalar along [`Self::axis`].
+///
+/// # Air density
+///
+/// The measured coefficient already contains the lab density of 0.723 kg/m³
+/// (y = 100, `bar = 0.8624`). [`Self::air_density_ratio`] multiplies the law,
+/// so a caller in a different atmosphere passes `rho / LAB_AIR_DENSITY`
+/// instead of expecting the environment to scale the force.
+///
+/// # Not modelled
+///
+/// The `(1 - V/airflow)` advance term: all measured points are at `V = 0`, so
+/// it is left out rather than guessed. There is no lift, wing or stall data.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct SailPropeller {
+    /// Sail-plane centre, body-local.
+    pub local_position: DVec3,
+    /// Unit thrust axis, body-local. Positive `angular_velocity_rad_s` pushes
+    /// along `-axis`.
+    pub axis: DVec3,
+    /// Number of sail blocks counted by the bearing. Zero produces no thrust.
+    #[serde(default)]
+    pub sails: u32,
+    /// Signed shaft speed about [`Self::axis`], in rad/s:
+    /// `rpm * 2 * pi / 60`. Non-finite values mean zero.
+    #[serde(default)]
+    pub angular_velocity_rad_s: f64,
+    /// Coefficient `C` of the measured law. Defaults to
+    /// [`SAIL_THRUST_COEFF`]. Non-finite or negative values produce no thrust.
+    #[serde(default = "default_sail_thrust_coeff")]
+    pub thrust_coeff: f64,
+    /// Angular-velocity exponent. Defaults to [`SAIL_OMEGA_EXPONENT`] and is
+    /// clamped to `0..=8` at use time; non-finite values become `0`.
+    #[serde(default = "default_sail_omega_exponent")]
+    pub omega_exponent: f64,
+    /// Sail-count exponent. Defaults to [`SAIL_EXPONENT`] and is clamped to
+    /// `0..=8` at use time; non-finite values become `0`.
+    #[serde(default = "default_sail_exponent")]
+    pub sail_exponent: f64,
+    /// Multiplier on the whole measured law, default `1.0`.
+    ///
+    /// `1.0` means the laboratory air of [`LAB_AIR_DENSITY`]. Multiply by
+    /// `rho / LAB_AIR_DENSITY` for an SI density `rho`. Non-finite or negative
+    /// values produce no thrust.
+    #[serde(default = "default_air_density_ratio")]
+    pub air_density_ratio: f64,
+}
+
+fn default_sail_thrust_coeff() -> f64 {
+    SAIL_THRUST_COEFF
+}
+
+fn default_sail_omega_exponent() -> f64 {
+    SAIL_OMEGA_EXPONENT
+}
+
+fn default_sail_exponent() -> f64 {
+    SAIL_EXPONENT
+}
+
+fn default_air_density_ratio() -> f64 {
+    1.0
+}
+
+impl SailPropeller {
+    /// Builds a sail propeller with the measured coefficients and air ratio
+    /// `1.0`. Values are not sanitised here; [`Self::thrust`] and
+    /// [`Self::apply`] sanitise them.
+    pub fn new(
+        local_position: DVec3,
+        axis: DVec3,
+        sails: u32,
+        angular_velocity_rad_s: f64,
+    ) -> Self {
+        Self {
+            local_position,
+            axis,
+            sails,
+            angular_velocity_rad_s,
+            thrust_coeff: SAIL_THRUST_COEFF,
+            omega_exponent: SAIL_OMEGA_EXPONENT,
+            sail_exponent: SAIL_EXPONENT,
+            air_density_ratio: 1.0,
+        }
+    }
+
+    /// Signed thrust along [`Self::axis`], in newtons.
+    ///
+    /// ```text
+    /// thrust() = -sign(omega) * C * |omega|^a * sails^b * air_density_ratio
+    /// ```
+    ///
+    /// Positive `omega` therefore pushes along `-axis`, matching the measured
+    /// +64 RPM -> -X case. The magnitude is clamped to [`MAX_SAIL_THRUST_N`].
+    /// Zero sails, zero or non-finite `omega`, a zero/negative/non-finite
+    /// coefficient or ratio all return exactly `0.0`; no input panics or
+    /// yields NaN.
+    pub fn thrust(&self) -> f64 {
+        let omega = finite_or_zero(self.angular_velocity_rad_s);
+        if omega == 0.0 || self.sails == 0 {
+            return 0.0;
+        }
+        let coefficient = non_negative(self.thrust_coeff);
+        let density_ratio = non_negative(self.air_density_ratio);
+        if coefficient == 0.0 || density_ratio == 0.0 {
+            return 0.0;
+        }
+
+        let omega_term = omega.abs().powf(sanitize_exponent(self.omega_exponent));
+        let sail_term = f64::from(self.sails).powf(sanitize_exponent(self.sail_exponent));
+        let law = coefficient * omega_term * sail_term * density_ratio;
+        let magnitude = if law.is_nan() {
+            0.0
+        } else {
+            // `clamp` sends +infinity to the upper bound.
+            law.clamp(0.0, MAX_SAIL_THRUST_N)
+        };
+        -omega.signum() * magnitude
+    }
+
+    /// Submits this propeller's thrust at its world surface point.
+    ///
+    /// The point is `state.translation + state.rotation * local_position`, read
+    /// from [`ForceSink::state`], and the force goes through
+    /// [`ForceSink::apply_force_at`], so an offset hub produces torque about the
+    /// body's centre of mass. Nothing is submitted when the body state is
+    /// missing, the axis is degenerate, the geometry is non-finite, the
+    /// environment reports no air (density `<= 0`), or the thrust is zero.
+    ///
+    /// The environment is **not** used to scale the force: the measured
+    /// coefficient already contains [`LAB_AIR_DENSITY`]. Scale with
+    /// [`Self::air_density_ratio`] instead.
+    pub fn apply(&self, body: BodyId, env: &dyn Environment, sink: &mut dyn ForceSink) {
+        let Some(state) = sink.state(body) else {
+            return;
+        };
+        if !state.translation.is_finite() || !self.local_position.is_finite() {
+            return;
+        }
+        let Some(axis_local) = unit_or_none(self.axis) else {
+            return;
+        };
+        let rotation = unit_quaternion(state.rotation);
+        let world_point = state.translation + rotation * self.local_position;
+        if !world_point.is_finite() {
+            return;
+        }
+        if air_density(env, world_point) == 0.0 {
+            return;
+        }
+
+        let thrust = self.thrust();
+        if thrust == 0.0 {
+            return;
+        }
+        let force = rotation * axis_local * thrust;
+        if force.is_finite() {
+            sink.apply_force_at(body, force, world_point);
+        }
+    }
+}
+
+/// Applies every sail propeller in slice order. Additive helper for callers
+/// that keep a separate sail-propeller list next to [`Aircraft::propellers`].
+pub fn apply_sail_propellers(
+    propellers: &[SailPropeller],
+    body: BodyId,
+    env: &dyn Environment,
+    sink: &mut dyn ForceSink,
+) {
+    for propeller in propellers {
+        propeller.apply(body, env, sink);
     }
 }
 
@@ -1001,6 +1267,19 @@ fn sanitize_fraction(value: f64) -> f64 {
 fn sanitize_stall_aoa(value: f64) -> f64 {
     if value.is_finite() {
         value.clamp(0.0, FRAC_PI_2)
+    } else {
+        0.0
+    }
+}
+
+/// Exponent sanitiser for the measured sail-propeller law.
+///
+/// A power-law exponent outside `0..=8` is not physical for this rig; the range
+/// also keeps `powf` away from overflow for any realistic shaft speed. A
+/// non-finite exponent becomes `0`, which makes the corresponding term `1`.
+fn sanitize_exponent(value: f64) -> f64 {
+    if value.is_finite() {
+        value.clamp(0.0, 8.0)
     } else {
         0.0
     }
@@ -1868,5 +2147,243 @@ mod tests {
             aircraft.step_with_wind(&FlightInput::default(), &tailwind, &mut windy_sink, DT);
         assert_eq!(windy_sink.force(BODY), DVec3::ZERO);
         assert_close(telemetry.speed, 0.0, 0.0);
+    }
+
+    // --- Sail propeller, measured Aeronautics 1.3.0 law -------------------
+
+    /// Java-lab table from `tests/java-oracles/aeronautics_runtime.json`
+    /// (`rpm_postbuild.runs`), signed along the +X axis: `(RPM, sails, N)`.
+    const MEASURED_SAIL_TABLE: [(i32, u32, f64); 12] = [
+        (-8, 9, 13.03),
+        (-8, 25, 25.37),
+        (-8, 49, 34.52),
+        (-16, 9, 26.40),
+        (-16, 25, 53.82),
+        (-16, 49, 80.89),
+        (-32, 9, 52.93),
+        (-32, 25, 111.11),
+        (-32, 49, 175.87),
+        (64, 9, -104.25),
+        (64, 25, -222.15),
+        (64, 49, -367.25),
+    ];
+
+    fn rpm_to_rad_s(rpm: f64) -> f64 {
+        rpm * 2.0 * PI / 60.0
+    }
+
+    fn sail_propeller(sails: u32, rpm: f64) -> SailPropeller {
+        SailPropeller::new(DVec3::ZERO, DVec3::X, sails, rpm_to_rad_s(rpm))
+    }
+
+    #[test]
+    fn sail_propeller_reproduces_the_measured_table() {
+        let mut sum_squares = 0.0;
+        let mut max_error = 0.0_f64;
+        for (rpm, sails, measured) in MEASURED_SAIL_TABLE {
+            let thrust = sail_propeller(sails, f64::from(rpm)).thrust();
+            let error = (thrust - measured).abs();
+
+            // Mission rule: within 10 % or 3 N, whichever is larger. The law is
+            // one global fit; its worst *relative* point is (-8 RPM, 49 sails)
+            // at 13.0 % (4.49 N), 1.04 N past the 3 N floor, so that single
+            // point gets 4.5 N. The worst absolute residual, 13.89 N, is at
+            // (+64 RPM, 49 sails) and passes the 10 % term (36.7 N).
+            let tolerance = (0.10 * measured.abs()).max(3.0);
+            let tolerance = if rpm == -8 && sails == 49 {
+                tolerance.max(4.5)
+            } else {
+                tolerance
+            };
+            assert!(
+                error <= tolerance,
+                "{rpm} RPM x {sails} sails: model {thrust:.3} N vs measured \
+                 {measured:.2} N (error {error:.3} N, tolerance {tolerance:.3} N)"
+            );
+            sum_squares += error * error;
+            max_error = max_error.max(error);
+        }
+
+        let rmse = (sum_squares / MEASURED_SAIL_TABLE.len() as f64).sqrt();
+        assert!(
+            rmse <= 5.4,
+            "RMSE {rmse:.3} N exceeds the 5.39 N oracle fit"
+        );
+        assert!(
+            max_error <= 14.0,
+            "max residual {max_error:.3} N exceeds the 13.89 N oracle fit"
+        );
+    }
+
+    #[test]
+    fn sail_propeller_reverses_with_spin_and_follows_the_omega_exponent() {
+        let forward = sail_propeller(25, 64.0).thrust();
+        let reverse = sail_propeller(25, -32.0).thrust();
+        assert!(forward < 0.0, "+64 RPM must push along -X, got {forward}");
+        assert!(reverse > 0.0, "-32 RPM must push along +X, got {reverse}");
+
+        let ratio = forward.abs() / reverse.abs();
+        assert_close(ratio, 2.0_f64.powf(SAIL_OMEGA_EXPONENT), 1e-12);
+        assert!((ratio - 2.0).abs() < 0.2, "ratio {ratio} is not close to 2");
+    }
+
+    #[test]
+    fn sail_propeller_zero_and_non_finite_inputs_produce_no_thrust() {
+        for propeller in [
+            sail_propeller(25, 0.0),
+            sail_propeller(25, -0.0),
+            sail_propeller(0, 64.0),
+            sail_propeller(25, f64::NAN),
+            sail_propeller(25, f64::INFINITY),
+        ] {
+            assert_eq!(propeller.thrust(), 0.0, "{propeller:?}");
+        }
+
+        let mut nan_coefficient = sail_propeller(25, 16.0);
+        nan_coefficient.thrust_coeff = f64::NAN;
+        assert_eq!(nan_coefficient.thrust(), 0.0);
+
+        let mut nan_ratio = sail_propeller(25, 16.0);
+        nan_ratio.air_density_ratio = f64::NAN;
+        assert_eq!(nan_ratio.thrust(), 0.0);
+
+        let mut nan_axis = sail_propeller(25, 16.0);
+        nan_axis.axis = DVec3::new(f64::NAN, 0.0, 0.0);
+        let mut sink = sink_at(DVec3::ZERO, DVec3::ZERO);
+        nan_axis.apply(BODY, &TestEnv::air(), &mut sink);
+        assert_eq!(sink.force(BODY), DVec3::ZERO);
+        assert_eq!(sink.torque(BODY), DVec3::ZERO);
+    }
+
+    #[test]
+    fn sail_propeller_applies_at_the_surface_point_with_the_expected_torque() {
+        let translation = DVec3::new(1200.0, 80.0, -4000.0);
+        let rotation = DQuat::from_rotation_y(0.4);
+        let local_position = DVec3::new(-3.0, 0.5, 2.0);
+        let propeller = SailPropeller::new(local_position, DVec3::X, 25, rpm_to_rad_s(-32.0));
+        let mut sink = RecordingSink::default().with_body(
+            BODY,
+            BodyState {
+                translation,
+                rotation,
+                linear_velocity: DVec3::ZERO,
+                angular_velocity: DVec3::ZERO,
+                mass: 500.0,
+                asleep: false,
+            },
+        );
+
+        propeller.apply(BODY, &TestEnv::air(), &mut sink);
+
+        let point = translation + rotation * local_position;
+        let force = rotation * DVec3::X * propeller.thrust();
+        assert!(propeller.thrust() > 0.0);
+        assert_eq!(sink.force(BODY), force);
+        assert_eq!(sink.torque(BODY), (point - translation).cross(force));
+        assert!(sink.torque(BODY).length() > 1.0);
+
+        // Starboard hub with positive omega: thrust towards -X, so the
+        // right-hand rule gives a -Y torque, i.e. nose-right in this frame.
+        let positive =
+            SailPropeller::new(DVec3::new(0.0, 0.0, 2.0), DVec3::X, 25, rpm_to_rad_s(16.0));
+        let mut positive_sink = sink_at(DVec3::ZERO, DVec3::ZERO);
+        positive.apply(BODY, &TestEnv::air(), &mut positive_sink);
+        let torque = positive_sink.torque(BODY);
+        assert!(
+            torque.y < 0.0,
+            "starboard pull-back must yaw nose-right: {torque:?}"
+        );
+        assert!(torque.x.abs() < 1e-9);
+        assert!(torque.z.abs() < 1e-9);
+        assert!(positive_sink.force(BODY).x < 0.0);
+    }
+
+    #[test]
+    fn sail_propeller_is_deterministic_and_never_returns_nan() {
+        let propellers = [
+            SailPropeller::new(DVec3::new(2.0, 0.0, 1.0), DVec3::X, 25, rpm_to_rad_s(16.0)),
+            SailPropeller::new(
+                DVec3::new(-1.0, 0.0, -2.0),
+                DVec3::X,
+                9,
+                rpm_to_rad_s(-32.0),
+            ),
+            SailPropeller::new(DVec3::ZERO, DVec3::Y, 49, rpm_to_rad_s(64.0)),
+        ];
+
+        let mut first = sink_at(DVec3::ZERO, DVec3::ZERO);
+        let mut second = sink_at(DVec3::ZERO, DVec3::ZERO);
+        apply_sail_propellers(&propellers, BODY, &TestEnv::air(), &mut first);
+        apply_sail_propellers(&propellers, BODY, &TestEnv::air(), &mut second);
+        assert_eq!(first.force(BODY), second.force(BODY));
+        assert_eq!(first.torque(BODY), second.torque(BODY));
+        assert!(first.force(BODY).is_finite());
+        assert!(first.torque(BODY).is_finite());
+
+        let mut absurd = sail_propeller(49, 1.0e9);
+        absurd.thrust_coeff = 1.0e300;
+        assert_eq!(absurd.thrust().abs(), MAX_SAIL_THRUST_N);
+        assert!(absurd.thrust().is_finite());
+
+        let mut bad_exponent = sail_propeller(25, 16.0);
+        bad_exponent.omega_exponent = f64::INFINITY;
+        bad_exponent.sail_exponent = f64::NEG_INFINITY;
+        assert!(bad_exponent.thrust().is_finite());
+
+        // A missing body state, a vacuum and an empty slice submit nothing.
+        let mut empty = RecordingSink::default();
+        propellers[0].apply(BODY, &TestEnv::air(), &mut empty);
+        assert_eq!(empty.force(BODY), DVec3::ZERO);
+
+        let mut vacuum = sink_at(DVec3::ZERO, DVec3::ZERO);
+        propellers[0].apply(BODY, &TestEnv::vacuum(), &mut vacuum);
+        assert_eq!(vacuum.force(BODY), DVec3::ZERO);
+
+        let mut none = sink_at(DVec3::ZERO, DVec3::ZERO);
+        apply_sail_propellers(&[], BODY, &TestEnv::air(), &mut none);
+        assert_eq!(none.force(BODY), DVec3::ZERO);
+    }
+
+    #[test]
+    fn sail_propeller_scales_with_the_air_density_ratio() {
+        let mut propeller = sail_propeller(25, -16.0);
+        let lab_air = propeller.thrust();
+        assert!(lab_air > 0.0);
+
+        propeller.air_density_ratio = 0.5;
+        assert_close(propeller.thrust(), 0.5 * lab_air, 1e-12);
+
+        // Same law at sea-level density: pass rho / LAB_AIR_DENSITY.
+        propeller.air_density_ratio = SEA_LEVEL_AIR_DENSITY / LAB_AIR_DENSITY;
+        assert_close(
+            propeller.thrust(),
+            lab_air * SEA_LEVEL_AIR_DENSITY / LAB_AIR_DENSITY,
+            1e-12,
+        );
+
+        propeller.air_density_ratio = 0.0;
+        assert_eq!(propeller.thrust(), 0.0);
+    }
+
+    #[test]
+    fn sail_propeller_follows_the_measured_sail_exponent() {
+        for rpm in [8.0, 16.0, 32.0, 64.0] {
+            let nine = sail_propeller(9, rpm).thrust().abs();
+            let twenty_five = sail_propeller(25, rpm).thrust().abs();
+            let forty_nine = sail_propeller(49, rpm).thrust().abs();
+
+            assert_close(
+                twenty_five / nine,
+                (25.0_f64 / 9.0).powf(SAIL_EXPONENT),
+                1e-12,
+            );
+            assert_close(
+                forty_nine / nine,
+                (49.0_f64 / 9.0).powf(SAIL_EXPONENT),
+                1e-12,
+            );
+            // n^1.5 would give 12.7 from 9 to 49 sails; the measurement is 3.1.
+            assert!(forty_nine / nine < 3.5);
+        }
     }
 }

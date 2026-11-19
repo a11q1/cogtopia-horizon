@@ -1,6 +1,7 @@
 # Aeronautics — noyau de vol (`aeronautics-core`)
 
-Date : 18 novembre 2026 ; mise à jour contrat v0.2 le 19 novembre 2026.
+Date : 18 novembre 2026 ; mise à jour contrat v0.2 le 19 novembre 2026 ;
+loi mesurée des sail propellers le 19 novembre 2026 (§15).
 
 Périmètre : **couche moteur uniquement**. Ce rapport ne déclare aucun mod porté
 au sens de `PORTING_PLAN.md` §2. Il n'y a ni bloc, ni item, ni entité, ni HUD,
@@ -12,8 +13,9 @@ communique que par `ForceSink`.
 
 | Fichier | Rôle |
 | --- | --- |
-| `crates/aeronautics-core/src/lib.rs` | modèle de vol déterministe, 28 tests |
+| `crates/aeronautics-core/src/lib.rs` | modèle de vol déterministe, 35 tests |
 | `crates/aeronautics-core/examples/step_cost.rs` | mesure du coût par pas |
+| `crates/aeronautics-core/examples/sail_cost.rs` | mesure du coût de la loi sail propeller |
 | `crates/aeronautics-core/Cargo.toml` | inchangé : API gelée + `glam` + `serde` |
 
 `approx` reste déclaré en `dev-dependencies` par le squelette d'origine ; il
@@ -28,6 +30,11 @@ API publique :
 - `Propeller { local_position, axis, radius, max_rpm, thrust_coeff, torque_coeff, spin }`
   avec `Propeller::new(..)` (signature inchangée, `spin = +1.0` par défaut) et
   le builder `Propeller::with_spin(f64)` ;
+- `SailPropeller { local_position, axis, sails, angular_velocity_rad_s,
+  thrust_coeff, omega_exponent, sail_exponent, air_density_ratio }` avec
+  `SailPropeller::new(..)`, `thrust()` et `apply(..)`, plus
+  `apply_sail_propellers(&[SailPropeller], body, env, sink)` ; modèle additif,
+  sans effet sur `Propeller` ni sur `Aircraft::step` (§15) ;
 - `Aircraft { body, surfaces, propellers, mass, reference_area, submerged_fraction }` ;
 - `FlightInput { throttle, pitch, roll, yaw }` et `FlightInput::sanitized()` ;
 - `Aircraft::step(&FlightInput, &dyn Environment, &mut dyn ForceSink, dt) -> FlightTelemetry` ;
@@ -187,8 +194,8 @@ un fluide.
 
 ## 8. Tests
 
-`28` tests, `0` ignoré, `0` `unsafe`. Tous passent en local et sur le nœud de
-build CT 152 (`tools/ct_test.sh aero aeronautics-core`).
+`35` tests, `0` ignoré, `0` `unsafe`. Tous passent en local et sur le nœud de
+build CT 152 (`tools/ct_test.sh sail aeronautics-core`).
 
 | # | Test | Résultat vérifié |
 | --- | --- | --- |
@@ -220,6 +227,13 @@ build CT 152 (`tools/ct_test.sh aero aeronautics-core`).
 | 26 | `asymmetric_lift_produces_roll_torque_with_the_expected_sign` | aile tribord → `-X`, aile bâbord → `+X` |
 | 27 | `opposite_spin_propellers_produce_equal_thrust_and_opposite_torque` | même force et même poussée à `spin = ±1`, couple `tau(-1) = -tau(+1)` exactement |
 | 28 | `propeller_spin_is_sanitised_to_a_sign` | `0`, `NaN`, `+inf`, `2.5` → `+1` ; `-0.5`, `-3`, `-inf` → `-1` |
+| 29 | `sail_propeller_reproduces_the_measured_table` | 12 points RPM × sails : erreur max `13,84 N` (3,8 %), RMSE `5,39 N` ; tolérance `max(10 %, 3 N)` sur 11 points, `4,5 N` sur le point `−8 tr/min × 49` (voir §15.3) |
+| 30 | `sail_propeller_reverses_with_spin_and_follows_the_omega_exponent` | `+64` → poussée `−X`, `−32` → `+X` ; rapport `2,0846 = 2^1,0598` |
+| 31 | `sail_propeller_zero_and_non_finite_inputs_produce_no_thrust` | `0`, `−0`, `NaN`, `+inf` tr/min, `0` sail, coefficient/ratio/axe `NaN` → exactement `0` |
+| 32 | `sail_propeller_applies_at_the_surface_point_with_the_expected_torque` | force et couple `= (r × F)` à l'identique ; gouvernail à tribord → couple `−Y` (nez à tribord) |
+| 33 | `sail_propeller_is_deterministic_and_never_returns_nan` | deux passes identiques bit à bit ; `ω = 1e9`, `C = 1e300` → `10 MN` ; état de corps absent, slice vide, `rho = 0` → rien |
+| 34 | `sail_propeller_scales_with_the_air_density_ratio` | `ratio = 0,5` → moitié ; `1,225/0,723` → facteur `1,694` ; `0` → zéro |
+| 35 | `sail_propeller_follows_the_measured_sail_exponent` | `49/9` sails → `3,136` à chaque RPM, pas `12,7` (`n^1.5`) |
 
 Les valeurs numériques des tests sont **illustratives** : elles vérifient les
 lois du modèle, pas les coefficients réels d'Aeronautics 1.3.0.
@@ -263,6 +277,24 @@ CT_JOBS=4 tools/ct_test.sh v02 aeronautics-core
 `cargo fmt --all` et `clippy --all-targets -- -D warnings` sont propres, et
 `cargo doc -D warnings` passe sur le noyau.
 
+Ajout de la loi sail propeller (v0.3), mêmes commandes avec un target dédié :
+
+```sh
+cd /root/vault/20-projects/cogtopia/horizon/crates
+CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=/root/work/target/sail cargo fmt -p aeronautics-core
+CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=/root/work/target/sail cargo clippy -p aeronautics-core --all-targets -- -D warnings
+CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=/root/work/target/sail cargo test -p aeronautics-core
+# 35 passed; 0 failed; 0 ignored
+
+cd /root/vault/20-projects/cogtopia/horizon
+CT_JOBS=4 tools/ct_test.sh sail aeronautics-core
+# 35 passed; 0 failed; 0 ignored
+```
+
+`RUSTDOCFLAGS="-D warnings" cargo doc -p aeronautics-core --no-deps` passe
+aussi ; les exemples `step_cost` et `sail_cost` compilent sous
+`clippy --all-targets`.
+
 ## 11. Écarts avec l'API gelée
 
 Aucune modification de `cogtopia-physics-api` n'a été nécessaire pour les hélices : `spin` est un champ local au noyau. Le correctif contrat v0.2 ajoute `CollisionGroups` à l'API partagée pour Sable, sans impact sur Aeronautics.
@@ -298,9 +330,11 @@ Aucune modification de `cogtopia-physics-api` n'a été nécessaire pour les hé
 
 ## 12. Ce qui exige encore un oracle Java
 
-Aucun oracle Java n'a été exécuté dans ce workstream. Les coefficients des tests
-sont synthétiques. Pour comparer au JAR Aeronautics 1.3.0 (sans décompiler si la
-licence l'interdit, uniquement par scènes observables) :
+Aucun oracle Java n'a été exécuté dans ce workstream ; les coefficients des
+tests génériques sont synthétiques. Le modèle sail propeller fait exception : il
+utilise les mesures de `java-aeronautics.md` §10 (§15 ci-dessous). Pour comparer
+au JAR Aeronautics 1.3.0 (sans décompiler si la licence l'interdit, uniquement
+par scènes observables) :
 
 - **Ailes et gouvernes** : `lift_slope` par type de bloc, `stall_aoa`, forme
   exacte de la courbe post-décrochage, `drag_coeff`, effet de l'allongement.
@@ -342,10 +376,122 @@ licence l'interdit, uniquement par scènes observables) :
 
 ## 14. Conclusion honnête
 
-Le noyau compile, passe 28 tests analytiques et se comporte de façon
-déterministe pour un coût inférieur à la microseconde par pas. Il fournit une
+Le noyau compile, passe 28 tests analytiques (35 avec la loi sail propeller
+mesurée, §15) et se comporte de façon déterministe pour un coût inférieur à la
+microseconde par pas. Il fournit une
 base saine pour Sable et Simulated. Il ne prouve pas la parité avec
 Aeronautics 1.3.0 : les coefficients, les signes de commande et la courbe de
 décrochage réels restent à confronter au JAR Java avec des scènes
 reproductibles. Le mod `mods/aeronautics` (blocs, items, entités, HUD, réseau,
 persistance, validation deux clients) n'existe pas encore.
+
+## 15. Sail propellers — loi mesurée (19 novembre 2026)
+
+Statut : **loi `T(ω, n_sail)` intégrée au noyau** comme modèle additif.
+`Propeller`, `Aircraft`, `step` et l'API gelée sont inchangés ; la suite passe
+de 28 à 35 tests. Source : `tests/java-oracles/aeronautics_runtime.json`,
+bloc `rpm_postbuild` (4ᵉ passe, `java-aeronautics.md` §10).
+
+### 15.1 Loi et coefficients
+
+```text
+T_mag = C · |ω|^a · n_sail^b · air_density_ratio
+F     = −sign(ω) · T_mag · axis_world
+C = 3,409    a = 1,0598    b = 0,6745      ω en rad/s, sails en blocs
+```
+
+Douze points (9/25/49 sails × −8/−16/−32/+64 tr/min), tous à `V = 0` :
+**RMSE 5,39 N**, résidu max **13,89 N**. Les constantes sont exposées :
+`SAIL_THRUST_COEFF`, `SAIL_OMEGA_EXPONENT`, `SAIL_EXPONENT`,
+`LAB_AIR_DENSITY = 0,723`, `MAX_SAIL_THRUST_N = 10 MN`.
+
+La forme publiée `ω·C_T·n^1.5·bar` n'est **pas** implémentée : elle ne colle
+qu'avec `n = 2√n_sail` et `C_T_eff = 1,2` (6× le `0,2` configuré, RMSE 4,93 N).
+La loi libre est la plus simple et c'est elle qui est dans le noyau.
+
+### 15.2 Signe
+
+`thrust()` renvoie un scalaire **signé le long de `axis`** :
+
+```text
+ω > 0  →  poussée selon −axis
+ω < 0  →  poussée selon +axis
+```
+
+Mesure : +64 tr/min sur un axe +X donne −X. C'est l'inverse du `Propeller`
+générique, dont la poussée ne dépend pas du sens de rotation. Deux hélices à
+sails en sens opposés ne s'annulent donc pas : chacune pousse selon son propre
+signe de `ω`.
+
+### 15.3 Table mesurée et reproduction
+
+| RPM | 9 mesuré | 9 modèle | 25 mesuré | 25 modèle | 49 mesuré | 49 modèle |
+|---:|---:|---:|---:|---:|---:|---:|
+| −8 | 13,03 | **12,44** | 25,37 | **24,78** | 34,52 | **39,01** |
+| −16 | 26,40 | **25,93** | 53,82 | **51,65** | 80,89 | **81,32** |
+| −32 | 52,93 | **54,06** | 111,11 | **107,68** | 175,87 | **169,53** |
+| +64 | −104,25 | **−112,69** | −222,15 | **−224,47** | −367,25 | **−353,41** |
+
+Erreur absolue max : **13,84 N** à +64/49 (3,8 %). Erreur relative max :
+**13,0 %** à −8/49 (4,49 N), seul point hors de la règle `max(10 %, 3 N)`.
+La loi est un ajustement global et l'exposant sails mesuré varie de 0,581 à
+0,743 selon le RPM : aucun exposant unique ne peut coller aux douze points à
+10 % près. Le test 29 accorde **4,5 N** à ce point précis et vérifie en plus
+`RMSE ≤ 5,4 N` et `résidu max ≤ 14 N`.
+
+### 15.4 Densité d'air
+
+Le `3,409` inclut déjà la densité du laboratoire : y = 100, `bar = 0,8624`,
+`ρ = 1,225 × 0,8624 = 0,723 kg/m³`. `air_density_ratio` (défaut `1,0`)
+multiplie toute la loi ; pour une densité SI `ρ`, passer `ρ / 0,723`.
+
+`apply()` ne lit `Environment::air_density` que comme **présence d'air**
+(densité > 0) : sa valeur ne met pas la force à l'échelle, sinon la densité
+serait comptée deux fois. `bar(y)` n'est pas modélisé ; l'altitude passe
+uniquement par le ratio.
+
+### 15.5 API et application
+
+- `SailPropeller::new(local_position, axis, sails, angular_velocity_rad_s)` :
+  coefficients mesurés par défaut, `air_density_ratio = 1,0` ;
+- `thrust()` : zéro si `sails = 0`, `ω = 0`/`NaN`/`±inf`, coefficient ou ratio
+  `≤ 0`/`NaN` ; magnitude bornée à `MAX_SAIL_THRUST_N` ; exposants bornés à
+  `0..=8` ; aucun `panic`, aucun `NaN` en sortie ;
+- `apply(body, env, sink)` : point monde `translation + rotation ·
+  local_position` lu via `ForceSink::state`, force soumise par
+  `apply_force_at` (donc couple réel si le moyeu est excentré). Rien n'est
+  soumis si l'état manque, si l'axe est dégénéré, si la géométrie est non
+  finie, s'il n'y a pas d'air ou si la poussée est nulle ;
+- `apply_sail_propellers(&[…], body, env, sink)` : boucle dans l'ordre du
+  slice, déterministe ;
+- pas de couple de réaction : aucune mesure ne le contraint, et la mission ne
+  demandait pas de champ pour cela.
+
+### 15.6 Coût
+
+`examples/sail_cost.rs`, profil release, Xeon E5-2640 v4 à 2,40 GHz :
+
+| Mesure | ns |
+| --- | --- |
+| `thrust()` (deux `powf`) | 125–158 |
+| `apply` d'un rig à 2 hélices | 277–320 |
+
+Soit **0,13–0,16 µs** par évaluation de loi et **0,28–0,32 µs** par
+application de deux hélices. À 60 Hz, moins de 20 µs de CPU par seconde et par
+rig : négligeable devant un `Aircraft::step` complet (0,92–0,98 µs/pas). Le
+coût est dominé par les deux `powf`, pas par le sink.
+
+### 15.7 Ce qui reste
+
+| Grandeur | État | Raison |
+|---|---|---|
+| `(1 − V/airflow)` | **absent** | 12 points sur 12 à `V = 0` ; aucune saturation mesurée |
+| `C_T_eff = 1,2` vs `0,2` | inexpliqué | facteur 6 entre le coefficient ajusté et la config ; `Angle` avance 2× la vitesse réseau, piste non tranchée |
+| `lift_slope`, `stall_aoa` | **`null`** | aucun bloc d'aile/gouvernail dans le JAR |
+| couple de réaction | **non mesuré** | non observable sur la plateforme lourde de la 4ᵉ passe |
+| `bar(y)` | non modélisé | une seule altitude mesurée ; le ratio de densité est le seul levier |
+| exposant sails | effectif 0,581–0,743 | un exposant global 0,6745 ne peut pas coller aux 12 points à 10 % |
+
+Débloquer `(1 − V/airflow)` demande une mesure en régime établi (corps remorqué
+ou paire contre-rotative qui annule la charge latérale) ; le reste demande des
+blocs d'aile et un couple mesurable.

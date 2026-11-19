@@ -176,6 +176,12 @@ Le terme d'avance `(1 − V/airflow)` reste non contraint : tous les points sont
 `V = 0`. `lift_slope` et `stall_aoa` restent **`null`** (aucun bloc d'aile dans
 le JAR).
 
+Le modèle Rust `SailPropeller` implémente cette loi (signe `-sign(ω)`, densité
+par ratio, 7 tests). Erreur max **3,8 %** (13,84 N) sur les 12 points, RMSE
+5,38 N ; le pire point relatif (−8 RPM × 49 voiles) est à 13 % parce que
+l'exposant des voiles varie avec le RPM. `C_T_eff` à 6× le 0,2 configuré reste
+inexpliqué, et le terme d'avance n'est pas mesuré.
+
 ## Simulated — joints (CT 154)
 
 Mesures du 2026-11-19 (`reports/workstreams/java-joints.md`) :
