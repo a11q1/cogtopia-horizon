@@ -27,7 +27,7 @@ The servers are stopped; the worlds are kept for reproducibility. Start with
 | `sable_runtime.json` | mass table, COM, inertia, free fall, impulse, rest, friction, restitution, persistence |
 | `sable_command_lang.json` | observable `/sable` command keys |
 | `aeronautics_config.json` | TOML values, propeller multipliers, floating materials |
-| `aeronautics_runtime.json` | RPM sweep (4/8/16/32/64), thrust at 9/25/49 sails, frozen rotor, null fits |
+| `aeronautics_runtime.json` | RPM sweep (4/8/16/32/64), post-assembly rotor, thrust at 9/25/49 sails, fits |
 | `simulated_config.json` | Simulated TOML and stress values |
 | `simulated_runtime.json` | default rotary joint, swivel servo k/d fits |
 | `offroad_config.json` | Offroad TOML (stress values only) |
@@ -46,14 +46,13 @@ The servers are stopped; the worlds are kept for reproducibility. Start with
 
 ## Known limits
 
-- **Aeronautics**: the RPM **is** readable after assembly (gear ratios 4/8/16/
-  32/64 survive; the speedometer is at its plot coordinates), but the
-  `aeronautics:propeller_bearing` **rotor stays frozen** (`Angle` and
-  `RotationSpeed` = 0) while `Speed`/`LastGenerated` follow the network. The
-  measured force is an assembly transient plus static-sail aero, not propeller
-  thrust; RPM has no effect on the trajectory. `thrust_coeff`, `lift_slope` and
-  `stall_aoa` are `null` until a Sable/Aeronautics build ticks the rotor inside
-  the sub-level.
+- **Aeronautics**: the RPM **is** readable after assembly (4/8/16/32/64), and
+  the propeller rotor **turns when the bearing is placed after assembly**; the
+  pass-3 “frozen rotor” was a build-order artifact. Thrust is linear in ω and
+  scales as `n_sail^0.664`; the free fit is `T = 3.409·ω^1.0598·n^0.6745`
+  (RMSE 5.39 N). The published form fits with `n = 2√n_sails` and
+  `C_T_eff = 1.2` (RMSE 4.93 N). `lift_slope` and `stall_aoa` remain `null`
+  because the JAR has no wing block.
 - **Offroad**: no player is needed. The tyre lives in the wheel-mount block
   entity NBT (`CurrentStack`), so `/data merge block` installs it; assembled
   block entities stay readable at their plot coordinates

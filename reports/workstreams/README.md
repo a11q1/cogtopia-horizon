@@ -69,13 +69,12 @@ mesuré. Il faudrait une règle trapézoïdale/midpoint pour aller plus loin.
 - **Sable 2.0.3** : gravité 10,951 m/s², amortissement 0,08962 s⁻¹, pierre
   2,0 unités/bloc, inertie/COM exacts. [`java-oracle.md`](java-oracle.md),
   `tests/java-oracles/sable_runtime.json`.
-- **Aeronautics** : le RPM est lisible après assemblage (4/8/16/32/64) et les
-  rapports d'engrenages survivent, mais le **rotor du propeller bearing reste
-  gelé** (`Angle`/`RotationSpeed` = 0) : la poussée ne dépend pas du RPM
-  (−8 vs −32 : `Δvx = 0,000000`). Force à 43,9–56,3°, modèles `n^1.5`/`n^2.5`
-  rejetés, `thrust_coeff`/`lift_slope`/`stall_aoa` **null**. Il faut un build
-  qui ticke le rotor dans le plot.
-  [`java-aeronautics.md`](java-aeronautics.md).
+- **Aeronautics** : le RPM est lisible après assemblage (4/8/16/32/64) et le
+  rotor tourne **si le bearing est posé après l'assemblage** (le « rotor gelé »
+  de la 3ᵉ passe était un artefact). `T` est linéaire en ω, `T ∝ n_sail^0,664`,
+  loi libre `T = 3,409·ω^1,0598·n^0,6745` (RMSE 5,39 N) ; la forme publiée colle
+  avec `n=2√n_sails`, `C_T_eff=1,2` (RMSE 4,93 N). `lift_slope`/`stall_aoa`
+  restent `null`. [`java-aeronautics.md`](java-aeronautics.md).
 - **Joints Simulated** : `rotary` par défaut rigide (écart 88 µm), servo swivel
   k=1600/d=40 (statique 1652,6, +3,3 %), analogue Rust = `Fixed` k=1600/d=40.
   [`java-joints.md`](java-joints.md).

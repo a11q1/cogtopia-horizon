@@ -86,11 +86,10 @@ Le profil d'intégration opt-in (`substeps`, `explicit_damping`) divise par deux
 l'erreur de vitesse mais ne corrige pas la position ; la cause est documentée
 dans [`reports/workstreams/java-parity.md`](reports/workstreams/java-parity.md).
 Les joints Simulated sont mesurés : `rotary` par défaut rigide, servo swivel
-**k=1600 s⁻², d=40 s⁻¹**. Aeronautics : le RPM est lisible après assemblage
-(4/8/16/32/64) mais le **rotor du propeller bearing reste gelé** ; la poussée
-ne dépend pas du RPM, la force est oblique et `thrust_coeff`/`lift_slope`/
-`stall_aoa` restent `null`. Il faut un build Sable/Aeronautics qui ticke le
-rotor dans le plot.
+**k=1600 s⁻², d=40 s⁻¹**. Aeronautics : le rotor tourne **si le bearing est posé
+après l'assemblage** (le « gelé » de la 3ᵉ passe était un artefact) ; `T` est
+linéaire en ω, `T ∝ n_sail^0,664`, loi libre `T = 3,409·ω^1,0598·n^0,6745`
+(RMSE 5,39 N). `lift_slope`/`stall_aoa` restent `null`.
 Le spike SDK
 `mods/sable-spike` et les manques amont qu'il a révélés sont détaillés dans
 [`docs/horizon-api-gaps.md`](docs/horizon-api-gaps.md) : sans spawn

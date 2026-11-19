@@ -5,15 +5,14 @@ Date : 19 novembre 2026. Instance : **CT 153 `cogtopia-java-oracle`** (10.10.10.
 Le monde de l'oracle Sable (`/srv/java-oracle/world`, 25568/25575) n'a **pas** été
 touché.
 
-Statut : **mesure partielle, 3ᵉ passe**. L'accès au plot (§9) permet enfin de
-**lire le RPM après assemblage** : 8/16/32/64 tr/min sont mesurés, et le rapport
-d'engrenages **survit** (la 2ᵉ passe se trompait). Mais le **rotor du propeller
-bearing ne tourne pas dans le plot** (`Angle` et `RotationSpeed` restent à 0) :
-la force est **bit à bit identique** à 4× et 16× de RPM. La **loi `T(ω)` reste
-donc `null`**, pour une raison désormais précise ; ni `n^1.5` ni `n^2.5` ne décrit
-la force mesurée. La **portance du ballon chaud est nulle** avec un brûleur
-correctement alimenté ; `lift_slope` et `stall_aoa` restent **`null`** faute de
-blocs d'aile dans le JAR.
+Statut : **courbe `T(ω)` mesurée (4ᵉ passe)**. En construisant le rig **après**
+`/sable assemble area` (§10), le rotor du propeller bearing tourne normalement :
+`T` est **linéaire en ω** (8/16/32/64 tr/min, signe selon le sens) et suit
+**`n_sail^0.67`**, pas `n^1.5`. Loi libre : `T = 3.409·ω^1.0598·n^0.6745`
+(RMSE 5.4 N). Le rotor figé de §9 était un **artefact de montage avant
+assemblage**, pas une limite du mod ; les joueurs ne le rencontrent pas. La
+**portance du ballon chaud est nulle** avec un brûleur correctement alimenté ;
+`lift_slope` et `stall_aoa` restent **`null`** faute de blocs d'aile dans le JAR.
 
 Aucun code, classe, texture ni asset de mod n'a été copié dans le vault. Seuls des
 JSON de nombres, des transcripts de commandes et des extraits de log y figurent.
@@ -473,6 +472,12 @@ sur un tour ; (4) un bloc d'aile dont la force est réellement axiale.
 
 ## 9. Suivi RPM — 3ᵉ passe : accès au plot (19 nov. 2026)
 
+> **Correction apportée par la 4ᵉ passe (§10).** L'affirmation « le rotor ne
+> tourne pas dans le plot » n'est vraie que pour un montage **assemblé avec** le
+> rotor. En plaçant le bearing **après** `/sable assemble area`, `Angle` et
+> `RotationSpeed` avancent normalement et la courbe `T(ω)` est mesurable. Le
+> §9.3 reste exact pour le montage « tout construit avant assemblage ».
+
 L'atelier Offroad a montré que les block entities assemblés sont lisibles par
 `/data get block` à leurs **coordonnées de plot**. C'est vérifié ici, et cela
 change deux conclusions de la 2ᵉ passe.
@@ -615,11 +620,118 @@ Géométrie propre (1:2 et 2:1, même disposition de blocs), force axiale moyenn
   partir de `Speed` sans passer par la rotation. Le montage contre-rotatif
   proposé en §10.3 ne servirait à rien tant que le rotor est figé.
 
-## 10. Livrables
+## 10. Suivi RPM — 4ᵉ passe : montage après assemblage (19 nov. 2026)
+
+Hypothèse testée : le rotor figé de §9 était un artefact de construction **avant**
+assemblage. Réponse : **confirmée**.
+
+### 10.1 L'hypothèse est confirmée
+
+Méthode qui marche, dans l'ordre :
+
+1. poser une plateforme nue (15×15 de pierre), puis `/sable assemble area` ;
+2. placer **ensuite** tout le rig aux **coordonnées de plot** avec `/setblock`
+   (moteur, cogwheels, speedometer, bearing, sails), moteur en dernier.
+
+Preuve que les blocs posés après coup rejoignent bien le corps : la masse passe
+de **98.0** (plateforme seule) à **100.0** après un `minecraft:stone` posé dans
+un espace libre du plot (+2.0 exactement). Le « Could not set the block » de §9
+était une erreur de coordonnée (position à l'intérieur de la plaque), pas un
+refus. **KubeJS n'a pas été nécessaire** : `/setblock` aux coordonnées de plot
+suffit, y compris pour le block entity du bearing.
+
+Le rotor tourne alors normalement. NBT du bearing, 16 tr/min :
+
+| tick | Angle (°) | RotationSpeed | Speed |
+|---:|---:|---:|---:|
+| 0 | 2.42 | 1.5637 | 16.0 |
+| 1 | 7.18 | 2.6180 | 16.0 |
+| 2 | 13.52 | 3.3288 | 16.0 |
+| 5 | 37.64 | 4.3491 | 16.0 |
+| 8 | 65.00 | 4.6618 | 16.0 |
+| 11 | 93.36 | 4.7576 | 16.0 |
+
+`Angle` avance, `RotationSpeed` converge vers la vitesse du réseau (4.8°/tick à
+16 tr/min), `LastGenerated` et `Speed` sont corrects. **Le rotor figé de §9
+n'existe que si le bearing est compris dans la zone assemblée.** Un joueur pose
+ses blocs sur le vaisseau déjà assemblé : il ne rencontre pas ce blocage. Le
+« blocage rotor » de §9.6 est donc un **artefact de laboratoire**.
+
+### 10.2 Protocole de mesure
+
+La plaque 7×7 de §9.4 basculait sous le couple : les mesures étaient dominées par
+le tangage. Ici la plateforme est un **15×15 de pierre (masse 450)**, qui absorbe
+le couple (`|ωz| < 0.1` sur la fenêtre). Séquences :
+
+```text
+assemble plateforme nue -> setblock du rig dans le plot (moteur en dernier)
+/sable paused true  ->  /tick sprint 25   (rotor à pleine vitesse, corps immobile)
+/sable paused false ->  22 ticks, 1 tick par relevé /sable info
+T0 = masse × moyenne de a_x dans le repère du corps (t=1..10), via Orientation
+```
+
+Les blocs du rig sont posés dans le plot, moteur en dernier, pour que le réseau
+démarre au tick suivant. Deux passes du même point (16 tr/min, 9 et 25 sails)
+sont **bit à bit identiques**.
+
+### 10.3 Balayage 12 points (RPM réel lu au speedometer, après assemblage)
+
+Plateforme 15×15 (masse ~455–465 selon les sails), axe +X, `bar(y=100) = 0.862`,
+`T0` à V≈0.
+
+| RPM | Sails | Masse | a_x corps (m/s²) | Fx |
+|---:|---:|---:|---:|---:|
+| −8 | 9 | 455.5 | 0.0286 | 13.03 N |
+| −16 | 9 | 455.5 | 0.0579 | 26.40 N |
+| −32 | 9 | 455.5 | 0.1162 | 52.93 N |
+| +64 | 9 | 456.5 | −0.2284 | −104.25 N |
+| −8 | 25 | 459.0 | 0.0553 | 25.37 N |
+| −16 | 25 | 459.0 | 0.1172 | 53.82 N |
+| −32 | 25 | 459.0 | 0.2421 | 111.11 N |
+| +64 | 25 | 460.0 | −0.4829 | −222.15 N |
+| −8 | 49 | 464.5 | 0.0743 | 34.52 N |
+| −16 | 49 | 464.5 | 0.1741 | 80.89 N |
+| −32 | 49 | 464.5 | 0.3786 | 175.87 N |
+| +64 | 49 | 465.5 | −0.7889 | −367.25 N |
+
+Le signe suit la rotation : à +64 tr/min la poussée est selon **−X**. Les pas
+8→16→32→64 donnent des rapports de **2.03/2.00/1.97** (9 sails),
+**2.12/2.06/2.00** (25) et **2.34/2.17/2.09** (49) : la poussée est **linéaire
+en ω**.
+
+### 10.4 Fits
+
+- **ω** : exposant ajusté 1.000 / 1.044 / 1.135 par nombre de sails → **linéaire**.
+  Le terme ω du modèle publié est **confirmé**.
+- **n_sail** : à 16 tr/min, 26.40 / 53.82 / 80.89 N pour 9/25/49 → exposant
+  **k = 0.664** (0.581–0.743 selon le RPM). **`n^1.5` est faux.**
+- **Loi libre** (12 points, log-log) :
+  `T = 3.409 · ω^1.0598 · n_sail^0.6745`, **RMSE 5.39 N**, résidu max 13.9 N.
+- **Modèle publié, n = nombre de blocs, C_T = 0.2** : le coefficient ajusté vaut
+  **0.199** (donc 0.2 est bien la bonne constante) mais la forme `n^1.5` se
+  trompe : **RMSE 37.6 N**.
+- **Modèle publié, n = `AddedStress` du bearing (= 2√n : 6/10/14)** :
+  `T = ω · C_T_eff · (2√n)^1.5 · bar` avec **C_T_eff = 1.200** (6× la config),
+  **RMSE 4.93 N**, résidu max 10.9 N. La forme colle, le coefficient non.
+- Le terme `(1 − V/airflow)` n'est **pas contraint** : tous les points sont à V≈0.
+
+### 10.5 Verdict de la 4ᵉ passe
+
+- **Le rotor tourne** dès que le bearing est posé après l'assemblage : le
+  blocage de §9 était un artefact de construction, pas une limite du mod.
+- **`T ∝ ω` est confirmé** (exposant 1.00–1.06, signe selon le sens de rotation).
+- **`T ∝ n^0.67`**, pas `n^1.5` : c'est le vrai désaccord avec le wiki. Si le
+  `n_sail` de la formule est le `AddedStress` du bearing (2√n), la forme
+  `n^1.5` redonne bien `n^0.75` et le modèle colle à 10 % — avec un
+  `C_T_eff = 1.2` au lieu de 0.2.
+- **Aucun contournement nécessaire pour les joueurs** : construire sur le
+  vaisseau assemblé est le cas normal.
+
+## 11. Livrables
 
 ```text
 tests/java-oracles/
-  aeronautics_runtime.json          source, protocole, rows, derived, rpm_curve, rpm_sweep, blockers
+  aeronautics_runtime.json          source, protocole, rows, derived, rpm_curve, rpm_sweep, rpm_postbuild, blockers
   raw/aeronautics_blocks.txt        inventaire JAR : blocs, etats, tags, formule
   raw/aeronautics_propeller.txt     detection des sails + balayages de poussee
   raw/aeronautics_balloon.txt       coques et bruleur, portance nulle
@@ -627,6 +739,7 @@ tests/java-oracles/
   raw/aeronautics_rpm_thrust.txt       2e passe : protocole gele, 9/25/49 sails, 1:1 1:2 2:1
   raw/aeronautics_rpm_plot_speedometer.txt  3e passe : mapping plot, RPM pre/post, rotor figé
   raw/aeronautics_rpm_plot_thrust.txt       3e passe : 12 runs (4 RPM x 9/25/49), fits
+  raw/aeronautics_rpm_postbuild.txt         4e passe : montage apres assemblage, rotor, 12 runs, fits
 ```
 
 Le monde de test reste dans **`/srv/java-oracle-aero/world`**, avec la
@@ -635,7 +748,7 @@ scène de référence **`aero_ref_5x5`** : plaque 3×3 de pierre, `creative_moto
 `simulated:white_symmetric_sail`, posée au sol en `(300, −58, 300)`, masse 45.5,
 immobile. S'y ajoutent `n3` (plan 7×7) et `ps0` (ancien montage resté en l'air).
 Le brûleur et les hélices `white_sail` ont été purgés, ainsi que **tous les
-corps des 2ᵉ et 3ᵉ passes** (purge vérifiée : `sable storage find_all_sub_levels`
+corps des 2ᵉ, 3ᵉ et 4ᵉ passes** (purge vérifiée : `sable storage find_all_sub_levels`
 ne rend que ces trois-là). Le moteur de la scène conservée tourne à la vitesse
 **par défaut (16 tr/min)**.
 
@@ -648,7 +761,7 @@ setsid nohup ./start.sh > console.log 2>&1 < /dev/null &
 python3 /root/rcon.py -p 25576 "forceload add 176 176 288 288" "sable storage find_all_sub_levels"
 ```
 
-## 11. Prochaines mesures (ordre de valeur)
+## 12. Prochaines mesures (ordre de valeur)
 
 1. ~~**Contrôler le RPM sans NBT**~~ — **fait (§8 et §9)** : le train
    d'engrenages donne 5 rapports au speedometer (−16/−32/−8/+64/+4 tr/min) et
@@ -656,11 +769,11 @@ python3 /root/rcon.py -p 25576 "forceload add 176 176 288 288" "sable storage fi
 2. ~~**Trouver l'accès au plot**~~ — **fait (§9.1)** : `/data get block` aux
    coordonnées de plot (`plot = (GX*2048+1032, 128, GZ*2048+1032) +
    (world − bbox_min)`), six sub-levels vérifiés.
-3. **Débloquer le rotor** (seul vrai reste pour `T(ω)`) : le
-   `aeronautics:propeller_bearing` garde `Angle = RotationSpeed = 0` dans le
-   plot. Chercher une version Sable/Aeronautics qui tick le rotor dans le
-   sub-level, ou un bloc de propulsion qui applique sa force depuis `Speed` sans
-   rotation. Le montage contre-rotatif n'a d'intérêt qu'une fois ce point réglé.
+3. ~~**Débloquer le rotor**~~ — **fait (§10)** : il suffit de poser le bearing
+   **après** l'assemblage. Le rotor tourne, `T ∝ ω` est mesuré. Reste à
+   contraindre le terme `(1 − V/airflow)` (saturation) et le facteur 6 sur
+   `C_T` ; le montage contre-rotatif redevient utile pour moyenner la charge
+   latérale sur un tour.
 4. **Mesurer la levitite** (`lift_strength 10`, `transition_speed 3`) : une scène
    dédiée donne la seule constante de portance publiée par le pack.
 5. **Comprendre le ballon** : chercher la condition de détection du volume
@@ -668,34 +781,35 @@ python3 /root/rcon.py -p 25576 "forceload add 176 176 288 288" "sable storage fi
 6. **Rejouer avec Create 6.0.11+** si une version corrige #1177 : la laine
    redeviendrait une aile valide et les mesures seraient comparables aux tutos.
 
-## 12. Conclusion
+## 13. Conclusion
 
-La 3ᵉ passe corrige la 2ᵉ et déplace le blocage : le RPM n'est plus le problème,
-le rotor l'est.
+La 4ᵉ passe résout la courbe `T(ω)` et corrige la 3ᵉ : le rotor figé était un
+artefact de construction, pas une limite du mod.
 
-- **Le RPM est réglable et lisible après assemblage.** Le train d'engrenages
-  donne 8/16/32/64 tr/min (et 4), lus au `create:speedometer` **dans le plot**,
-  identiques aux lectures d'avant assemblage ; le stress réseau (4.0 SU × RPM)
-  le confirme. « 16 tr/min seulement » et « rapport perdu » sont **retirés**.
-- **Mais le propeller bearing ne tourne pas dans le plot.** `Angle` et
-  `RotationSpeed` restent à 0.0 alors que `Speed`/`LastGenerated` sont corrects.
-  Conséquence mesurée : **−8 vs −32 tr/min = identique au bruit f32 près** (4×), et
-  **+4 vs +64 tr/min = bit à bit identique** (16×). La force ne dépend pas du
-  RPM ; ce n'est donc pas la poussée de l'hélice, mais un transitoire
-  d'assemblage plus de l'aérodynamique de voilure statique.
-- **Aucun modèle ne tient.** Le modèle publié (RMSE **86.6 N**) prédit un
-  facteur 4 entre −8 et −32 tr/min là où la mesure donne 1.00 ; pour coller aux
-  25 sails il lui faudrait 60.6 tr/min alors que la jauge lit 8.0. La loi
-  `T0 ∝ n^0.797` ajuste les trois nombres de sails à ±12 N, mais c'est la loi
-  d'une voilure statique. La loi libre donne `T = 9.57·ω^0.000·n^0.797` :
-  l'exposant ω est **nul**, le modèle publié exige +1 → rejeté.
-- **La force reste hors axe** : 43.9–56.3° de +X, tangage `|ωz|` 1.07–1.35 rad/s.
+- **Construire après l'assemblage débloque le rotor.** Un bearing posé dans le
+  plot (après `/sable assemble area`) fait avancer `Angle` et `RotationSpeed`
+  jusqu'à la vitesse du réseau ; les blocs posés rejoignent le corps (masse
+  98.0 → 100.0 pour un bloc de pierre). Un joueur construit sur le vaisseau
+  assemblé : il ne rencontre jamais le blocage de §9.
+- **`T` est linéaire en ω.** À 8/16/32/64 tr/min (speedometer lu après
+  assemblage), les rapports sont 2.03/2.00/1.97 (9 sails), 2.12/2.06/2.00 (25),
+  2.34/2.17/2.09 (49). Le signe suit le sens de rotation (+64 tr/min → −X).
+  Le terme ω du modèle publié est **confirmé**.
+- **`T ∝ n_sail^0.67`, pas `n^1.5`.** À 16 tr/min : 26.40 / 53.82 / 80.89 N
+  pour 9/25/49. Loi libre sur 12 points :
+  `T = 3.409·ω^1.0598·n^0.6745`, **RMSE 5.39 N**, résidu max 13.9 N.
+- **Le coefficient publié est bon, l'exposant non.** Avec `n` = nombre de blocs
+  et `C_T = 0.2`, le coefficient ajusté vaut **0.199** mais la forme `n^1.5`
+  donne une **RMSE de 37.6 N**. Si `n` est le `AddedStress` du bearing (2√n :
+  6/10/14), la forme `n^1.5` redonne `n^0.75` et le modèle colle à **RMSE
+  4.93 N** — avec `C_T_eff = 1.200`, soit **6× la config**.
 
-Conséquences pour `aeronautics-core` : la fourchette `thrust_coeff` **0.27–1.06**
-reste **retirée** ; `lift_slope` et `stall_aoa` restent **`null`**. Ce qui est
-acquis et réutilisable : la correspondance monde → plot, le speedometer comme
-instrument de RPM post-assemblage, la table des cinq rapports, le protocole gelé
-(reproductible au bit) et la preuve que ni la loi publiée ni la loi empirique ne
-décrit ce montage. La seule mesure qui manque encore — `T(ω)` — est bloquée par
-un rotor figé, pas par l'instrumentation. Aucune valeur n'a été inventée :
-chaque case non mesurable est `null` avec sa raison.
+Conséquences pour `aeronautics-core` : `thrust_coeff` n'est plus une fourchette
+aveugle — la dépendance en ω est établie et la dépendance en sails est
+`n^0.67`. `lift_slope` et `stall_aoa` restent **`null`** (aucun bloc d'aile).
+Reste à contraindre le terme `(1 − V/airflow)` (saturation) et le facteur 6 du
+coefficient. Ce qui est acquis : la correspondance monde → plot, le protocole
+« plateforme lourde + pause + release », la table 4 RPM × 9/25/49 reproductible
+au bit, et la preuve que le terme ω du modèle est juste tandis que son exposant
+`n^1.5` ne décrit pas les blocs. Aucune valeur n'a été inventée : chaque case
+non mesurable est `null` avec sa raison.

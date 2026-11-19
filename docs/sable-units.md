@@ -119,16 +119,9 @@ seuil de 5 mm reste rouge.
 
 ## Aeronautics — poussée et portance
 
-Deux passes sur CT 153 (`reports/workstreams/java-aeronautics.md`). Le premier
-passage avait avancé un `T₀ ≈ 2 179 N` et une saturation à 5,42 m/s ; ces
-valeurs sont **retirées** : la deuxième passe montre que la force n'est pas
-axiale et que le RPM n'était pas contrôlé.
-
-Trois passes sur CT 153 (`reports/workstreams/java-aeronautics.md`). La
-deuxième passe avait conclu que le RPM n'était pas balayable ; la troisième
-montre que c'était faux : le speedometer est lisible dans le plot, et les
-rapports d'engrenages **survivent à l'assemblage**. Le vrai blocage est le
-**rotor** du propeller bearing.
+Quatre passes sur CT 153 (`reports/workstreams/java-aeronautics.md`). Les
+premières valeurs (T₀ 2 179 N, saturation 5,42 m/s, 16 RPM unique) sont
+**retirées** : le montage et la lecture du RPM étaient faux.
 
 Accès au plot (vérifié sur six sous-niveaux) :
 
@@ -137,10 +130,10 @@ plot = (GX*2048+1032, 128, GZ*2048+1032) + (world − body_bbox_min)
 ```
 
 `/data get block` fonctionne. `/data merge` fonctionne mais **détache les block
-entities cinétiques** (`Speed → 0`) ; `/setblock replace` sur un bloc de
-sous-niveau est refusé.
+entities cinétiques** (`Speed → 0`) ; `/setblock replace` est refusé sur un bloc
+déjà présent, mais **fonctionne dans un espace libre du plot**.
 
-RPM après assemblage, lu au speedometer du plot (12 runs, 9/25/49 voiles) :
+RPM après assemblage, lu au speedometer du plot :
 
 | Train | Avant | Après | Stress réseau |
 |---|---:|---:|---:|
@@ -150,27 +143,38 @@ RPM après assemblage, lu au speedometer du plot (12 runs, 9/25/49 voiles) :
 | 4:1 | +64 | **+64** | 256 |
 | 1:4 | +4 | **+4** | 16 |
 
-Les rapports sont donc **préservés** ; « engrenages perdus » et « 16 RPM
-seulement » sont retirés. Le stress réseau suit `4,0 SU × RPM`.
+Les rapports **survivent** à l'assemblage ; le stress suit `4,0 SU × RPM`.
 
-Mais le **propeller bearing ne tourne pas dans le plot** : `Angle` et
-`RotationSpeed` restent à 0,0 pendant 30 ticks, avec et sans `/tick freeze`,
-alors que `Speed`/`LastGenerated` suivent le réseau. La poussée mesurée est donc
-un **transitoire d'assemblage + aérodynamique de voilure statique**, pas une
-poussée d'hélice.
+**Le rotor fonctionne s'il est posé après l'assemblage.** La 3ᵉ passe avait
+conclu « rotor gelé » : c'était un artefact de montage. En posant le bearing
+dans un espace libre du plot, `Angle` passe de 2,42° à 93,36° en 11 ticks et
+`RotationSpeed` de 1,56 à 4,76°/tick. Un joueur construit normalement après
+l'assemblage : aucun workaround nécessaire.
 
-Conséquence : le RPM n'a **aucun effet** sur la trajectoire. −8 vs −32 (×4) et
-+4 vs +64 (×16) donnent `max|Δvx| = 0,000000 m/s` sur 20 ticks. La loi publiée
-`T = ω·C_T·n^1.5·bar` ne colle pas (RMSE 86,6 N ; il faudrait 60,6 RPM pour
-expliquer 25 voiles alors que la jauge lit 8). La loi libre
-`T = 9,57·ω^0·n^0,797` a un exposant ω **nul** : ce n'est pas une hélice.
+Balayage 12 points sur plateforme 15×15 (masse ~455–465), `T₀` mesuré :
 
-La force est à 43,9–56,3° de +X, `Fy` 0,94–1,91 kN contre `Fx` 0,98–1,27 kN,
-avec un tangage `|ωz|` de 1,07–1,35 rad/s. `thrust_coeff`, `saturation_speed`,
-`lift_slope` et `stall_aoa` restent **`null`** : aucun coefficient d'hélice
-n'est inventé. Débloquer exige un build Sable/Aeronautics qui ticke le rotor
-dans le sous-niveau, ou un bloc de propulsion qui applique une force depuis
-`Speed` sans rotation.
+| RPM | 9 voiles | 25 voiles | 49 voiles |
+|---:|---:|---:|---:|
+| −8 | 13,03 N | 25,37 N | 34,52 N |
+| −16 | 26,40 N | 53,82 N | 80,89 N |
+| −32 | 52,93 N | 111,11 N | 175,87 N |
+| +64 | −104,25 N | −222,15 N | −367,25 N |
+
+Le signe suit le sens de rotation (+64 → −X). Les reruns sont bit-identiques.
+La poussée est **linéaire en ω** (ratios 2,03/2,00/1,97 à 9 voiles) et scale en
+**n_sail^0,664** (pas 1,5) à 16 RPM. Loi libre :
+
+```text
+T = 3,409 · ω^1,0598 · n_sail^0,6745     RMSE 5,39 N, max 13,9 N
+```
+
+La forme publiée `ω·C_T·n^1,5·bar` avec `n` = blocs donne un `C_T` ajusté de
+**0,199** (le 0,2 configuré est confirmé) mais la mauvaise puissance :
+RMSE 37,6 N. Avec `n` = `AddedStress` du bearing (`2√n` = 6/10/14), elle colle à
+**RMSE 4,93 N**, max 10,9 N, avec `C_T_eff = 1,200` (**6× le 0,2 configuré**).
+Le terme d'avance `(1 − V/airflow)` reste non contraint : tous les points sont à
+`V = 0`. `lift_slope` et `stall_aoa` restent **`null`** (aucun bloc d'aile dans
+le JAR).
 
 ## Simulated — joints (CT 154)
 
