@@ -91,7 +91,8 @@ mesuré. Il faudrait une règle trapézoïdale/midpoint pour aller plus loin.
   rover visqueux est supprimé.
 - **Power Grid core** : `crates/powergrid-core` (16 tests) : solveur DC +
   topologie monde. Le mod `powergrid` P2 est branché dessus (connecteur +
-  registre de niveau + `/powergrid solve|prune`, 34 tests, 44 128 o).
+  registre de niveau + `/powergrid solve|prune|wire|unwire`, 46 tests,
+  53 639 o).
 - **Mods P0/P1/P2/P3** : `sable:subworld_anchor` (8 tests, 22 314 o),
   `powergrid:connector` (34 tests, 44 128 o), `goingnuclear:reactor_controller`
   (50 tests, 57 300 o, NBT v4 + cinétique + thermique/vapeur + turbine

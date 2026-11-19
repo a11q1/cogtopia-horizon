@@ -1,11 +1,14 @@
-//! `powergrid` P2: a persistent connector and the bridge to the DC solver.
+//! `powergrid` P3: a persistent connector, explicit wires and the bridge to the
+//! DC solver.
 //!
 //! This mod owns one block and one block entity type, both named
 //! `powergrid:connector`. The block entity keeps a small, validated payload in
 //! its saved NBT; a per-level registry mirrors the loaded connectors and
 //! `/powergrid solve <network>` builds a real `Circuit` from it, returning node
-//! voltages and branch currents. Wires, rendering and Power Grid parity are
-//! later phases (see `README.md`).
+//! voltages and branch currents. `/powergrid wire`, `/powergrid unwire` and
+//! `/powergrid wires` manage explicit wire records on top of the implicit
+//! `connections` pairs. Rendering, wire blocks and Power Grid parity are later
+//! phases (see `README.md`).
 //!
 //! NBT schema, version 1:
 //!
@@ -35,7 +38,7 @@ use mod_api::{
 mod core;
 mod registry;
 
-use registry::{ConnectorRecord, GridRegistry};
+use registry::{ConnectorRecord, GridRegistry, pair_label};
 
 /// The block and block entity type id. The manifest owns the `powergrid` namespace.
 const CONNECTOR_ID: &str = "powergrid:connector";
@@ -45,6 +48,10 @@ const CONNECTOR_PATH: &str = "connector";
 const SCHEMA_VERSION: i32 = 1;
 /// P0 bound for `connections`. Real wire networks refine this later.
 pub(crate) const MAX_CONNECTIONS: usize = 64;
+/// Hard ceiling for explicit wires in one network. The wire list is a command
+/// surface, not chunk data, so this bounds a malformed session without touching
+/// the solver's 4096-node limit.
+pub(crate) const MAX_WIRES_PER_NETWORK: usize = 4096;
 /// P0 bound for `name`, in Unicode scalar values.
 const MAX_NAME_CHARS: usize = 128;
 /// Vanilla's world bound, used to reject coordinates no block can occupy.
@@ -285,7 +292,8 @@ impl Hooks for Mod {
     }
 
     /// `/powergrid info` reads, `/powergrid set` writes persistent world data,
-    /// `/powergrid solve` reads the derived registry and solves a network, and
+    /// `/powergrid wire`/`unwire`/`wires` manage explicit wires on the derived
+    /// registry, `/powergrid solve` builds and solves a network, and
     /// `/powergrid prune` drops records whose connector is gone.
     fn register_commands(&self, _host: &mut dyn ServerHost, event: &mut RegisterCommandsEvent<'_>) {
         event.commands.push(Command::new("powergrid info"));
@@ -296,6 +304,17 @@ impl Hooks for Mod {
             "powergrid set <network:integer> <node:integer> <voltage:number> <resistance:number>",
             2,
         ));
+        event.commands.push(Command::op(
+            "powergrid wire <network:integer> <node_a:integer> <node_b:integer> <resistance:number>",
+            2,
+        ));
+        event.commands.push(Command::op(
+            "powergrid unwire <network:integer> <node_a:integer> <node_b:integer>",
+            2,
+        ));
+        event
+            .commands
+            .push(Command::op("powergrid wires <network:integer>", 2));
         event
             .commands
             .push(Command::op("powergrid solve <network:integer>", 2));
@@ -315,10 +334,13 @@ impl Hooks for Mod {
         let outcome = match event.command.literals.get(1).map(String::as_str) {
             Some("info") => info_connector(host, event),
             Some("set") => set_connector(host, event),
+            Some("wire") => wire_network(host, event),
+            Some("unwire") => unwire_network(host, event),
+            Some("wires") => list_wires(host, event),
             Some("solve") => solve_network(host, event),
             Some("prune") => prune_networks(host, event),
             _ => Err(
-                "usage: /powergrid info [<x> <y> <z>] | /powergrid set <network> <node> <voltage> <resistance> | /powergrid solve <network> | /powergrid prune"
+                "usage: /powergrid info [<x> <y> <z>] | /powergrid set <network> <node> <voltage> <resistance> | /powergrid wire <network> <node_a> <node_b> <resistance> | /powergrid unwire <network> <node_a> <node_b> | /powergrid wires <network> | /powergrid solve <network> | /powergrid prune"
                     .to_owned(),
             ),
         };
@@ -426,6 +448,65 @@ fn read_set_values(inv: &CommandInvocation) -> Result<SetValues, String> {
         voltage: normalise_zero(voltage),
         resistance: normalise_zero(resistance),
     })
+}
+
+/// The four values `/powergrid wire` needs, already range-checked.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct WireValues {
+    network_id: u64,
+    a: u64,
+    b: u64,
+    resistance: f64,
+}
+
+/// Read and range-check `<network> <node_a> <node_b> <resistance>`.
+///
+/// Node ids are non-negative (0 is ground); a self-wire, a non-finite
+/// resistance, zero/negative resistance or a value above [`MAX_RESISTANCE`] is
+/// refused before the registry is touched.
+fn read_wire_values(inv: &CommandInvocation) -> Result<WireValues, String> {
+    let network_id = read_network_argument(inv)?;
+    let a = read_node_argument(inv, "node_a")?;
+    let b = read_node_argument(inv, "node_b")?;
+    let resistance = number_argument(inv, "resistance")
+        .ok_or_else(|| "missing number argument <resistance>".to_owned())?;
+
+    if a == b {
+        return Err(format!("node {a} cannot be wired to itself"));
+    }
+    if !resistance.is_finite() {
+        return Err("wire resistance must be finite".to_owned());
+    }
+    if resistance <= 0.0 {
+        return Err(format!(
+            "wire resistance must be greater than 0 Ω, got {resistance}"
+        ));
+    }
+    if resistance > MAX_RESISTANCE {
+        return Err(format!(
+            "wire resistance must be at most {MAX_RESISTANCE} Ω, got {resistance}"
+        ));
+    }
+
+    Ok(WireValues {
+        network_id,
+        a,
+        b,
+        resistance: normalise_zero(resistance),
+    })
+}
+
+/// Read one non-negative node id. `0` is ground and is allowed.
+fn read_node_argument(inv: &CommandInvocation, name: &str) -> Result<u64, String> {
+    let node =
+        int_argument(inv, name).ok_or_else(|| format!("missing integer argument <{name}>"))?;
+    if node < 0 {
+        return Err(format!(
+            "node must be between 0 and {}, got {node}",
+            i32::MAX
+        ));
+    }
+    Ok(node as u64)
 }
 
 /// `/powergrid info`: decode the saved payload and print it as SNBT.
@@ -597,6 +678,105 @@ fn refresh_registry(
     Ok((registry, report))
 }
 
+/// `/powergrid wire <network> <node_a> <node_b> <resistance>`: add one explicit
+/// wire to the derived level registry.
+///
+/// The registry is a session cache (`codec: None`), so wires live until the
+/// server stops; they are not block entities and are not saved. A network that
+/// loses its last node keeps its wires, so the command can still list and remove
+/// them until the last wire is gone.
+fn wire_network(
+    host: &mut dyn ServerHost,
+    event: &RunModCommandEvent<'_>,
+) -> Result<String, String> {
+    let values = read_wire_values(event.command)?;
+    // Validate the execution dimension; the registry itself is a
+    // `Holder::Level` attachment, i.e. the host's current dimension.
+    let _ = execution_level(host, event)?;
+    let mut registry = GRID
+        .get(host, Holder::Level)
+        .map_err(|error| format!("cannot read the level grid registry: {error:?}"))?;
+    registry
+        .add_wire(values.network_id, values.a, values.b, values.resistance)
+        .map_err(|error| error.to_string())?;
+    let count = registry
+        .wires(values.network_id)
+        .map_or(0, |wires| wires.len());
+    GRID.set(host, Holder::Level, registry)
+        .map_err(|error| format!("cannot write the level grid registry: {error:?}"))?;
+    Ok(format!(
+        "wired {} in network {} at {:?} Ω; {} wire(s)",
+        pair_label(values.a, values.b),
+        values.network_id,
+        values.resistance,
+        count
+    ))
+}
+
+/// `/powergrid unwire <network> <node_a> <node_b>`: remove one explicit wire.
+/// Endpoint order does not matter; the removed record is echoed back.
+fn unwire_network(
+    host: &mut dyn ServerHost,
+    event: &RunModCommandEvent<'_>,
+) -> Result<String, String> {
+    let network = read_network_argument(event.command)?;
+    let a = read_node_argument(event.command, "node_a")?;
+    let b = read_node_argument(event.command, "node_b")?;
+    if a == b {
+        return Err(format!("node {a} cannot be wired to itself"));
+    }
+    let _ = execution_level(host, event)?;
+    let mut registry = GRID
+        .get(host, Holder::Level)
+        .map_err(|error| format!("cannot read the level grid registry: {error:?}"))?;
+    let removed = registry
+        .remove_wire(network, a, b)
+        .map_err(|error| error.to_string())?;
+    let count = registry.wires(network).map_or(0, |wires| wires.len());
+    GRID.set(host, Holder::Level, registry)
+        .map_err(|error| format!("cannot write the level grid registry: {error:?}"))?;
+    Ok(format!(
+        "unwired {} in network {} ({:?} Ω); {} wire(s) remain",
+        pair_label(removed.a, removed.b),
+        network,
+        removed.resistance,
+        count
+    ))
+}
+
+/// `/powergrid wires <network>`: list explicit wires in endpoint-pair order.
+/// Implicit `connections` are not listed; they are already visible in
+/// `/powergrid info` and in the solve report.
+fn list_wires(host: &mut dyn ServerHost, event: &RunModCommandEvent<'_>) -> Result<String, String> {
+    let network = read_network_argument(event.command)?;
+    let _ = execution_level(host, event)?;
+    let registry = GRID
+        .get(host, Holder::Level)
+        .map_err(|error| format!("cannot read the level grid registry: {error:?}"))?;
+    if registry.network(network).is_none() {
+        return Err(format!(
+            "network {network} is not registered; place {CONNECTOR_ID} blocks and assign them with /powergrid set"
+        ));
+    }
+
+    let wires = registry.wires(network);
+    let count = wires.map_or(0, |wires| wires.len());
+    let mut lines = vec![format!("network {network}: {count} wire(s)")];
+    if let Some(wires) = wires {
+        for wire in wires.values() {
+            lines.push(format!(
+                "wire {}: {:?} Ω",
+                pair_label(wire.a, wire.b),
+                wire.resistance
+            ));
+        }
+    }
+    if count == 0 {
+        lines.push("use /powergrid wire <network> <node_a> <node_b> <resistance>".to_owned());
+    }
+    Ok(lines.join("\n"))
+}
+
 /// `/powergrid solve <network>`: refresh the cache, refuse incomplete networks,
 /// build the circuit and print every node voltage and branch current. Solver
 /// messages are returned verbatim by `SolveError`.
@@ -642,11 +822,12 @@ fn prune_networks(
     let level = execution_level(host, event)?;
     let (registry, report) = refresh_registry(host, level)?;
     Ok(format!(
-        "pruned {} stale connector record(s); refreshed {}; {} node(s) across {} network(s); {} record(s) kept in unloaded chunks",
+        "pruned {} stale connector record(s); refreshed {}; {} node(s) across {} network(s); {} wire(s); {} record(s) kept in unloaded chunks",
         report.removed,
         report.updated,
         registry.node_count(),
         registry.network_count(),
+        registry.wire_count(),
         report.unloaded.len()
     ))
 }
@@ -1390,5 +1571,244 @@ mod tests {
         assert_eq!(report.removed, 1);
         assert_eq!(refreshed.node_count(), 0);
         assert!(refreshed.is_empty());
+    }
+
+    fn wire_invocation(network: i32, a: i32, b: i32, resistance: f64) -> CommandInvocation {
+        invocation(
+            &["powergrid", "wire"],
+            vec![
+                int_arg("network", network),
+                int_arg("node_a", a),
+                int_arg("node_b", b),
+                number_arg("resistance", resistance),
+            ],
+        )
+    }
+
+    /// Run one command as an operator-level player and return this command's
+    /// feedback lines only.
+    fn run_powergrid(host: &mut FakeHost, command: &CommandInvocation) -> Vec<String> {
+        host.commands.feedback.clear();
+        host.join(1, 100);
+        let player = host.player(1).expect("joined player");
+        let source = CommandSource::Player {
+            player,
+            permission: PermissionLevel::All,
+        };
+        let mut event = RunModCommandEvent {
+            source: &source,
+            command,
+            cancelled: false,
+        };
+        assert_eq!(Mod.run_mod_command(host, &mut event), Flow::Cancel);
+        host.commands
+            .feedback
+            .iter()
+            .map(|text| format!("{text:?}"))
+            .collect()
+    }
+
+    #[test]
+    fn wire_arguments_parse_and_refuse_bad_values() {
+        assert_eq!(
+            read_wire_values(&wire_invocation(7, 2, 1, 10.0)),
+            Ok(WireValues {
+                network_id: 7,
+                a: 2,
+                b: 1,
+                resistance: 10.0,
+            })
+        );
+        // Ground is a legal endpoint (0), unlike in `/powergrid set`.
+        assert_eq!(
+            read_wire_values(&wire_invocation(7, 0, 2, 0.5)),
+            Ok(WireValues {
+                network_id: 7,
+                a: 0,
+                b: 2,
+                resistance: 0.5,
+            })
+        );
+
+        for network in [0, -1] {
+            assert!(
+                read_wire_values(&wire_invocation(network, 1, 2, 10.0)).is_err(),
+                "network {network} should be refused"
+            );
+        }
+        assert!(read_wire_values(&wire_invocation(7, -1, 2, 10.0)).is_err());
+        assert!(read_wire_values(&wire_invocation(7, 1, -1, 10.0)).is_err());
+        assert!(read_wire_values(&wire_invocation(7, 1, 1, 10.0)).is_err());
+
+        for resistance in [
+            f64::NAN,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            0.0,
+            -1.0,
+            MAX_RESISTANCE + 1.0,
+        ] {
+            assert!(
+                read_wire_values(&wire_invocation(7, 1, 2, resistance)).is_err(),
+                "resistance {resistance} should be refused"
+            );
+        }
+
+        assert!(read_wire_values(&invocation(&["powergrid", "wire"], vec![])).is_err());
+    }
+
+    #[test]
+    fn wire_commands_add_list_and_remove_a_wire() {
+        let mut host = FakeHost::new();
+        let mut grid = GridRegistry::new();
+        grid.upsert(
+            ConnectorRecord::new(7, 1, [0, 64, 0], 5.0, 0.0, vec![]).expect("valid node 1"),
+        )
+        .unwrap();
+        grid.upsert(
+            ConnectorRecord::new(7, 2, [2, 64, 0], 0.0, 0.0, vec![]).expect("valid node 2"),
+        )
+        .unwrap();
+        let host_ref: &mut dyn ServerHost = &mut host;
+        GRID.set(host_ref, Holder::Level, grid).unwrap();
+
+        // Reversed endpoints: the stored key and the feedback are normalised.
+        let added = run_powergrid(&mut host, &wire_invocation(7, 2, 1, 10.0));
+        assert!(
+            added
+                .iter()
+                .any(|line| line.contains("wired 1-2 in network 7 at 10.0 Ω")),
+            "{added:?}"
+        );
+        assert_eq!(registry(&mut host).wires(7).expect("wire map").len(), 1);
+
+        // Ground is printed last, like the branch report (`2-ground`).
+        let grounded = run_powergrid(&mut host, &wire_invocation(7, 0, 2, 20.0));
+        assert!(
+            grounded
+                .iter()
+                .any(|line| line.contains("wired 2-ground in network 7 at 20.0 Ω")),
+            "{grounded:?}"
+        );
+        assert_eq!(registry(&mut host).wires(7).expect("wire map").len(), 2);
+
+        let two = run_powergrid(
+            &mut host,
+            &invocation(&["powergrid", "wires"], vec![int_arg("network", 7)]),
+        );
+        assert!(
+            two.iter().any(|line| line.contains("network 7: 2 wire(s)")),
+            "{two:?}"
+        );
+        assert!(
+            two.iter().any(|line| line.contains("wire 1-2: 10.0 Ω")),
+            "{two:?}"
+        );
+        assert!(
+            two.iter()
+                .any(|line| line.contains("wire 2-ground: 20.0 Ω")),
+            "{two:?}"
+        );
+
+        let ungrounded = run_powergrid(
+            &mut host,
+            &invocation(
+                &["powergrid", "unwire"],
+                vec![
+                    int_arg("network", 7),
+                    int_arg("node_a", 2),
+                    int_arg("node_b", 0),
+                ],
+            ),
+        );
+        assert!(
+            ungrounded
+                .iter()
+                .any(|line| line
+                    .contains("unwired 2-ground in network 7 (20.0 Ω); 1 wire(s) remain")),
+            "{ungrounded:?}"
+        );
+
+        let duplicate = run_powergrid(&mut host, &wire_invocation(7, 1, 2, 20.0));
+        assert!(
+            duplicate
+                .iter()
+                .any(|line| line.contains("already has a wire 1-2 at 10.0 Ω")),
+            "{duplicate:?}"
+        );
+
+        let unknown = run_powergrid(&mut host, &wire_invocation(8, 1, 2, 10.0));
+        assert!(
+            unknown
+                .iter()
+                .any(|line| line.contains("network 8 is not registered")),
+            "{unknown:?}"
+        );
+
+        let list = run_powergrid(
+            &mut host,
+            &invocation(&["powergrid", "wires"], vec![int_arg("network", 7)]),
+        );
+        assert!(
+            list.iter()
+                .any(|line| line.contains("network 7: 1 wire(s)")),
+            "{list:?}"
+        );
+        assert!(
+            list.iter().any(|line| line.contains("wire 1-2: 10.0 Ω")),
+            "{list:?}"
+        );
+        assert!(
+            !list.iter().any(|line| line.contains("2-ground")),
+            "{list:?}"
+        );
+
+        let removed = run_powergrid(
+            &mut host,
+            &invocation(
+                &["powergrid", "unwire"],
+                vec![
+                    int_arg("network", 7),
+                    int_arg("node_a", 2),
+                    int_arg("node_b", 1),
+                ],
+            ),
+        );
+        assert!(
+            removed
+                .iter()
+                .any(|line| line.contains("unwired 1-2 in network 7 (10.0 Ω)")),
+            "{removed:?}"
+        );
+        assert!(registry(&mut host).wires(7).is_none());
+
+        let again = run_powergrid(
+            &mut host,
+            &invocation(
+                &["powergrid", "unwire"],
+                vec![
+                    int_arg("network", 7),
+                    int_arg("node_a", 1),
+                    int_arg("node_b", 2),
+                ],
+            ),
+        );
+        assert!(
+            again
+                .iter()
+                .any(|line| line.contains("network 7 has no wire 1-2")),
+            "{again:?}"
+        );
+
+        let empty = run_powergrid(
+            &mut host,
+            &invocation(&["powergrid", "wires"], vec![int_arg("network", 7)]),
+        );
+        assert!(
+            empty
+                .iter()
+                .any(|line| line.contains("network 7: 0 wire(s)")),
+            "{empty:?}"
+        );
     }
 }

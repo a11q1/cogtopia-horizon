@@ -282,12 +282,12 @@
       "name": "Power Grid",
       "family": "energy",
       "priority": 25,
-      "status": "mod-p2-done",
+      "status": "mod-p3-done",
       "depends_on": [
         "#18408"
       ],
       "license": "Apache-2.0",
-      "notes": "Connector/registry/solver; wires/rendering/UI pending"
+      "notes": "P3 connector/registry/DC solver/wires, 46 tests, 53,639 B; no block/rendering/UI"
     },
     {
       "id": "goingnuclear",

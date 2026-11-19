@@ -1,15 +1,18 @@
-# Workstream Power Grid — connecteur P0 et pont solveur P2
+# Workstream Power Grid — connecteur P0, pont solveur P2 et fils explicites P3
 
 Date : 2026-11-19
 Nœud de build : Proxmox CT 152 `cogtopia-horizon-agents` (`root@10.10.10.60`)
-Projets : `/work/powergrid-p0` (historique P0), `/work/powergrid-p2` (P2)
-Statut : **P2 livré et validé au niveau SDK/paquet. 34 tests verts. Le pont
-`/powergrid solve` renvoie de vraies tensions et de vrais courants ; fils,
-rendu, entité et parité Power Grid restent hors périmètre.**
+Projets : `/work/powergrid-p0` (historique P0), `/work/powergrid-p2` (P2),
+`/work/powergrid-p3` (P3)
+Statut : **P3 livré et validé au niveau SDK/paquet. 46 tests verts. Les fils
+explicites sont des `WireRecord` du registre, résolubles par
+`/powergrid solve` ; bloc de fil, rendu et UI restent hors périmètre.**
 
-> Ce rapport conserve l'historique P0 (§1–§10) puis décrit le pont P2
-> (§11–§18). Le code P0 (bloc, NBT, `info`/`set`) n'a pas été réécrit ; il est
-> étendu par un registre et deux commandes.
+> Ce rapport conserve l'historique P0 (§1–§10) et P2 (§11–§19) puis décrit les
+> fils explicites P3 (§20–§28). Le code P0 (bloc, NBT, `info`/`set`) et le pont
+> P2 (registre, `solve`/`prune`) ne sont pas réécrits ; le registre est étendu
+> par une seconde carte `wires` et trois commandes.
+
 
 ## 1. Résumé
 
@@ -528,6 +531,329 @@ adaptateur générateur (`add_generator`, déjà présent dans la crate de réf�
 mkdir -p /work/powergrid-p2
 # copier mods/powergrid/ dans /work/powergrid-p2/ (sans .horizon, target, .hmod)
 cd /work/powergrid-p2
+cargo horizon-mod check
+cargo test
+cargo horizon-mod build
+cargo horizon-mod check target/horizon-mod/powergrid.hmod
+```
+
+Le premier `check` télécharge le SDK épinglé ; les suivants réutilisent
+`.horizon/sdk`. Aucun `.horizon`, `target` ou `.hmod` n'est présent dans le
+Vault.
+
+---
+
+# Partie P3 — fils explicites
+
+## 20. Résultat
+
+`/powergrid solve <network>` ne construit plus seulement ses branches depuis
+`connections` : le registre de niveau porte une seconde carte de **fils
+explicites** (`WireRecord`), alimentée par trois commandes.
+
+| Brique | État P3 | Effet |
+| --- | --- | --- |
+| `WireRecord` | livré | `{ network_id, a, b, resistance }`, paire triée, unique par réseau |
+| `/powergrid wire <network> <node_a> <node_b> <resistance>` | livré | ajoute un fil, niveau 2 |
+| `/powergrid unwire <network> <node_a> <node_b>` | livré | retire un fil, ordre indifférent, niveau 2 |
+| `/powergrid wires <network>` | livré | liste triée, niveau 2 |
+| `/powergrid solve <network>` | étendu | inclut les fils explicites, une seule branche par paire |
+| Persistance, bloc de fil, rendu, UI | hors P3 | les fils sont un cache de session, pas un block entity |
+
+Ce n'est pas la parité Power Grid. Un fil P3 n'a ni position, ni block state, ni
+modèle, ni texture, ni renderer, ni écran. C'est une arête de solveur nommée par
+deux ids de nœuds. Le P3 rend le **modèle électrique** testable ; il ne rend pas
+les fils visibles ou durables.
+
+## 21. Modèle de données
+
+```rust
+pub(crate) struct WireRecord {
+    pub(crate) network_id: u64,
+    pub(crate) a: u64,          // trié : a < b
+    pub(crate) b: u64,
+    pub(crate) resistance: f64, // finie, 0 < r <= 1_000_000_000 Ω
+}
+```
+
+`WireRecord::new` trie les extrémités (`(2, 1)` devient `(1, 2)`) et normalise
+`-0.0` en `0.0`. Le stockage est :
+
+```rust
+pub(crate) struct GridRegistry {
+    networks: BTreeMap<u64, BTreeMap<u64, ConnectorRecord>>,
+    wires: BTreeMap<u64, BTreeMap<(u64, u64), WireRecord>>,
+}
+```
+
+| Invariant | Vérifié par | Message / conséquence |
+| --- | --- | --- |
+| `network_id != 0` | `WireRecord::validate` | `network_id is 0 (unassigned)` |
+| `a != b` | `WireRecord::validate` | `node N cannot be wired to itself` |
+| `resistance` finie | `WireRecord::validate` | `wire resistance is not finite: NaN` |
+| `0 < resistance <= 1 GΩ` | `WireRecord::validate` | `wire resistance must be greater than 0 and at most 1000000000 Ω, got 0` |
+| réseau existant | `GridRegistry::add_wire` | `network N is not registered; ...` |
+| extrémités existantes | `GridRegistry::add_wire` | `network N has no node X; assign it with /powergrid set` |
+| paire unique | `GridRegistry::add_wire` | `network N already has a wire A-B at R Ω; unwire it first` |
+| `<= 4096` fils/réseau | `GridRegistry::add_wire` | `network N would have 4097 wires; maximum is 4096` |
+
+Précisions :
+
+- **Masse** : `0` est une extrémité valide même si aucun connecteur ne possède
+  `node_id = 0`. Un fil `0-2` est une résistance du nœud 2 vers la masse.
+- **Extrémités** : les deux ids non nuls doivent être enregistrés dans **ce**
+  réseau. Un id d'un autre réseau est inconnu ici.
+- **4096** : `MAX_WIRES_PER_NETWORK` est une borne de session, distincte de
+  `MAX_NODES = 4096` du solveur. Un réseau peut avoir 4096 fils et jusqu'à
+  4095 nœuds non-masse.
+- **Une paire, un fil** : deux fils en parallèle sur `1-2` sont refusés. Le
+  parallèle se fait par deux paires (`1-2` et `1-3`) ou par une connexion
+  implicite sur une paire distincte.
+- **Cycle de vie** : retirer un nœud ne supprime pas les fils. Un réseau dont
+  tous les nœuds sont partis reste une entrée vide tant qu'il a des fils, donc
+  `wires` et `unwire` fonctionnent encore ; `solve` répond `EmptyNetwork`.
+  Retirer le dernier fil supprime l'entrée de réseau.
+- **Persistance** : aucune. `GridRegistry` est un `AttachmentType` à
+  `codec: None`. Un redémarrage perd les fils ; les connecteurs reviennent par
+  leur NBT et le tick reconstruit les nœuds, pas les fils. La carte `wires`
+  n'est jamais écrite dans le NBT d'un connecteur.
+- **Refresh** : `wire`/`unwire`/`wires` lisent le registre tel que le tick l'a
+  laissé. Elles ne relisent pas les block entities, contrairement à `solve` et
+  `prune`. Un connecteur posé dans le même tick peut demander une seconde
+  tentative. Ce choix garde les commandes de fils testables sur un registre
+  pré-rempli et évite qu'un scan de niveau ne purge un réseau avant l'ajout.
+
+## 22. Priorité fil explicite / connexion implicite
+
+La construction du circuit dans `GridRegistry::build` procède en deux temps :
+
+1. **Fils explicites** : pour chaque `WireRecord`, validation défensive du
+   réseau, de la paire et des extrémités, puis insertion dans
+   `branches_by_pair` avec la résistance du fil.
+2. **Connexions implicites** : chaque paire non ordonnée de `connections` est
+   collectée. Si la paire est déjà dans `branches_by_pair`, la connexion est
+   ignorée et un `BuildWarning::SupersededConnection` est produit. Sinon la
+   résistance P2 est calculée (plus petit id déclarant la paire, sinon l'autre
+   extrémité) et la branche est ajoutée.
+
+Conséquences :
+
+- une paire non ordonnée = **une** branche, jamais deux résistances en
+  parallèle par double déclaration ;
+- un fil à 30 Ω sur une paire déclarée à 10 Ω donne une branche de 30 Ω et
+  `warning: connection 1-2 is also an explicit wire; the wire resistance is used` ;
+- `branch_count` reste 2 pour un réseau `1-2` + `2-ground` même si `1-2` est
+  déclarée des deux façons ;
+- l'ordre des branches reste celui de P2 : les paires de masse sont orientées
+  `nœud -> ground` et le `BTreeMap` trie les paires, donc le rapport est
+  déterministe ;
+- une extrémité de fil disparue **refuse** le solve :
+  `wire 1-2 at 10.0 Ω: network 7 has no node 2`. Contrairement à une connexion
+  implicite (warning + skip), un fil est une intention explicite : le pont ne
+  le supprime pas en silence.
+
+Erreurs typées ajoutées à `SolveError` :
+
+```rust
+SolveError::Wire { a: u64, b: u64, resistance: f64, error: WireError }
+```
+
+Le message du solveur reste verbatim pour une branche invalide ; `WireError` ne
+remplace jamais un `CircuitError`.
+
+## 23. Commandes
+
+| Usage | Niveau | Effet |
+| --- | --- | --- |
+| `/powergrid wire <network> <node_a> <node_b> <resistance>` | 2 | `WireRecord` ajouté au registre de niveau |
+| `/powergrid unwire <network> <node_a> <node_b>` | 2 | fil retiré, ordre des extrémités indifférent |
+| `/powergrid wires <network>` | 2 | liste `network N: K wire(s)` puis une ligne par fil |
+| `/powergrid solve <network>` | 2 | rafraîchit les connecteurs, inclut les fils, résout |
+
+Feedbacks réels :
+
+```text
+/powergrid wire 7 2 1 10
+wired 1-2 in network 7 at 10.0 Ω; 1 wire(s)
+
+/powergrid wires 7
+network 7: 1 wire(s)
+wire 1-2: 10.0 Ω
+
+/powergrid unwire 7 2 1
+unwired 1-2 in network 7 (10.0 Ω); 0 wire(s) remain
+```
+
+Refus :
+
+- `network` manquant, nul ou négatif (`0` = non assigné) ;
+- réseau inconnu (aucun connecteur enregistré) ;
+- nœud inconnu du réseau, `0` excepté ;
+- auto-fil `a == b` ;
+- résistance `NaN`, `±inf`, `0`, négative ou `> 1 GΩ` ;
+- paire déjà câblée, ou fil absent à retirer ;
+- 4097e fil d'un réseau ;
+- dimension d'exécution non résoluble (console sans dimension chargée).
+
+Les commandes sont toutes de niveau 2, y compris `wires` (lecture) : la mission
+P3 demande ce niveau pour le groupe. `wire`/`unwire`/`wires` valident la
+dimension d'exécution pour refuser une dimension non résoluble, mais le registre
+reste un attachment `Holder::Level`, donc la dimension courante du host :
+`execute in` ne sélectionne pas un autre registre. Ce n'est pas un registre
+adressable par id de dimension.
+
+## 24. Exemple de solve avec fils
+
+Réseau `7`, deux connecteurs `node_id = 1` et `2`, tous deux à
+`resistance = 0` et `connections = []`, puis :
+
+```text
+/powergrid set 1 ... (nœud 1, tension 5 V, résistance 0)
+/powergrid set 2 ... (nœud 2, tension 0 V, résistance 0)
+/powergrid wire 7 1 2 10
+/powergrid wire 7 2 0 20
+/powergrid solve 7
+```
+
+Sortie exacte du test `series_wires_solve_without_any_connection` :
+
+```text
+network 7: 2 node(s), 2 branch(es)
+node 1 at 0 64 0: 5.0 V
+node 2 at 2 64 0: 3.333333333333333 V
+branch 1-2 (10.0 Ω): 0.16666666666666669 A, 0.27777777777777785 W
+branch 2-ground (20.0 Ω): 0.16666666666666666 A, 0.5555555555555555 W
+source node 1 -> ground (5.0 V): -0.16666666666666669 A (delivered 0.16666666666666669 A)
+```
+
+Les deux connecteurs n'ont aucune connexion : les deux branches viennent
+uniquement des `WireRecord`. Le diviseur 10/20 Ω donne 5/30 A et une tension
+médiane de 10/3 V.
+
+Le cas parallèle (`parallel_wires_solve_through_explicit_branches`) utilise
+quatre fils : `1-2` 10 Ω, `1-3` 20 Ω, `2-ground` 10 Ω, `3-ground` 20 Ω. Il
+donne 0,25 A dans `1-2`, 0,125 A dans `1-3`, et 0,375 A délivrés par la source.
+
+Le cas « même paire » (`an_explicit_wire_supersedes_the_connection_on_the_same_pair`)
+utilise une connexion `1-2` à 10 Ω et un fil `1-2` à 30 Ω. Le solve construit
+deux branches (1-2 à 30 Ω et 2-ground à 20 Ω), pas trois, et affiche le warning
+de remplacement.
+
+## 25. Tests P3
+
+**46 tests unitaires** : les **34 tests P2 sont conservés sans modification**,
+12 tests sont ajoutés.
+
+| Origine | Nombre | Détail |
+| --- | ---: | --- |
+| P0 conservés | 11 | NBT, valeurs invalides, schémas malformés, ticks, `info`, `set`, console, block entity étranger |
+| P2 conservés | 23 | 17 registre/construction + 6 adaptateur host/commande |
+| `src/registry.rs` P3 | 10 | fils : ajout/retrait, doublon, auto-fil, extrémités, résistance, série, parallèle, priorité, limite, extrémité disparue, déterminisme |
+| `src/lib.rs` P3 | 2 | parsing/refus des arguments ; parcours `wire`/`wires`/`unwire` via `FakeHost` |
+
+Nouveaux tests :
+
+| Test | Ce qui est prouvé |
+| --- | --- |
+| `wire_add_and_remove_round_trip` | paire triée, retrait dans l'autre ordre, nœuds intacts |
+| `wire_duplicate_pair_is_refused_in_both_orders` | une seule résistance par paire |
+| `wire_self_and_unknown_endpoints_are_refused` | auto-fil `1-1` et `0-0`, nœud absent, réseau absent, masse acceptée |
+| `wire_resistance_must_be_positive_and_finite` | `NaN`, `±inf`, `0`, `-0`, `-1`, `MAX + 1` |
+| `series_wires_solve_without_any_connection` | deux branches issues de fils, diviseur 10/20 Ω |
+| `parallel_wires_solve_through_explicit_branches` | deux chemins parallèles, 0,25 + 0,125 A |
+| `an_explicit_wire_supersedes_the_connection_on_the_same_pair` | une branche, warning, pas de double comptage |
+| `wire_limit_is_enforced_per_network` | 4096 acceptés, 4097e refusé, 92 nœuds |
+| `a_wire_whose_node_disappeared_refuses_the_solve` | `SolveError::Wire`, réseau sans nœud mais avec fils, `EmptyNetwork` |
+| `wired_solves_are_bit_identical` | deux solves comparés bit à bit (tensions, courants, puissances) |
+| `wire_arguments_parse_and_refuse_bad_values` | parsing pur : réseau/nœuds/self/résistance, masse acceptée |
+| `wire_commands_add_list_and_remove_a_wire` | feedback, doublon, réseau inconnu, liste, retrait, liste vide |
+
+Frontière du double de test : `FakeHost` ne peut pas créer un
+`BlockEntityTypeKey` enregistré. Un connecteur valide simulé est donc toujours
+« étranger » pour `refresh_registry`. Les commandes de fils ne rafraîchissent
+pas, ce qui permet de les exercer sur un registre pré-rempli ; `solve` et
+`prune` gardent leur couverture P2 (chemin « retirer » via `FakeHost`, chemin
+« conserver » via les tests purs).
+
+## 26. Validation P3
+
+Projet `/work/powergrid-p3`, SDK copié depuis
+`/work/sdk-spike/sable-spike/.horizon/sdk`, `CARGO_TARGET_DIR=/work/target/pg3`,
+`CARGO_BUILD_JOBS=2`.
+
+```
+cargo fmt --check                                  ok
+cargo clippy --all-targets -- -D warnings          ok
+cargo horizon-mod check                            ok (host + wasm32)
+cargo test                                         46 passed, 0 failed
+cargo horizon-mod build                            ok
+cargo horizon-mod check target/horizon-mod/powergrid.hmod   ok
+```
+
+`cargo horizon-mod check` :
+
+```
+Finished `dev` profile [unoptimized + debuginfo] target(s) in 50.80s
+Power Grid uses 268 items of the API (2 Part kinds, 1 capability, 66 fields or
+variants, 8 hooks, 14 hook arguments, 3 macros, 85 methods, 19 traits, 70
+types). Made for 0b14f8a.
+```
+
+L'outil signale `AttachmentType` construit champ par champ (`src/lib.rs:72`),
+plus les trois événements construits champ par champ dans les tests
+(`BlockEntityTickEvent`, `BlockEntityUpdateTagEvent`, `RunModCommandEvent`).
+C'est attendu : un champ ajouté dans un futur build cassera ces lignes.
+
+Paquet final :
+
+| Élément | Valeur |
+| --- | --- |
+| Fichier | `target/horizon-mod/powergrid.hmod` |
+| Taille | **53 639 octets** |
+| SHA-256 | `d0f0a9a79bce6752f03b4ebf3dcd27c6de5df2d4af35ca773f2512f6f4b0ea49` |
+| Entrées | 14 |
+| Format | `native-1/0b14f8acfd97fa2c750e42795249dcc981178ca4/e59da9094f0c2fdda6c627fe9eff22dec6a906f0`, pour 26.3 |
+| Signature | aucune (`unsigned`) |
+
+Le paquet contient `horizon-mod.toml`, `Cargo.toml`, `Cargo.lock`, `README.md`,
+`uses.json`, les quatre assets, le fichier data, `src/lib.rs`,
+`src/registry.rs`, `src/core/mod.rs` et `src/core/solver.rs` (14 entrées,
+218 008 octets décompressés). Le README et le manifeste P3 sont embarqués : le
+digest ci-dessus est celui du paquet construit avec le README final. Le README
+renvoie au présent rapport au lieu d'inscrire son propre SHA (référence
+circulaire).
+
+## 27. Ce qui reste bloqué : bloc, rendu et UI
+
+| Manque | État | Conséquence |
+| --- | --- | --- |
+| Bloc/item de fil `powergrid:wire` | hors P3 | aucun placement de fil dans le monde, aucun asset |
+| Block entity de fil et NBT | hors P3 | les fils ne survivent pas à un redémarrage |
+| Rendu des fils | hors P3 | aucun câble, aucun model, aucun renderer |
+| UI réseau (voltmètre, ampèremètre, écran) | hors P3 | `/powergrid wires` et le chat sont les seules vues |
+| `WorldGrid` (fils durables, bornes, îlots) | non branché | le pont construit depuis `ConnectorRecord` + `WireRecord`, pas depuis une topologie de monde |
+| Résolution par tick / cache de solution | hors P3 | `solve` est explicite ; aucun calcul automatique |
+| Publication client des tensions | hors P3 | `block_entity_update_tag` ne publie que le NBT du connecteur |
+| Multi-dimension | limité par le SDK | `Holder::Level` = dimension courante du host |
+| Fils parallèles sur une paire | refusé | paire unique ; utiliser deux paires |
+| Doublons `(network, node)` | dernier tick gagnant | pas d'arbitrage physique |
+| Chunk non chargé | refus explicite | pas de réseau partiel |
+| `0 Ω` | refusé pour une branche | le connecteur P0 l'autorise, le fil exige `r > 0` |
+| Test en jeu | non fait | CT 152 n'a ni client Horizon ni launcher |
+| Parité `wire_connector` | non revendiquée | id P0 distinct |
+
+La prochaine étape cohérente n'est pas un renderer posé sur le cache : c'est un
+**bloc de fil persistant** (ou un block entity de liaison) qui porte les deux
+extrémités et la résistance dans son NBT, alimente `GridRegistry::wires` au tick,
+puis un renderer et une UI de lecture. Tant que ce bloc n'existe pas, les fils
+P3 restent des arêtes de laboratoire, explicites et testées, mais non durables.
+
+## 28. Reproductibilité P3
+
+```sh
+mkdir -p /work/powergrid-p3
+# copier mods/powergrid/ dans /work/powergrid-p3/ (sans .horizon, target, .hmod)
+cd /work/powergrid-p3
 cargo horizon-mod check
 cargo test
 cargo horizon-mod build

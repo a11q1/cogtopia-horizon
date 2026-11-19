@@ -24,6 +24,14 @@
 //! - a connection to a node id that is not in the network is skipped with
 //!   [`BuildWarning::UnknownNeighbour`]; it is not silently treated as ground.
 //!
+//! Connections are **implicit wires**: a pair declared only through
+//! `connections` becomes one resistor with the connector resistance rule above.
+//! [`GridRegistry`] also stores **explicit wires** ([`WireRecord`]) added by the
+//! `/powergrid wire` command. An explicit wire covers the same unordered pair as
+//! a connection: the wire resistance is used and the connection is reported with
+//! [`BuildWarning::SupersededConnection`], so a pair is still exactly one
+//! branch. A network holds at most [`MAX_WIRES_PER_NETWORK`] explicit wires.
+//!
 //! Every map is a `BTreeMap`/`BTreeSet`, so a network is built and solved in a
 //! deterministic order. The circuit uses the core's exact `g_min = 0.0`: a
 //! floating island returns [`SolveError::Circuit`] with the solver's
@@ -33,7 +41,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use crate::core::{BranchId, Circuit, CircuitError, MAX_NODES, NodeId};
-use crate::{MAX_CONNECTIONS, MAX_RESISTANCE, MAX_VOLTAGE};
+use crate::{MAX_CONNECTIONS, MAX_RESISTANCE, MAX_VOLTAGE, MAX_WIRES_PER_NETWORK};
 
 /// Hard ceiling for the whole per-level cache, matching the reference world
 /// adapter's `MAX_WORLD_BRANCHES`. A malformed save cannot grow the cache
@@ -127,6 +135,157 @@ impl ConnectorRecord {
     }
 }
 
+/// One explicit wire between two nodes of a network.
+///
+/// The endpoints are stored sorted (`a < b`), so `(1, 2)` and `(2, 1)` are the
+/// same record and a pair can only be wired once per network. Node id `0` is
+/// ground: it is a valid endpoint even though no connector owns it, exactly like
+/// `0` in a connector's `connections`. At least one endpoint must be a
+/// registered node; a wire between two unknown ids is refused at insertion.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct WireRecord {
+    pub(crate) network_id: u64,
+    pub(crate) a: u64,
+    pub(crate) b: u64,
+    pub(crate) resistance: f64,
+}
+
+impl WireRecord {
+    /// Validate one wire and normalise its endpoint order. The resistance is
+    /// positive and finite: a wire is a resistor, not a short or a gap.
+    pub(crate) fn new(network_id: u64, a: u64, b: u64, resistance: f64) -> Result<Self, WireError> {
+        let (a, b) = ordered_pair(a, b);
+        let record = Self {
+            network_id,
+            a,
+            b,
+            resistance: normalise_zero(resistance),
+        };
+        record.validate()?;
+        Ok(record)
+    }
+
+    fn validate(&self) -> Result<(), WireError> {
+        if self.network_id == 0 {
+            return Err(WireError::UnassignedNetwork);
+        }
+        if self.a == self.b {
+            return Err(WireError::SelfWire { node_id: self.a });
+        }
+        if !self.resistance.is_finite() {
+            return Err(WireError::NonFiniteResistance {
+                value: self.resistance,
+            });
+        }
+        if self.resistance <= 0.0 || self.resistance > MAX_RESISTANCE {
+            return Err(WireError::ResistanceOutOfRange(self.resistance));
+        }
+        Ok(())
+    }
+
+    /// The unordered pair key, always sorted.
+    pub(crate) fn pair(&self) -> (u64, u64) {
+        ordered_pair(self.a, self.b)
+    }
+}
+
+/// An explicit wire was not admitted to the registry.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) enum WireError {
+    UnassignedNetwork,
+    UnknownNetwork(u64),
+    UnknownNode {
+        network_id: u64,
+        node_id: u64,
+    },
+    SelfWire {
+        node_id: u64,
+    },
+    NonFiniteResistance {
+        value: f64,
+    },
+    ResistanceOutOfRange(f64),
+    DuplicatePair {
+        network_id: u64,
+        a: u64,
+        b: u64,
+        resistance: f64,
+    },
+    UnknownWire {
+        network_id: u64,
+        a: u64,
+        b: u64,
+    },
+    TooManyWires {
+        network_id: u64,
+        count: usize,
+        maximum: usize,
+    },
+    /// Defensive check for a raw record stored under the wrong network key.
+    WrongNetwork {
+        declared: u64,
+        actual: u64,
+    },
+}
+
+impl fmt::Display for WireError {
+    fn fmt(&self, output: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::UnassignedNetwork => write!(output, "network_id is 0 (unassigned)"),
+            Self::UnknownNetwork(network_id) => write!(
+                output,
+                "network {network_id} is not registered; place powergrid:connector blocks and assign them with /powergrid set"
+            ),
+            Self::UnknownNode {
+                network_id,
+                node_id,
+            } => write!(
+                output,
+                "network {network_id} has no node {node_id}; assign it with /powergrid set"
+            ),
+            Self::SelfWire { node_id } => {
+                write!(output, "node {node_id} cannot be wired to itself")
+            }
+            Self::NonFiniteResistance { value } => {
+                write!(output, "wire resistance is not finite: {value}")
+            }
+            Self::ResistanceOutOfRange(value) => write!(
+                output,
+                "wire resistance must be greater than 0 and at most {MAX_RESISTANCE} Ω, got {value}"
+            ),
+            Self::DuplicatePair {
+                network_id,
+                a,
+                b,
+                resistance,
+            } => write!(
+                output,
+                "network {network_id} already has a wire {} at {resistance:?} Ω; unwire it first",
+                pair_label(*a, *b)
+            ),
+            Self::UnknownWire { network_id, a, b } => write!(
+                output,
+                "network {network_id} has no wire {}",
+                pair_label(*a, *b)
+            ),
+            Self::TooManyWires {
+                network_id,
+                count,
+                maximum,
+            } => write!(
+                output,
+                "network {network_id} would have {count} wires; maximum is {maximum}"
+            ),
+            Self::WrongNetwork { declared, actual } => write!(
+                output,
+                "wire for network {declared} cannot be stored in network {actual}"
+            ),
+        }
+    }
+}
+
+impl std::error::Error for WireError {}
+
 /// A record was not admitted to the registry.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum RegistryError {
@@ -182,6 +341,11 @@ impl std::error::Error for RegistryError {}
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct GridRegistry {
     networks: BTreeMap<u64, BTreeMap<u64, ConnectorRecord>>,
+    /// Explicit wires, keyed by network and then by sorted endpoint pair. A
+    /// pair appears at most once per network. A network entry with no node is
+    /// kept while it still has wires, so a temporarily removed connector does
+    /// not discard `/powergrid wire` records.
+    wires: BTreeMap<u64, BTreeMap<(u64, u64), WireRecord>>,
 }
 
 impl GridRegistry {
@@ -200,6 +364,97 @@ impl GridRegistry {
     /// Total registered nodes across every network.
     pub(crate) fn node_count(&self) -> usize {
         self.networks.values().map(BTreeMap::len).sum()
+    }
+
+    /// The explicit wires of `network_id`, or `None` when the network has no
+    /// wire at all. An empty map is never stored.
+    pub(crate) fn wires(&self, network_id: u64) -> Option<&BTreeMap<(u64, u64), WireRecord>> {
+        self.wires.get(&network_id)
+    }
+
+    /// Total explicit wires across every network.
+    pub(crate) fn wire_count(&self) -> usize {
+        self.wires.values().map(BTreeMap::len).sum()
+    }
+
+    /// Insert one explicit wire. Both endpoints must already be registered
+    /// nodes (ground `0` is always valid), the unordered pair must be new, and
+    /// the network must stay under [`MAX_WIRES_PER_NETWORK`].
+    pub(crate) fn add_wire(
+        &mut self,
+        network_id: u64,
+        a: u64,
+        b: u64,
+        resistance: f64,
+    ) -> Result<(), WireError> {
+        let wire = WireRecord::new(network_id, a, b, resistance)?;
+        let Some(nodes) = self.networks.get(&network_id) else {
+            return Err(WireError::UnknownNetwork(network_id));
+        };
+        for node_id in [wire.a, wire.b] {
+            if node_id != 0 && !nodes.contains_key(&node_id) {
+                return Err(WireError::UnknownNode {
+                    network_id,
+                    node_id,
+                });
+            }
+        }
+
+        let entry = self.wires.entry(network_id).or_default();
+        if let Some(existing) = entry.get(&wire.pair()) {
+            return Err(WireError::DuplicatePair {
+                network_id,
+                a: wire.a,
+                b: wire.b,
+                resistance: existing.resistance,
+            });
+        }
+        let requested = entry.len().saturating_add(1);
+        if requested > MAX_WIRES_PER_NETWORK {
+            return Err(WireError::TooManyWires {
+                network_id,
+                count: requested,
+                maximum: MAX_WIRES_PER_NETWORK,
+            });
+        }
+        entry.insert(wire.pair(), wire);
+        Ok(())
+    }
+
+    /// Remove one explicit wire and return the record that was stored. Endpoint
+    /// order does not matter. A wire keeps its network alive even when its last
+    /// node record is gone, so it can still be removed.
+    pub(crate) fn remove_wire(
+        &mut self,
+        network_id: u64,
+        a: u64,
+        b: u64,
+    ) -> Result<WireRecord, WireError> {
+        if !self.networks.contains_key(&network_id) {
+            return Err(WireError::UnknownNetwork(network_id));
+        }
+        let pair = ordered_pair(a, b);
+        let removed = self
+            .wires
+            .get_mut(&network_id)
+            .and_then(|wires| wires.remove(&pair))
+            .ok_or(WireError::UnknownWire {
+                network_id,
+                a: pair.0,
+                b: pair.1,
+            })?;
+        self.wires.retain(|_, wires| !wires.is_empty());
+        self.drop_empty_networks();
+        Ok(removed)
+    }
+
+    /// Drop a network entry only when it has neither nodes nor wires. An empty
+    /// entry with wires is a valid, temporarily node-less network.
+    fn drop_empty_networks(&mut self) {
+        let wires = &self.wires;
+        self.networks.retain(|network_id, nodes| {
+            !nodes.is_empty() || wires.get(network_id).is_some_and(|wires| !wires.is_empty())
+        });
     }
 
     #[cfg(test)]
@@ -266,7 +521,10 @@ impl GridRegistry {
             nodes.retain(|_, record| record.position != position);
             removed += before - nodes.len();
         }
-        self.networks.retain(|_, nodes| !nodes.is_empty());
+        self.drop_empty_networks();
+        let networks = &self.networks;
+        self.wires
+            .retain(|network_id, wires| !wires.is_empty() && networks.contains_key(network_id));
         removed
     }
 
@@ -308,6 +566,40 @@ impl GridRegistry {
             nodes.insert(node_id, circuit.add_node().map_err(SolveError::Circuit)?);
         }
 
+        // Explicit wires first: they win over an implicit connection on the same
+        // pair, so one unordered pair is still exactly one resistor. Ground pairs
+        // are keyed node -> ground so the report keeps the P2 `2-ground` order.
+        let mut branches_by_pair = BTreeMap::new();
+        if let Some(wires) = self.wires.get(&network_id) {
+            for wire in wires.values() {
+                let (a, b) = wire.pair();
+                wire.validate()
+                    .map_err(|error| wire_solve_error(wire, error))?;
+                if wire.network_id != network_id {
+                    return Err(wire_solve_error(
+                        wire,
+                        WireError::WrongNetwork {
+                            declared: wire.network_id,
+                            actual: network_id,
+                        },
+                    ));
+                }
+                if let Some(node_id) = [a, b]
+                    .into_iter()
+                    .find(|node_id| *node_id != 0 && !records.contains_key(node_id))
+                {
+                    return Err(wire_solve_error(
+                        wire,
+                        WireError::UnknownNode {
+                            network_id,
+                            node_id,
+                        },
+                    ));
+                }
+                branches_by_pair.insert(display_pair(a, b), wire.resistance);
+            }
+        }
+
         let mut pairs = BTreeSet::new();
         let mut warnings = Vec::new();
         for (&node_id, record) in records {
@@ -321,17 +613,16 @@ impl GridRegistry {
                 }
                 // Deduplicate by unordered pair, but keep ground pairs oriented
                 // node -> ground so the report reads 2-ground, not ground-2.
-                let (low, high) = if node_id < neighbour {
-                    (node_id, neighbour)
-                } else {
-                    (neighbour, node_id)
-                };
+                let (low, high) = ordered_pair(node_id, neighbour);
                 pairs.insert(if low == 0 { (high, 0) } else { (low, high) });
             }
         }
 
-        let mut branches = Vec::with_capacity(pairs.len());
         for (from, to) in pairs {
+            if branches_by_pair.contains_key(&(from, to)) {
+                warnings.push(BuildWarning::SupersededConnection { from, to });
+                continue;
+            }
             // Undo the display orientation to apply the lower-id resistance rule.
             let (low, high) = if to == 0 { (0, from) } else { (from, to) };
             let high_record = records
@@ -349,7 +640,11 @@ impl GridRegistry {
                     high_record.resistance
                 }
             };
+            branches_by_pair.insert((from, to), resistance);
+        }
 
+        let mut branches = Vec::with_capacity(branches_by_pair.len());
+        for ((from, to), resistance) in branches_by_pair {
             let branch = circuit
                 .add_resistor(node_of(&nodes, from), node_of(&nodes, to), resistance)
                 .map_err(|error| SolveError::Branch {
@@ -510,7 +805,17 @@ struct SourcePlan {
 /// error into a success silently: they are printed after the solution.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum BuildWarning {
-    UnknownNeighbour { node_id: u64, neighbour: u64 },
+    UnknownNeighbour {
+        node_id: u64,
+        neighbour: u64,
+    },
+    /// The same unordered pair is declared as a connection and as an explicit
+    /// wire. The wire resistance is used and the implicit one is ignored, so the
+    /// pair is not counted as two parallel resistors.
+    SupersededConnection {
+        from: u64,
+        to: u64,
+    },
 }
 
 impl fmt::Display for BuildWarning {
@@ -519,6 +824,12 @@ impl fmt::Display for BuildWarning {
             Self::UnknownNeighbour { node_id, neighbour } => write!(
                 output,
                 "connection {node_id}-{neighbour} skipped: node {neighbour} is not registered in this network"
+            ),
+            Self::SupersededConnection { from, to } => write!(
+                output,
+                "connection {}-{} is also an explicit wire; the wire resistance is used",
+                endpoint(*from),
+                endpoint(*to)
             ),
         }
     }
@@ -542,6 +853,12 @@ pub(crate) enum SolveError {
     },
     SelfConnection {
         node_id: u64,
+    },
+    Wire {
+        a: u64,
+        b: u64,
+        resistance: f64,
+        error: WireError,
     },
     Branch {
         from: u64,
@@ -581,6 +898,16 @@ impl fmt::Display for SolveError {
                 value,
             } => write!(output, "node {node_id} {field} is not finite: {value}"),
             Self::SelfConnection { node_id } => write!(output, "node {node_id} connects to itself"),
+            Self::Wire {
+                a,
+                b,
+                resistance,
+                error,
+            } => write!(
+                output,
+                "wire {} at {resistance:?} Ω: {error}",
+                pair_label(*a, *b)
+            ),
             Self::Branch {
                 from,
                 to,
@@ -685,6 +1012,29 @@ fn node_of(nodes: &BTreeMap<u64, NodeId>, node_id: u64) -> NodeId {
     }
 }
 
+/// Sort a wire endpoint pair so `(2, 1)` and `(1, 2)` are the same key. Ground
+/// sorts first naturally because it is id `0`.
+fn ordered_pair(a: u64, b: u64) -> (u64, u64) {
+    if a <= b { (a, b) } else { (b, a) }
+}
+
+/// Keep ground pairs oriented node -> ground in the solve report, matching the
+/// P2 branch order and wording (`2-ground`, never `ground-2`).
+fn display_pair(a: u64, b: u64) -> (u64, u64) {
+    let (a, b) = ordered_pair(a, b);
+    if a == 0 { (b, 0) } else { (a, b) }
+}
+
+fn wire_solve_error(wire: &WireRecord, error: WireError) -> SolveError {
+    let (a, b) = wire.pair();
+    SolveError::Wire {
+        a,
+        b,
+        resistance: wire.resistance,
+        error,
+    }
+}
+
 fn normalise_zero(value: f64) -> f64 {
     if value == 0.0 { 0.0 } else { value }
 }
@@ -693,7 +1043,15 @@ fn format_position([x, y, z]: [i32; 3]) -> String {
     format!("{x} {y} {z}")
 }
 
-fn endpoint(node_id: u64) -> String {
+/// Render a wire pair with ground last, matching the branch report (`2-ground`,
+/// never `ground-2`). Non-ground pairs keep their sorted order.
+pub(crate) fn pair_label(a: u64, b: u64) -> String {
+    let (a, b) = ordered_pair(a, b);
+    let (from, to) = if a == 0 { (b, 0) } else { (a, b) };
+    format!("{}-{}", endpoint(from), endpoint(to))
+}
+
+pub(crate) fn endpoint(node_id: u64) -> String {
     if node_id == 0 {
         "ground".to_owned()
     } else {
@@ -1118,5 +1476,288 @@ mod tests {
         // is one resistor, not two in parallel, and no warning is noise.
         close(branch_current(&solved, 1, 2), 5.0 / 30.0);
         assert_eq!(solved.warnings.len(), 0);
+    }
+
+    fn two_nodes(network_id: u64) -> GridRegistry {
+        let mut registry = GridRegistry::new();
+        registry
+            .upsert(record(network_id, 1, [0, 64, 0], 5.0, 0.0, &[]))
+            .unwrap();
+        registry
+            .upsert(record(network_id, 2, [2, 64, 0], 0.0, 0.0, &[]))
+            .unwrap();
+        registry
+    }
+
+    #[test]
+    fn wire_add_and_remove_round_trip() {
+        let mut registry = two_nodes(7);
+
+        // Reversed order on purpose: the stored record and key are sorted.
+        registry.add_wire(7, 2, 1, 10.0).unwrap();
+        let expected = registry
+            .wires(7)
+            .expect("wire map")
+            .get(&(1, 2))
+            .expect("sorted pair")
+            .clone();
+        assert_eq!((expected.a, expected.b), (1, 2));
+        assert_eq!(expected.resistance, 10.0);
+        assert_eq!(registry.wire_count(), 1);
+
+        assert_eq!(registry.remove_wire(7, 1, 2), Ok(expected));
+        assert!(registry.wires(7).is_none());
+        assert_eq!(registry.wire_count(), 0);
+        // Unwiring never touches the connector records.
+        assert_eq!(registry.node_count(), 2);
+        assert_eq!(
+            registry.remove_wire(7, 1, 2),
+            Err(WireError::UnknownWire {
+                network_id: 7,
+                a: 1,
+                b: 2,
+            })
+        );
+    }
+
+    #[test]
+    fn wire_duplicate_pair_is_refused_in_both_orders() {
+        let mut registry = two_nodes(7);
+        registry.add_wire(7, 1, 2, 10.0).unwrap();
+
+        assert_eq!(
+            registry.add_wire(7, 2, 1, 20.0),
+            Err(WireError::DuplicatePair {
+                network_id: 7,
+                a: 1,
+                b: 2,
+                resistance: 10.0,
+            })
+        );
+        assert_eq!(registry.wires(7).expect("wire map").len(), 1);
+        assert_eq!(registry.wires(7).unwrap()[&(1, 2)].resistance, 10.0);
+    }
+
+    #[test]
+    fn wire_self_and_unknown_endpoints_are_refused() {
+        let mut registry = GridRegistry::new();
+        registry
+            .upsert(record(7, 1, [0, 64, 0], 5.0, 0.0, &[]))
+            .unwrap();
+
+        assert_eq!(
+            registry.add_wire(7, 1, 1, 5.0),
+            Err(WireError::SelfWire { node_id: 1 })
+        );
+        assert_eq!(
+            registry.add_wire(7, 0, 0, 5.0),
+            Err(WireError::SelfWire { node_id: 0 })
+        );
+        assert!(matches!(
+            registry.add_wire(7, 1, 99, 5.0),
+            Err(WireError::UnknownNode {
+                network_id: 7,
+                node_id: 99,
+            })
+        ));
+        assert_eq!(
+            registry.add_wire(8, 1, 0, 5.0),
+            Err(WireError::UnknownNetwork(8))
+        );
+        // Ground is a valid endpoint even though no connector owns node 0.
+        registry.add_wire(7, 0, 1, 5.0).unwrap();
+    }
+
+    #[test]
+    fn wire_resistance_must_be_positive_and_finite() {
+        let mut registry = two_nodes(7);
+
+        for resistance in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            assert!(
+                matches!(
+                    registry.add_wire(7, 1, 2, resistance),
+                    Err(WireError::NonFiniteResistance { .. })
+                ),
+                "resistance {resistance} should be refused"
+            );
+        }
+        for resistance in [0.0, -0.0, -1.0, MAX_RESISTANCE + 1.0] {
+            assert!(
+                matches!(
+                    registry.add_wire(7, 1, 2, resistance),
+                    Err(WireError::ResistanceOutOfRange(_))
+                ),
+                "resistance {resistance} should be refused"
+            );
+        }
+        assert!(registry.wires(7).is_none());
+    }
+
+    #[test]
+    fn series_wires_solve_without_any_connection() {
+        // Both connectors use 0 Ω and declare no connection: every branch of
+        // this circuit is an explicit wire.
+        let mut registry = two_nodes(7);
+        registry.add_wire(7, 1, 2, 10.0).unwrap();
+        registry.add_wire(7, 2, 0, 20.0).unwrap();
+
+        let built = registry.build(7).unwrap();
+        assert_eq!(built.branch_count(), 2);
+        assert!(built.warnings().is_empty());
+
+        let solved = registry.solve(7).unwrap();
+        close(node_voltage(&solved, 1), 5.0);
+        close(node_voltage(&solved, 2), 5.0 * 20.0 / 30.0);
+        close(branch_current(&solved, 1, 2), 5.0 / 30.0);
+        close(branch_current(&solved, 2, 0), 5.0 / 30.0);
+        close(solved.sources[0].delivered_current, 5.0 / 30.0);
+    }
+
+    #[test]
+    fn parallel_wires_solve_through_explicit_branches() {
+        let mut registry = GridRegistry::new();
+        registry
+            .upsert(record(7, 1, [0, 64, 0], 5.0, 0.0, &[]))
+            .unwrap();
+        registry
+            .upsert(record(7, 2, [2, 64, 0], 0.0, 0.0, &[]))
+            .unwrap();
+        registry
+            .upsert(record(7, 3, [4, 64, 0], 0.0, 0.0, &[]))
+            .unwrap();
+        registry.add_wire(7, 1, 2, 10.0).unwrap();
+        registry.add_wire(7, 1, 3, 20.0).unwrap();
+        registry.add_wire(7, 2, 0, 10.0).unwrap();
+        registry.add_wire(7, 3, 0, 20.0).unwrap();
+
+        let solved = registry.solve(7).unwrap();
+        close(node_voltage(&solved, 1), 5.0);
+        close(node_voltage(&solved, 2), 2.5);
+        close(node_voltage(&solved, 3), 2.5);
+        close(branch_current(&solved, 1, 2), 0.25);
+        close(branch_current(&solved, 1, 3), 0.125);
+        close(branch_current(&solved, 2, 0), 0.25);
+        close(branch_current(&solved, 3, 0), 0.125);
+        close(solved.sources[0].delivered_current, 0.375);
+    }
+
+    #[test]
+    fn an_explicit_wire_supersedes_the_connection_on_the_same_pair() {
+        let mut registry = GridRegistry::new();
+        registry
+            .upsert(record(7, 1, [0, 64, 0], 5.0, 10.0, &[2]))
+            .unwrap();
+        registry
+            .upsert(record(7, 2, [2, 64, 0], 0.0, 20.0, &[1, 0]))
+            .unwrap();
+        registry.add_wire(7, 2, 1, 30.0).unwrap();
+
+        let built = registry.build(7).unwrap();
+        // 1-2 is one 30 Ω wire, not the 10 Ω connection in parallel with it.
+        assert_eq!(built.branch_count(), 2);
+        let solved = registry.solve(7).unwrap();
+        close(node_voltage(&solved, 2), 5.0 * 20.0 / 50.0);
+        close(branch_current(&solved, 1, 2), 5.0 / 50.0);
+        close(branch_current(&solved, 2, 0), 5.0 / 50.0);
+        assert_eq!(
+            solved.warnings,
+            vec![BuildWarning::SupersededConnection { from: 1, to: 2 }]
+        );
+        assert!(
+            solved
+                .lines()
+                .iter()
+                .any(|line| line.contains("is also an explicit wire"))
+        );
+    }
+
+    #[test]
+    fn wire_limit_is_enforced_per_network() {
+        let mut registry = GridRegistry::new();
+        for node_id in 1..=92u64 {
+            registry
+                .upsert(record(7, node_id, [node_id as i32, 64, 0], 0.0, 0.0, &[]))
+                .unwrap();
+        }
+
+        let mut added = 0;
+        'pairs: for a in 1..=92u64 {
+            for b in (a + 1)..=92u64 {
+                if added == MAX_WIRES_PER_NETWORK {
+                    break 'pairs;
+                }
+                registry.add_wire(7, a, b, 1.0).unwrap();
+                added += 1;
+            }
+        }
+        assert_eq!(added, MAX_WIRES_PER_NETWORK);
+        assert_eq!(
+            registry.wires(7).expect("wire map").len(),
+            MAX_WIRES_PER_NETWORK
+        );
+        assert_eq!(registry.wire_count(), MAX_WIRES_PER_NETWORK);
+
+        // Node 91 and 92 have the very last pair in lexicographic order, so it
+        // is certainly not among the first 4096 wires.
+        assert_eq!(
+            registry.add_wire(7, 91, 92, 1.0),
+            Err(WireError::TooManyWires {
+                network_id: 7,
+                count: MAX_WIRES_PER_NETWORK + 1,
+                maximum: MAX_WIRES_PER_NETWORK,
+            })
+        );
+    }
+
+    #[test]
+    fn a_wire_whose_node_disappeared_refuses_the_solve() {
+        let mut registry = two_nodes(7);
+        registry.add_wire(7, 1, 2, 10.0).unwrap();
+
+        registry.remove_at([2, 64, 0]);
+        // The network keeps its wire (and node 1), so `/powergrid wires` can
+        // still list and remove it.
+        assert_eq!(registry.node_count(), 1);
+        assert_eq!(registry.wires(7).expect("wire map").len(), 1);
+        let error = registry.solve(7).unwrap_err();
+        assert!(
+            matches!(
+                error,
+                SolveError::Wire {
+                    a: 1,
+                    b: 2,
+                    resistance: 10.0,
+                    ..
+                }
+            ),
+            "{error:?}"
+        );
+        assert!(error.to_string().contains("has no node 2"));
+
+        // Removing the last node keeps a node-less network alive only while it
+        // still has wires; solve then reports EmptyNetwork, not UnknownNetwork.
+        registry.remove_at([0, 64, 0]);
+        assert!(registry.network(7).expect("network entry").is_empty());
+        assert_eq!(registry.solve(7), Err(SolveError::EmptyNetwork(7)));
+        registry.remove_wire(7, 1, 2).unwrap();
+        assert!(registry.network(7).is_none());
+    }
+
+    #[test]
+    fn wired_solves_are_bit_identical() {
+        let mut registry = two_nodes(7);
+        registry.add_wire(7, 1, 2, 10.0).unwrap();
+        registry.add_wire(7, 2, 0, 20.0).unwrap();
+
+        let first = registry.solve(7).unwrap();
+        let second = registry.solve(7).unwrap();
+        assert_eq!(first, second);
+        for (left, right) in first.branches.iter().zip(&second.branches) {
+            assert_eq!(left.current.to_bits(), right.current.to_bits());
+            assert_eq!(left.power.to_bits(), right.power.to_bits());
+        }
+        for (left, right) in first.nodes.iter().zip(&second.nodes) {
+            assert_eq!(left.voltage.to_bits(), right.voltage.to_bits());
+        }
     }
 }
