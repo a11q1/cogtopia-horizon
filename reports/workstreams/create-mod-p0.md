@@ -12,9 +12,9 @@ le tick, le NBT, les ratios et les commandes.
 | Projet | `mods/create/` |
 | API | 0.2, SDK `0b14f8acfd97fa2c750e42795249dcc981178ca4` |
 | Blocs | `creative_motor`, `shaft`, `cogwheel`, `large_cogwheel`, `gearbox`, `clutch`, `gearshift`, `mechanical_press`, `belt` |
-| Tests | **24** (réseau, ratios, clutch, gearshift, presse, tapis, NBT, commandes) |
-| Paquet 0b14f8a | 54 189 o, SHA-256 `2cc78e4299a52eb2f919eeb10adb7f5086de02e4ee806337c7319236734fb9d6` |
-| Paquet 5ef7734 (validation) | 54 186 o, SHA-256 `55027ac45f4dfc1f774044348edc9bc342e08e878d3ed54d61145cd3a5b96402` |
+| Tests | **25** (réseau, ratios, clutch, gearshift, presse, tapis, alimentation, NBT, commandes) |
+| Paquet 0b14f8a | 54 906 o, SHA-256 `e6619c65db60b2446628393f0a8ad7461ed77e1612d3368ecd7fb0cb074f2cf0` |
+| Paquet 5ef7734 (validation) | 54 902 o, SHA-256 `5a103f95831f7003a79cc421aab6f257ca4c5a3f481cd812a6a238b4be276a00` |
 
 `cargo horizon-mod check` : **346 items d'API**, 3 Part kinds, 1 capacité,
 9 hooks, 61 champs/variantes, 82 méthodes, 17 traits, 70 types.
@@ -36,8 +36,9 @@ le tick, le NBT, les ratios et les commandes.
   fer, or → bloc d'or, sable → grès ; capacité `horizon:items` à deux slots
   (0 entrée, 1 sortie) pour les tapis et hoppers ;
 - tapis : 8 slots, un pas toutes les 5 ticks, direction `facing`, transfert
-  vers un autre tapis ou un conteneur vanilla ; indépendant du réseau pour ce
-  slice ;
+  vers un autre tapis ou un conteneur vanilla ; il exige un moteur ou un nœud
+  cinétique `running` adjacent, et la puissance se propage le long de la
+  ligne ; sans source il retient ses items ;
 - 4 096 nœuds maximum ; 8 SU par arbre/clutch/gearshift/petit engrenage/boîte,
   16 SU par grand engrenage, 64 SU par RPM ;
 - surcharge → `overstressed`, RPM délivré 0 ; moteur arrêté → `idle` ;
@@ -76,13 +77,18 @@ le mod compilé (`native-build --server-output`, profil optimisé, 21 s).
 | Redémarrage tapis | tapis vides, coffre intact |
 | 2 tapis → presse → hopper → coffre | 12 s : `crafted:4`, coffre 4 stone |
 | Redémarrage de la chaîne | `crafted:8`, coffre 8 stone |
+| Tapis sans moteur | 4 cobblestone retenus, coffre vide |
+| Moteur à 16 RPM | puissance propagée, coffre à 4 |
+| Moteur arrêté | 4 suivants retenus, coffre à 4 |
+| Redémarrage avec moteur | coffre à 8, tapis vide |
 
 Journaux : `s2-server.log`, `cl-server.log`, `gs-server.log`, `pr-server.log`,
-`bt-server.log`, `pc-server.log` ; transcripts : `s2-transcript.txt`,
-`cl-transcript.txt`, `gs-transcript.txt`, `pr-transcript.txt`,
-`bt-transcript.txt`, `pc-transcript.txt` ; scripts de test : `s2-in-game-a.sh`,
-`-b.sh`, `-c.sh`, `cl-in-game.sh`, `gs-in-game-a.sh`, `gs-in-game-b.sh`,
-`pr-in-game.sh`, `bt-in-game.sh`, `pc-in-game.sh`.
+`bt-server.log`, `pc-server.log`, `bp-server.log` ; transcripts :
+`s2-transcript.txt`, `cl-transcript.txt`, `gs-transcript.txt`,
+`pr-transcript.txt`, `bt-transcript.txt`, `pc-transcript.txt`,
+`bp-transcript.txt` ; scripts de test : `s2-in-game-a.sh`, `-b.sh`, `-c.sh`,
+`cl-in-game.sh`, `gs-in-game-a.sh`, `gs-in-game-b.sh`, `pr-in-game.sh`,
+`bt-in-game.sh`, `pc-in-game.sh`, `bp-in-game.sh`.
 
 ## Preuves
 
@@ -101,6 +107,8 @@ Journaux : `s2-server.log`, `cl-server.log`, `gs-server.log`, `pr-server.log`,
 | `reports/create-mod-p0/bt-server.log` | tapis → tapis → coffre et persistance |
 | `reports/create-mod-p0/pc-test.log` | 24 tests avec la capacité presse |
 | `reports/create-mod-p0/pc-server.log` | tapis → presse → hopper → coffre |
+| `reports/create-mod-p0/bp-test.log` | 25 tests avec l'alimentation des tapis |
+| `reports/create-mod-p0/bp-server.log` | tapis sans moteur, moteur, arrêt |
 | `reports/create-mod-p0/s2-check.log` | `horizon-mod check`, 260 items |
 | `reports/create-mod-p0/s2-clippy.log` | clippy `-D warnings` |
 | `reports/create-mod-p0/s2-pkg-check.log` | `check` du paquet |

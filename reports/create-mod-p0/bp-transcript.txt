@@ -1,0 +1,21 @@
+Create P0/P2 — belts need a running network, CT152, Horizon 5ef7734, 2026-11-20
+
+# belts 700/701 facing east, chest 702, no kinetic source: the belts hold
+belt at 700 64 0: {version:1,facing:"north",moved:0,slots:[minecraft:cobblestonex4,empty,empty,empty,empty,empty,empty,empty]}
+702 64 0 chest: []
+
+# motor at 699: power spreads to both belts, the chest receives 4
+belt at 700 64 0: {version:1,facing:"east",moved:4,slots:[empty,empty,empty,empty,empty,empty,empty,empty]}
+belt at 701 64 0: {version:1,facing:"east",moved:4,slots:[empty,empty,empty,empty,empty,empty,empty,empty]}
+702 64 0 chest: [{count: 4, Slot: 0b, id: "minecraft:cobblestone"}]
+
+# motor stopped: 4 more inserted, the belt holds them and the chest stays at 4
+belt at 700 64 0: {version:1,facing:"east",moved:4,slots:[minecraft:cobblestonex4,empty,empty,empty,empty,empty,empty,empty]}
+702 64 0 chest: [{count: 4, Slot: 0b, id: "minecraft:cobblestone"}]
+
+# motor running again: the chest reaches 8
+702 64 0 chest: [{count: 8, Slot: 0b, id: "minecraft:cobblestone"}]
+
+# restart: the chest keeps 8 and belt 700 has delivered 8
+702 64 0 chest: [{count: 8, Slot: 0b, id: "minecraft:cobblestone"}]
+belt at 700 64 0: {version:1,facing:"east",moved:8,slots:[empty,empty,empty,empty,empty,empty,empty,empty]}

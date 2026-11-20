@@ -66,14 +66,14 @@
       "create:mechanical_press",
       "create:belt"
     ],
-    "tests": 24,
+    "tests": 25,
     "package_0b14f8a": {
-      "bytes": 54189,
-      "sha256": "2cc78e4299a52eb2f919eeb10adb7f5086de02e4ee806337c7319236734fb9d6"
+      "bytes": 54906,
+      "sha256": "e6619c65db60b2446628393f0a8ad7461ed77e1612d3368ecd7fb0cb074f2cf0"
     },
     "package_5ef7734": {
-      "bytes": 54186,
-      "sha256": "55027ac45f4dfc1f774044348edc9bc342e08e878d3ed54d61145cd3a5b96402"
+      "bytes": 54902,
+      "sha256": "5a103f95831f7003a79cc421aab6f257ca4c5a3f481cd812a6a238b4be276a00"
     },
     "validated_on": {
       "host": "CT152",
@@ -95,7 +95,8 @@
       "redstone gearshift and signed RPM",
       "mechanical press with input/output and pressing recipes",
       "belt with internal slots and container transfer",
-      "press ITEMS capability: belts feed it, hoppers drain it"
+      "press ITEMS capability: belts feed it, hoppers drain it",
+      "belts require a running kinetic source and propagate power"
     ]
   },
   "create_build_launcher": "0.2.69-lab-only",

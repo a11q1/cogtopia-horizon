@@ -1251,7 +1251,86 @@ impl BlockEntityPart for BeltPart {
     }
 }
 
-/// Advance every belt of the level once per [`BELT_STEP_TICKS`] ticks.
+/// The six neighbours a belt may take rotation from or share it with.
+fn belt_neighbours([x, y, z]: [i32; 3]) -> [[i32; 3]; 6] {
+    [
+        [x - 1, y, z],
+        [x + 1, y, z],
+        [x, y - 1, z],
+        [x, y + 1, z],
+        [x, y, z - 1],
+        [x, y, z + 1],
+    ]
+}
+
+/// Whether the block at `pos` is a running kinetic source: a motor, or a
+/// shaft/cog/gearbox/clutch/gearshift whose network delivers a nonzero RPM.
+/// A press is a consumer, never a source.
+fn kinetic_running_at(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> bool {
+    let Some(block) = level.block(host, pos) else {
+        return false;
+    };
+    let id = block.id(host);
+    if id == MOTOR_ID {
+        let Some(entity) = host.block_entity(level, pos) else {
+            return false;
+        };
+        let Some(nbt) = entity.data(host) else {
+            return false;
+        };
+        let motor = if nbt.is_empty() {
+            Motor::new()
+        } else {
+            match Motor::decode(&nbt) {
+                Ok(motor) => motor,
+                Err(_) => return false,
+            }
+        };
+        return motor.status == Status::Running && motor.rpm != 0;
+    }
+    if !matches!(
+        id.as_str(),
+        SHAFT_ID | COG_ID | LARGE_COG_ID | GEARBOX_ID | CLUTCH_ID | GEARSHIFT_ID
+    ) {
+        return false;
+    }
+    let Some(entity) = host.block_entity(level, pos) else {
+        return false;
+    };
+    let Some(nbt) = entity.data(host) else {
+        return false;
+    };
+    match Part::decode(&nbt) {
+        Ok(part) => part.status == Status::Running && part.rpm != 0,
+        Err(_) => false,
+    }
+}
+
+/// Which belts run, given the belts and the ones that touch a running source:
+/// power spreads along the whole connected belt line.
+fn powered_belts(belts: &BTreeSet<[i32; 3]>, seeds: &BTreeSet<[i32; 3]>) -> BTreeSet<[i32; 3]> {
+    let mut powered = seeds.clone();
+    loop {
+        let mut added = false;
+        for pos in belts {
+            if powered.contains(pos) {
+                continue;
+            }
+            if belt_neighbours(*pos)
+                .iter()
+                .any(|neighbour| powered.contains(neighbour))
+            {
+                powered.insert(*pos);
+                added = true;
+            }
+        }
+        if !added {
+            return powered;
+        }
+    }
+}
+
+/// Advance every powered belt of the level once per [`BELT_STEP_TICKS`] ticks.
 fn tick_belts(host: &mut dyn ServerHost, level: LevelRef) {
     let mut belts = match BELTS.get(host, Holder::Level) {
         Ok(belts) => belts,
@@ -1276,6 +1355,18 @@ fn tick_belts(host: &mut dyn ServerHost, level: LevelRef) {
             eprintln!("create: cannot write the belt registry: {error:?}");
         }
     }
+    let belt_set: BTreeSet<[i32; 3]> = live.iter().copied().collect();
+    let seeds: BTreeSet<[i32; 3]> = live
+        .iter()
+        .copied()
+        .filter(|pos| {
+            belt_neighbours(*pos)
+                .iter()
+                .any(|neighbour| kinetic_running_at(&*host, level, *neighbour))
+        })
+        .collect();
+    let powered = powered_belts(&belt_set, &seeds);
+
     let mut clock = match BELT_CLOCK.get(host, Holder::Level) {
         Ok(clock) => clock,
         Err(error) => {
@@ -1284,6 +1375,9 @@ fn tick_belts(host: &mut dyn ServerHost, level: LevelRef) {
         }
     };
     for pos in live {
+        if !powered.contains(&pos) {
+            continue;
+        }
         let phase = clock.entry(pos).or_insert(0);
         *phase += 1;
         if *phase < BELT_STEP_TICKS {
@@ -2337,6 +2431,19 @@ mod tests {
             );
             assert_eq!(Part::decode(&part.encode()), Ok(part));
         }
+    }
+
+    #[test]
+    fn belt_power_spreads_along_a_connected_line() {
+        let belts: BTreeSet<[i32; 3]> = [[0, 0, 0], [1, 0, 0], [2, 0, 0], [5, 0, 0]]
+            .into_iter()
+            .collect();
+        let seeds: BTreeSet<[i32; 3]> = [[0, 0, 0]].into_iter().collect();
+        let powered = powered_belts(&belts, &seeds);
+        assert!(powered.contains(&[0, 0, 0]));
+        assert!(powered.contains(&[1, 0, 0]));
+        assert!(powered.contains(&[2, 0, 0]));
+        assert!(!powered.contains(&[5, 0, 0]));
     }
 
     #[test]
