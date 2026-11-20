@@ -1,6 +1,7 @@
 //! `create` P0 kinetic slice: a creative motor, shafts, cogs and a gearbox.
 //!
-//! This mod owns five blocks and five block entity types:
+//! This mod owns a creative motor, its kinetic network and the machines built
+//! on it:
 //!
 //! - `create:creative_motor` drives the network;
 //! - `create:shaft` transmits along its `axis`;
@@ -8,6 +9,11 @@
 //!   axis across it, at a 2:1 speed ratio when their sizes differ;
 //! - `create:gearbox` couples any two of its faces at 1:1, turning a network
 //!   through 90°.
+//!
+//! A `create:mechanical_saw` is a terminal leaf: it takes rotation, cuts one
+//! input item every 30 ticks while the network runs, and stores one input and
+//! one output slot. Its payload is version 1, with the network in a nested
+//! `net` compound.
 //!
 //! Once per level tick, each motor walks its network, computes stress and RPM
 //! with [`kinetic`], and writes the result into every block entity. Values are
@@ -91,6 +97,8 @@ const MIXER_ID: &str = "create:mechanical_mixer";
 const MIXER_PATH: &str = "mechanical_mixer";
 const BASIN_ID: &str = "create:basin";
 const BASIN_PATH: &str = "basin";
+const SAW_ID: &str = "create:mechanical_saw";
+const SAW_PATH: &str = "mechanical_saw";
 
 /// NBT schema version written by this build.
 const SCHEMA_VERSION: i32 = 2;
@@ -111,6 +119,7 @@ static PRESS_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
 static BELT_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
 static MIXER_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
 static BASIN_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
+static SAW_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
 
 /// The per-level session registry: which motors and driven nodes exist.
 static KINETIC: AttachmentType<Registry> = AttachmentType {
@@ -193,6 +202,7 @@ enum PartKind {
     Gearshift,
     Press,
     Mixer,
+    Saw,
     SmallCog,
     LargeCog,
     Gearbox,
@@ -206,6 +216,7 @@ impl PartKind {
             Self::Gearshift => "gearshift",
             Self::Press => "press",
             Self::Mixer => "mixer",
+            Self::Saw => "saw",
             Self::SmallCog => "cog_small",
             Self::LargeCog => "cog_large",
             Self::Gearbox => "gearbox",
@@ -219,6 +230,7 @@ impl PartKind {
             "gearshift" => Some(Self::Gearshift),
             "press" => Some(Self::Press),
             "mixer" => Some(Self::Mixer),
+            "saw" => Some(Self::Saw),
             "cog_small" => Some(Self::SmallCog),
             "cog_large" => Some(Self::LargeCog),
             "gearbox" => Some(Self::Gearbox),
@@ -233,6 +245,7 @@ impl PartKind {
             kinetic::Kind::Gearshift => Self::Gearshift,
             kinetic::Kind::Press => Self::Press,
             kinetic::Kind::Mixer => Self::Mixer,
+            kinetic::Kind::Saw => Self::Saw,
             kinetic::Kind::Gearbox => Self::Gearbox,
             kinetic::Kind::Cog { size: 1 } => Self::SmallCog,
             kinetic::Kind::Cog { .. } => Self::LargeCog,
@@ -250,6 +263,7 @@ struct Motor {
     gearboxes: u32,
     presses: u32,
     mixers: u32,
+    saws: u32,
     usage: u32,
     capacity: u32,
 }
@@ -264,6 +278,7 @@ impl Motor {
             gearboxes: 0,
             presses: 0,
             mixers: 0,
+            saws: 0,
             usage: 0,
             capacity: 0,
         }
@@ -279,6 +294,7 @@ impl Motor {
         nbt.insert("gearboxes".into(), Tag::Int(count(self.gearboxes)));
         nbt.insert("presses".into(), Tag::Int(count(self.presses)));
         nbt.insert("mixers".into(), Tag::Int(count(self.mixers)));
+        nbt.insert("saws".into(), Tag::Int(count(self.saws)));
         nbt.insert("usage".into(), Tag::Int(count(self.usage)));
         nbt.insert("capacity".into(), Tag::Int(count(self.capacity)));
         nbt
@@ -318,6 +334,13 @@ impl Motor {
             Some(_) => return Err("mixers must be an int".to_owned()),
             None => 0,
         };
+        let saws = match field(nbt, "saws") {
+            Some(Tag::Int(value)) => {
+                u32::try_from(*value).map_err(|_| "saws must not be negative".to_owned())?
+            }
+            Some(_) => return Err("saws must be an int".to_owned()),
+            None => 0,
+        };
         Ok(Self {
             rpm,
             status: read_status(nbt)?,
@@ -326,6 +349,7 @@ impl Motor {
             gearboxes,
             presses,
             mixers,
+            saws,
             usage: read_count(nbt, "usage")?,
             capacity: read_count(nbt, "capacity")?,
         })
@@ -333,7 +357,7 @@ impl Motor {
 
     fn snbt(&self) -> String {
         format!(
-            "{{version:{SCHEMA_VERSION},rpm:{},status:{:?},shafts:{},cogs:{},gearboxes:{},presses:{},mixers:{},usage:{},capacity:{}}}",
+            "{{version:{SCHEMA_VERSION},rpm:{},status:{:?},shafts:{},cogs:{},gearboxes:{},presses:{},mixers:{},saws:{},usage:{},capacity:{}}}",
             self.rpm,
             self.status.as_str(),
             self.shafts,
@@ -341,6 +365,7 @@ impl Motor {
             self.gearboxes,
             self.presses,
             self.mixers,
+            self.saws,
             self.usage,
             self.capacity
         )
@@ -921,6 +946,399 @@ impl BlockEntityPart for PressPart {
     ) -> Option<Compound> {
         // Item stacks need a host to name their items; the client does not
         // render the press's contents yet, so there is nothing to publish.
+        None
+    }
+}
+
+/// Ticks one sawing operation at any nonzero network speed.
+const SAW_TICKS: u32 = 30;
+/// Largest stack a saw input or output slot holds.
+const SAW_STACK: u32 = 64;
+
+/// One sawing recipe: input item id, output item id and output count.
+type SawRecipe = (&'static str, &'static str, u32);
+
+/// Sawing recipes. A log becomes four planks; stone and cobblestone are cut.
+const SAW_RECIPES: &[SawRecipe] = &[
+    ("minecraft:oak_log", "minecraft:oak_planks", 4),
+    ("minecraft:stone", "minecraft:stone_bricks", 1),
+    ("minecraft:cobblestone", "minecraft:stone", 1),
+];
+
+/// The saw's output for an input item id, if a recipe exists.
+fn saw_recipe(input: &str) -> Option<(&'static str, u32)> {
+    SAW_RECIPES
+        .iter()
+        .find(|(id, _, _)| *id == input)
+        .map(|(_, output, count)| (*output, *count))
+}
+
+/// A mechanical saw: network fields plus one input, one output and progress.
+struct Saw {
+    net: Part,
+    input: Option<ItemStack>,
+    output: Option<ItemStack>,
+    progress: u32,
+    crafted: u32,
+}
+
+impl Saw {
+    fn new() -> Self {
+        Self {
+            net: Part::idle(PartKind::Saw),
+            input: None,
+            output: None,
+            progress: 0,
+            crafted: 0,
+        }
+    }
+
+    fn decode(host: &dyn Host, nbt: &Compound) -> Result<Self, String> {
+        // The motor may merge the network compound into a fresh block entity
+        // before this machine's first tick, so a payload without the machine
+        // version or fields is a saw that has not run yet.
+        match field(nbt, "version") {
+            Some(Tag::Int(1)) | None => {}
+            Some(Tag::Int(version)) => return Err(format!("unsupported version {version}")),
+            Some(_) => return Err("version must be an int".to_owned()),
+        }
+        let net = match field(nbt, "net") {
+            Some(Tag::Compound(entry)) => Part::decode(entry)?,
+            Some(_) => return Err("net must be a compound".to_owned()),
+            None => Part::idle(PartKind::Saw),
+        };
+        if net.kind != PartKind::Saw {
+            return Err("kind is not saw".to_owned());
+        }
+        let progress = match field(nbt, "progress") {
+            Some(Tag::Int(value)) if *value >= 0 => (*value as u32).min(SAW_TICKS),
+            Some(Tag::Int(_)) => return Err("progress must not be negative".to_owned()),
+            Some(_) => return Err("progress must be an int".to_owned()),
+            None => 0,
+        };
+        let crafted = match field(nbt, "crafted") {
+            Some(Tag::Int(value)) => {
+                u32::try_from(*value).map_err(|_| "crafted must not be negative".to_owned())?
+            }
+            Some(_) => return Err("crafted must be an int".to_owned()),
+            None => 0,
+        };
+        Ok(Self {
+            net,
+            input: decode_stack_field(host, nbt, "input")?,
+            output: decode_stack_field(host, nbt, "output")?,
+            progress,
+            crafted,
+        })
+    }
+
+    fn encode(&self, host: &dyn Host) -> Result<Compound, String> {
+        let mut nbt = Compound::new();
+        nbt.insert("version".into(), Tag::Int(1));
+        nbt.insert("net".into(), Tag::Compound(self.net.encode()));
+        nbt.insert(
+            "input".into(),
+            encode_stack_field(host, self.input.as_ref(), "input")?,
+        );
+        nbt.insert(
+            "output".into(),
+            encode_stack_field(host, self.output.as_ref(), "output")?,
+        );
+        nbt.insert("progress".into(), Tag::Int(count(self.progress)));
+        nbt.insert("crafted".into(), Tag::Int(count(self.crafted)));
+        Ok(nbt)
+    }
+
+    /// `true` when the payload changed and must be written back.
+    fn tick(&mut self, host: &dyn Host, powered: bool) -> bool {
+        if !powered {
+            if self.progress == 0 {
+                return false;
+            }
+            self.progress = 0;
+            return true;
+        }
+        let Some(input) = self.input.as_ref() else {
+            if self.progress == 0 {
+                return false;
+            }
+            self.progress = 0;
+            return true;
+        };
+        let Some(result) = saw_result(host, input) else {
+            if self.progress == 0 {
+                return false;
+            }
+            self.progress = 0;
+            return true;
+        };
+        if !self.can_accept(&result) {
+            if self.progress == 0 {
+                return false;
+            }
+            self.progress = 0;
+            return true;
+        }
+        self.progress += 1;
+        if self.progress < SAW_TICKS {
+            return true;
+        }
+        self.progress = 0;
+        self.crafted = self.crafted.saturating_add(1);
+        // Consume one input.
+        match self.input.as_mut() {
+            Some(stack) if stack.count() > 1 => {
+                let _ = stack.set_count(stack.count() - 1);
+            }
+            _ => self.input = None,
+        }
+        // Merge the result into the output.
+        match self.output.as_mut() {
+            Some(stack) if stack.is_stackable_with(&result) => {
+                let _ = stack.grow(result.count());
+            }
+            _ => self.output = Some(result),
+        }
+        true
+    }
+
+    /// Put up to `count` items in the input slot; returns how many went in.
+    fn accept_input(&mut self, stack: &ItemStack, count: u32) -> u32 {
+        match self.input.as_mut() {
+            None => {
+                let moved = count.min(SAW_STACK);
+                if let Some(made) = ItemStack::new(stack.item(), moved) {
+                    self.input = Some(made);
+                    moved
+                } else {
+                    0
+                }
+            }
+            Some(current) if current.is_stackable_with(stack) => {
+                let room = SAW_STACK.saturating_sub(current.count());
+                let moved = room.min(count);
+                let _ = current.grow(moved);
+                moved
+            }
+            Some(_) => 0,
+        }
+    }
+
+    /// Take up to `count` of `stack` from the output slot.
+    fn take_output(&mut self, stack: &ItemStack, count: u32) -> u32 {
+        let Some(current) = self.output.as_ref() else {
+            return 0;
+        };
+        if !current.is_stackable_with(stack) {
+            return 0;
+        }
+        let moved = current.count().min(count);
+        if moved == current.count() {
+            self.output = None;
+        } else if let Some(current) = self.output.as_mut() {
+            let _ = current.set_count(current.count() - moved);
+        }
+        moved
+    }
+
+    fn can_accept(&self, result: &ItemStack) -> bool {
+        match self.output.as_ref() {
+            None => true,
+            Some(stack) if !stack.is_stackable_with(result) => false,
+            Some(stack) => stack.count().saturating_add(result.count()) <= SAW_STACK,
+        }
+    }
+
+    fn snbt(&self, host: &dyn Host) -> String {
+        let show = |stack: &Option<ItemStack>| match stack {
+            Some(stack) => format!("{}x{}", stack.item().id(host), stack.count()),
+            None => "empty".to_owned(),
+        };
+        format!(
+            "{{version:1,net:{},input:{},output:{},progress:{}/{},crafted:{}}}",
+            self.net.snbt(),
+            show(&self.input),
+            show(&self.output),
+            self.progress,
+            SAW_TICKS,
+            self.crafted
+        )
+    }
+}
+
+/// The sawing table: input item becomes an output stack.
+fn saw_result(host: &dyn Host, input: &ItemStack) -> Option<ItemStack> {
+    let (result, count) = saw_recipe(&input.item().id(host))?;
+    let identifier = mod_api::Identifier::parse(result).ok()?;
+    let key = host.item_key(&identifier)?;
+    ItemStack::new(key, count)
+}
+
+/// The saw's `horizon:items` capability: slot 0 is the input, slot 1 the output.
+struct SawItems(BlockSide);
+
+impl SawItems {
+    fn load(&self, host: &dyn Host) -> Option<(mod_api::BlockEntityRef, Saw)> {
+        let entity = host.block_entity(self.0.level, self.0.pos)?;
+        let nbt = entity.data(host)?;
+        let saw = if nbt.is_empty() {
+            Saw::new()
+        } else {
+            Saw::decode(host, &nbt).ok()?
+        };
+        Some((entity, saw))
+    }
+}
+
+impl ResourceHandler<ItemResource> for SawItems {
+    fn size(&self, _host: &mut dyn ServerHost) -> usize {
+        2
+    }
+
+    fn resource(&self, host: &mut dyn ServerHost, index: usize) -> Option<ItemResource> {
+        let (_, saw) = self.load(host)?;
+        let stack = match index {
+            0 => saw.input.as_ref(),
+            1 => saw.output.as_ref(),
+            _ => None,
+        }?;
+        Some(ItemResource::of(stack))
+    }
+
+    fn amount(&self, host: &mut dyn ServerHost, index: usize) -> u32 {
+        let Some((_, saw)) = self.load(host) else {
+            return 0;
+        };
+        match index {
+            0 => saw.input.as_ref().map_or(0, ItemStack::count),
+            1 => saw.output.as_ref().map_or(0, ItemStack::count),
+            _ => 0,
+        }
+    }
+
+    fn capacity(&self, host: &mut dyn ServerHost, index: usize, resource: &ItemResource) -> u32 {
+        if index != 0 {
+            return 0;
+        }
+        let Some((_, saw)) = self.load(host) else {
+            return 0;
+        };
+        match saw.input.as_ref() {
+            None => SAW_STACK,
+            Some(current) if current.is_stackable_with(resource.as_stack()) => {
+                SAW_STACK.saturating_sub(current.count())
+            }
+            Some(_) => 0,
+        }
+    }
+
+    fn is_valid(&self, host: &mut dyn ServerHost, index: usize, resource: &ItemResource) -> bool {
+        index == 0 && self.capacity(host, index, resource) > 0
+    }
+
+    fn insert(
+        &self,
+        host: &mut dyn ServerHost,
+        _tx: &Transaction,
+        index: usize,
+        resource: &ItemResource,
+        amount: u32,
+    ) -> u32 {
+        if index != 0 {
+            return 0;
+        }
+        let Some((entity, mut saw)) = self.load(&*host) else {
+            return 0;
+        };
+        let moved = saw.accept_input(resource.as_stack(), amount);
+        if moved == 0 {
+            return 0;
+        }
+        if let Ok(nbt) = saw.encode(&*host) {
+            let _ = entity.replace_data(host, nbt);
+        }
+        moved
+    }
+
+    fn extract(
+        &self,
+        host: &mut dyn ServerHost,
+        _tx: &Transaction,
+        index: usize,
+        resource: &ItemResource,
+        amount: u32,
+    ) -> u32 {
+        if index != 1 {
+            return 0;
+        }
+        let Some((entity, mut saw)) = self.load(&*host) else {
+            return 0;
+        };
+        let moved = saw.take_output(resource.as_stack(), amount);
+        if moved == 0 {
+            return 0;
+        }
+        if let Ok(nbt) = saw.encode(&*host) {
+            let _ = entity.replace_data(host, nbt);
+        }
+        moved
+    }
+}
+
+/// The saw's Part.
+struct SawPart;
+
+#[mod_api::horizon_part]
+impl BlockPart for SawPart {}
+
+#[mod_api::horizon_part]
+impl BlockEntityPart for SawPart {
+    fn block_entity_ticks(&self, _host: &dyn Host, event: &mut BlockEntityTicksEvent<'_>) {
+        event.ticks = true;
+    }
+
+    fn block_entity_tick(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
+        if event.entity.nbt.is_empty() {
+            match Saw::new().encode(&*host) {
+                Ok(nbt) => event.entity.nbt = nbt,
+                Err(error) => {
+                    eprintln!("create: cannot initialise the saw: {error}");
+                    *event.reply = BlockEntityTickReply::Unchanged;
+                    return;
+                }
+            }
+        }
+        let mut saw = match Saw::decode(&*host, &event.entity.nbt) {
+            Ok(saw) => saw,
+            Err(error) => {
+                eprintln!(
+                    "create: invalid saw NBT at {}: {error}",
+                    format_pos(event.pos)
+                );
+                *event.reply = BlockEntityTickReply::Unchanged;
+                return;
+            }
+        };
+        let powered = saw.net.status == Status::Running && saw.net.rpm != 0;
+        if saw.tick(&*host, powered) {
+            match saw.encode(&*host) {
+                Ok(nbt) => event.entity.nbt = nbt,
+                Err(error) => {
+                    eprintln!("create: cannot encode the saw: {error}");
+                    *event.reply = BlockEntityTickReply::Unchanged;
+                }
+            }
+        } else {
+            *event.reply = BlockEntityTickReply::Unchanged;
+        }
+    }
+
+    fn block_entity_update_tag(
+        &self,
+        _event: &mut BlockEntityUpdateTagEvent<'_>,
+    ) -> Option<Compound> {
+        // Item stacks need a host to name their items; the client does not
+        // render the saw's contents yet, so there is nothing to publish.
         None
     }
 }
@@ -2080,6 +2498,7 @@ impl Hooks for Mod {
         let belt = r.block_entity_type(BELT_PATH).blocks(&[BELT_ID]).build();
         let mixer = r.block_entity_type(MIXER_PATH).blocks(&[MIXER_ID]).build();
         let basin = r.block_entity_type(BASIN_PATH).blocks(&[BASIN_ID]).build();
+        let saw = r.block_entity_type(SAW_PATH).blocks(&[SAW_ID]).build();
         let _ = MOTOR_KIND.set(motor);
         let _ = SHAFT_KIND.set(shaft);
         let _ = COG_KIND.set(cog);
@@ -2091,6 +2510,7 @@ impl Hooks for Mod {
         let _ = BELT_KIND.set(belt);
         let _ = MIXER_KIND.set(mixer);
         let _ = BASIN_KIND.set(basin);
+        let _ = SAW_KIND.set(saw);
         if let Err(error) = r.block_entity_part(&motor, MotorPart) {
             eprintln!("create: cannot attach the motor Part: {error}");
         }
@@ -2126,6 +2546,10 @@ impl Hooks for Mod {
             eprintln!("create: cannot attach the basin Part: {error}");
         }
         r.block_entity_capability(&ITEMS, &basin, |_, at| Some(Box::new(BasinItems(at))));
+        if let Err(error) = r.block_entity_part(&saw, SawPart) {
+            eprintln!("create: cannot attach the saw Part: {error}");
+        }
+        r.block_entity_capability(&ITEMS, &saw, |_, at| Some(Box::new(SawItems(at))));
     }
 
     fn level_tick_pre(&self, host: HostSide<'_>, event: &mut LevelTickPreEvent) {
@@ -2191,6 +2615,23 @@ impl Hooks for Mod {
             "create press extract <x:integer> <y:integer> <z:integer>",
             2,
         ));
+        event.commands.push(Command::op(
+            "create saw insert <item:item> <count:integer>",
+            2,
+        ));
+        event.commands.push(Command::op(
+            "create saw insert <item:item> <count:integer> <x:integer> <y:integer> <z:integer>",
+            2,
+        ));
+        event.commands.push(Command::new("create saw info"));
+        event.commands.push(Command::new(
+            "create saw info <x:integer> <y:integer> <z:integer>",
+        ));
+        event.commands.push(Command::op("create saw extract", 2));
+        event.commands.push(Command::op(
+            "create saw extract <x:integer> <y:integer> <z:integer>",
+            2,
+        ));
     }
 
     fn run_mod_command(
@@ -2225,6 +2666,15 @@ impl Hooks for Mod {
                 Some("extract") => press_extract(host, event),
                 _ => Err(
                     "usage: /create press insert <item> <count> | /create press extract".to_owned(),
+                ),
+            },
+            Some("saw") => match event.command.literals.get(2).map(String::as_str) {
+                Some("insert") => saw_insert(host, event),
+                Some("info") => saw_info(host, event),
+                Some("extract") => saw_extract(host, event),
+                _ => Err(
+                    "usage: /create saw insert <item> <count> | /create saw info | /create saw extract"
+                        .to_owned(),
                 ),
             },
             _ => Err(
@@ -2283,6 +2733,7 @@ fn refresh(host: &mut dyn ServerHost, level: LevelRef) {
         let mut gearboxes = 0;
         let mut presses = 0;
         let mut mixers = 0;
+        let mut saws = 0;
         for (_, node, _) in &parts {
             match node.kind {
                 kinetic::Kind::Shaft | kinetic::Kind::Clutch | kinetic::Kind::Gearshift => {
@@ -2292,6 +2743,7 @@ fn refresh(host: &mut dyn ServerHost, level: LevelRef) {
                 kinetic::Kind::Gearbox => gearboxes += 1,
                 kinetic::Kind::Press => presses += 1,
                 kinetic::Kind::Mixer => mixers += 1,
+                kinetic::Kind::Saw => saws += 1,
             }
         }
         let updated = Motor {
@@ -2302,6 +2754,7 @@ fn refresh(host: &mut dyn ServerHost, level: LevelRef) {
             gearboxes,
             presses,
             mixers,
+            saws,
             usage: load.usage,
             capacity: load.capacity,
         };
@@ -2368,6 +2821,7 @@ fn node_at(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<Node> {
         )),
         PRESS_ID => Some(Node::press()),
         MIXER_ID => Some(Node::mixer()),
+        SAW_ID => Some(Node::saw()),
         _ => None,
     }
 }
@@ -2388,6 +2842,7 @@ fn part_kind_at(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<PartK
         GEARSHIFT_ID => Some(PartKind::Gearshift),
         PRESS_ID => Some(PartKind::Press),
         MIXER_ID => Some(PartKind::Mixer),
+        SAW_ID => Some(PartKind::Saw),
         COG_ID => Some(PartKind::SmallCog),
         LARGE_COG_ID => Some(PartKind::LargeCog),
         GEARBOX_ID => Some(PartKind::Gearbox),
@@ -2471,6 +2926,20 @@ fn write_part(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], part: &
         }
         return;
     }
+    // A saw keeps its network in a versioned `net` compound, so only that
+    // compound is merged.
+    if part.kind == PartKind::Saw {
+        let mut data = Compound::new();
+        data.insert("version".into(), Tag::Int(1));
+        data.insert("net".into(), Tag::Compound(part.encode()));
+        if let Err(error) = entity.merge_data(host, data) {
+            eprintln!(
+                "create: cannot merge the saw network at {}: {error:?}",
+                format_pos(pos)
+            );
+        }
+        return;
+    }
     let unchanged = entity
         .data(&*host)
         .and_then(|nbt| Part::decode(&nbt).ok())
@@ -2528,6 +2997,15 @@ fn info(host: &mut dyn ServerHost, event: &RunModCommandEvent<'_>) -> Result<Str
             format_pos(pos),
             basin.snbt(&*host)
         ));
+    }
+    if block.id(&*host) == SAW_ID {
+        let saw = if nbt.is_empty() {
+            Saw::new()
+        } else {
+            Saw::decode(&*host, &nbt)
+                .map_err(|error| format!("invalid saw NBT at {}: {error}", format_pos(pos)))?
+        };
+        return Ok(format!("saw at {}: {}", format_pos(pos), saw.snbt(&*host)));
     }
     let Some(kind) = part_kind_at(&*host, level, pos) else {
         return Err(format!(
@@ -2978,6 +3456,141 @@ fn press_extract(
     ))
 }
 
+/// `/create saw info`: print the saw's slots, progress and craft count.
+fn saw_info(host: &mut dyn ServerHost, event: &RunModCommandEvent<'_>) -> Result<String, String> {
+    let (level, pos) = target(&*host, event)?;
+    let Some(block) = level.block(&*host, pos) else {
+        return Err(format!("no loaded block at {}", format_pos(pos)));
+    };
+    if block.id(&*host) != SAW_ID {
+        return Err(format!(
+            "{} is {}, not {SAW_ID}",
+            format_pos(pos),
+            block.id(&*host)
+        ));
+    }
+    let Some(entity) = host.block_entity(level, pos) else {
+        return Err(format!("no saw block entity at {}", format_pos(pos)));
+    };
+    let saw = match entity.data(&*host) {
+        Some(nbt) if !nbt.is_empty() => Saw::decode(&*host, &nbt)
+            .map_err(|error| format!("invalid saw NBT at {}: {error}", format_pos(pos)))?,
+        _ => Saw::new(),
+    };
+    Ok(format!("saw at {}: {}", format_pos(pos), saw.snbt(&*host)))
+}
+
+/// `/create saw insert <item> <count>`: put items in the saw's input slot.
+fn saw_insert(host: &mut dyn ServerHost, event: &RunModCommandEvent<'_>) -> Result<String, String> {
+    let stack = match event.command.argument("item") {
+        Some(CommandArgumentValue::Item(stack)) => stack.clone(),
+        _ => return Err("missing item argument <item>".to_owned()),
+    };
+    let count = match event.command.argument("count") {
+        Some(CommandArgumentValue::Integer(value)) if *value >= 1 => *value as u32,
+        _ => return Err("count must be at least 1".to_owned()),
+    };
+    if count > SAW_STACK {
+        return Err(format!("count must be at most {SAW_STACK}"));
+    }
+    let item = stack.item().id(&*host);
+    let (level, pos) = target(&*host, event)?;
+    let Some(block) = level.block(&*host, pos) else {
+        return Err(format!("no loaded block at {}", format_pos(pos)));
+    };
+    if block.id(&*host) != SAW_ID {
+        return Err(format!(
+            "{} is {}, not {SAW_ID}",
+            format_pos(pos),
+            block.id(&*host)
+        ));
+    }
+    let Some(entity) = host.block_entity(level, pos) else {
+        return Err(format!("no saw block entity at {}", format_pos(pos)));
+    };
+    let mut saw = match entity.data(&*host) {
+        Some(nbt) if !nbt.is_empty() => Saw::decode(&*host, &nbt)
+            .map_err(|error| format!("invalid saw NBT at {}: {error}", format_pos(pos)))?,
+        _ => Saw::new(),
+    };
+    let moved = saw.accept_input(&stack, count);
+    if moved == 0 {
+        return Err("the saw input is full".to_owned());
+    }
+    let nbt = saw
+        .encode(&*host)
+        .map_err(|error| format!("cannot encode the saw at {}: {error}", format_pos(pos)))?;
+    entity
+        .replace_data(host, nbt)
+        .map_err(|error| format!("cannot write the saw at {}: {error:?}", format_pos(pos)))?;
+    Ok(format!(
+        "saw at {}: inserted {moved} x {item}; {}",
+        format_pos(pos),
+        saw.snbt(&*host)
+    ))
+}
+
+/// `/create saw extract`: move the saw's output into the player's inventory.
+fn saw_extract(
+    host: &mut dyn ServerHost,
+    event: &RunModCommandEvent<'_>,
+) -> Result<String, String> {
+    let CommandSource::Player { player, .. } = event.source else {
+        return Err("run this as a player; extracted items go to your inventory".to_owned());
+    };
+    let player = *player;
+    let (level, pos) = target(&*host, event)?;
+    let Some(block) = level.block(&*host, pos) else {
+        return Err(format!("no loaded block at {}", format_pos(pos)));
+    };
+    if block.id(&*host) != SAW_ID {
+        return Err(format!(
+            "{} is {}, not {SAW_ID}",
+            format_pos(pos),
+            block.id(&*host)
+        ));
+    }
+    let Some(entity) = host.block_entity(level, pos) else {
+        return Err(format!("no saw block entity at {}", format_pos(pos)));
+    };
+    let mut saw = match entity.data(&*host) {
+        Some(nbt) if !nbt.is_empty() => Saw::decode(&*host, &nbt)
+            .map_err(|error| format!("invalid saw NBT at {}: {error}", format_pos(pos)))?,
+        _ => Saw::new(),
+    };
+    let Some(output) = saw.output.clone() else {
+        return Err("the saw has nothing to extract".to_owned());
+    };
+    let amount = output.count();
+    let item = output.item().id(&*host);
+    let resource = ItemResource::of(&output);
+    saw.output = None;
+    let nbt = saw
+        .encode(&*host)
+        .map_err(|error| format!("cannot encode the saw at {}: {error}", format_pos(pos)))?;
+    host.transaction(|host, tx| -> Result<(), String> {
+        let moved = ItemPlace::PlayerSlot {
+            player: player.uuid(),
+            slot: 0,
+        }
+        .insert(host, tx, &resource, amount);
+        if moved < amount {
+            return Err(format!(
+                "your inventory took only {moved} of {amount}; nothing was extracted"
+            ));
+        }
+        match entity.replace_data(host, nbt.clone()) {
+            Ok(true) => Ok(()),
+            Ok(false) => Err("the saw refused the write; nothing was extracted".to_owned()),
+            Err(error) => Err(format!("cannot write the saw: {error:?}")),
+        }
+    })?;
+    Ok(format!(
+        "saw at {}: extracted {amount} x {item}",
+        format_pos(pos)
+    ))
+}
+
 /// Resolve the target level and block position, as `/sable-anchor` does.
 fn target(host: &dyn Host, event: &RunModCommandEvent<'_>) -> Result<(LevelRef, [i32; 3]), String> {
     let Some(explicit) = explicit_position(event.command)? else {
@@ -3146,6 +3759,7 @@ mod tests {
             gearboxes: 1,
             presses: 1,
             mixers: 1,
+            saws: 1,
             usage: 72,
             capacity: 8192,
         };
@@ -3208,6 +3822,49 @@ mod tests {
         assert_eq!(decoded.facing, "north");
         assert_eq!(decoded.moved, 0);
         assert!(decoded.slots.iter().all(Option::is_none));
+    }
+
+    #[test]
+    fn saw_nbt_round_trips_without_items() {
+        let host = FakeHost::new();
+        let saw = Saw::new();
+        let nbt = saw.encode(&host).expect("empty saw encodes");
+        let decoded = Saw::decode(&host, &nbt).expect("empty saw decodes");
+        assert_eq!(decoded.net.kind, PartKind::Saw);
+        assert!(decoded.input.is_none());
+        assert!(decoded.output.is_none());
+        assert_eq!(decoded.progress, 0);
+        assert_eq!(decoded.crafted, 0);
+    }
+
+    #[test]
+    fn saw_payload_tolerates_a_merged_network_before_first_tick() {
+        let host = FakeHost::new();
+        let mut nbt = Compound::new();
+        nbt.insert(
+            "net".into(),
+            Tag::Compound(Part::idle(PartKind::Saw).encode()),
+        );
+        let decoded = Saw::decode(&host, &nbt).expect("net-only saw decodes");
+        assert_eq!(decoded.net.kind, PartKind::Saw);
+        assert_eq!(decoded.progress, 0);
+    }
+
+    #[test]
+    fn saw_recipes_are_exact() {
+        assert_eq!(
+            saw_recipe("minecraft:oak_log"),
+            Some(("minecraft:oak_planks", 4))
+        );
+        assert_eq!(
+            saw_recipe("minecraft:stone"),
+            Some(("minecraft:stone_bricks", 1))
+        );
+        assert_eq!(
+            saw_recipe("minecraft:cobblestone"),
+            Some(("minecraft:stone", 1))
+        );
+        assert_eq!(saw_recipe("minecraft:oak_planks"), None);
     }
 
     #[test]
