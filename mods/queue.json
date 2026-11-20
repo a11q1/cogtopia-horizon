@@ -122,7 +122,7 @@
       "status": "partial",
       "depends_on": [],
       "license": "MIT",
-      "notes": "Legacy 0.9.0 core; candidate 4206494 built natively on Horizon 9f42064 (322 tests); 114-injection audit: 71 direct API, 16 renamed, 16 architectural, 11 engine gaps; current-SDK slices built and validated in-game on CT152 (motor, shaft, small/large cogs, gearbox, clutch, gearshift, mechanical press, belt, press ITEMS capability, belt-to-press, hopper output, kinetic-powered belts, mixer + basin, 2:1 ratio, 90-degree turn, signed RPM, NBT v2, /create, 27 tests, 61,262 B); more machines, trains, UI and contraptions pending"
+      "notes": "Legacy 0.9.0 core; candidate 4206494 built natively on Horizon 9f42064 (322 tests); 114-injection audit: 71 direct API, 16 renamed, 16 architectural, 11 engine gaps; current-SDK slices built and validated in-game on CT152 (motor, shaft, small/large cogs, gearbox, clutch, gearshift, mechanical press, belt, press ITEMS capability, belt-to-press, hopper output, kinetic-powered belts, mixer + basin, saw, encased fan, client rotor renderer prototype, 2:1 ratio, 90-degree turn, signed RPM, NBT v2, /create, 46 tests, 81,345 B); more machines, trains, UI and contraptions pending"
     },
     {
       "id": "railways",

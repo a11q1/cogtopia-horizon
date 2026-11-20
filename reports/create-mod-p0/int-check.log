@@ -1,0 +1,25 @@
+   Compiling horizon-mod-vocab v0.1.0 (/work/verify-integration/.horizon/sdk/api/crates/horizon-mod-vocab)
+   Compiling horizon-mod-api v0.1.0 (/work/verify-integration/.horizon/sdk/api/crates/horizon-mod-api)
+    Checking mod-create v0.1.0 (/work/verify-integration)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 20.25s
+   Compiling horizon-mod-point-shape v0.1.0 (/work/verify-integration/.horizon/sdk/api/crates/horizon-mod-point-shape)
+   Compiling horizon-mod-vocab v0.1.0 (/work/verify-integration/.horizon/sdk/api/crates/horizon-mod-vocab)
+   Compiling horizon-mod-api v0.1.0 (/work/verify-integration/.horizon/sdk/api/crates/horizon-mod-api)
+    Checking horizon-core v0.1.0 (/work/verify-integration/.horizon/sdk/api/crates/horizon-core)
+   Compiling horizon-mod-api-macros v0.1.0 (/work/verify-integration/.horizon/sdk/api/crates/horizon-mod-api-macros)
+    Checking horizon-mod-runtime v0.1.0 (/work/verify-integration/.horizon/sdk/api/crates/horizon-mod-runtime)
+    Checking mod-create v0.1.0 (/work/verify-integration)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 27.33s
+Create uses 410 items of the API (4 Part kinds, 2 capabilitys, 84 fields or variants, 12 hooks, 22 hook arguments, 2 macros, 153 methods, 28 traits, 103 types). Made for 5ef7734.
+`AttachmentType`: built field by field (src/lib.rs:63). A new field in a later game build will break this line.
+`BlockEntitySubmitEvent`: built field by field (src/lib.rs:63). A new field in a later game build will break this line.
+`BlockEntityTickEvent`: built field by field (src/lib.rs:63). A new field in a later game build will break this line.
+`BlockEntityTicksEvent`: built field by field (src/lib.rs:64). A new field in a later game build will break this line.
+`BlockEntityUpdateTagEvent`: built field by field (src/lib.rs:64). A new field in a later game build will break this line.
+`BlockSide`: built field by field (src/lib.rs:65). A new field in a later game build will break this line.
+`Item`: built field by field (src/lib.rs:3680). A new field in a later game build will break this line.
+`LevelTickPreEvent`: built field by field (src/lib.rs:67). A new field in a later game build will break this line.
+`ModelBakingCompletedEvent`: built field by field (src/lib.rs:68). A new field in a later game build will break this line.
+`RegisterCommandsEvent`: built field by field (src/lib.rs:68). A new field in a later game build will break this line.
+`RunModCommandEvent`: built field by field (src/lib.rs:69). A new field in a later game build will break this line.
+`StandaloneModelsEvent`: built field by field (src/lib.rs:69). A new field in a later game build will break this line.

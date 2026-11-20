@@ -66,16 +66,18 @@
       "create:mechanical_press",
       "create:belt",
       "create:mechanical_mixer",
-      "create:basin"
+      "create:basin",
+      "create:mechanical_saw",
+      "create:encased_fan"
     ],
-    "tests": 27,
+    "tests": 46,
     "package_0b14f8a": {
-      "bytes": 61262,
-      "sha256": "01600c17b36f9d54ec8b080c5823f7cc970f8afe5a1687b0af37ac528ef3d26a"
+      "bytes": 81345,
+      "sha256": "0fc84a43fdd259e9882c9e052ce717f7b18fb7a8a83b4ddd8c6342fd9d82f7dd"
     },
     "package_5ef7734": {
-      "bytes": 61258,
-      "sha256": "f6a840097b1227a7366cab08eb53d0a598e1ab5d3abe6bb83f39deb72617e734"
+      "bytes": 81341,
+      "sha256": "79f3590fb38a1456154682f16c0c305455ae966b916e4ca127706e1c7a739aa0"
     },
     "validated_on": {
       "host": "CT152",
@@ -99,7 +101,10 @@
       "belt with internal slots and container transfer",
       "press ITEMS capability: belts feed it, hoppers drain it",
       "belts require a running kinetic source and propagate power",
-      "mechanical mixer and 6-slot basin with mixing recipes"
+      "mechanical mixer and 6-slot basin with mixing recipes",
+      "mechanical saw with sawing recipes",
+      "encased fan with wash/smoke/blast modes",
+      "client rotor renderer prototype"
     ]
   },
   "create_build_launcher": "0.2.69-lab-only",

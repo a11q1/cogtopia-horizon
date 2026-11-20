@@ -1,4 +1,4 @@
-# Create — slices cinétiques P0/P1
+# Create — slices cinétiques P0/P3
 
 Deux slices sur le SDK Horizon courant (API 0.2) : un moteur créatif, des
 arbres, des engrenages, une boîte de vitesses, un réseau RPM/stress tické, du
@@ -179,10 +179,10 @@ horizon-launcher native-build mods/create --version <nightly> \
 
 ## Validation du 20 novembre 2026
 
-- SDK `0b14f8a` : `check` **346 items d'API**, **27 tests**, fmt, clippy,
-  paquet `create.hmod` 61 262 o, SHA-256 `01600c17…`.
+- SDK `0b14f8a` : `check` **410 items d'API**, **46 tests**, fmt, clippy,
+  paquet `create.hmod` 81 345 o, SHA-256 `0fc84a43…`.
 - Serveur jetable CT152, Horizon nightly `5ef7734` : même source recompilée
-  sans changement d'API, paquet 61 258 o, SHA-256 `f6a84009…`.
+  sans changement d'API, paquet 81 341 o, SHA-256 `79f3590f…`.
 - En jeu : migration v1 → v2 d'un réseau existant ; petit → grand engrenage
   16 → 8 RPM (ratio 1/2) ; arbre après la boîte de vitesses à 8 RPM sur l'axe
   z ; surcharge 72 SU / 64 SU à 1 RPM → 0 RPM ; retrait des nœuds en trop →
@@ -206,13 +206,14 @@ horizon-launcher native-build mods/create --version <nightly> \
   4 suivants restent ; redémarrage → coffre à 8, tapis vide.
 - Mixer/bassin : 3 wheat → 1 bread, hopper vers coffre ; moteur arrêté → aucun
   mélange ; redémarrage → `crafted:2`, coffre à 2 bread.
-- Non testé : deux clients, rendu animé, survie longue, autres machines.
+- Scie : 2 oak_log → 8 oak_planks, `crafted:2` ; moteur arrêté → entrée tenue ;
+  reprise → 12 planks.
+- Ventilateur (wash) : 4 sand → 2 clay en 5 s, puis 5 clay après reprise ;
+  moteur arrêté → entrée tenue.
+- Rendu client : compile et paquet verts, `block_entity_submit` + `standalone
+  models` ; pas de test graphique (pas de client graphique sur CT152).
+- Non testé : deux clients, rendu graphique réel, survie longue, autres
+  machines.
 
-Détail et journaux : `reports/workstreams/create-mod-p0.md`.
-
-## Validation du ventilateur (branche `agent/fan`)
-
-- SDK `0b14f8a` : `cargo horizon-mod check` **358 items d'API**, **35 tests**,
-  fmt, clippy et `cargo horizon-mod build` verts.
-- Paquet `create.hmod` : 67 800 o, SHA-256 `cc142e48…`.
-- Non testé en jeu sur cette branche : build et tests unitaires seulement.
+Détail et journaux : `reports/workstreams/create-mod-p0.md` et
+`reports/workstreams/create-render-plan.md`.

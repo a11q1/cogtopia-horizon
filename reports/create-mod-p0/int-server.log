@@ -1,0 +1,37 @@
+[17:13:28] [Server thread/INFO]: Horizon 0.1.0
+[17:13:28] [Server thread/INFO]: Open file limit raised from Some(1024) to Some(524288)
+[17:13:31] [Server thread/INFO]: Horizon: content from 1 mod(s) in /work/create-run/.horizon-cache/mod-content/5a06423f4d3cf25f
+[17:13:31] [Server thread/WARN]: Horizon: ignoring minecraft:ambient_entity_effect: no such vanilla particle in this version
+[17:13:32] [Server thread/INFO]: load core tables: 3.52s
+[17:13:32] [Server thread/INFO]: load pack tables: 3.62s
+[17:13:32] [load-items/INFO]: load items: 3.88s
+[17:13:32] [Server thread/INFO]: Horizon: resources loaded in 4.3s; 35749 block states, 1671 items, 67 biomes; 7 worker threads
+[17:13:32] [Server thread/INFO]: Horizon: control socket /work/create-run/.horizon/engine.json
+[17:13:32] [Server thread/INFO]: Starting minecraft server version 26.3
+[17:13:32] [Server thread/INFO]: Loading properties
+[17:13:32] [Server thread/INFO]: Default game type: SURVIVAL
+[17:13:32] [Server thread/INFO]: Generating keypair
+[17:13:32] [Server thread/INFO]: Starting Minecraft server on *:25577
+[17:13:32] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[17:13:32] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[17:13:32] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[17:13:32] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[17:13:32] [Server thread/INFO]: Preparing level "create-test"
+[17:13:33] [Server thread/INFO]: Horizon: worldgen data loaded in 372.278284ms
+[17:13:33] [Server thread/INFO]: Horizon: live features ready in 444.910557ms
+[17:13:35] [Server thread/INFO]: Anticheat on (server.toml [anticheat]; enabled = false turns it off)
+[17:13:35] [Server thread/INFO]: Chat filter on: 45 words (server.toml [chat_filter]; enabled = false turns it off)
+[17:13:35] [Server thread/INFO]: Done (6.766s)! For help, type "help"
+[17:13:35] [Server thread/INFO]: Saving chunks for level 'ServerLevel[create-test]'/minecraft:overworld
+[17:13:35] [Server thread/INFO]: Saving chunks for level 'ServerLevel[create-test]'/minecraft:the_nether
+[17:13:35] [Server thread/INFO]: Saving chunks for level 'ServerLevel[create-test]'/minecraft:the_end
+[17:13:53] [Server thread/INFO]: System chat: saw at 1202 64 0: {version:1,net:{version:2,kind:"saw",axis:"",powered:false,direction:1,status:"running",rpm:16,ratio:1/1,usage:16,capacity:1024,source:[I;1203,64,0],distance:1},input:empty,output:empty,progress:0/30,crafted:3}
+[17:13:53] [Server thread/INFO]: System chat: fan at 1212 64 0: {version:2,kind:"fan",axis:"",powered:false,direction:1,status:"running",rpm:16,ratio:1/1,usage:16,capacity:1024,source:[I;1213,64,0],distance:1},mode:wash,input:empty,output:empty,progress:0/40,crafted:5
+[17:13:53] [Server thread/INFO]: System chat: motor at 1203 64 0: {version:2,rpm:16,status:"running",shafts:0,cogs:0,gearboxes:0,presses:0,mixers:0,fans:0,saws:1,usage:16,capacity:1024}
+[17:13:53] [Server thread/INFO]: System chat: Stopping the server
+[17:13:53] [Server thread/INFO]: Stopping server
+[17:13:53] [Server thread/INFO]: Saving players
+[17:13:53] [Server thread/INFO]: Saving worlds
+[17:13:53] [Server thread/INFO]: Saving chunks for level 'ServerLevel[create-test]'/minecraft:overworld
+[17:13:53] [Server thread/INFO]: Saving chunks for level 'ServerLevel[create-test]'/minecraft:the_nether
+[17:13:53] [Server thread/INFO]: Saving chunks for level 'ServerLevel[create-test]'/minecraft:the_end

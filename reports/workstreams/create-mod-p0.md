@@ -11,13 +11,14 @@ le tick, le NBT, les ratios et les commandes.
 |---|---|
 | Projet | `mods/create/` |
 | API | 0.2, SDK `0b14f8acfd97fa2c750e42795249dcc981178ca4` |
-| Blocs | `creative_motor`, `shaft`, `cogwheel`, `large_cogwheel`, `gearbox`, `clutch`, `gearshift`, `mechanical_press`, `belt`, `mechanical_mixer`, `basin` |
-| Tests | **27** (réseau, ratios, clutch, gearshift, presse, tapis, alimentation, mixer/bassin, NBT, commandes) |
-| Paquet 0b14f8a | 61 262 o, SHA-256 `01600c17b36f9d54ec8b080c5823f7cc970f8afe5a1687b0af37ac528ef3d26a` |
-| Paquet 5ef7734 (validation) | 61 258 o, SHA-256 `f6a840097b1227a7366cab08eb53d0a598e1ab5d3abe6bb83f39deb72617e734` |
+| Blocs | `creative_motor`, `shaft`, `cogwheel`, `large_cogwheel`, `gearbox`, `clutch`, `gearshift`, `mechanical_press`, `belt`, `mechanical_mixer`, `basin`, `mechanical_saw`, `encased_fan` |
+| Rendu | prototype client `src/render.rs` (rotors + moyeu), compile seulement |
+| Tests | **46** (réseau, ratios, clutch, gearshift, presse, tapis, mixer/bassin, scie, ventilateur, rendu, NBT, commandes) |
+| Paquet 0b14f8a | 81 345 o, SHA-256 `0fc84a43fdd259e9882c9e052ce717f7b18fb7a8a83b4ddd8c6342fd9d82f7dd` |
+| Paquet 5ef7734 (validation) | 81 341 o, SHA-256 `79f3590fb38a1456154682f16c0c305455ae966b916e4ca127706e1c7a739aa0` |
 
-`cargo horizon-mod check` : **346 items d'API**, 3 Part kinds, 1 capacité,
-9 hooks, 61 champs/variantes, 82 méthodes, 17 traits, 70 types.
+`cargo horizon-mod check` : **410 items d'API**, 4 Part kinds, 2 capacités,
+12 hooks, 84 champs/variantes, 153 méthodes, 28 traits, 103 types.
 
 ## Modèle
 
@@ -43,6 +44,13 @@ le tick, le NBT, les ratios et les commandes.
   et 1 sortie, mélange en 60 ticks, capacité `ITEMS` de 7 slots ; recettes
   3 wheat → bread, champignons + bol → stew, or + pomme → pomme dorée,
   2 sable + gravier → 2 grès, cobblestone + gravier → 2 stone ;
+- scie : nœud terminal (16 SU), 1 entrée + 1 sortie, 30 ticks, recettes
+  oak_log → 4 planks, stone → stone_bricks, cobblestone → stone ;
+- ventilateur : nœud terminal (16 SU), 1 entrée + 1 sortie, 40 ticks, modes
+  wash/smoke/blast, capacité `ITEMS` ;
+- rendu client : `block_entity_submit` dessine un rotor qui tourne
+  (`animation_time`, `spin`, `keep`), modèles standalone par axe ; le serveur
+  ne change pas, sinon `block_entity_sync` sur les changements de payload ;
 - 4 096 nœuds maximum ; 8 SU par arbre/clutch/gearshift/petit engrenage/boîte,
   16 SU par grand engrenage, 64 SU par RPM ;
 - surcharge → `overstressed`, RPM délivré 0 ; moteur arrêté → `idle` ;
@@ -89,6 +97,10 @@ le mod compilé (`native-build --server-output`, profil optimisé, 21 s).
 | Moteur arrêté | 3 wheat conservés, aucun mélange |
 | Moteur relancé | `crafted:2`, coffre à 2 bread |
 | Redémarrage du bassin | `crafted:2`, coffre intact |
+| Scie, 2 oak_log | 8 oak_planks, `crafted:2` |
+| Ventilateur wash, 4 sand | 2 clay en 5 s, 5 clay après reprise |
+| Moteurs arrêtés | scie et ventilateur retiennent leurs entrées |
+| Redémarrage saw/fan | coffres 12 planks et 5 clay |
 
 Journaux : `s2-server.log`, `cl-server.log`, `gs-server.log`, `pr-server.log`,
 `bt-server.log`, `pc-server.log`, `bp-server.log`, `mx-server.log` ;
@@ -121,6 +133,9 @@ transcripts :
 | `reports/create-mod-p0/bp-server.log` | tapis sans moteur, moteur, arrêt |
 | `reports/create-mod-p0/mx-test.log` | 27 tests avec mixer/bassin |
 | `reports/create-mod-p0/mx-server.log` | mélange, arrêt et persistance |
+| `reports/create-mod-p0/int-test.log` | 46 tests de l'intégration |
+| `reports/create-mod-p0/int-check.log` | `check`, 410 items |
+| `reports/create-mod-p0/int-server.log` | smoke test serveur16 |
 | `reports/create-mod-p0/s2-check.log` | `horizon-mod check`, 260 items |
 | `reports/create-mod-p0/s2-clippy.log` | clippy `-D warnings` |
 | `reports/create-mod-p0/s2-pkg-check.log` | `check` du paquet |

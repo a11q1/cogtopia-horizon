@@ -1,0 +1,8 @@
+   Compiling horizon-mod-point-shape v0.1.0 (/work/verify-integration/.horizon/sdk/api/crates/horizon-mod-point-shape)
+    Checking horizon-core v0.1.0 (/work/verify-integration/.horizon/sdk/api/crates/horizon-core)
+   Compiling horizon-mod-api-macros v0.1.0 (/work/verify-integration/.horizon/sdk/api/crates/horizon-mod-api-macros)
+    Checking horizon-mod-runtime v0.1.0 (/work/verify-integration/.horizon/sdk/api/crates/horizon-mod-runtime)
+    Checking horizon-mod-vocab v0.1.0 (/work/verify-integration/.horizon/sdk/api/crates/horizon-mod-vocab)
+    Checking horizon-mod-api v0.1.0 (/work/verify-integration/.horizon/sdk/api/crates/horizon-mod-api)
+    Checking mod-create v0.1.0 (/work/verify-integration)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 22.42s
