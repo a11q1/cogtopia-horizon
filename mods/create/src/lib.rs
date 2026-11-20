@@ -54,15 +54,17 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
 
 use mod_api::{
-    self, AttachmentType, BlockEntityPart, BlockEntityTickEvent, BlockEntityTickReply,
-    BlockEntityTicksEvent, BlockEntityTypeKey, BlockEntityUpdateTagEvent, BlockPart, BlockSide,
-    Command, CommandArgumentValue, CommandInvocation, CommandSource, Compound, Flow, Holder, Hooks,
-    Host, HostSide, HostTransaction, ITEMS, ItemPlace, ItemResource, ItemStack, LevelRef,
-    LevelTickPreEvent, RegisterCommandsEvent, Registrar, RegistrationContext, ResourceHandler,
-    RunModCommandEvent, ServerHost, Tag, Text, Transaction,
+    self, AttachmentType, BlockEntityPart, BlockEntitySubmitEvent, BlockEntityTickEvent,
+    BlockEntityTickReply, BlockEntityTicksEvent, BlockEntityTypeKey, BlockEntityUpdateTagEvent,
+    BlockPart, BlockSide, ClientHost, Command, CommandArgumentValue, CommandInvocation,
+    CommandSource, Compound, Flow, Holder, Hooks, Host, HostSide, HostTransaction, ITEMS,
+    ItemPlace, ItemResource, ItemStack, LevelRef, LevelTickPreEvent, ModelBakingCompletedEvent,
+    RegisterCommandsEvent, Registrar, RegistrationContext, ResourceHandler, RunModCommandEvent,
+    ServerHost, StandaloneModelsEvent, Tag, Text, Transaction,
 };
 
 mod kinetic;
+mod render;
 
 use kinetic::{Axis, Load, MAX_RPM, Node, Ratio};
 
@@ -2023,6 +2025,14 @@ macro_rules! driven_part {
                     .filter(|part| part.kind == $kind)
                     .map(|part| part.encode())
             }
+
+            fn block_entity_submit(
+                &self,
+                _host: &dyn ClientHost,
+                event: &mut BlockEntitySubmitEvent<'_>,
+            ) {
+                render::submit(event);
+            }
         }
     };
 }
@@ -2135,6 +2145,25 @@ impl Hooks for Mod {
         refresh(host, event.level);
         tick_belts(host, event.level);
         tick_basins(host, event.level);
+    }
+
+    /// Client only: the turned standalone models the rotor renderer draws.
+    fn standalone_models(
+        &self,
+        _context: &RegistrationContext,
+        event: &mut StandaloneModelsEvent<'_>,
+    ) {
+        render::register_models(event);
+    }
+
+    /// Client only: a successful resource load replaced the baked models, so
+    /// the rotor handles kept since the last one are stale.
+    fn model_baking_completed(
+        &self,
+        host: &mut dyn ClientHost,
+        _event: &mut ModelBakingCompletedEvent,
+    ) {
+        render::resolve_models(host);
     }
 
     fn register_commands(&self, _host: &mut dyn ServerHost, event: &mut RegisterCommandsEvent<'_>) {
@@ -2484,6 +2513,18 @@ fn write_part(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], part: &
             "create: cannot write the part at {}: {error:?}",
             format_pos(pos)
         );
+        return;
+    }
+    // The rotor renderer reads `rpm`, `axis` and `direction` from the client
+    // copy. A chunk send carries them once; every later change has to be sent
+    // again. Only the blocks the renderer draws are synced, and only when the
+    // payload above actually changed (the `unchanged` return). This sends data
+    // the server already keeps; it changes no kinetic result.
+    if matches!(
+        part.kind,
+        PartKind::Shaft | PartKind::SmallCog | PartKind::LargeCog
+    ) {
+        host.block_entity_sync(pos);
     }
 }
 
