@@ -7,7 +7,7 @@ package format 6, API 0.2. The SDK is fetched by `cargo horizon-mod` into
 
 | Project | State | What it does | Blocked by |
 |---|---|---|---|
-| `create/` | **P0 built + in-game** | `create:creative_motor` + `create:shaft`, ticked RPM/stress network, NBT v1, `/create info\|setrpm` (13 tests, 25,393 B) | cogs/gearboxes/belts/contraptions, animated rendering, two-client validation |
+| `create/` | **P0/P1 built + in-game** | `create:creative_motor`, `shaft`, `cogwheel`, `large_cogwheel`, `gearbox`; ticked RPM/stress network, 2:1 cog ratio, 90° gearbox, NBT v2, `/create info\|setrpm` (18 tests, 35,267 B) | belts/clutches, machines, contraptions, animated rendering, two-client validation |
 | `sable/` | **P0 built** | `sable:subworld_anchor` block entity, NBT v1, `/sable-anchor set\|get` | #18407 body spawn, #18408 colliders/joints/CCD, #18409 client transform |
 | `powergrid/` | **P3 built** | `powergrid:connector` + registry + vendored DC solver + explicit wires, `/powergrid info\|set\|solve\|prune\|wire\|unwire` | wire block/rendering/UI/durable wires |
 | `goingnuclear/` | **P3 built** | `goingnuclear:reactor_controller` + six-group kinetics + thermal/steam + numeric turbine (NBT v4, `/goingnuclear info\|set\|step\|coolant\|vent\|turbine`) | real fluid/turbine block/radiation/multiblock/rendering layers |

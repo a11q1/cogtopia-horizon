@@ -55,15 +55,21 @@
     "status": "built-and-in-game-validated",
     "api": "0.2",
     "sdk": "0b14f8acfd97fa2c750e42795249dcc981178ca4",
-    "blocks": ["create:creative_motor", "create:shaft"],
-    "tests": 13,
+    "blocks": [
+      "create:creative_motor",
+      "create:shaft",
+      "create:cogwheel",
+      "create:large_cogwheel",
+      "create:gearbox"
+    ],
+    "tests": 18,
     "package_0b14f8a": {
-      "bytes": 25393,
-      "sha256": "4d910c51a386a1c08bf1c86d279954546f350c977c06191bd93e49d90f7e2f81"
+      "bytes": 35267,
+      "sha256": "ec09decc6802b5a5041ae683e761b6cfb47258aaa41b58c3e49a4e9f91076e80"
     },
     "package_5ef7734": {
-      "bytes": 25391,
-      "sha256": "942d86f0e254a7edec23a9e31ac2b0ef5eafd83ccbae8947d711d5a6cc28764b"
+      "bytes": 35266,
+      "sha256": "01e37115dc84413ae375f1a51607416ca449bef41d9ac4c086dc7a517cd2fa48"
     },
     "validated_on": {
       "host": "CT152",
@@ -71,7 +77,17 @@
       "date": "2026-11-20",
       "server": "disposable world on port 25577"
     },
-    "report": "reports/workstreams/create-mod-p0.md"
+    "report": "reports/workstreams/create-mod-p0.md",
+    "features": [
+      "creative motor",
+      "shaft",
+      "small and large cogwheels",
+      "2:1 cog ratio",
+      "gearbox 90-degree turn",
+      "ticked RPM/stress",
+      "NBT v2 with v1 migration",
+      "/create info and setrpm"
+    ]
   },
   "create_build_launcher": "0.2.69-lab-only",
   "create_build_launcher_sha256": "386eb8ec50070accdd66a4cc7934061ff4a8f487e6ce8e22c6b9d01ed166393b",
@@ -115,7 +131,13 @@
     "vmid": 152,
     "host": "proxmox",
     "address": "10.10.10.60",
-    "tags": ["cogtopia", "horizon", "rust", "build", "agents"],
+    "tags": [
+      "cogtopia",
+      "horizon",
+      "rust",
+      "build",
+      "agents"
+    ],
     "cores": 8,
     "memory_mib": 24576,
     "swap_mib": 4096,
@@ -133,7 +155,13 @@
     "vmid": 153,
     "host": "proxmox",
     "address": "10.10.10.61",
-    "tags": ["cogtopia", "horizon", "java", "oracle", "minecraft"],
+    "tags": [
+      "cogtopia",
+      "horizon",
+      "java",
+      "oracle",
+      "minecraft"
+    ],
     "cores": 4,
     "memory_mib": 12288,
     "disk_gib": 50,
@@ -145,7 +173,10 @@
     "mods": 112,
     "sable": "sable-neoforge-1.21.1-2.0.3.jar",
     "aeronautics_bundle": "create-aeronautics-bundled-1.21.1-1.3.0.jar",
-    "ports": { "game": 25568, "rcon": 25575 },
+    "ports": {
+      "game": 25568,
+      "rcon": 25575
+    },
     "world": "/srv/java-oracle/world",
     "start_command": "cd /srv/java-oracle && setsid nohup ./start.sh > console.log 2>&1 < /dev/null &",
     "status": "stopped-after-capture",
@@ -158,7 +189,13 @@
     "vmid": 154,
     "host": "proxmox",
     "address": "10.10.10.62",
-    "tags": ["cogtopia", "horizon", "java", "oracle", "minecraft"],
+    "tags": [
+      "cogtopia",
+      "horizon",
+      "java",
+      "oracle",
+      "minecraft"
+    ],
     "cores": 4,
     "memory_mib": 12288,
     "disk_gib": 50,
@@ -169,7 +206,10 @@
     "minecraft": "1.21.1",
     "sable": "2.0.3",
     "aeronautics_bundle": "1.3.0",
-    "ports": { "game": 25568, "rcon": 25575 },
+    "ports": {
+      "game": 25568,
+      "rcon": 25575
+    },
     "status": "created",
     "contains_game_data": true,
     "public_world_untouched": true,
@@ -256,8 +296,14 @@
         "runtime": "nightly-2026-11-13-9f42064",
         "world_copy_isolated": true,
         "wrap_datapack": "cogtopia-wrap",
-        "wrap_x": [-13312, 13311],
-        "closed_z": [-7680, 7679],
+        "wrap_x": [
+          -13312,
+          13311
+        ],
+        "closed_z": [
+          -7680,
+          7679
+        ],
         "mods_loaded": [],
         "public_world_untouched": true
       },
@@ -271,13 +317,20 @@
         "game_mode": "creative",
         "runtime": "nightly-2026-11-13-9f42064",
         "world": "create-lab",
-        "mods_loaded": ["create:0.9.0"],
+        "mods_loaded": [
+          "create:0.9.0"
+        ],
         "native_mod_sha256": "bba3606ac2cac5542bed29e439d756476c8fd923cb1e56088ce572c3d467aba7",
         "engine_sha256": "e19f6ead6c396bc8cd31fdc3f34720516b6ef69e2e32c933acce735930f00e88",
         "smoke": {
           "tps": 20.0,
           "motor_rpm": 16.0,
-          "tested_blocks": ["creative_motor", "shaft", "cogwheel", "basin"],
+          "tested_blocks": [
+            "creative_motor",
+            "shaft",
+            "cogwheel",
+            "basin"
+          ],
           "restart_persistence": true,
           "tailnet_port_open": true
         },

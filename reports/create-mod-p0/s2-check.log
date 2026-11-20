@@ -1,0 +1,20 @@
+   Compiling horizon-mod-point-shape v0.1.0 (/work/create/.horizon/sdk/api/crates/horizon-mod-point-shape)
+   Compiling horizon-mod-vocab v0.1.0 (/work/create/.horizon/sdk/api/crates/horizon-mod-vocab)
+   Compiling horizon-mod-api v0.1.0 (/work/create/.horizon/sdk/api/crates/horizon-mod-api)
+    Checking horizon-core v0.1.0 (/work/create/.horizon/sdk/api/crates/horizon-core)
+   Compiling horizon-mod-api-macros v0.1.0 (/work/create/.horizon/sdk/api/crates/horizon-mod-api-macros)
+    Checking horizon-mod-runtime v0.1.0 (/work/create/.horizon/sdk/api/crates/horizon-mod-runtime)
+    Checking mod-create v0.1.0 (/work/create)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 19.84s
+   Compiling horizon-mod-vocab v0.1.0 (/work/create/.horizon/sdk/api/crates/horizon-mod-vocab)
+   Compiling horizon-mod-api v0.1.0 (/work/create/.horizon/sdk/api/crates/horizon-mod-api)
+   Compiling horizon-mod-point-shape v0.1.0 (/work/create/.horizon/sdk/api/crates/horizon-mod-point-shape)
+    Checking horizon-core v0.1.0 (/work/create/.horizon/sdk/api/crates/horizon-core)
+   Compiling horizon-mod-api-macros v0.1.0 (/work/create/.horizon/sdk/api/crates/horizon-mod-api-macros)
+    Checking horizon-mod-runtime v0.1.0 (/work/create/.horizon/sdk/api/crates/horizon-mod-runtime)
+    Checking mod-create v0.1.0 (/work/create)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 24.56s
+Create uses 260 items of the API (3 Part kinds, 1 capability, 61 fields or variants, 9 hooks, 15 hook arguments, 2 macros, 82 methods, 17 traits, 70 types). Made for 0b14f8a.
+`AttachmentType`: built field by field (src/lib.rs:97). A new field in a later game build will break this line.
+`BlockEntityUpdateTagEvent`: built field by field (src/lib.rs:1126). A new field in a later game build will break this line.
+`RunModCommandEvent`: built field by field (src/lib.rs:1159). A new field in a later game build will break this line.

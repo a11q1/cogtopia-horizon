@@ -1,39 +1,50 @@
-# Create — P0 vertical slice
+# Create — slices cinétiques P0/P1
 
-Premier mod `create` sur le SDK Horizon courant (API 0.2) : un moteur créatif,
-des arbres, un réseau cinétique tické, du NBT persistant et des commandes de
-diagnostic. Ce n'est pas le port complet de Create : ni engrenages, ni
-boîtes de vitesses, ni tapis, ni contraptions, ni rendu animé.
+Deux slices sur le SDK Horizon courant (API 0.2) : un moteur créatif, des
+arbres, des engrenages, une boîte de vitesses, un réseau RPM/stress tické, du
+NBT persistant et des commandes de diagnostic. Ce n'est pas le port complet de
+Create : ni tapis, ni machines, ni contraptions, ni rendu animé.
 
 ## Contenu
 
 | Élément | Id | Rôle |
 |---|---|---|
 | Creative Motor | `create:creative_motor` | source de rotation, RPM réglable 0–256 |
-| Shaft | `create:shaft` | transmet la rotation le long de son `axis` |
+| Shaft | `create:shaft` | transmet le long de son `axis` |
+| Cogwheel | `create:cogwheel` | petit engrenage (taille 1) |
+| Large Cogwheel | `create:large_cogwheel` | grand engrenage (taille 2) |
+| Gearbox | `create:gearbox` | couple deux faces à 1:1, virage 90° |
 
-Le moteur entraîne les arbres de ses six faces. Un arbre ne transmet que vers
-un arbre **colinéaire** : un virage exige un engrenage, absent de ce slice.
+Le moteur entraîne les nœuds de ses six faces. Un arbre ou un engrenage
+continue le long de son `axis`. Deux engrenages de même axe se maillent
+latéralement, avec un rapport `taille_moteur / taille_menée` : petit → grand
+divise par 2, grand → petit double. Un virage à 90° exige une boîte de
+vitesses.
 
 ## Réseau cinétique
 
-- jusqu'à **4 096** arbres par moteur ;
-- **8 SU** par arbre, capacité **64 SU par RPM** ;
-- à 16 RPM : 1 024 SU, soit 128 arbres ; au-delà le réseau est
-  `overstressed` et délivre **0 RPM** ;
+- jusqu'à **4 096** nœuds par moteur ;
+- **8 SU** par arbre, petit engrenage ou boîte ; **16 SU** par grand engrenage ;
+- capacité **64 SU par RPM** ;
+- à 16 RPM : 1 024 SU ; au-delà, `overstressed` et **0 RPM** ;
 - un moteur arrêté est `idle`, pas surchargé ;
-- un arbre qu'aucun moteur n'atteint est remis à `idle` (source effacée).
+- un nœud qu'aucun moteur n'atteint est remis à `idle` (source effacée).
 
 Le calcul tourne au `level_tick_pre` côté serveur. Chaque block entity écrit
 son NBT seulement quand la valeur change, puis le publie aux clients via
 `block_entity_update_tag`.
 
-## NBT (version 1)
+## NBT (version 2)
 
-Moteur : `rpm` (Int), `status` (String), `shafts`, `usage`, `capacity` (Int).
+Moteur : `rpm`, `status`, `shafts`, `cogs`, `gearboxes`, `usage`, `capacity`.
 
-Arbre : `axis` (String), `status`, `rpm`, `usage`, `capacity`,
-`source` (IntArray[3] ou vide), `distance` (Int).
+Nœud : `kind` (`shaft`, `cog_small`, `cog_large`, `gearbox`), `axis`,
+`status`, `rpm`, `ratio_num`/`ratio_den`, `usage`, `capacity`,
+`source` (IntArray[3] ou vide), `distance`.
+
+Les payloads version 1 du premier slice restent lisibles : un nœud sans `kind`
+est un arbre, un moteur sans `cogs`/`gearboxes` compte zéro. Ils sont réécrits
+en version 2 au tick suivant.
 
 ## Commandes
 
@@ -42,7 +53,7 @@ Arbre : `axis` (String), `status`, `rpm`, `usage`, `capacity`,
 /create setrpm <rpm> [<x> <y> <z>]
 ```
 
-`info` lit le moteur ou l'arbre sous les pieds du joueur, ou aux coordonnées
+`info` lit le moteur ou le nœud sous les pieds du joueur, ou aux coordonnées
 données. `setrpm` exige le niveau de permission 2 et ne cible qu'un moteur.
 Depuis la console, les coordonnées sont obligatoires.
 
@@ -60,8 +71,7 @@ cargo horizon-mod check target/horizon-mod/create.hmod
 ```
 
 Le paquet est un **paquet source natif** : le launcher courant le compile
-contre le build Horizon épinglé (`cargo horizon-mod build` ne produit pas de
-bibliothèque). Pour l'export serveur :
+contre le build Horizon épinglé. Pour l'export serveur :
 
 ```sh
 horizon-launcher native-build mods/create --version <nightly> \
@@ -70,15 +80,14 @@ horizon-launcher native-build mods/create --version <nightly> \
 
 ## Validation du 20 novembre 2026
 
-- SDK `0b14f8a` : `check` 256 items d'API, 13 tests, fmt, clippy, paquet
-  `create.hmod` 25 393 o, SHA-256 `4d910c51…`.
-- Serveur jetable CT152, Horizon nightly `5ef7734` : source recompilée sans
-  aucun changement d'API (les 256 items sont identiques), paquet 25 391 o,
-  SHA-256 `942d86f0…`, build launcher 26 s.
-- En jeu : moteur 16 RPM + 2 arbres → `running`, 16 SU / 1 024 SU ; `setrpm 64`
-  → 64 RPM ; 10 arbres à 1 RPM → `overstressed`, 0 RPM ; casse de l'arbre 5 →
-  réseau de 4 arbres `running`, orphelins `idle` ; arrêt/redémarrage →
-  rpm 32 et réseau conservés.
+- SDK `0b14f8a` : `check` 260 items d'API, **18 tests**, fmt, clippy, paquet
+  `create.hmod` 35 267 o, SHA-256 `ec09decc…`.
+- Serveur jetable CT152, Horizon nightly `5ef7734` : même source recompilée
+  sans changement d'API, paquet 35 266 o, SHA-256 `01e37115…`.
+- En jeu : migration v1 → v2 d'un réseau existant ; petit → grand engrenage
+  16 → 8 RPM (ratio 1/2) ; arbre après la boîte de vitesses à 8 RPM sur l'axe
+  z ; surcharge 72 SU / 64 SU à 1 RPM → 0 RPM ; retrait des nœuds en trop →
+  `running` ; arrêt/redémarrage à 32 RPM → ratio et virage conservés.
 - Non testé : deux clients, rendu animé, survie longue, autres machines.
 
 Détail et journaux : `reports/workstreams/create-mod-p0.md`.

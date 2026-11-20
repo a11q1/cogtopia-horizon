@@ -1,0 +1,3 @@
+create 0.1.0 (native-mod, format native-1/0b14f8acfd97fa2c750e42795249dcc981178ca4/e59da9094f0c2fdda6c627fe9eff22dec6a906f0, for 26.3)
+  35267 bytes, SHA-256 ec09decc6802b5a5041ae683e761b6cfb47258aaa41b58c3e49a4e9f91076e80, unsigned
+  native source: unsandboxed; not executed by the registry check. Compile and test against the exact pinned Horizon and Mixins revisions before review.

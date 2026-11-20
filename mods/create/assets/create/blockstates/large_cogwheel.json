@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "axis=y": { "model": "create:block/large_cogwheel" },
+    "axis=z": { "model": "create:block/large_cogwheel_horizontal", "x": 90 },
+    "axis=x": { "model": "create:block/large_cogwheel_horizontal", "x": 90, "y": 90 }
+  }
+}

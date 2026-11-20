@@ -1,9 +1,9 @@
-# Create — P0 vertical slice sur le SDK courant
+# Create — slices cinétiques P0/P1 sur le SDK courant
 
-État au **20 novembre 2026**. Premier mod `create` écrit directement contre
-l'API Horizon 0.2, compilé et **validé en jeu** sur un serveur jetable. Ce
-n'est pas une migration du port legacy : c'est un slice indépendant qui prouve
-la chaîne SDK, le tick, le NBT et les commandes.
+État au **20 novembre 2026**. Deux slices écrits directement contre l'API
+Horizon 0.2, compilés et **validés en jeu** sur un serveur jetable. Ce n'est
+pas une migration du port legacy : c'est une chaîne SDK indépendante qui prouve
+le tick, le NBT, les ratios et les commandes.
 
 ## Livrable
 
@@ -11,68 +11,70 @@ la chaîne SDK, le tick, le NBT et les commandes.
 |---|---|
 | Projet | `mods/create/` |
 | API | 0.2, SDK `0b14f8acfd97fa2c750e42795249dcc981178ca4` |
-| Blocs | `create:creative_motor`, `create:shaft` |
-| Tests | **13** (réseau, NBT, commandes, publication) |
-| Paquet 0b14f8a | 25 393 o, SHA-256 `4d910c51a386a1c08bf1c86d279954546f350c977c06191bd93e49d90f7e2f81` |
-| Paquet 5ef7734 (validation) | 25 391 o, SHA-256 `942d86f0e254a7edec23a9e31ac2b0ef5eafd83ccbae8947d711d5a6cc28764b` |
+| Blocs | `creative_motor`, `shaft`, `cogwheel`, `large_cogwheel`, `gearbox` |
+| Tests | **18** (réseau, ratios, NBT v1→v2, commandes, publication) |
+| Paquet 0b14f8a | 35 267 o, SHA-256 `ec09decc6802b5a5041ae683e761b6cfb47258aaa41b58c3e49a4e9f91076e80` |
+| Paquet 5ef7734 (validation) | 35 266 o, SHA-256 `01e37115dc84413ae375f1a51607416ca449bef41d9ac4c086dc7a517cd2fa48` |
 
-`cargo horizon-mod check` : **256 items d'API**, 3 Part kinds, 1 capacité,
-9 hooks, 62 champs/variantes, 78 méthodes, 17 traits.
+`cargo horizon-mod check` : **260 items d'API**, 3 Part kinds, 1 capacité,
+9 hooks, 61 champs/variantes, 82 méthodes, 17 traits, 70 types.
 
 ## Modèle
 
-Le moteur entraîne les arbres de ses six faces ; un arbre transmet uniquement
-vers un arbre colinéaire (même `axis`). Un virage exige un engrenage, absent de
-ce slice.
-
-- 4 096 arbres maximum par moteur ;
-- 8 SU par arbre, 64 SU par RPM ;
-- 16 RPM → 1 024 SU → 128 arbres ;
-- surcharge → `overstressed`, RPM délivré **0** ;
-- moteur arrêté → `idle` ;
-- arbre non atteint → `idle`, source effacée.
+- moteur : entraîne les nœuds de ses six faces ;
+- arbre / engrenage : continue le long de son `axis` ;
+- deux engrenages de même axe se maillent latéralement, rapport
+  `taille_moteur / taille_menée` (petit → grand = 1/2, grand → petit = 2) ;
+- boîte de vitesses : couple deux faces à 1:1, seul virage 90° du slice ;
+- 4 096 nœuds maximum ; 8 SU par arbre/petit engrenage/boîte, 16 SU par grand
+  engrenage, 64 SU par RPM ;
+- surcharge → `overstressed`, RPM délivré 0 ; moteur arrêté → `idle` ;
+- nœud non atteint → `idle`, source effacée.
 
 Le calcul tourne au `level_tick_pre` serveur, sur un registre de niveau
 (`Holder::Level`, session seulement). Chaque block entity reste la source de
-vérité persistée : elle écrit son NBT seulement quand une valeur change, et le
-publie aux clients par `block_entity_update_tag`.
+vérité persistée : écriture seulement quand une valeur change, publication aux
+clients par `block_entity_update_tag`.
 
 ## Validation en jeu
 
 Serveur jetable sur **CT152**, Horizon nightly `5ef7734`, engine exporté avec
-le mod compilé (`native-build --server-output`, profil optimisé, 26 s).
+le mod compilé (`native-build --server-output`, profil optimisé, 21 s).
 
 | Scénario | Résultat |
 |---|---|
-| Moteur 16 RPM + 2 arbres | `running`, 16 SU / 1 024 SU |
-| `setrpm 64` | moteur et arbre à 64 RPM, capacité 4 096 SU |
-| 10 arbres à 1 RPM | `overstressed`, 80 SU / 64 SU, RPM 0 |
-| Casse de l'arbre 5 | réseau de 4 arbres `running` ; arbres 6 à 10 `idle` |
-| Arrêt / redémarrage | rpm 32 et réseau de 4 arbres conservés |
-| `/create info` console | moteur et arbre décodés depuis le NBT |
+| Ancien réseau v1 rechargé | migré en v2, 4 arbres, 32 RPM, ratio 1/1 |
+| Petit → grand engrenage | 16 → 8 RPM, ratio 1/2 |
+| Arbre après la boîte de vitesses | 8 RPM sur l'axe z, distance 6 |
+| Surcharge 72 SU / 64 SU à 1 RPM | `overstressed`, RPM 0 |
+| Retrait des nœuds en trop | retour à `running`, 56 SU / 64 SU |
+| Arrêt / redémarrage à 32 RPM | ratio 1/2 et virage conservés |
 
-Le serveur a démarré à 20 TPS, sans crash (journal
-`reports/create-mod-p0/create-evidence.log`). La console exige des coordonnées
-explicites ; la cible « sous les pieds » n'a pas été testée avec un joueur.
+Journal : `reports/create-mod-p0/s2-server.log` ; transcript complet :
+`reports/create-mod-p0/s2-transcript.txt` ; scripts de test :
+`s2-in-game-a.sh`, `-b.sh`, `-c.sh`.
 
 ## Preuves
 
 | Fichier | Contenu |
 |---|---|
-| `reports/create-mod-p0/create-test.log` | 13 tests |
-| `reports/create-mod-p0/create-check.log` | `horizon-mod check`, 256 items |
-| `reports/create-mod-p0/create-clippy.log` | clippy `-D warnings` |
-| `reports/create-mod-p0/create-evidence.log` | démarrage, mod chargé, commandes après redémarrage |
-| `reports/create-mod-p0/create-build3.log` | export serveur, 26 s |
-| `reports/create-mod-p0/create-artifact.sha256` | taille et hash du paquet |
+| `reports/create-mod-p0/create-test.log` | 13 tests du slice 1 |
+| `reports/create-mod-p0/s2-test.log` | 18 tests du slice 2 |
+| `reports/create-mod-p0/s2-check.log` | `horizon-mod check`, 260 items |
+| `reports/create-mod-p0/s2-clippy.log` | clippy `-D warnings` |
+| `reports/create-mod-p0/s2-pkg-check.log` | `check` du paquet |
+| `reports/create-mod-p0/s2-server.log` | démarrage, mod chargé, surcharge |
+| `reports/create-mod-p0/s2-server-build.log` | export serveur, 21 s |
+| `reports/create-mod-p0/s2-artifact.sha256` | taille et hash du paquet |
 
-## Ce que ce slice ne prouve pas
+## Ce que ces slices ne prouvent pas
 
-- Pas de parité Create : ni engrenages, boîtes de vitesses, tapis, bras,
-  presse, bassin, trains, ni contraptions.
-- Pas de rendu animé : les arbres sont des modèles statiques, aucune rotation
-  dessinée.
+- Pas de parité Create : ni tapis, bras, presse, bassin, trains, ni
+  contraptions.
+- Pas de rendu animé : les blocs sont des modèles statiques.
 - Pas de test à deux clients ni de prédiction client.
+- Pas de clutch, gearshift, engrenages coniques verticaux ni axes verticaux
+  complets.
 - Le serveur de validation est un monde jetable sur CT152 ; le pin déployé
   `b99cab5` de CT137 n'a pas bougé.
 - Le paquet 0b14f8a n'a pas été lancé ; c'est la même source recompilée sans
@@ -80,8 +82,7 @@ explicites ; la cible « sous les pieds » n'a pas été testée avec un joueur.
 
 ## Suite
 
-1. Ajouter engrenages et boîtes de vitesses pour les virages et les rapports.
-2. Brancher les premières machines déjà portées en legacy (press, belt, basin)
-   sur ce réseau.
-3. Rendu animé de l'arbre et du moteur, puis validation à deux clients.
+1. Clutch et gearshift (contrôle redstone, inversion).
+2. Brancher les premières machines legacy (press, belt, basin) sur ce réseau.
+3. Rendu animé des arbres et engrenages, puis validation à deux clients.
 4. Étendre la validation au build 0b14f8a du dépôt avant de changer un pin.

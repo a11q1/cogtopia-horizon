@@ -1,4 +1,10 @@
 {
   "replace": false,
-  "values": ["create:creative_motor", "create:shaft"]
+  "values": [
+    "create:creative_motor",
+    "create:shaft",
+    "create:cogwheel",
+    "create:large_cogwheel",
+    "create:gearbox"
+  ]
 }

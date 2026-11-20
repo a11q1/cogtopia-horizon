@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": ["create:shaft", "minecraft:oak_planks", "minecraft:oak_planks"],
+  "result": { "id": "create:cogwheel", "count": 2 }
+}

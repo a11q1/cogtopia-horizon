@@ -1,0 +1,24 @@
+Create P0/P1 — in-game transcript, CT152, Horizon 5ef7734, 2026-11-20
+
+# v1 -> v2 migration after loading the new engine
+motor at 0 64 0: {version:2,rpm:32,status:"running",shafts:4,cogs:0,gearboxes:0,usage:32,capacity:2048}
+shaft at 2 64 0: {version:2,kind:"shaft",axis:"x",status:"running",rpm:32,ratio:1/1,usage:32,capacity:2048,source:[I;0,64,0],distance:2}
+
+# small cog -> large cog (1/2), then gearbox turn to the z axis
+motor at 100 64 0: {version:2,rpm:16,status:"running",shafts:3,cogs:2,gearboxes:1,usage:56,capacity:1024}
+cog_small at 102 64 0: {version:2,kind:"cog_small",axis:"x",status:"running",rpm:16,ratio:1/1,usage:56,capacity:1024,source:[I;100,64,0],distance:2}
+cog_large at 102 64 1: {version:2,kind:"cog_large",axis:"x",status:"running",rpm:8,ratio:1/2,usage:56,capacity:1024,source:[I;100,64,0],distance:3}
+shaft at 103 64 1: {version:2,kind:"shaft",axis:"x",status:"running",rpm:8,ratio:1/2,usage:56,capacity:1024,source:[I;100,64,0],distance:4}
+shaft at 104 64 2: {version:2,kind:"shaft",axis:"z",status:"running",rpm:8,ratio:1/2,usage:56,capacity:1024,source:[I;100,64,0],distance:6}
+
+# overstress: 72 SU used against 64 SU at 1 RPM
+motor at 100 64 0: {version:2,rpm:1,status:"overstressed",shafts:5,cogs:2,gearboxes:1,usage:72,capacity:64}
+shaft at 104 65 1: {version:2,kind:"shaft",axis:"y",status:"overstressed",rpm:0,ratio:1/2,usage:72,capacity:64,source:[I;100,64,0],distance:6}
+
+# removing the extra shafts restores the network
+motor at 100 64 0: {version:2,rpm:1,status:"running",shafts:3,cogs:2,gearboxes:1,usage:56,capacity:64}
+
+# stop/start with rpm 32: ratio and gearbox turn survive
+motor at 100 64 0: {version:2,rpm:32,status:"running",shafts:3,cogs:2,gearboxes:1,usage:56,capacity:2048}
+cog_large at 102 64 1: {version:2,kind:"cog_large",axis:"x",status:"running",rpm:16,ratio:1/2,usage:56,capacity:2048,source:[I;100,64,0],distance:3}
+shaft at 104 64 2: {version:2,kind:"shaft",axis:"z",status:"running",rpm:16,ratio:1/2,usage:56,capacity:2048,source:[I;100,64,0],distance:6}

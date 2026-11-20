@@ -1,43 +1,54 @@
-//! `create` P0 vertical slice: a creative motor, a shaft, and a ticked
-//! RPM/stress network.
+//! `create` P0 kinetic slice: a creative motor, shafts, cogs and a gearbox.
 //!
-//! This mod owns two blocks and two block entity types, `create:creative_motor`
-//! and `create:shaft`. A motor drives the shafts on its six faces; each shaft
-//! continues the network along its own vanilla `axis` state. Once per level
-//! tick, the motor walks its network, computes stress and RPM with
-//! [`kinetic::Load`], and writes the result into every block entity. The values
-//! are saved in NBT and published to clients, so a restart and a chunk reload
-//! keep the state.
+//! This mod owns five blocks and five block entity types:
 //!
-//! NBT schema, version 1.
+//! - `create:creative_motor` drives the network;
+//! - `create:shaft` transmits along its `axis`;
+//! - `create:cogwheel` and `create:large_cogwheel` mesh with a cog of the same
+//!   axis across it, at a 2:1 speed ratio when their sizes differ;
+//! - `create:gearbox` couples any two of its faces at 1:1, turning a network
+//!   through 90°.
+//!
+//! Once per level tick, each motor walks its network, computes stress and RPM
+//! with [`kinetic`], and writes the result into every block entity. Values are
+//! saved in NBT and published to clients, so a restart and a chunk reload keep
+//! the state.
+//!
+//! NBT schema, version 2. Version 1 payloads from the first slice are still
+//! read: a part without `kind` is a shaft, a motor without `cogs` or
+//! `gearboxes` counts zero.
 //!
 //! Motor:
 //!
 //! | Field | NBT type | Meaning |
 //! | --- | --- | --- |
-//! | `version` | `Int` | schema version, currently `1` |
+//! | `version` | `Int` | schema version, currently `2` |
 //! | `rpm` | `Int` | requested RPM, `0 ..= 256` |
 //! | `status` | `String` | `idle`, `running` or `overstressed` |
 //! | `shafts` | `Int` | shafts in the network |
+//! | `cogs` | `Int` | small and large cogs |
+//! | `gearboxes` | `Int` | gearboxes |
 //! | `usage` | `Int` | stress used, in SU |
 //! | `capacity` | `Int` | stress supplied, in SU |
 //!
-//! Shaft:
+//! Part (shaft, either cog, gearbox):
 //!
 //! | Field | NBT type | Meaning |
 //! | --- | --- | --- |
-//! | `version` | `Int` | schema version, currently `1` |
-//! | `axis` | `String` | `x`, `y`, `z`, or empty before the first tick |
+//! | `version` | `Int` | schema version, currently `2` |
+//! | `kind` | `String` | `shaft`, `cog_small`, `cog_large` or `gearbox` |
+//! | `axis` | `String` | `x`, `y`, `z`, or empty (gearbox) |
 //! | `status` | `String` | `idle`, `running` or `overstressed` |
-//! | `rpm` | `Int` | delivered RPM, `0` when idle or overstressed |
+//! | `rpm` | `Int` | delivered RPM after the network's ratio |
+//! | `ratio_num` / `ratio_den` | `Int` | the node's speed ratio |
 //! | `usage` | `Int` | stress used by the network, in SU |
 //! | `capacity` | `Int` | stress supplied by the motor, in SU |
 //! | `source` | `IntArray[3]` | motor position, empty when no motor drives it |
-//! | `distance` | `Int` | shafts between this one and the motor |
+//! | `distance` | `Int` | nodes between this one and the motor |
 //!
-//! Deliberately absent from this slice: cogs and gearboxes (a bend stops a
-//! network), belts, contraptions, client animation and rendering of the shaft,
-//! and client-side prediction. Those are the next Create phases.
+//! Deliberately absent from this slice: belts, clutches, gearshifts, vertical
+//! bevel gears, contraptions, client animation and rendering of the moving
+//! parts, and client-side prediction.
 
 use std::collections::BTreeSet;
 use std::sync::OnceLock;
@@ -52,30 +63,37 @@ use mod_api::{
 
 mod kinetic;
 
-use kinetic::{Axis, Load, MAX_RPM};
+use kinetic::{Axis, Load, MAX_RPM, Node, Ratio};
 
-/// The two blocks. The manifest owns the `create` namespace.
+/// The motor block.
 const MOTOR_ID: &str = "create:creative_motor";
+/// The four driven blocks and their block entity types.
 const SHAFT_ID: &str = "create:shaft";
-/// The type paths passed to `Registrar::block_entity_type`.
+const COG_ID: &str = "create:cogwheel";
+const LARGE_COG_ID: &str = "create:large_cogwheel";
+const GEARBOX_ID: &str = "create:gearbox";
+
 const MOTOR_PATH: &str = "creative_motor";
 const SHAFT_PATH: &str = "shaft";
+const COG_PATH: &str = "cogwheel";
+const LARGE_COG_PATH: &str = "large_cogwheel";
+const GEARBOX_PATH: &str = "gearbox";
+
 /// NBT schema version written by this build.
-const SCHEMA_VERSION: i32 = 1;
+const SCHEMA_VERSION: i32 = 2;
 /// Default RPM of a freshly placed motor.
 const DEFAULT_RPM: i32 = 16;
 /// Vanilla's world bound, used to reject coordinates no block can occupy.
 const WORLD_LIMIT: i32 = 30_000_000;
 
-/// The keys declared in `register`, kept so commands refuse block entities of
-/// other types.
+/// The block entity keys, kept so commands refuse block entities of other types.
 static MOTOR_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
 static SHAFT_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
+static COG_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
+static LARGE_COG_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
+static GEARBOX_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
 
-/// The per-level session registry: which motors and shafts exist. It is not
-/// saved; each block entity's NBT stays the persisted source of truth, and the
-/// ticks rebuild this view. A codec-less `Holder::Level` attachment is one
-/// value per level.
+/// The per-level session registry: which motors and driven nodes exist.
 static KINETIC: AttachmentType<Registry> = AttachmentType {
     namespace: "create",
     name: "kinetics",
@@ -88,11 +106,10 @@ static KINETIC: AttachmentType<Registry> = AttachmentType {
 #[derive(Default)]
 struct Mod;
 
-/// The session-only position sets for one level.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 struct Registry {
     motors: BTreeSet<[i32; 3]>,
-    shafts: BTreeSet<[i32; 3]>,
+    nodes: BTreeSet<[i32; 3]>,
 }
 
 impl Registry {
@@ -101,7 +118,7 @@ impl Registry {
     }
 }
 
-/// The network status, encoded as a stable string.
+/// The status, encoded as a stable string.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Status {
     Idle,
@@ -128,23 +145,65 @@ impl Status {
     }
 }
 
+/// Which driven block a payload belongs to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum PartKind {
+    Shaft,
+    SmallCog,
+    LargeCog,
+    Gearbox,
+}
+
+impl PartKind {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Shaft => "shaft",
+            Self::SmallCog => "cog_small",
+            Self::LargeCog => "cog_large",
+            Self::Gearbox => "gearbox",
+        }
+    }
+
+    fn parse(value: &str) -> Option<Self> {
+        match value {
+            "shaft" => Some(Self::Shaft),
+            "cog_small" => Some(Self::SmallCog),
+            "cog_large" => Some(Self::LargeCog),
+            "gearbox" => Some(Self::Gearbox),
+            _ => None,
+        }
+    }
+
+    fn from_node(node: Node) -> Self {
+        match node.kind {
+            kinetic::Kind::Shaft => Self::Shaft,
+            kinetic::Kind::Gearbox => Self::Gearbox,
+            kinetic::Kind::Cog { size: 1 } => Self::SmallCog,
+            kinetic::Kind::Cog { .. } => Self::LargeCog,
+        }
+    }
+}
+
 /// One motor's saved state.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Motor {
     rpm: i32,
     status: Status,
     shafts: u32,
+    cogs: u32,
+    gearboxes: u32,
     usage: u32,
     capacity: u32,
 }
 
 impl Motor {
-    /// A fresh motor at `DEFAULT_RPM`, driving nothing yet.
     fn new() -> Self {
         Self {
             rpm: DEFAULT_RPM,
             status: Status::Idle,
             shafts: 0,
+            cogs: 0,
+            gearboxes: 0,
             usage: 0,
             capacity: 0,
         }
@@ -156,22 +215,39 @@ impl Motor {
         nbt.insert("rpm".into(), Tag::Int(self.rpm));
         nbt.insert("status".into(), Tag::String(self.status.as_str().into()));
         nbt.insert("shafts".into(), Tag::Int(count(self.shafts)));
+        nbt.insert("cogs".into(), Tag::Int(count(self.cogs)));
+        nbt.insert("gearboxes".into(), Tag::Int(count(self.gearboxes)));
         nbt.insert("usage".into(), Tag::Int(count(self.usage)));
         nbt.insert("capacity".into(), Tag::Int(count(self.capacity)));
         nbt
     }
 
     fn decode(nbt: &Compound) -> Result<Self, String> {
-        check_version(nbt)?;
+        let version = read_version(nbt)?;
+        if version > SCHEMA_VERSION {
+            return Err(format!("unsupported version {version}"));
+        }
         let rpm = read_int(nbt, "rpm")?;
         if !(0..=MAX_RPM).contains(&rpm) {
             return Err(format!("rpm must be 0..={MAX_RPM}"));
         }
-        let status = read_status(nbt)?;
+        // Version 1 had no cog or gearbox fields; a missing count is zero.
+        let cogs = if version >= 2 {
+            read_count(nbt, "cogs")?
+        } else {
+            0
+        };
+        let gearboxes = if version >= 2 {
+            read_count(nbt, "gearboxes")?
+        } else {
+            0
+        };
         Ok(Self {
             rpm,
-            status,
+            status: read_status(nbt)?,
             shafts: read_count(nbt, "shafts")?,
+            cogs,
+            gearboxes,
             usage: read_count(nbt, "usage")?,
             capacity: read_count(nbt, "capacity")?,
         })
@@ -179,36 +255,40 @@ impl Motor {
 
     fn snbt(&self) -> String {
         format!(
-            "{{version:{SCHEMA_VERSION},rpm:{},status:{:?},shafts:{},usage:{},capacity:{}}}",
+            "{{version:{SCHEMA_VERSION},rpm:{},status:{:?},shafts:{},cogs:{},gearboxes:{},usage:{},capacity:{}}}",
             self.rpm,
             self.status.as_str(),
             self.shafts,
+            self.cogs,
+            self.gearboxes,
             self.usage,
             self.capacity
         )
     }
 }
 
-/// One shaft's saved state.
+/// One driven node's saved state.
 #[derive(Clone, Debug, PartialEq, Eq)]
-struct Shaft {
+struct Part {
+    kind: PartKind,
     axis: String,
     status: Status,
     rpm: i32,
+    ratio: Ratio,
     usage: u32,
     capacity: u32,
     source: Option<[i32; 3]>,
     distance: i32,
 }
 
-impl Shaft {
-    /// A shaft with no motor yet; its axis is filled from the block state on
-    /// the level tick.
-    fn idle() -> Self {
+impl Part {
+    fn idle(kind: PartKind) -> Self {
         Self {
+            kind,
             axis: String::new(),
             status: Status::Idle,
             rpm: 0,
+            ratio: Ratio::ONE,
             usage: 0,
             capacity: 0,
             source: None,
@@ -216,15 +296,22 @@ impl Shaft {
         }
     }
 
-    fn driven(axis: Axis, load: Load, source: [i32; 3], distance: i32) -> Self {
+    fn driven(
+        kind: PartKind,
+        axis: Option<Axis>,
+        ratio: Ratio,
+        load: Load,
+        source: [i32; 3],
+        distance: i32,
+    ) -> Self {
         Self {
-            axis: axis.as_str().to_owned(),
-            status: match load.status() {
-                "overstressed" => Status::Overstressed,
-                "running" => Status::Running,
-                _ => Status::Idle,
-            },
-            rpm: load.rpm,
+            kind,
+            axis: axis
+                .map(|axis| axis.as_str().to_owned())
+                .unwrap_or_default(),
+            status: status_of(load),
+            rpm: ratio.rpm(load.rpm),
+            ratio,
             usage: load.usage,
             capacity: load.capacity,
             source: Some(source),
@@ -235,9 +322,12 @@ impl Shaft {
     fn encode(&self) -> Compound {
         let mut nbt = Compound::new();
         nbt.insert("version".into(), Tag::Int(SCHEMA_VERSION));
+        nbt.insert("kind".into(), Tag::String(self.kind.as_str().into()));
         nbt.insert("axis".into(), Tag::String(self.axis.as_str().into()));
         nbt.insert("status".into(), Tag::String(self.status.as_str().into()));
         nbt.insert("rpm".into(), Tag::Int(self.rpm));
+        nbt.insert("ratio_num".into(), Tag::Int(count(self.ratio.num)));
+        nbt.insert("ratio_den".into(), Tag::Int(count(self.ratio.den)));
         nbt.insert("usage".into(), Tag::Int(count(self.usage)));
         nbt.insert("capacity".into(), Tag::Int(count(self.capacity)));
         nbt.insert(
@@ -249,7 +339,16 @@ impl Shaft {
     }
 
     fn decode(nbt: &Compound) -> Result<Self, String> {
-        check_version(nbt)?;
+        let version = read_version(nbt)?;
+        if version > SCHEMA_VERSION {
+            return Err(format!("unsupported version {version}"));
+        }
+        let kind = if version >= 2 {
+            let value = read_string(nbt, "kind")?;
+            PartKind::parse(&value).ok_or_else(|| format!("unknown kind {value:?}"))?
+        } else {
+            PartKind::Shaft
+        };
         let axis = read_string(nbt, "axis")?;
         if !axis.is_empty() && Axis::parse(&axis).is_none() {
             return Err("axis must be x, y, z or empty".to_owned());
@@ -258,6 +357,16 @@ impl Shaft {
         if !(0..=MAX_RPM).contains(&rpm) {
             return Err(format!("rpm must be 0..={MAX_RPM}"));
         }
+        let ratio = if version >= 2 {
+            let num = read_count(nbt, "ratio_num")?;
+            let den = read_count(nbt, "ratio_den")?;
+            if num == 0 || den == 0 {
+                return Err("ratio terms must be positive".to_owned());
+            }
+            Ratio { num, den }
+        } else {
+            Ratio::ONE
+        };
         let distance = read_int(nbt, "distance")?;
         if distance < 0 {
             return Err("distance must not be negative".to_owned());
@@ -276,9 +385,11 @@ impl Shaft {
             None => return Err("missing source".to_owned()),
         };
         Ok(Self {
+            kind,
             axis,
             status: read_status(nbt)?,
             rpm,
+            ratio,
             usage: read_count(nbt, "usage")?,
             capacity: read_count(nbt, "capacity")?,
             source,
@@ -292,10 +403,13 @@ impl Shaft {
             None => "none".to_owned(),
         };
         format!(
-            "{{version:{SCHEMA_VERSION},axis:{:?},status:{:?},rpm:{},usage:{},capacity:{},source:{},distance:{}}}",
+            "{{version:{SCHEMA_VERSION},kind:{:?},axis:{:?},status:{:?},rpm:{},ratio:{}/{},usage:{},capacity:{},source:{},distance:{}}}",
+            self.kind.as_str(),
             self.axis,
             self.status.as_str(),
             self.rpm,
+            self.ratio.num,
+            self.ratio.den,
             self.usage,
             self.capacity,
             source,
@@ -304,7 +418,7 @@ impl Shaft {
     }
 }
 
-/// The motor's Part: initialise its NBT and register its position.
+/// The motor's Part.
 struct MotorPart;
 
 #[mod_api::horizon_part]
@@ -327,69 +441,60 @@ impl BlockEntityPart for MotorPart {
         &self,
         event: &mut BlockEntityUpdateTagEvent<'_>,
     ) -> Option<Compound> {
-        publish::<Motor>(event, Motor::decode, Motor::new)
-    }
-}
-
-/// The shaft's Part: initialise its NBT and register its position.
-struct ShaftPart;
-
-#[mod_api::horizon_part]
-impl BlockPart for ShaftPart {}
-
-#[mod_api::horizon_part]
-impl BlockEntityPart for ShaftPart {
-    fn block_entity_ticks(&self, _host: &dyn Host, event: &mut BlockEntityTicksEvent<'_>) {
-        event.ticks = true;
-    }
-
-    fn block_entity_tick(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
         if event.entity.nbt.is_empty() {
-            event.entity.nbt = Shaft::idle().encode();
+            return Some(Motor::new().encode());
         }
-        register(host, event.pos, false);
-    }
-
-    fn block_entity_update_tag(
-        &self,
-        event: &mut BlockEntityUpdateTagEvent<'_>,
-    ) -> Option<Compound> {
-        publish::<Shaft>(event, Shaft::decode, Shaft::idle)
+        Motor::decode(&event.entity.nbt)
+            .ok()
+            .map(|motor| motor.encode())
     }
 }
 
-/// The shared client publication: an empty payload becomes the default, an
-/// invalid one publishes nothing rather than inventing a value.
-fn publish<T>(
-    event: &BlockEntityUpdateTagEvent<'_>,
-    decode: impl Fn(&Compound) -> Result<T, String>,
-    default: impl Fn() -> T,
-) -> Option<Compound>
-where
-    T: Encode,
-{
-    if event.entity.nbt.is_empty() {
-        return Some(default().encode());
-    }
-    decode(&event.entity.nbt).ok().map(|value| value.encode())
+/// A driven Part: the block's kind is fixed, so one type serves each block.
+macro_rules! driven_part {
+    ($name:ident, $kind:expr) => {
+        struct $name;
+
+        #[mod_api::horizon_part]
+        impl BlockPart for $name {}
+
+        #[mod_api::horizon_part]
+        impl BlockEntityPart for $name {
+            fn block_entity_ticks(&self, _host: &dyn Host, event: &mut BlockEntityTicksEvent<'_>) {
+                event.ticks = true;
+            }
+
+            fn block_entity_tick(
+                &self,
+                host: &mut dyn ServerHost,
+                event: &mut BlockEntityTickEvent<'_>,
+            ) {
+                if event.entity.nbt.is_empty() {
+                    event.entity.nbt = Part::idle($kind).encode();
+                }
+                register(host, event.pos, false);
+            }
+
+            fn block_entity_update_tag(
+                &self,
+                event: &mut BlockEntityUpdateTagEvent<'_>,
+            ) -> Option<Compound> {
+                if event.entity.nbt.is_empty() {
+                    return Some(Part::idle($kind).encode());
+                }
+                Part::decode(&event.entity.nbt)
+                    .ok()
+                    .filter(|part| part.kind == $kind)
+                    .map(|part| part.encode())
+            }
+        }
+    };
 }
 
-/// The two payloads share an encoder shape without exposing it in the API.
-trait Encode {
-    fn encode(&self) -> Compound;
-}
-
-impl Encode for Motor {
-    fn encode(&self) -> Compound {
-        Motor::encode(self)
-    }
-}
-
-impl Encode for Shaft {
-    fn encode(&self) -> Compound {
-        Shaft::encode(self)
-    }
-}
+driven_part!(ShaftPart, PartKind::Shaft);
+driven_part!(CogPart, PartKind::SmallCog);
+driven_part!(LargeCogPart, PartKind::LargeCog);
+driven_part!(GearboxPart, PartKind::Gearbox);
 
 /// Add `pos` to the level registry, writing only when it was absent.
 fn register(host: &mut dyn ServerHost, pos: [i32; 3], motor: bool) {
@@ -403,7 +508,7 @@ fn register(host: &mut dyn ServerHost, pos: [i32; 3], motor: bool) {
     let inserted = if motor {
         registry.motors.insert(pos)
     } else {
-        registry.shafts.insert(pos)
+        registry.nodes.insert(pos)
     };
     if inserted && let Err(error) = KINETIC.set(host, Holder::Level, registry) {
         eprintln!("create: cannot write the kinetic registry: {error:?}");
@@ -412,21 +517,40 @@ fn register(host: &mut dyn ServerHost, pos: [i32; 3], motor: bool) {
 
 #[mod_api::horizon_mod]
 impl Hooks for Mod {
-    /// Declare the two block entity types and attach their Parts.
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         let motor = r.block_entity_type(MOTOR_PATH).blocks(&[MOTOR_ID]).build();
         let shaft = r.block_entity_type(SHAFT_PATH).blocks(&[SHAFT_ID]).build();
+        let cog = r.block_entity_type(COG_PATH).blocks(&[COG_ID]).build();
+        let large = r
+            .block_entity_type(LARGE_COG_PATH)
+            .blocks(&[LARGE_COG_ID])
+            .build();
+        let gearbox = r
+            .block_entity_type(GEARBOX_PATH)
+            .blocks(&[GEARBOX_ID])
+            .build();
         let _ = MOTOR_KIND.set(motor);
         let _ = SHAFT_KIND.set(shaft);
+        let _ = COG_KIND.set(cog);
+        let _ = LARGE_COG_KIND.set(large);
+        let _ = GEARBOX_KIND.set(gearbox);
         if let Err(error) = r.block_entity_part(&motor, MotorPart) {
             eprintln!("create: cannot attach the motor Part: {error}");
         }
         if let Err(error) = r.block_entity_part(&shaft, ShaftPart) {
             eprintln!("create: cannot attach the shaft Part: {error}");
         }
+        if let Err(error) = r.block_entity_part(&cog, CogPart) {
+            eprintln!("create: cannot attach the cog Part: {error}");
+        }
+        if let Err(error) = r.block_entity_part(&large, LargeCogPart) {
+            eprintln!("create: cannot attach the large cog Part: {error}");
+        }
+        if let Err(error) = r.block_entity_part(&gearbox, GearboxPart) {
+            eprintln!("create: cannot attach the gearbox Part: {error}");
+        }
     }
 
-    /// Recompute every motor's network before the level's block entities tick.
     fn level_tick_pre(&self, host: HostSide<'_>, event: &mut LevelTickPreEvent) {
         let HostSide::Server(host) = host else {
             return;
@@ -482,12 +606,12 @@ fn refresh(host: &mut dyn ServerHost, level: LevelRef) {
         }
     };
 
-    let motors = live_positions(&*host, level, registry.motors.iter().copied(), MOTOR_ID);
-    let shafts = live_positions(&*host, level, registry.shafts.iter().copied(), SHAFT_ID);
-    let changed = motors.len() != registry.motors.len() || shafts.len() != registry.shafts.len();
+    let motors = live_motors(&*host, level, registry.motors.iter().copied());
+    let nodes = live_nodes(&*host, level, registry.nodes.iter().copied());
+    let changed = motors.len() != registry.motors.len() || nodes.len() != registry.nodes.len();
     if changed {
         registry.motors = motors.iter().copied().collect();
-        registry.shafts = shafts.iter().copied().collect();
+        registry.nodes = nodes.iter().copied().collect();
     }
 
     let mut claimed: BTreeSet<[i32; 3]> = BTreeSet::new();
@@ -495,72 +619,68 @@ fn refresh(host: &mut dyn ServerHost, level: LevelRef) {
         let Some(motor) = read_motor(&*host, level, motor_pos) else {
             continue;
         };
-        let network = kinetic::collect(motor_pos, |position| {
-            if block_id(&*host, level, position).as_deref() != Some(SHAFT_ID) {
-                return None;
+        let network = kinetic::collect(motor_pos, |position| node_at(&*host, level, position));
+        let mut parts: Vec<([i32; 3], Node, kinetic::Reach)> = Vec::new();
+        for (position, reach) in &network {
+            if claimed.contains(position) {
+                continue;
             }
-            level
-                .block_property(&*host, position, "axis")
-                .as_deref()
-                .and_then(Axis::parse)
+            let Some(node) = node_at(&*host, level, *position) else {
+                continue;
+            };
+            parts.push((*position, node, *reach));
+        }
+        let usage = parts.iter().fold(0u32, |sum, (_, node, _)| {
+            sum.saturating_add(node.kind.weight())
         });
-        let positions: Vec<([i32; 3], i32, Axis)> = network
-            .iter()
-            .filter(|(position, _)| !claimed.contains(*position))
-            .filter_map(|(position, distance)| {
-                let axis = level
-                    .block_property(&*host, *position, "axis")
-                    .as_deref()
-                    .and_then(Axis::parse)?;
-                Some((*position, *distance, axis))
-            })
-            .collect();
-        let load = Load::new(motor.rpm, positions.len());
+        let load = Load::new(motor.rpm, usage);
+        let mut shafts = 0;
+        let mut cogs = 0;
+        let mut gearboxes = 0;
+        for (_, node, _) in &parts {
+            match node.kind {
+                kinetic::Kind::Shaft => shafts += 1,
+                kinetic::Kind::Cog { .. } => cogs += 1,
+                kinetic::Kind::Gearbox => gearboxes += 1,
+            }
+        }
         let updated = Motor {
             rpm: motor.rpm,
             status: status_of(load),
-            shafts: u32::try_from(positions.len()).unwrap_or(u32::MAX),
+            shafts,
+            cogs,
+            gearboxes,
             usage: load.usage,
             capacity: load.capacity,
         };
         write_motor(host, level, motor_pos, &updated);
-        for (position, distance, axis) in positions {
+        for (position, node, reach) in parts {
             claimed.insert(position);
-            let shaft = Shaft::driven(axis, load, motor_pos, distance);
-            write_shaft(host, level, position, &shaft);
+            let part = Part::driven(
+                PartKind::from_node(node),
+                node.axis,
+                reach.ratio,
+                load,
+                motor_pos,
+                reach.distance,
+            );
+            write_part(host, level, position, &part);
         }
     }
 
-    // A shaft no motor reached this tick is idle. Writing only on change keeps
-    // an idle line from dirtying its chunks every tick.
-    for position in shafts {
+    for position in nodes {
         if claimed.contains(&position) {
             continue;
         }
-        let mut idle = match host
-            .block_entity(level, position)
-            .and_then(|entity| entity.data(&*host))
-            .and_then(|nbt| Shaft::decode(&nbt).ok())
-        {
-            Some(mut shaft) => {
-                shaft.status = Status::Idle;
-                shaft.rpm = 0;
-                shaft.usage = 0;
-                shaft.capacity = 0;
-                shaft.source = None;
-                shaft.distance = 0;
-                shaft
-            }
-            None => Shaft::idle(),
+        let Some(node) = node_at(&*host, level, position) else {
+            continue;
         };
-        if let Some(axis) = level
-            .block_property(&*host, position, "axis")
-            .as_deref()
-            .and_then(Axis::parse)
-        {
-            idle.axis = axis.as_str().to_owned();
-        }
-        write_shaft(host, level, position, &idle);
+        let mut idle = Part::idle(PartKind::from_node(node));
+        idle.axis = node
+            .axis
+            .map(|axis| axis.as_str().to_owned())
+            .unwrap_or_default();
+        write_part(host, level, position, &idle);
     }
 
     if changed && let Err(error) = KINETIC.set(host, Holder::Level, registry) {
@@ -568,14 +688,51 @@ fn refresh(host: &mut dyn ServerHost, level: LevelRef) {
     }
 }
 
-fn live_positions(
+/// The node at a position, or `None` for anything not part of a network.
+fn node_at(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<Node> {
+    let block = level.block(host, pos)?;
+    match block.id(host).as_str() {
+        SHAFT_ID => Some(Node::shaft(axis_at(host, level, pos)?)),
+        COG_ID => Some(Node::cog(axis_at(host, level, pos)?, 1)),
+        LARGE_COG_ID => Some(Node::cog(axis_at(host, level, pos)?, 2)),
+        GEARBOX_ID => Some(Node::gearbox()),
+        _ => None,
+    }
+}
+
+fn axis_at(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<Axis> {
+    level
+        .block_property(host, pos, "axis")
+        .as_deref()
+        .and_then(Axis::parse)
+}
+
+fn kind_at(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<PartKind> {
+    node_at(host, level, pos).map(PartKind::from_node)
+}
+
+fn live_motors(
     host: &dyn Host,
     level: LevelRef,
     positions: impl Iterator<Item = [i32; 3]>,
-    expected: &str,
 ) -> Vec<[i32; 3]> {
     positions
-        .filter(|position| block_id(host, level, *position).as_deref() == Some(expected))
+        .filter(|position| {
+            level
+                .block(host, *position)
+                .map(|block| block.id(host) == MOTOR_ID)
+                .unwrap_or(false)
+        })
+        .collect()
+}
+
+fn live_nodes(
+    host: &dyn Host,
+    level: LevelRef,
+    positions: impl Iterator<Item = [i32; 3]>,
+) -> Vec<[i32; 3]> {
+    positions
+        .filter(|position| node_at(host, level, *position).is_some())
         .collect()
 }
 
@@ -585,10 +742,6 @@ fn status_of(load: Load) -> Status {
         "running" => Status::Running,
         _ => Status::Idle,
     }
-}
-
-fn block_id(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<String> {
-    level.block(host, pos).map(|block| block.id(host))
 }
 
 fn read_motor(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<Motor> {
@@ -604,7 +757,7 @@ fn write_motor(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], motor:
         return;
     };
     let unchanged = entity
-        .data(host)
+        .data(&*host)
         .and_then(|nbt| Motor::decode(&nbt).ok())
         .as_ref()
         == Some(motor);
@@ -619,32 +772,31 @@ fn write_motor(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], motor:
     }
 }
 
-fn write_shaft(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], shaft: &Shaft) {
+fn write_part(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], part: &Part) {
     let Some(entity) = host.block_entity(level, pos) else {
         return;
     };
     let unchanged = entity
-        .data(host)
-        .and_then(|nbt| Shaft::decode(&nbt).ok())
+        .data(&*host)
+        .and_then(|nbt| Part::decode(&nbt).ok())
         .as_ref()
-        == Some(shaft);
+        == Some(part);
     if unchanged {
         return;
     }
-    if let Err(error) = entity.replace_data(host, shaft.encode()) {
+    if let Err(error) = entity.replace_data(host, part.encode()) {
         eprintln!(
-            "create: cannot write the shaft at {}: {error:?}",
+            "create: cannot write the part at {}: {error:?}",
             format_pos(pos)
         );
     }
 }
 
-/// `/create info`: print the motor or shaft payload at the target.
 fn info(host: &mut dyn ServerHost, event: &RunModCommandEvent<'_>) -> Result<String, String> {
     let (level, pos) = target(&*host, event)?;
     let Some(entity) = host.block_entity(level, pos) else {
         return Err(format!(
-            "no block entity at {}; place {MOTOR_ID} or {SHAFT_ID}",
+            "no block entity at {}; place a Create kinetic block there",
             format_pos(pos)
         ));
     };
@@ -654,7 +806,13 @@ fn info(host: &mut dyn ServerHost, event: &RunModCommandEvent<'_>) -> Result<Str
             format_pos(pos)
         ));
     };
-    if entity.kind(&*host) == MOTOR_KIND.get().copied() {
+    let block = level.block(&*host, pos).ok_or_else(|| {
+        format!(
+            "no loaded block at {}; place a Create kinetic block there",
+            format_pos(pos)
+        )
+    })?;
+    if block.id(&*host) == MOTOR_ID {
         let motor = if nbt.is_empty() {
             Motor::new()
         } else {
@@ -663,23 +821,26 @@ fn info(host: &mut dyn ServerHost, event: &RunModCommandEvent<'_>) -> Result<Str
         };
         return Ok(format!("motor at {}: {}", format_pos(pos), motor.snbt()));
     }
-    if entity.kind(&*host) == SHAFT_KIND.get().copied() {
-        let shaft = if nbt.is_empty() {
-            Shaft::idle()
-        } else {
-            Shaft::decode(&nbt)
-                .map_err(|error| format!("invalid shaft NBT at {}: {error}", format_pos(pos)))?
-        };
-        return Ok(format!("shaft at {}: {}", format_pos(pos), shaft.snbt()));
-    }
-    Err(format!(
-        "the block entity at {} is not a Create motor or shaft",
-        format_pos(pos)
+    let Some(kind) = kind_at(&*host, level, pos) else {
+        return Err(format!(
+            "the block entity at {} is not a Create kinetic block",
+            format_pos(pos)
+        ));
+    };
+    let part = if nbt.is_empty() {
+        Part::idle(kind)
+    } else {
+        Part::decode(&nbt)
+            .map_err(|error| format!("invalid part NBT at {}: {error}", format_pos(pos)))?
+    };
+    Ok(format!(
+        "{} at {}: {}",
+        part.kind.as_str(),
+        format_pos(pos),
+        part.snbt()
     ))
 }
 
-/// `/create setrpm <rpm>`: change a motor's requested RPM. The network picks
-/// the value up on the next level tick.
 fn set_rpm(host: &mut dyn ServerHost, event: &RunModCommandEvent<'_>) -> Result<String, String> {
     let rpm = match event.command.argument("rpm") {
         Some(CommandArgumentValue::Integer(value)) => *value,
@@ -722,9 +883,7 @@ fn set_rpm(host: &mut dyn ServerHost, event: &RunModCommandEvent<'_>) -> Result<
     ))
 }
 
-/// Resolve the target level and block position, as `/sable-anchor` does:
-/// explicit coordinates use the execution dimension, omitted coordinates use
-/// the block under the player's feet.
+/// Resolve the target level and block position, as `/sable-anchor` does.
 fn target(host: &dyn Host, event: &RunModCommandEvent<'_>) -> Result<(LevelRef, [i32; 3]), String> {
     let Some(explicit) = explicit_position(event.command)? else {
         let CommandSource::Player { player, .. } = event.source else {
@@ -813,9 +972,9 @@ fn format_pos([x, y, z]: [i32; 3]) -> String {
     format!("{x} {y} {z}")
 }
 
-fn check_version(nbt: &Compound) -> Result<(), String> {
+fn read_version(nbt: &Compound) -> Result<i32, String> {
     match field(nbt, "version") {
-        Some(Tag::Int(version)) if *version == SCHEMA_VERSION => Ok(()),
+        Some(Tag::Int(version)) if *version >= 1 => Ok(*version),
         Some(Tag::Int(version)) => Err(format!("unsupported version {version}")),
         Some(_) => Err("version must be an int".to_owned()),
         None => Err("missing version".to_owned()),
@@ -854,7 +1013,6 @@ fn count(value: u32) -> i32 {
     i32::try_from(value).unwrap_or(i32::MAX)
 }
 
-/// Read a compound entry without allocating a UTF-16 key per lookup.
 fn field<'a>(nbt: &'a Compound, key: &str) -> Option<&'a Tag> {
     nbt.iter()
         .find(|(name, _)| name.0.iter().copied().eq(key.encode_utf16()))
@@ -888,20 +1046,53 @@ mod tests {
         let motor = Motor {
             rpm: 128,
             status: Status::Running,
-            shafts: 12,
-            usage: 96,
+            shafts: 4,
+            cogs: 2,
+            gearboxes: 1,
+            usage: 56,
             capacity: 8192,
         };
         assert_eq!(Motor::decode(&motor.encode()), Ok(motor));
     }
 
     #[test]
-    fn shaft_nbt_round_trips_with_and_without_a_source() {
-        let driven = Shaft::driven(Axis::Y, Load::new(32, 3), [10, 64, -4], 2);
-        assert_eq!(Shaft::decode(&driven.encode()), Ok(driven));
+    fn part_nbt_round_trips_for_every_kind() {
+        for kind in [
+            PartKind::Shaft,
+            PartKind::SmallCog,
+            PartKind::LargeCog,
+            PartKind::Gearbox,
+        ] {
+            let part = Part::driven(
+                kind,
+                Some(Axis::X),
+                Ratio { num: 1, den: 2 },
+                Load::new(32, 56),
+                [10, 64, -4],
+                3,
+            );
+            assert_eq!(Part::decode(&part.encode()), Ok(part));
+        }
+    }
 
-        let idle = Shaft::idle();
-        assert_eq!(Shaft::decode(&idle.encode()), Ok(idle));
+    #[test]
+    fn version_one_payloads_are_migrated() {
+        let mut old_motor = Motor::new().encode();
+        old_motor.insert("version".into(), Tag::Int(1));
+        old_motor.remove(&"cogs".into());
+        old_motor.remove(&"gearboxes".into());
+        let motor = Motor::decode(&old_motor).expect("v1 motor");
+        assert_eq!(motor.cogs, 0);
+        assert_eq!(motor.gearboxes, 0);
+
+        let mut old_shaft = Part::idle(PartKind::Shaft).encode();
+        old_shaft.insert("version".into(), Tag::Int(1));
+        old_shaft.remove(&"kind".into());
+        old_shaft.remove(&"ratio_num".into());
+        old_shaft.remove(&"ratio_den".into());
+        let shaft = Part::decode(&old_shaft).expect("v1 shaft");
+        assert_eq!(shaft.kind, PartKind::Shaft);
+        assert_eq!(shaft.ratio, Ratio::ONE);
     }
 
     #[test]
@@ -914,13 +1105,17 @@ mod tests {
         fast.insert("rpm".into(), Tag::Int(MAX_RPM + 1));
         assert!(Motor::decode(&fast).is_err());
 
-        let mut bad_source = Shaft::idle().encode();
+        let mut bad_source = Part::idle(PartKind::Shaft).encode();
         bad_source.insert("source".into(), Tag::IntArray(vec![1, 2]));
-        assert!(Shaft::decode(&bad_source).is_err());
+        assert!(Part::decode(&bad_source).is_err());
 
-        let mut bad_axis = Shaft::idle().encode();
+        let mut bad_axis = Part::idle(PartKind::Shaft).encode();
         bad_axis.insert("axis".into(), Tag::String("diagonal".into()));
-        assert!(Shaft::decode(&bad_axis).is_err());
+        assert!(Part::decode(&bad_axis).is_err());
+
+        let mut zero_ratio = Part::idle(PartKind::Shaft).encode();
+        zero_ratio.insert("ratio_num".into(), Tag::Int(0));
+        assert!(Part::decode(&zero_ratio).is_err());
     }
 
     #[test]
