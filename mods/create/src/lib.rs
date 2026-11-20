@@ -3423,6 +3423,20 @@ fn write_part(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], part: &
         }
         return;
     }
+    // A saw keeps its network in a versioned `net` compound, so only that
+    // compound is merged.
+    if part.kind == PartKind::Saw {
+        let mut data = Compound::new();
+        data.insert("version".into(), Tag::Int(1));
+        data.insert("net".into(), Tag::Compound(part.encode()));
+        if let Err(error) = entity.merge_data(host, data) {
+            eprintln!(
+                "create: cannot merge the saw network at {}: {error:?}",
+                format_pos(pos)
+            );
+        }
+        return;
+    }
     let unchanged = entity
         .data(&*host)
         .and_then(|nbt| Part::decode(&nbt).ok())
