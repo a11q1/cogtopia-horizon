@@ -7,5 +7,7 @@
   "block.create.clutch": "Clutch",
   "block.create.gearshift": "Gearshift",
   "block.create.mechanical_press": "Mechanical Press",
-  "block.create.belt": "Belt"
+  "block.create.belt": "Belt",
+  "block.create.mechanical_mixer": "Mechanical Mixer",
+  "block.create.basin": "Basin"
 }

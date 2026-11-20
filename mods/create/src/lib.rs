@@ -87,6 +87,10 @@ const GEARSHIFT_PATH: &str = "gearshift";
 const PRESS_PATH: &str = "mechanical_press";
 const BELT_ID: &str = "create:belt";
 const BELT_PATH: &str = "belt";
+const MIXER_ID: &str = "create:mechanical_mixer";
+const MIXER_PATH: &str = "mechanical_mixer";
+const BASIN_ID: &str = "create:basin";
+const BASIN_PATH: &str = "basin";
 
 /// NBT schema version written by this build.
 const SCHEMA_VERSION: i32 = 2;
@@ -105,6 +109,8 @@ static CLUTCH_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
 static GEARSHIFT_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
 static PRESS_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
 static BELT_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
+static MIXER_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
+static BASIN_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
 
 /// The per-level session registry: which motors and driven nodes exist.
 static KINETIC: AttachmentType<Registry> = AttachmentType {
@@ -186,6 +192,7 @@ enum PartKind {
     Clutch,
     Gearshift,
     Press,
+    Mixer,
     SmallCog,
     LargeCog,
     Gearbox,
@@ -198,6 +205,7 @@ impl PartKind {
             Self::Clutch => "clutch",
             Self::Gearshift => "gearshift",
             Self::Press => "press",
+            Self::Mixer => "mixer",
             Self::SmallCog => "cog_small",
             Self::LargeCog => "cog_large",
             Self::Gearbox => "gearbox",
@@ -210,6 +218,7 @@ impl PartKind {
             "clutch" => Some(Self::Clutch),
             "gearshift" => Some(Self::Gearshift),
             "press" => Some(Self::Press),
+            "mixer" => Some(Self::Mixer),
             "cog_small" => Some(Self::SmallCog),
             "cog_large" => Some(Self::LargeCog),
             "gearbox" => Some(Self::Gearbox),
@@ -223,6 +232,7 @@ impl PartKind {
             kinetic::Kind::Clutch => Self::Clutch,
             kinetic::Kind::Gearshift => Self::Gearshift,
             kinetic::Kind::Press => Self::Press,
+            kinetic::Kind::Mixer => Self::Mixer,
             kinetic::Kind::Gearbox => Self::Gearbox,
             kinetic::Kind::Cog { size: 1 } => Self::SmallCog,
             kinetic::Kind::Cog { .. } => Self::LargeCog,
@@ -239,6 +249,7 @@ struct Motor {
     cogs: u32,
     gearboxes: u32,
     presses: u32,
+    mixers: u32,
     usage: u32,
     capacity: u32,
 }
@@ -252,6 +263,7 @@ impl Motor {
             cogs: 0,
             gearboxes: 0,
             presses: 0,
+            mixers: 0,
             usage: 0,
             capacity: 0,
         }
@@ -266,6 +278,7 @@ impl Motor {
         nbt.insert("cogs".into(), Tag::Int(count(self.cogs)));
         nbt.insert("gearboxes".into(), Tag::Int(count(self.gearboxes)));
         nbt.insert("presses".into(), Tag::Int(count(self.presses)));
+        nbt.insert("mixers".into(), Tag::Int(count(self.mixers)));
         nbt.insert("usage".into(), Tag::Int(count(self.usage)));
         nbt.insert("capacity".into(), Tag::Int(count(self.capacity)));
         nbt
@@ -298,6 +311,13 @@ impl Motor {
             Some(_) => return Err("presses must be an int".to_owned()),
             None => 0,
         };
+        let mixers = match field(nbt, "mixers") {
+            Some(Tag::Int(value)) => {
+                u32::try_from(*value).map_err(|_| "mixers must not be negative".to_owned())?
+            }
+            Some(_) => return Err("mixers must be an int".to_owned()),
+            None => 0,
+        };
         Ok(Self {
             rpm,
             status: read_status(nbt)?,
@@ -305,6 +325,7 @@ impl Motor {
             cogs,
             gearboxes,
             presses,
+            mixers,
             usage: read_count(nbt, "usage")?,
             capacity: read_count(nbt, "capacity")?,
         })
@@ -312,13 +333,14 @@ impl Motor {
 
     fn snbt(&self) -> String {
         format!(
-            "{{version:{SCHEMA_VERSION},rpm:{},status:{:?},shafts:{},cogs:{},gearboxes:{},presses:{},usage:{},capacity:{}}}",
+            "{{version:{SCHEMA_VERSION},rpm:{},status:{:?},shafts:{},cogs:{},gearboxes:{},presses:{},mixers:{},usage:{},capacity:{}}}",
             self.rpm,
             self.status.as_str(),
             self.shafts,
             self.cogs,
             self.gearboxes,
             self.presses,
+            self.mixers,
             self.usage,
             self.capacity
         )
@@ -1412,6 +1434,526 @@ fn tick_belts(host: &mut dyn ServerHost, level: LevelRef) {
     }
 }
 
+/// Input slots in a basin.
+const BASIN_SLOTS: usize = 6;
+/// Ticks one mixing operation takes at any nonzero speed.
+const BASIN_CRAFT_TICKS: u32 = 60;
+/// Largest stack a basin slot holds.
+const BASIN_STACK: u32 = 64;
+
+/// One mixing recipe: ingredients as (item id, count), result id and count.
+type MixRecipe = (&'static [(&'static str, u32)], &'static str, u32);
+
+/// Unordered mixing recipes.
+const MIX_RECIPES: &[MixRecipe] = &[
+    (&[("minecraft:wheat", 3)], "minecraft:bread", 1),
+    (
+        &[
+            ("minecraft:red_mushroom", 1),
+            ("minecraft:brown_mushroom", 1),
+            ("minecraft:bowl", 1),
+        ],
+        "minecraft:mushroom_stew",
+        1,
+    ),
+    (
+        &[("minecraft:gold_ingot", 1), ("minecraft:apple", 1)],
+        "minecraft:golden_apple",
+        1,
+    ),
+    (
+        &[("minecraft:sand", 2), ("minecraft:gravel", 1)],
+        "minecraft:sandstone",
+        2,
+    ),
+    (
+        &[("minecraft:cobblestone", 1), ("minecraft:gravel", 1)],
+        "minecraft:stone",
+        2,
+    ),
+];
+
+/// Which basin block entities exist in a level.
+static BASINS: AttachmentType<BTreeSet<[i32; 3]>> = AttachmentType {
+    namespace: "create",
+    name: "basins",
+    default: BTreeSet::new,
+    codec: None,
+    copy_on_death: false,
+    sync: false,
+};
+
+/// Mixing phase per basin, session only.
+static BASIN_CLOCK: AttachmentType<BTreeMap<[i32; 3], u32>> = AttachmentType {
+    namespace: "create",
+    name: "basin_clock",
+    default: BTreeMap::new,
+    codec: None,
+    copy_on_death: false,
+    sync: false,
+};
+
+/// A basin: six input slots, one output and how many batches it made.
+struct Basin {
+    slots: [Option<ItemStack>; BASIN_SLOTS],
+    output: Option<ItemStack>,
+    crafted: u32,
+}
+
+impl Basin {
+    fn new() -> Self {
+        Self {
+            slots: std::array::from_fn(|_| None),
+            output: None,
+            crafted: 0,
+        }
+    }
+
+    fn decode(host: &dyn Host, nbt: &Compound) -> Result<Self, String> {
+        let version = read_int(nbt, "version")?;
+        if version != 1 {
+            return Err(format!("unsupported version {version}"));
+        }
+        let mut slots: [Option<ItemStack>; BASIN_SLOTS] = std::array::from_fn(|_| None);
+        match field(nbt, "slots") {
+            Some(Tag::List(entries)) => {
+                if entries.len() > BASIN_SLOTS {
+                    return Err(format!(
+                        "slots holds {} entries; the limit is {BASIN_SLOTS}",
+                        entries.len()
+                    ));
+                }
+                for (index, entry) in entries.iter().enumerate() {
+                    let Tag::Compound(entry) = entry else {
+                        return Err(format!("slots[{index}] must be a compound"));
+                    };
+                    if entry.is_empty() {
+                        continue;
+                    }
+                    let stack = ItemStack::from_nbt(host, entry)
+                        .ok_or_else(|| format!("slots[{index}] is not a valid item stack"))?;
+                    if stack.count() == 0 || stack.count() > BASIN_STACK {
+                        return Err(format!("slots[{index}] count is outside 1..={BASIN_STACK}"));
+                    }
+                    slots[index] = Some(stack);
+                }
+            }
+            Some(_) => return Err("slots must be a list".to_owned()),
+            None => return Err("missing slots".to_owned()),
+        }
+        let output = decode_stack_field(host, nbt, "output")?;
+        let crafted = read_count(nbt, "crafted")?;
+        Ok(Self {
+            slots,
+            output,
+            crafted,
+        })
+    }
+
+    fn encode(&self, host: &dyn Host) -> Result<Compound, String> {
+        let mut entries = Vec::with_capacity(BASIN_SLOTS);
+        for (index, slot) in self.slots.iter().enumerate() {
+            let tag = match slot {
+                None => Compound::new(),
+                Some(stack) => stack.to_nbt(host).ok_or_else(|| {
+                    format!("cannot encode slots[{index}]: the host cannot name its item")
+                })?,
+            };
+            entries.push(Tag::Compound(tag));
+        }
+        let mut nbt = Compound::new();
+        nbt.insert("version".into(), Tag::Int(1));
+        nbt.insert("slots".into(), Tag::List(entries));
+        nbt.insert(
+            "output".into(),
+            encode_stack_field(host, self.output.as_ref(), "output")?,
+        );
+        nbt.insert("crafted".into(), Tag::Int(count(self.crafted)));
+        Ok(nbt)
+    }
+
+    fn insert(&mut self, stack: &ItemStack, count: u32) -> u32 {
+        let mut left = count;
+        for slot in &mut self.slots {
+            if left == 0 {
+                break;
+            }
+            match slot {
+                Some(held) if held.is_stackable_with(stack) => {
+                    let room = BASIN_STACK.saturating_sub(held.count());
+                    let moved = room.min(left);
+                    if moved > 0 {
+                        let _ = held.grow(moved);
+                        left -= moved;
+                    }
+                }
+                None => {
+                    let moved = left.min(BASIN_STACK);
+                    if let Some(made) = ItemStack::new(stack.item(), moved) {
+                        *slot = Some(made);
+                        left -= moved;
+                    }
+                }
+                Some(_) => {}
+            }
+        }
+        count - left
+    }
+
+    fn take_output(&mut self, stack: &ItemStack, count: u32) -> u32 {
+        let Some(current) = self.output.as_ref() else {
+            return 0;
+        };
+        if !current.is_stackable_with(stack) {
+            return 0;
+        }
+        let moved = current.count().min(count);
+        if moved == current.count() {
+            self.output = None;
+        } else if let Some(current) = self.output.as_mut() {
+            let _ = current.set_count(current.count() - moved);
+        }
+        moved
+    }
+
+    fn can_accept(&self, result: &ItemStack) -> bool {
+        match self.output.as_ref() {
+            None => true,
+            Some(stack) if !stack.is_stackable_with(result) => false,
+            Some(stack) => stack.count().saturating_add(result.count()) <= BASIN_STACK,
+        }
+    }
+
+    /// The first recipe whose ingredients the slots hold, and its result.
+    fn match_recipe(&self, host: &dyn Host) -> Option<(usize, ItemStack)> {
+        for (recipe_index, (ingredients, result, result_count)) in MIX_RECIPES.iter().enumerate() {
+            if ingredients.iter().all(|(id, need)| {
+                let held: u32 = self
+                    .slots
+                    .iter()
+                    .flatten()
+                    .filter(|stack| stack.item().id(host) == *id)
+                    .map(ItemStack::count)
+                    .sum();
+                held >= *need
+            }) {
+                let identifier = mod_api::Identifier::parse(result).ok()?;
+                let key = host.item_key(&identifier)?;
+                let stack = ItemStack::new(key, *result_count)?;
+                return Some((recipe_index, stack));
+            }
+        }
+        None
+    }
+
+    /// Craft one batch if a recipe matches and the output has room.
+    fn craft(&mut self, host: &dyn Host) -> bool {
+        let Some((recipe_index, result)) = self.match_recipe(host) else {
+            return false;
+        };
+        if !self.can_accept(&result) {
+            return false;
+        }
+        let (ingredients, _, _) = MIX_RECIPES[recipe_index];
+        for (id, need) in ingredients {
+            let mut left = *need;
+            for slot in &mut self.slots {
+                if left == 0 {
+                    break;
+                }
+                let Some(stack) = slot.as_mut() else {
+                    continue;
+                };
+                if stack.item().id(host) != *id {
+                    continue;
+                }
+                let taken = stack.count().min(left);
+                left -= taken;
+                if taken == stack.count() {
+                    *slot = None;
+                } else {
+                    let _ = stack.set_count(stack.count() - taken);
+                }
+            }
+        }
+        match self.output.as_mut() {
+            Some(stack) if stack.is_stackable_with(&result) => {
+                let _ = stack.grow(result.count());
+            }
+            _ => self.output = Some(result),
+        }
+        self.crafted = self.crafted.saturating_add(1);
+        true
+    }
+
+    fn snbt(&self, host: &dyn Host) -> String {
+        let slots = self
+            .slots
+            .iter()
+            .map(|slot| match slot {
+                Some(stack) => format!("{}x{}", stack.item().id(host), stack.count()),
+                None => "empty".to_owned(),
+            })
+            .collect::<Vec<_>>()
+            .join(",");
+        let output = match self.output.as_ref() {
+            Some(stack) => format!("{}x{}", stack.item().id(host), stack.count()),
+            None => "empty".to_owned(),
+        };
+        format!(
+            "{{version:1,crafted:{},slots:[{}],output:{}}}",
+            self.crafted, slots, output
+        )
+    }
+}
+
+/// The basin's `horizon:items` capability: slots 0-5 are inputs, slot 6 the output.
+struct BasinItems(BlockSide);
+
+impl BasinItems {
+    fn load(&self, host: &dyn Host) -> Option<(mod_api::BlockEntityRef, Basin)> {
+        let entity = host.block_entity(self.0.level, self.0.pos)?;
+        let nbt = entity.data(host)?;
+        let basin = if nbt.is_empty() {
+            Basin::new()
+        } else {
+            Basin::decode(host, &nbt).ok()?
+        };
+        Some((entity, basin))
+    }
+}
+
+impl ResourceHandler<ItemResource> for BasinItems {
+    fn size(&self, _host: &mut dyn ServerHost) -> usize {
+        BASIN_SLOTS + 1
+    }
+
+    fn resource(&self, host: &mut dyn ServerHost, index: usize) -> Option<ItemResource> {
+        let (_, basin) = self.load(host)?;
+        let stack = if index < BASIN_SLOTS {
+            basin.slots.get(index)?.as_ref()
+        } else if index == BASIN_SLOTS {
+            basin.output.as_ref()
+        } else {
+            None
+        }?;
+        Some(ItemResource::of(stack))
+    }
+
+    fn amount(&self, host: &mut dyn ServerHost, index: usize) -> u32 {
+        let Some((_, basin)) = self.load(host) else {
+            return 0;
+        };
+        if index < BASIN_SLOTS {
+            basin
+                .slots
+                .get(index)
+                .and_then(Option::as_ref)
+                .map_or(0, ItemStack::count)
+        } else if index == BASIN_SLOTS {
+            basin.output.as_ref().map_or(0, ItemStack::count)
+        } else {
+            0
+        }
+    }
+
+    fn capacity(&self, host: &mut dyn ServerHost, index: usize, resource: &ItemResource) -> u32 {
+        if index >= BASIN_SLOTS {
+            return 0;
+        }
+        let Some((_, basin)) = self.load(host) else {
+            return 0;
+        };
+        match basin.slots.get(index).and_then(Option::as_ref) {
+            None => BASIN_STACK,
+            Some(current) if current.is_stackable_with(resource.as_stack()) => {
+                BASIN_STACK.saturating_sub(current.count())
+            }
+            Some(_) => 0,
+        }
+    }
+
+    fn is_valid(&self, host: &mut dyn ServerHost, index: usize, resource: &ItemResource) -> bool {
+        index < BASIN_SLOTS && self.capacity(host, index, resource) > 0
+    }
+
+    fn insert(
+        &self,
+        host: &mut dyn ServerHost,
+        _tx: &Transaction,
+        index: usize,
+        resource: &ItemResource,
+        amount: u32,
+    ) -> u32 {
+        if index >= BASIN_SLOTS {
+            return 0;
+        }
+        let Some((entity, mut basin)) = self.load(&*host) else {
+            return 0;
+        };
+        let moved = basin.insert(resource.as_stack(), amount);
+        if moved == 0 {
+            return 0;
+        }
+        if let Ok(nbt) = basin.encode(&*host) {
+            let _ = entity.replace_data(host, nbt);
+        }
+        moved
+    }
+
+    fn extract(
+        &self,
+        host: &mut dyn ServerHost,
+        _tx: &Transaction,
+        index: usize,
+        resource: &ItemResource,
+        amount: u32,
+    ) -> u32 {
+        if index != BASIN_SLOTS {
+            return 0;
+        }
+        let Some((entity, mut basin)) = self.load(&*host) else {
+            return 0;
+        };
+        let moved = basin.take_output(resource.as_stack(), amount);
+        if moved == 0 {
+            return 0;
+        }
+        if let Ok(nbt) = basin.encode(&*host) {
+            let _ = entity.replace_data(host, nbt);
+        }
+        moved
+    }
+}
+
+/// The basin's Part: initialise its payload and register it for the level tick.
+struct BasinPart;
+
+#[mod_api::horizon_part]
+impl BlockPart for BasinPart {}
+
+#[mod_api::horizon_part]
+impl BlockEntityPart for BasinPart {
+    fn block_entity_ticks(&self, _host: &dyn Host, event: &mut BlockEntityTicksEvent<'_>) {
+        event.ticks = true;
+    }
+
+    fn block_entity_tick(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
+        if event.entity.nbt.is_empty() {
+            match Basin::new().encode(&*host) {
+                Ok(nbt) => event.entity.nbt = nbt,
+                Err(error) => eprintln!("create: cannot initialise the basin: {error}"),
+            }
+        }
+        let mut registry = match BASINS.get(host, Holder::Level) {
+            Ok(registry) => registry,
+            Err(error) => {
+                eprintln!("create: cannot read the basin registry: {error:?}");
+                return;
+            }
+        };
+        if registry.insert(event.pos)
+            && let Err(error) = BASINS.set(host, Holder::Level, registry)
+        {
+            eprintln!("create: cannot write the basin registry: {error:?}");
+        }
+    }
+
+    fn block_entity_update_tag(
+        &self,
+        _event: &mut BlockEntityUpdateTagEvent<'_>,
+    ) -> Option<Compound> {
+        None
+    }
+}
+
+/// Whether the block above a basin is a mixer whose network runs.
+fn mixer_running_at(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> bool {
+    let Some(block) = level.block(host, pos) else {
+        return false;
+    };
+    if block.id(host) != MIXER_ID {
+        return false;
+    }
+    let Some(entity) = host.block_entity(level, pos) else {
+        return false;
+    };
+    let Some(nbt) = entity.data(host) else {
+        return false;
+    };
+    match Part::decode(&nbt) {
+        Ok(part) => part.status == Status::Running && part.rpm != 0,
+        Err(_) => false,
+    }
+}
+
+/// Advance every basin of the level once per [`BASIN_CRAFT_TICKS`] ticks.
+fn tick_basins(host: &mut dyn ServerHost, level: LevelRef) {
+    let mut basins = match BASINS.get(host, Holder::Level) {
+        Ok(basins) => basins,
+        Err(error) => {
+            eprintln!("create: cannot read the basin registry: {error:?}");
+            return;
+        }
+    };
+    let live: Vec<[i32; 3]> = basins
+        .iter()
+        .copied()
+        .filter(|pos| {
+            level
+                .block(&*host, *pos)
+                .map(|block| block.id(&*host) == BASIN_ID)
+                .unwrap_or(false)
+        })
+        .collect();
+    if live.len() != basins.len() {
+        basins = live.iter().copied().collect();
+        if let Err(error) = BASINS.set(host, Holder::Level, basins) {
+            eprintln!("create: cannot write the basin registry: {error:?}");
+        }
+    }
+    let mut clock = match BASIN_CLOCK.get(host, Holder::Level) {
+        Ok(clock) => clock,
+        Err(error) => {
+            eprintln!("create: cannot read the basin clock: {error:?}");
+            return;
+        }
+    };
+    for pos in live {
+        if !mixer_running_at(&*host, level, [pos[0], pos[1] + 1, pos[2]]) {
+            clock.insert(pos, 0);
+            continue;
+        }
+        let phase = clock.entry(pos).or_insert(0);
+        *phase += 1;
+        if *phase < BASIN_CRAFT_TICKS {
+            continue;
+        }
+        *phase = 0;
+        let Some(entity) = host.block_entity(level, pos) else {
+            continue;
+        };
+        let Some(nbt) = entity.data(&*host) else {
+            continue;
+        };
+        let mut basin = match Basin::decode(&*host, &nbt) {
+            Ok(basin) => basin,
+            Err(error) => {
+                eprintln!("create: invalid basin NBT at {}: {error}", format_pos(pos));
+                continue;
+            }
+        };
+        if basin.craft(&*host)
+            && let Ok(nbt) = basin.encode(&*host)
+        {
+            let _ = entity.replace_data(host, nbt);
+        }
+    }
+    if let Err(error) = BASIN_CLOCK.set(host, Holder::Level, clock) {
+        eprintln!("create: cannot write the basin clock: {error:?}");
+    }
+}
+
 /// The motor's Part.
 struct MotorPart;
 
@@ -1491,6 +2033,7 @@ driven_part!(LargeCogPart, PartKind::LargeCog);
 driven_part!(GearboxPart, PartKind::Gearbox);
 driven_part!(ClutchPart, PartKind::Clutch);
 driven_part!(GearshiftPart, PartKind::Gearshift);
+driven_part!(MixerPart, PartKind::Mixer);
 
 /// Add `pos` to the level registry, writing only when it was absent.
 fn register(host: &mut dyn ServerHost, pos: [i32; 3], motor: bool) {
@@ -1535,6 +2078,8 @@ impl Hooks for Mod {
             .build();
         let press = r.block_entity_type(PRESS_PATH).blocks(&[PRESS_ID]).build();
         let belt = r.block_entity_type(BELT_PATH).blocks(&[BELT_ID]).build();
+        let mixer = r.block_entity_type(MIXER_PATH).blocks(&[MIXER_ID]).build();
+        let basin = r.block_entity_type(BASIN_PATH).blocks(&[BASIN_ID]).build();
         let _ = MOTOR_KIND.set(motor);
         let _ = SHAFT_KIND.set(shaft);
         let _ = COG_KIND.set(cog);
@@ -1544,6 +2089,8 @@ impl Hooks for Mod {
         let _ = GEARSHIFT_KIND.set(gearshift);
         let _ = PRESS_KIND.set(press);
         let _ = BELT_KIND.set(belt);
+        let _ = MIXER_KIND.set(mixer);
+        let _ = BASIN_KIND.set(basin);
         if let Err(error) = r.block_entity_part(&motor, MotorPart) {
             eprintln!("create: cannot attach the motor Part: {error}");
         }
@@ -1572,6 +2119,13 @@ impl Hooks for Mod {
         if let Err(error) = r.block_entity_part(&belt, BeltPart) {
             eprintln!("create: cannot attach the belt Part: {error}");
         }
+        if let Err(error) = r.block_entity_part(&mixer, MixerPart) {
+            eprintln!("create: cannot attach the mixer Part: {error}");
+        }
+        if let Err(error) = r.block_entity_part(&basin, BasinPart) {
+            eprintln!("create: cannot attach the basin Part: {error}");
+        }
+        r.block_entity_capability(&ITEMS, &basin, |_, at| Some(Box::new(BasinItems(at))));
     }
 
     fn level_tick_pre(&self, host: HostSide<'_>, event: &mut LevelTickPreEvent) {
@@ -1580,6 +2134,7 @@ impl Hooks for Mod {
         };
         refresh(host, event.level);
         tick_belts(host, event.level);
+        tick_basins(host, event.level);
     }
 
     fn register_commands(&self, _host: &mut dyn ServerHost, event: &mut RegisterCommandsEvent<'_>) {
@@ -1614,6 +2169,23 @@ impl Hooks for Mod {
         event.commands.push(Command::new(
             "create belt info <x:integer> <y:integer> <z:integer>",
         ));
+        event.commands.push(Command::op(
+            "create basin insert <item:item> <count:integer>",
+            2,
+        ));
+        event.commands.push(Command::op(
+            "create basin insert <item:item> <count:integer> <x:integer> <y:integer> <z:integer>",
+            2,
+        ));
+        event.commands.push(Command::new("create basin info"));
+        event.commands.push(Command::new(
+            "create basin info <x:integer> <y:integer> <z:integer>",
+        ));
+        event.commands.push(Command::op("create basin extract", 2));
+        event.commands.push(Command::op(
+            "create basin extract <x:integer> <y:integer> <z:integer>",
+            2,
+        ));
         event.commands.push(Command::op("create press extract", 2));
         event.commands.push(Command::op(
             "create press extract <x:integer> <y:integer> <z:integer>",
@@ -1632,6 +2204,15 @@ impl Hooks for Mod {
         let outcome = match event.command.literals.get(1).map(String::as_str) {
             Some("info") => info(host, event),
             Some("setrpm") => set_rpm(host, event),
+            Some("basin") => match event.command.literals.get(2).map(String::as_str) {
+                Some("insert") => basin_insert(host, event),
+                Some("info") => basin_info(host, event),
+                Some("extract") => basin_extract(host, event),
+                _ => Err(
+                    "usage: /create basin insert <item> <count> | /create basin info | /create basin extract"
+                        .to_owned(),
+                ),
+            },
             Some("belt") => match event.command.literals.get(2).map(String::as_str) {
                 Some("insert") => belt_insert(host, event),
                 Some("info") => belt_info(host, event),
@@ -1701,6 +2282,7 @@ fn refresh(host: &mut dyn ServerHost, level: LevelRef) {
         let mut cogs = 0;
         let mut gearboxes = 0;
         let mut presses = 0;
+        let mut mixers = 0;
         for (_, node, _) in &parts {
             match node.kind {
                 kinetic::Kind::Shaft | kinetic::Kind::Clutch | kinetic::Kind::Gearshift => {
@@ -1709,6 +2291,7 @@ fn refresh(host: &mut dyn ServerHost, level: LevelRef) {
                 kinetic::Kind::Cog { .. } => cogs += 1,
                 kinetic::Kind::Gearbox => gearboxes += 1,
                 kinetic::Kind::Press => presses += 1,
+                kinetic::Kind::Mixer => mixers += 1,
             }
         }
         let updated = Motor {
@@ -1718,6 +2301,7 @@ fn refresh(host: &mut dyn ServerHost, level: LevelRef) {
             cogs,
             gearboxes,
             presses,
+            mixers,
             usage: load.usage,
             capacity: load.capacity,
         };
@@ -1783,6 +2367,7 @@ fn node_at(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<Node> {
             level.has_neighbor_signal(host, pos),
         )),
         PRESS_ID => Some(Node::press()),
+        MIXER_ID => Some(Node::mixer()),
         _ => None,
     }
 }
@@ -1802,6 +2387,7 @@ fn part_kind_at(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<PartK
         CLUTCH_ID => Some(PartKind::Clutch),
         GEARSHIFT_ID => Some(PartKind::Gearshift),
         PRESS_ID => Some(PartKind::Press),
+        MIXER_ID => Some(PartKind::Mixer),
         COG_ID => Some(PartKind::SmallCog),
         LARGE_COG_ID => Some(PartKind::LargeCog),
         GEARBOX_ID => Some(PartKind::Gearbox),
@@ -1930,6 +2516,19 @@ fn info(host: &mut dyn ServerHost, event: &RunModCommandEvent<'_>) -> Result<Str
         };
         return Ok(format!("motor at {}: {}", format_pos(pos), motor.snbt()));
     }
+    if block.id(&*host) == BASIN_ID {
+        let basin = if nbt.is_empty() {
+            Basin::new()
+        } else {
+            Basin::decode(&*host, &nbt)
+                .map_err(|error| format!("invalid basin NBT at {}: {error}", format_pos(pos)))?
+        };
+        return Ok(format!(
+            "basin at {}: {}",
+            format_pos(pos),
+            basin.snbt(&*host)
+        ));
+    }
     let Some(kind) = part_kind_at(&*host, level, pos) else {
         return Err(format!(
             "the block entity at {} is not a Create kinetic block",
@@ -2015,6 +2614,148 @@ fn set_rpm(host: &mut dyn ServerHost, event: &RunModCommandEvent<'_>) -> Result<
     let suffix = if written { "" } else { " (already set)" };
     Ok(format!(
         "motor at {}: rpm {rpm}{suffix}; the network updates on the next tick",
+        format_pos(pos)
+    ))
+}
+
+/// `/create basin info`: print the basin's slots, output and batch count.
+fn basin_info(host: &mut dyn ServerHost, event: &RunModCommandEvent<'_>) -> Result<String, String> {
+    let (level, pos) = target(&*host, event)?;
+    let Some(block) = level.block(&*host, pos) else {
+        return Err(format!("no loaded block at {}", format_pos(pos)));
+    };
+    if block.id(&*host) != BASIN_ID {
+        return Err(format!(
+            "{} is {}, not {BASIN_ID}",
+            format_pos(pos),
+            block.id(&*host)
+        ));
+    }
+    let Some(entity) = host.block_entity(level, pos) else {
+        return Err(format!("no basin block entity at {}", format_pos(pos)));
+    };
+    let basin = match entity.data(&*host) {
+        Some(nbt) if !nbt.is_empty() => Basin::decode(&*host, &nbt)
+            .map_err(|error| format!("invalid basin NBT at {}: {error}", format_pos(pos)))?,
+        _ => Basin::new(),
+    };
+    Ok(format!(
+        "basin at {}: {}",
+        format_pos(pos),
+        basin.snbt(&*host)
+    ))
+}
+
+/// `/create basin insert <item> <count>`: add ingredients to the basin.
+fn basin_insert(
+    host: &mut dyn ServerHost,
+    event: &RunModCommandEvent<'_>,
+) -> Result<String, String> {
+    let stack = match event.command.argument("item") {
+        Some(CommandArgumentValue::Item(stack)) => stack.clone(),
+        _ => return Err("missing item argument <item>".to_owned()),
+    };
+    let count = match event.command.argument("count") {
+        Some(CommandArgumentValue::Integer(value)) if *value >= 1 => *value as u32,
+        _ => return Err("count must be at least 1".to_owned()),
+    };
+    if count > BASIN_STACK {
+        return Err(format!("count must be at most {BASIN_STACK}"));
+    }
+    let item = stack.item().id(&*host);
+    let (level, pos) = target(&*host, event)?;
+    let Some(block) = level.block(&*host, pos) else {
+        return Err(format!("no loaded block at {}", format_pos(pos)));
+    };
+    if block.id(&*host) != BASIN_ID {
+        return Err(format!(
+            "{} is {}, not {BASIN_ID}",
+            format_pos(pos),
+            block.id(&*host)
+        ));
+    }
+    let Some(entity) = host.block_entity(level, pos) else {
+        return Err(format!("no basin block entity at {}", format_pos(pos)));
+    };
+    let mut basin = match entity.data(&*host) {
+        Some(nbt) if !nbt.is_empty() => Basin::decode(&*host, &nbt)
+            .map_err(|error| format!("invalid basin NBT at {}: {error}", format_pos(pos)))?,
+        _ => Basin::new(),
+    };
+    let moved = basin.insert(&stack, count);
+    if moved == 0 {
+        return Err("the basin inputs are full".to_owned());
+    }
+    let nbt = basin
+        .encode(&*host)
+        .map_err(|error| format!("cannot encode the basin at {}: {error}", format_pos(pos)))?;
+    entity
+        .replace_data(host, nbt)
+        .map_err(|error| format!("cannot write the basin at {}: {error:?}", format_pos(pos)))?;
+    Ok(format!(
+        "basin at {}: inserted {moved} x {item}; {}",
+        format_pos(pos),
+        basin.snbt(&*host)
+    ))
+}
+
+/// `/create basin extract`: move the basin's output into the player's inventory.
+fn basin_extract(
+    host: &mut dyn ServerHost,
+    event: &RunModCommandEvent<'_>,
+) -> Result<String, String> {
+    let CommandSource::Player { player, .. } = event.source else {
+        return Err("run this as a player; extracted items go to your inventory".to_owned());
+    };
+    let player = *player;
+    let (level, pos) = target(&*host, event)?;
+    let Some(block) = level.block(&*host, pos) else {
+        return Err(format!("no loaded block at {}", format_pos(pos)));
+    };
+    if block.id(&*host) != BASIN_ID {
+        return Err(format!(
+            "{} is {}, not {BASIN_ID}",
+            format_pos(pos),
+            block.id(&*host)
+        ));
+    }
+    let Some(entity) = host.block_entity(level, pos) else {
+        return Err(format!("no basin block entity at {}", format_pos(pos)));
+    };
+    let mut basin = match entity.data(&*host) {
+        Some(nbt) if !nbt.is_empty() => Basin::decode(&*host, &nbt)
+            .map_err(|error| format!("invalid basin NBT at {}: {error}", format_pos(pos)))?,
+        _ => Basin::new(),
+    };
+    let Some(output) = basin.output.clone() else {
+        return Err("the basin has nothing to extract".to_owned());
+    };
+    let amount = output.count();
+    let item = output.item().id(&*host);
+    let resource = ItemResource::of(&output);
+    basin.output = None;
+    let nbt = basin
+        .encode(&*host)
+        .map_err(|error| format!("cannot encode the basin at {}: {error}", format_pos(pos)))?;
+    host.transaction(|host, tx| -> Result<(), String> {
+        let moved = ItemPlace::PlayerSlot {
+            player: player.uuid(),
+            slot: 0,
+        }
+        .insert(host, tx, &resource, amount);
+        if moved < amount {
+            return Err(format!(
+                "your inventory took only {moved} of {amount}; nothing was extracted"
+            ));
+        }
+        match entity.replace_data(host, nbt.clone()) {
+            Ok(true) => Ok(()),
+            Ok(false) => Err("the basin refused the write; nothing was extracted".to_owned()),
+            Err(error) => Err(format!("cannot write the basin: {error:?}")),
+        }
+    })?;
+    Ok(format!(
+        "basin at {}: extracted {amount} x {item}",
         format_pos(pos)
     ))
 }
@@ -2404,7 +3145,8 @@ mod tests {
             cogs: 2,
             gearboxes: 1,
             presses: 1,
-            usage: 56,
+            mixers: 1,
+            usage: 72,
             capacity: 8192,
         };
         assert_eq!(Motor::decode(&motor.encode()), Ok(motor));
@@ -2444,6 +3186,17 @@ mod tests {
         assert!(powered.contains(&[1, 0, 0]));
         assert!(powered.contains(&[2, 0, 0]));
         assert!(!powered.contains(&[5, 0, 0]));
+    }
+
+    #[test]
+    fn basin_nbt_round_trips_when_empty() {
+        let host = FakeHost::new();
+        let basin = Basin::new();
+        let nbt = basin.encode(&host).expect("empty basin encodes");
+        let decoded = Basin::decode(&host, &nbt).expect("empty basin decodes");
+        assert_eq!(decoded.crafted, 0);
+        assert!(decoded.slots.iter().all(Option::is_none));
+        assert!(decoded.output.is_none());
     }
 
     #[test]

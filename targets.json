@@ -64,16 +64,18 @@
       "create:clutch",
       "create:gearshift",
       "create:mechanical_press",
-      "create:belt"
+      "create:belt",
+      "create:mechanical_mixer",
+      "create:basin"
     ],
-    "tests": 25,
+    "tests": 27,
     "package_0b14f8a": {
-      "bytes": 54906,
-      "sha256": "e6619c65db60b2446628393f0a8ad7461ed77e1612d3368ecd7fb0cb074f2cf0"
+      "bytes": 61262,
+      "sha256": "01600c17b36f9d54ec8b080c5823f7cc970f8afe5a1687b0af37ac528ef3d26a"
     },
     "package_5ef7734": {
-      "bytes": 54902,
-      "sha256": "5a103f95831f7003a79cc421aab6f257ca4c5a3f481cd812a6a238b4be276a00"
+      "bytes": 61258,
+      "sha256": "f6a840097b1227a7366cab08eb53d0a598e1ab5d3abe6bb83f39deb72617e734"
     },
     "validated_on": {
       "host": "CT152",
@@ -96,7 +98,8 @@
       "mechanical press with input/output and pressing recipes",
       "belt with internal slots and container transfer",
       "press ITEMS capability: belts feed it, hoppers drain it",
-      "belts require a running kinetic source and propagate power"
+      "belts require a running kinetic source and propagate power",
+      "mechanical mixer and 6-slot basin with mixing recipes"
     ]
   },
   "create_build_launcher": "0.2.69-lab-only",

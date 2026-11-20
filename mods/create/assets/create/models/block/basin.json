@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "minecraft:block/cauldron_top",
+    "bottom": "minecraft:block/iron_block",
+    "side": "minecraft:block/cauldron_side"
+  }
+}

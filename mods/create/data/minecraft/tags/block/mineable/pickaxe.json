@@ -9,6 +9,8 @@
     "create:clutch",
     "create:gearshift",
     "create:mechanical_press",
-    "create:belt"
+    "create:belt",
+    "create:mechanical_mixer",
+    "create:basin"
   ]
 }

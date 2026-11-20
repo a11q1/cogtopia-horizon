@@ -1,0 +1,18 @@
+Create P0/P3 — mixer + basin, CT152, Horizon 5ef7734, 2026-11-20
+
+# basin at 901,64, mixer above at 901,65, motor at 902,65, hopper below, chest below it
+# 3 wheat inserted, 4 s later:
+basin at 901 64 0: {version:1,crafted:1,slots:[empty,empty,empty,empty,empty,empty],output:empty}
+901 62 0 chest: [{count: 1, Slot: 0b, id: "minecraft:bread"}]
+
+# motor stopped, 3 more wheat inserted: nothing crafts
+basin at 901 64 0: {version:1,crafted:1,slots:[minecraft:wheatx3,empty,empty,empty,empty,empty],output:empty}
+901 62 0 chest: [{count: 1, Slot: 0b, id: "minecraft:bread"}]
+
+# motor running again: second bread
+basin at 901 64 0: {version:1,crafted:2,slots:[empty,empty,empty,empty,empty,empty],output:empty}
+901 62 0 chest: [{count: 2, Slot: 0b, id: "minecraft:bread"}]
+
+# stop/start: crafted count and chest survive
+basin at 901 64 0: {version:1,crafted:2,slots:[empty,empty,empty,empty,empty,empty],output:empty}
+901 62 0 chest: [{count: 2, Slot: 0b, id: "minecraft:bread"}]

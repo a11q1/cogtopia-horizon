@@ -11,10 +11,10 @@ le tick, le NBT, les ratios et les commandes.
 |---|---|
 | Projet | `mods/create/` |
 | API | 0.2, SDK `0b14f8acfd97fa2c750e42795249dcc981178ca4` |
-| Blocs | `creative_motor`, `shaft`, `cogwheel`, `large_cogwheel`, `gearbox`, `clutch`, `gearshift`, `mechanical_press`, `belt` |
-| Tests | **25** (réseau, ratios, clutch, gearshift, presse, tapis, alimentation, NBT, commandes) |
-| Paquet 0b14f8a | 54 906 o, SHA-256 `e6619c65db60b2446628393f0a8ad7461ed77e1612d3368ecd7fb0cb074f2cf0` |
-| Paquet 5ef7734 (validation) | 54 902 o, SHA-256 `5a103f95831f7003a79cc421aab6f257ca4c5a3f481cd812a6a238b4be276a00` |
+| Blocs | `creative_motor`, `shaft`, `cogwheel`, `large_cogwheel`, `gearbox`, `clutch`, `gearshift`, `mechanical_press`, `belt`, `mechanical_mixer`, `basin` |
+| Tests | **27** (réseau, ratios, clutch, gearshift, presse, tapis, alimentation, mixer/bassin, NBT, commandes) |
+| Paquet 0b14f8a | 61 262 o, SHA-256 `01600c17b36f9d54ec8b080c5823f7cc970f8afe5a1687b0af37ac528ef3d26a` |
+| Paquet 5ef7734 (validation) | 61 258 o, SHA-256 `f6a840097b1227a7366cab08eb53d0a598e1ab5d3abe6bb83f39deb72617e734` |
 
 `cargo horizon-mod check` : **346 items d'API**, 3 Part kinds, 1 capacité,
 9 hooks, 61 champs/variantes, 82 méthodes, 17 traits, 70 types.
@@ -39,6 +39,10 @@ le tick, le NBT, les ratios et les commandes.
   vers un autre tapis ou un conteneur vanilla ; il exige un moteur ou un nœud
   cinétique `running` adjacent, et la puissance se propage le long de la
   ligne ; sans source il retient ses items ;
+- mixer/bassin : le mixer est un nœud terminal (16 SU) ; le bassin a 6 entrées
+  et 1 sortie, mélange en 60 ticks, capacité `ITEMS` de 7 slots ; recettes
+  3 wheat → bread, champignons + bol → stew, or + pomme → pomme dorée,
+  2 sable + gravier → 2 grès, cobblestone + gravier → 2 stone ;
 - 4 096 nœuds maximum ; 8 SU par arbre/clutch/gearshift/petit engrenage/boîte,
   16 SU par grand engrenage, 64 SU par RPM ;
 - surcharge → `overstressed`, RPM délivré 0 ; moteur arrêté → `idle` ;
@@ -81,14 +85,20 @@ le mod compilé (`native-build --server-output`, profil optimisé, 21 s).
 | Moteur à 16 RPM | puissance propagée, coffre à 4 |
 | Moteur arrêté | 4 suivants retenus, coffre à 4 |
 | Redémarrage avec moteur | coffre à 8, tapis vide |
+| Mixer/bassin, 3 wheat | 1 bread, hopper vers coffre, `crafted:1` |
+| Moteur arrêté | 3 wheat conservés, aucun mélange |
+| Moteur relancé | `crafted:2`, coffre à 2 bread |
+| Redémarrage du bassin | `crafted:2`, coffre intact |
 
 Journaux : `s2-server.log`, `cl-server.log`, `gs-server.log`, `pr-server.log`,
-`bt-server.log`, `pc-server.log`, `bp-server.log` ; transcripts :
+`bt-server.log`, `pc-server.log`, `bp-server.log`, `mx-server.log` ;
+transcripts :
 `s2-transcript.txt`, `cl-transcript.txt`, `gs-transcript.txt`,
 `pr-transcript.txt`, `bt-transcript.txt`, `pc-transcript.txt`,
-`bp-transcript.txt` ; scripts de test : `s2-in-game-a.sh`, `-b.sh`, `-c.sh`,
-`cl-in-game.sh`, `gs-in-game-a.sh`, `gs-in-game-b.sh`, `pr-in-game.sh`,
-`bt-in-game.sh`, `pc-in-game.sh`, `bp-in-game.sh`.
+`bp-transcript.txt`, `mx-transcript.txt` ; scripts de test :
+`s2-in-game-a.sh`, `-b.sh`, `-c.sh`, `cl-in-game.sh`, `gs-in-game-a.sh`,
+`gs-in-game-b.sh`, `pr-in-game.sh`, `bt-in-game.sh`, `pc-in-game.sh`,
+`bp-in-game.sh`, `mx-in-game.sh`.
 
 ## Preuves
 
@@ -109,6 +119,8 @@ Journaux : `s2-server.log`, `cl-server.log`, `gs-server.log`, `pr-server.log`,
 | `reports/create-mod-p0/pc-server.log` | tapis → presse → hopper → coffre |
 | `reports/create-mod-p0/bp-test.log` | 25 tests avec l'alimentation des tapis |
 | `reports/create-mod-p0/bp-server.log` | tapis sans moteur, moteur, arrêt |
+| `reports/create-mod-p0/mx-test.log` | 27 tests avec mixer/bassin |
+| `reports/create-mod-p0/mx-server.log` | mélange, arrêt et persistance |
 | `reports/create-mod-p0/s2-check.log` | `horizon-mod check`, 260 items |
 | `reports/create-mod-p0/s2-clippy.log` | clippy `-D warnings` |
 | `reports/create-mod-p0/s2-pkg-check.log` | `check` du paquet |

@@ -18,6 +18,8 @@ Create : ni tapis, ni machines, ni contraptions, ni rendu animé.
 | Gearshift | `create:gearshift` | inverse le sens du réseau quand elle est alimentée |
 | Mechanical Press | `create:mechanical_press` | machine terminale : presse un item quand le réseau tourne |
 | Belt | `create:belt` | tapis 8 slots, transfère vers un autre tapis ou un conteneur |
+| Mechanical Mixer | `create:mechanical_mixer` | nœud terminal, anime le bassin situé dessous |
+| Basin | `create:basin` | 6 entrées + 1 sortie, recettes de mélange en 60 ticks |
 
 Le moteur entraîne les nœuds de ses six faces. Un arbre ou un engrenage
 continue le long de son `axis`. Deux engrenages de même axe se maillent
@@ -35,7 +37,9 @@ marche : si un de ses voisins est un moteur ou un nœud cinétique `running` à
 RPM non nul, il avance d'un slot toutes les 5 ticks dans sa direction `facing`
 et livre au bloc devant (autre tapis ou conteneur vanilla). La puissance se
 propage le long de la ligne de tapis ; sans source, les tapis retiennent leurs
-items.
+items. Un bassin mélange si le mixer juste au-dessus est `running` : 6 slots
+d'entrée, 60 ticks par lot, capacité `ITEMS` de 7 slots (0–5 entrées, 6
+sortie).
 
 ## Réseau cinétique
 
@@ -80,10 +84,17 @@ en version 2 au tick suivant.
 /create press extract [<x> <y> <z>]
 /create belt insert <item> <count> [<x> <y> <z>]
 /create belt info [<x> <y> <z>]
+/create basin insert <item> <count> [<x> <y> <z>]
+/create basin info [<x> <y> <z>]
+/create basin extract [<x> <y> <z>]
 ```
 
 Recettes de presse : cobblestone → stone, stone → stone_bricks, iron_ingot →
 iron_block, gold_ingot → gold_block, sand → sandstone. 40 ticks par pièce.
+
+Recettes de bassin (non ordonnées) : 3 wheat → bread, red + brown mushroom +
+bowl → mushroom_stew, gold_ingot + apple → golden_apple, 2 sand + gravel →
+2 sandstone, cobblestone + gravel → 2 stone. 60 ticks par lot.
 
 `info` lit le moteur ou le nœud sous les pieds du joueur, ou aux coordonnées
 données. `setrpm` exige le niveau de permission 2 et ne cible qu'un moteur.
@@ -112,10 +123,10 @@ horizon-launcher native-build mods/create --version <nightly> \
 
 ## Validation du 20 novembre 2026
 
-- SDK `0b14f8a` : `check` **346 items d'API**, **25 tests**, fmt, clippy,
-  paquet `create.hmod` 54 906 o, SHA-256 `e6619c65…`.
+- SDK `0b14f8a` : `check` **346 items d'API**, **27 tests**, fmt, clippy,
+  paquet `create.hmod` 61 262 o, SHA-256 `01600c17…`.
 - Serveur jetable CT152, Horizon nightly `5ef7734` : même source recompilée
-  sans changement d'API, paquet 54 902 o, SHA-256 `5a103f95…`.
+  sans changement d'API, paquet 61 258 o, SHA-256 `f6a84009…`.
 - En jeu : migration v1 → v2 d'un réseau existant ; petit → grand engrenage
   16 → 8 RPM (ratio 1/2) ; arbre après la boîte de vitesses à 8 RPM sur l'axe
   z ; surcharge 72 SU / 64 SU à 1 RPM → 0 RPM ; retrait des nœuds en trop →
@@ -137,6 +148,8 @@ horizon-launcher native-build mods/create --version <nightly> \
 - Tapis sans moteur : 4 cobblestone restent dans le premier tapis, coffre vide ;
   moteur à 16 RPM → les deux tapis avancent, coffre à 4 ; moteur arrêté → les
   4 suivants restent ; redémarrage → coffre à 8, tapis vide.
+- Mixer/bassin : 3 wheat → 1 bread, hopper vers coffre ; moteur arrêté → aucun
+  mélange ; redémarrage → `crafted:2`, coffre à 2 bread.
 - Non testé : deux clients, rendu animé, survie longue, autres machines.
 
 Détail et journaux : `reports/workstreams/create-mod-p0.md`.
