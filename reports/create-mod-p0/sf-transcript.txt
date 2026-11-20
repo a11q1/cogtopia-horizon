@@ -1,0 +1,20 @@
+Create P0/P3 — saw + fan, clean test, CT152, Horizon 5ef7734, 2026-11-20
+
+# saw at 1202, motor 1203; fan at 1212, motor 1213; hopper + chest under each
+# 2 oak_log in the saw, 4 sand in the fan (wash), 5 s later:
+saw at 1202 64 0: {version:1,net:{version:2,kind:"saw",...status:"running",rpm:16,...},input:empty,output:empty,progress:0/30,crafted:2}
+fan at 1212 64 0: {version:2,kind:"fan",...status:"running",rpm:16,...},mode:wash,input:minecraft:sandx2,output:empty,progress:22/40,crafted:2
+1202 62 0 chest: [{count: 8, Slot: 0b, id: "minecraft:oak_planks"}]
+1212 62 0 chest: [{count: 2, Slot: 0b, id: "minecraft:clay_ball"}]
+
+# motors stopped, one more input each: both hold, no progress
+saw at 1202 64 0: {...status:"idle",rpm:0,...},input:minecraft:oak_logx1,output:empty,progress:0/30,crafted:2
+fan at 1212 64 0: {...status:"idle",rpm:0,...},mode:wash,input:minecraft:sandx3,output:empty,progress:0/40,crafted:2
+
+# motors running again
+1202 62 0 chest: 12 oak_planks
+1212 62 0 chest: 3 clay_ball
+
+# stop/start: the fan finishes its last sand, both chests keep their items
+1202 62 0 chest: 12 oak_planks
+1212 62 0 chest: 5 clay_ball

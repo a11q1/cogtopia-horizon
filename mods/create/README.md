@@ -3,7 +3,8 @@
 Deux slices sur le SDK Horizon courant (API 0.2) : un moteur créatif, des
 arbres, des engrenages, une boîte de vitesses, un réseau RPM/stress tické, du
 NBT persistant et des commandes de diagnostic. Ce n'est pas le port complet de
-Create : ni tapis, ni machines, ni contraptions, ni rendu animé.
+Create : ni contraptions, ni rendu complet ; le rendu animé des arbres et
+engrenages est un prototype client (voir « Rendu client »).
 
 ## Contenu
 
@@ -59,7 +60,31 @@ Changer de mode remet la progression partielle à zéro.
 
 Le calcul tourne au `level_tick_pre` côté serveur. Chaque block entity écrit
 son NBT seulement quand la valeur change, puis le publie aux clients via
-`block_entity_update_tag`.
+`block_entity_update_tag`. Les arbres et les deux engrenages sont en plus
+resynchronisés par `block_entity_sync` à chaque changement de payload, pour que
+le rendu client voie le nouveau RPM.
+
+## Rendu client (prototype)
+
+`src/render.rs` dessine un rotor qui tourne sur le client, sans changer le
+réseau cinétique :
+
+- les modèles sources `create:block/{shaft,cogwheel,large_cogwheel}_rotor` sont
+  enregistrés par `standalone_models` (une forme tournée par axe) avec le moyeu
+  `create:block/rotor_hub`, puis résolus dans `model_baking_completed` ;
+- `block_entity_submit` lit `kind`, `axis` et `rpm` dans le NBT répliqué,
+  dessine le moyeu statique puis le rotor avec `terrain_model` ;
+- `spin(axe, pivot, rpm * 0.3, phase)` fait tourner la géométrie sur l'horloge
+  d'animation du client, partial tick compris ; `keep` met le résultat en
+  cache et le jeu continue à la faire tourner ;
+- les trois blocs déclarent `render_shape: ENTITYBLOCK_ANIMATED` et
+  `occludes: false` : leur modèle blockstate n'est pas dans le chunk mesh, le
+  block entity renderer dessine tout le bloc, et les faces des voisins sont
+  dessinées. Sans le renderer, le bloc est invisible ;
+- les icônes d'item gardent les anciens modèles pleins.
+
+Le sens vient du signe de `rpm` (`direction` déjà appliqué par le serveur).
+Aucun test en jeu n'a encore été fait pour ce prototype.
 
 ## NBT (version 2)
 

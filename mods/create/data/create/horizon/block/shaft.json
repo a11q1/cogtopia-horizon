@@ -3,7 +3,9 @@
   "properties": {
     "hardness": 2.0,
     "explosion_resistance": 3.0,
-    "requires_tool": true
+    "requires_tool": true,
+    "occludes": false,
+    "render_shape": "ENTITYBLOCK_ANIMATED"
   },
   "item": true
 }

@@ -1,0 +1,69 @@
+{
+  "textures": {
+    "particle": "minecraft:block/iron_block",
+    "axle": "minecraft:block/iron_block",
+    "vane": "minecraft:block/oak_planks"
+  },
+  "elements": [
+    {
+      "from": [7, 0, 7],
+      "to": [9, 16, 9],
+      "faces": {
+        "down": { "texture": "#axle" },
+        "up": { "texture": "#axle" },
+        "north": { "texture": "#axle" },
+        "south": { "texture": "#axle" },
+        "west": { "texture": "#axle" },
+        "east": { "texture": "#axle" }
+      }
+    },
+    {
+      "from": [1, 7, 7],
+      "to": [7, 9, 9],
+      "faces": {
+        "down": { "texture": "#vane" },
+        "up": { "texture": "#vane" },
+        "north": { "texture": "#vane" },
+        "south": { "texture": "#vane" },
+        "west": { "texture": "#vane" },
+        "east": { "texture": "#vane" }
+      }
+    },
+    {
+      "from": [9, 7, 7],
+      "to": [15, 9, 9],
+      "faces": {
+        "down": { "texture": "#vane" },
+        "up": { "texture": "#vane" },
+        "north": { "texture": "#vane" },
+        "south": { "texture": "#vane" },
+        "west": { "texture": "#vane" },
+        "east": { "texture": "#vane" }
+      }
+    },
+    {
+      "from": [7, 7, 1],
+      "to": [9, 9, 7],
+      "faces": {
+        "down": { "texture": "#vane" },
+        "up": { "texture": "#vane" },
+        "north": { "texture": "#vane" },
+        "south": { "texture": "#vane" },
+        "west": { "texture": "#vane" },
+        "east": { "texture": "#vane" }
+      }
+    },
+    {
+      "from": [7, 7, 9],
+      "to": [9, 9, 15],
+      "faces": {
+        "down": { "texture": "#vane" },
+        "up": { "texture": "#vane" },
+        "north": { "texture": "#vane" },
+        "south": { "texture": "#vane" },
+        "west": { "texture": "#vane" },
+        "east": { "texture": "#vane" }
+      }
+    }
+  ]
+}
