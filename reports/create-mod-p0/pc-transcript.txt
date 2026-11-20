@@ -1,0 +1,12 @@
+Create P0/P2 — belt feeds press, hopper drains it, CT152, Horizon 5ef7734, 2026-11-20
+
+# two east-facing belts -> press at 602, motor at 603, hopper below, chest below it
+# 8 cobblestone inserted at belt 600, 12 s later:
+belt at 600 64 0: {version:1,facing:"east",moved:8,slots:[empty,empty,empty,empty,empty,empty,empty,empty]}
+belt at 601 64 0: {version:1,facing:"east",moved:8,slots:[empty,empty,empty,empty,empty,empty,empty,empty]}
+press at 602 64 0: {version:2,kind:"press",axis:"",powered:false,direction:1,status:"running",rpm:16,ratio:1/1,usage:16,capacity:1024,source:[I;603,64,0],distance:1},input:minecraft:cobblestonex4,output:empty,progress:19/40,crafted:4
+602 62 0 chest: [{count: 4, Slot: 0b, id: "minecraft:stone"}]
+
+# stop/start: the hopper finishes the input, the chest keeps every stone
+press at 602 64 0: {version:2,kind:"press",axis:"",powered:false,direction:1,status:"running",rpm:16,ratio:1/1,usage:16,capacity:1024,source:[I;603,64,0],distance:1},input:empty,output:empty,progress:0/40,crafted:8
+602 62 0 chest: [{count: 8, Slot: 0b, id: "minecraft:stone"}]

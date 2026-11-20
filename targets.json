@@ -68,12 +68,12 @@
     ],
     "tests": 24,
     "package_0b14f8a": {
-      "bytes": 53132,
-      "sha256": "0128403ab2349f0cd4be38d1dcc4de5630bbef2a2fd1befaf45a2580796062b1"
+      "bytes": 54189,
+      "sha256": "2cc78e4299a52eb2f919eeb10adb7f5086de02e4ee806337c7319236734fb9d6"
     },
     "package_5ef7734": {
-      "bytes": 53129,
-      "sha256": "4db47efc4212f0d6e3538121057b065fb0690685d21fee419574264ffc59fba2"
+      "bytes": 54186,
+      "sha256": "55027ac45f4dfc1f774044348edc9bc342e08e878d3ed54d61145cd3a5b96402"
     },
     "validated_on": {
       "host": "CT152",
@@ -94,7 +94,8 @@
       "redstone clutch",
       "redstone gearshift and signed RPM",
       "mechanical press with input/output and pressing recipes",
-      "belt with internal slots and container transfer"
+      "belt with internal slots and container transfer",
+      "press ITEMS capability: belts feed it, hoppers drain it"
     ]
   },
   "create_build_launcher": "0.2.69-lab-only",

@@ -28,7 +28,9 @@ ne l'alimente ; alimentée, elle ouvre le réseau (les nœuds en aval tombent en
 `idle`). Une gearshift transmet toujours, mais inverse le sens de rotation en
 aval quand elle est alimentée. Les RPM sont signés : un maillage d'engrenages
 inverse aussi le sens. Une presse est un **nœud terminal** : elle prend la
-rotation mais ne la transmet pas, et n'usine que si le réseau tourne. Un tapis
+rotation mais ne la transmet pas, et n'usine que si le réseau tourne. Elle
+expose une capacité `horizon:items` à deux slots (0 = entrée, 1 = sortie) :
+un tapis peut l'alimenter, un hopper peut prélever la sortie. Un tapis
 est indépendant du réseau pour ce slice : il avance d'un slot toutes les
 5 ticks, dans sa direction `facing`, et livre au bloc devant (autre tapis ou
 conteneur vanilla).
@@ -108,10 +110,10 @@ horizon-launcher native-build mods/create --version <nightly> \
 
 ## Validation du 20 novembre 2026
 
-- SDK `0b14f8a` : `check` **338 items d'API**, **24 tests**, fmt, clippy,
-  paquet `create.hmod` 53 132 o, SHA-256 `0128403a…`.
+- SDK `0b14f8a` : `check` **346 items d'API**, **24 tests**, fmt, clippy,
+  paquet `create.hmod` 54 189 o, SHA-256 `2cc78e42…`.
 - Serveur jetable CT152, Horizon nightly `5ef7734` : même source recompilée
-  sans changement d'API, paquet 53 129 o, SHA-256 `4db47efc…`.
+  sans changement d'API, paquet 54 186 o, SHA-256 `55027ac4…`.
 - En jeu : migration v1 → v2 d'un réseau existant ; petit → grand engrenage
   16 → 8 RPM (ratio 1/2) ; arbre après la boîte de vitesses à 8 RPM sur l'axe
   z ; surcharge 72 SU / 64 SU à 1 RPM → 0 RPM ; retrait des nœuds en trop →
@@ -128,6 +130,8 @@ horizon-launcher native-build mods/create --version <nightly> \
 - Tapis : 8 cobblestone insérés dans le premier tapis ; 2 s plus tard le second
   tapis les porte ; 10 s plus tard le coffre contient les 8 ; redémarrage →
   tapis vides et coffre intact.
+- Automatisation : 2 tapis → presse → hopper → coffre ; après 12 s la presse a
+  `crafted:4` et le coffre 4 stone ; après redémarrage `crafted:8` et 8 stone.
 - Non testé : deux clients, rendu animé, survie longue, autres machines.
 
 Détail et journaux : `reports/workstreams/create-mod-p0.md`.

@@ -55,11 +55,11 @@ use std::sync::OnceLock;
 
 use mod_api::{
     self, AttachmentType, BlockEntityPart, BlockEntityTickEvent, BlockEntityTickReply,
-    BlockEntityTicksEvent, BlockEntityTypeKey, BlockEntityUpdateTagEvent, BlockPart, Command,
-    CommandArgumentValue, CommandInvocation, CommandSource, Compound, Flow, Holder, Hooks, Host,
-    HostSide, HostTransaction, ITEMS, ItemPlace, ItemResource, ItemStack, LevelRef,
-    LevelTickPreEvent, RegisterCommandsEvent, Registrar, RegistrationContext, RunModCommandEvent,
-    ServerHost, Tag, Text,
+    BlockEntityTicksEvent, BlockEntityTypeKey, BlockEntityUpdateTagEvent, BlockPart, BlockSide,
+    Command, CommandArgumentValue, CommandInvocation, CommandSource, Compound, Flow, Holder, Hooks,
+    Host, HostSide, HostTransaction, ITEMS, ItemPlace, ItemResource, ItemStack, LevelRef,
+    LevelTickPreEvent, RegisterCommandsEvent, Registrar, RegistrationContext, ResourceHandler,
+    RunModCommandEvent, ServerHost, Tag, Text, Transaction,
 };
 
 mod kinetic;
@@ -625,6 +625,45 @@ impl Press {
         true
     }
 
+    /// Put up to `count` items in the input slot; returns how many went in.
+    fn accept_input(&mut self, stack: &ItemStack, count: u32) -> u32 {
+        match self.input.as_mut() {
+            None => {
+                let moved = count.min(PRESS_STACK);
+                if let Some(made) = ItemStack::new(stack.item(), moved) {
+                    self.input = Some(made);
+                    moved
+                } else {
+                    0
+                }
+            }
+            Some(current) if current.is_stackable_with(stack) => {
+                let room = PRESS_STACK.saturating_sub(current.count());
+                let moved = room.min(count);
+                let _ = current.grow(moved);
+                moved
+            }
+            Some(_) => 0,
+        }
+    }
+
+    /// Take up to `count` of `stack` from the output slot.
+    fn take_output(&mut self, stack: &ItemStack, count: u32) -> u32 {
+        let Some(current) = self.output.as_ref() else {
+            return 0;
+        };
+        if !current.is_stackable_with(stack) {
+            return 0;
+        }
+        let moved = current.count().min(count);
+        if moved == current.count() {
+            self.output = None;
+        } else if let Some(current) = self.output.as_mut() {
+            let _ = current.set_count(current.count() - moved);
+        }
+        moved
+    }
+
     fn can_accept(&self, result: &ItemStack) -> bool {
         match self.output.as_ref() {
             None => true,
@@ -692,6 +731,117 @@ fn encode_stack_field(
             .to_nbt(host)
             .map(Tag::Compound)
             .ok_or_else(|| format!("cannot encode {key}: the host cannot name its item")),
+    }
+}
+
+/// The press's `horizon:items` capability: slot 0 is the input, slot 1 the output.
+struct PressItems(BlockSide);
+
+impl PressItems {
+    fn load(&self, host: &dyn Host) -> Option<(mod_api::BlockEntityRef, Press)> {
+        let entity = host.block_entity(self.0.level, self.0.pos)?;
+        let nbt = entity.data(host)?;
+        let press = if nbt.is_empty() {
+            Press::new()
+        } else {
+            Press::decode(host, &nbt).ok()?
+        };
+        Some((entity, press))
+    }
+}
+
+impl ResourceHandler<ItemResource> for PressItems {
+    fn size(&self, _host: &mut dyn ServerHost) -> usize {
+        2
+    }
+
+    fn resource(&self, host: &mut dyn ServerHost, index: usize) -> Option<ItemResource> {
+        let (_, press) = self.load(host)?;
+        let stack = match index {
+            0 => press.input.as_ref(),
+            1 => press.output.as_ref(),
+            _ => None,
+        }?;
+        Some(ItemResource::of(stack))
+    }
+
+    fn amount(&self, host: &mut dyn ServerHost, index: usize) -> u32 {
+        let Some((_, press)) = self.load(host) else {
+            return 0;
+        };
+        match index {
+            0 => press.input.as_ref().map_or(0, ItemStack::count),
+            1 => press.output.as_ref().map_or(0, ItemStack::count),
+            _ => 0,
+        }
+    }
+
+    fn capacity(&self, host: &mut dyn ServerHost, index: usize, resource: &ItemResource) -> u32 {
+        if index != 0 {
+            return 0;
+        }
+        let Some((_, press)) = self.load(host) else {
+            return 0;
+        };
+        match press.input.as_ref() {
+            None => PRESS_STACK,
+            Some(current) if current.is_stackable_with(resource.as_stack()) => {
+                PRESS_STACK.saturating_sub(current.count())
+            }
+            Some(_) => 0,
+        }
+    }
+
+    fn is_valid(&self, host: &mut dyn ServerHost, index: usize, resource: &ItemResource) -> bool {
+        index == 0 && self.capacity(host, index, resource) > 0
+    }
+
+    fn insert(
+        &self,
+        host: &mut dyn ServerHost,
+        _tx: &Transaction,
+        index: usize,
+        resource: &ItemResource,
+        amount: u32,
+    ) -> u32 {
+        if index != 0 {
+            return 0;
+        }
+        let Some((entity, mut press)) = self.load(&*host) else {
+            return 0;
+        };
+        let moved = press.accept_input(resource.as_stack(), amount);
+        if moved == 0 {
+            return 0;
+        }
+        if let Ok(nbt) = press.encode(&*host) {
+            let _ = entity.replace_data(host, nbt);
+        }
+        moved
+    }
+
+    fn extract(
+        &self,
+        host: &mut dyn ServerHost,
+        _tx: &Transaction,
+        index: usize,
+        resource: &ItemResource,
+        amount: u32,
+    ) -> u32 {
+        if index != 1 {
+            return 0;
+        }
+        let Some((entity, mut press)) = self.load(&*host) else {
+            return 0;
+        };
+        let moved = press.take_output(resource.as_stack(), amount);
+        if moved == 0 {
+            return 0;
+        }
+        if let Ok(nbt) = press.encode(&*host) {
+            let _ = entity.replace_data(host, nbt);
+        }
+        moved
     }
 }
 
@@ -932,6 +1082,49 @@ impl Belt {
             let target_nbt = target.encode(&*host)?;
             entity.replace_data(host, target_nbt).map_err(|error| {
                 format!("cannot write the belt at {}: {error:?}", format_pos(front))
+            })?;
+            let left = stack.count() - moved;
+            if left > 0 {
+                let mut rest = stack;
+                let _ = rest.set_count(left);
+                self.slots[BELT_SLOTS - 1] = Some(rest);
+            }
+            self.moved = self.moved.saturating_add(moved);
+            return Ok(true);
+        }
+
+        let front_is_press = level
+            .block(&*host, front)
+            .map(|block| block.id(&*host) == PRESS_ID)
+            .unwrap_or(false);
+        if front_is_press {
+            let Some(entity) = host.block_entity(level, front) else {
+                self.slots[BELT_SLOTS - 1] = Some(stack);
+                return Ok(changed);
+            };
+            let Some(nbt) = entity.data(&*host) else {
+                self.slots[BELT_SLOTS - 1] = Some(stack);
+                return Ok(changed);
+            };
+            let mut press = match Press::decode(&*host, &nbt) {
+                Ok(press) => press,
+                Err(error) => {
+                    eprintln!(
+                        "create: invalid press NBT at {}: {error}",
+                        format_pos(front)
+                    );
+                    self.slots[BELT_SLOTS - 1] = Some(stack);
+                    return Ok(changed);
+                }
+            };
+            let moved = press.accept_input(&stack, 1);
+            if moved == 0 {
+                self.slots[BELT_SLOTS - 1] = Some(stack);
+                return Ok(changed);
+            }
+            let press_nbt = press.encode(&*host)?;
+            entity.replace_data(host, press_nbt).map_err(|error| {
+                format!("cannot write the press at {}: {error:?}", format_pos(front))
             })?;
             let left = stack.count() - moved;
             if left > 0 {
@@ -1281,6 +1474,7 @@ impl Hooks for Mod {
         if let Err(error) = r.block_entity_part(&press, PressPart) {
             eprintln!("create: cannot attach the press Part: {error}");
         }
+        r.block_entity_capability(&ITEMS, &press, |_, at| Some(Box::new(PressItems(at))));
         if let Err(error) = r.block_entity_part(&belt, BeltPart) {
             eprintln!("create: cannot attach the belt Part: {error}");
         }
