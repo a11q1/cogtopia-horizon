@@ -7,6 +7,7 @@
     "create:large_cogwheel",
     "create:gearbox",
     "create:clutch",
-    "create:gearshift"
+    "create:gearshift",
+    "create:mechanical_press"
   ]
 }

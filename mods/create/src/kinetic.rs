@@ -94,6 +94,8 @@ pub enum Kind {
     },
     /// A gearbox couples any two faces at 1:1.
     Gearbox,
+    /// A press is a leaf: it takes rotation but does not transmit it.
+    Press,
 }
 
 impl Kind {
@@ -101,6 +103,7 @@ impl Kind {
     pub fn weight(self) -> u32 {
         match self {
             Self::Shaft | Self::Clutch | Self::Gearshift | Self::Gearbox => STRESS_PER_SHAFT,
+            Self::Press => STRESS_LARGE_COG,
             Self::Cog { size: 1 } => STRESS_PER_SHAFT,
             Self::Cog { .. } => STRESS_LARGE_COG,
         }
@@ -165,6 +168,14 @@ impl Node {
     pub fn gearbox() -> Self {
         Self {
             kind: Kind::Gearbox,
+            axis: None,
+            reversed: false,
+        }
+    }
+
+    pub fn press() -> Self {
+        Self {
+            kind: Kind::Press,
             axis: None,
             reversed: false,
         }
@@ -307,7 +318,7 @@ impl Edge {
         match self {
             Self::Any => Some(ratio),
             Self::Axial => match (from.axis, to.axis, to.kind) {
-                (_, _, Kind::Gearbox) => Some(ratio),
+                (_, _, Kind::Gearbox | Kind::Press) => Some(ratio),
                 (Some(a), Some(b), _) if a == b => Some(ratio),
                 _ => None,
             },
@@ -325,6 +336,7 @@ fn edges(position: [i32; 3], node: Node) -> Vec<([i32; 3], Edge)> {
                 out.push((offset(position, direction), Edge::Any));
             }
         }
+        Kind::Press => {}
         Kind::Shaft | Kind::Clutch | Kind::Gearshift | Kind::Cog { .. } => {
             let Some(axis) = node.axis else {
                 return out;
@@ -447,6 +459,18 @@ mod tests {
         // The ratio alone halves the magnitude; the mesh's direction flips
         // the sign, which `Reach::direction` carries.
         assert_eq!(network[&[1, 0, 1]].ratio.rpm(-16), -8);
+    }
+
+    #[test]
+    fn a_press_is_a_leaf_that_takes_rotation() {
+        let network = collect([0, 0, 0], |[x, y, z]| match (x, y, z) {
+            (1, 0, 0) => Some(Node::shaft(Axis::X)),
+            (2, 0, 0) => Some(Node::press()),
+            (3, 0, 0) => Some(Node::shaft(Axis::X)),
+            _ => None,
+        });
+        assert!(network.contains_key(&[2, 0, 0]));
+        assert!(!network.contains_key(&[3, 0, 0]));
     }
 
     #[test]

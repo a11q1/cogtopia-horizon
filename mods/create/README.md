@@ -16,6 +16,7 @@ Create : ni tapis, ni machines, ni contraptions, ni rendu animé.
 | Gearbox | `create:gearbox` | couple deux faces à 1:1, virage 90° |
 | Clutch | `create:clutch` | transmet tant qu'elle n'est pas alimentée en redstone |
 | Gearshift | `create:gearshift` | inverse le sens du réseau quand elle est alimentée |
+| Mechanical Press | `create:mechanical_press` | machine terminale : presse un item quand le réseau tourne |
 
 Le moteur entraîne les nœuds de ses six faces. Un arbre ou un engrenage
 continue le long de son `axis`. Deux engrenages de même axe se maillent
@@ -25,13 +26,14 @@ vitesses. Une clutch se comporte comme un arbre tant qu'aucun signal redstone
 ne l'alimente ; alimentée, elle ouvre le réseau (les nœuds en aval tombent en
 `idle`). Une gearshift transmet toujours, mais inverse le sens de rotation en
 aval quand elle est alimentée. Les RPM sont signés : un maillage d'engrenages
-inverse aussi le sens.
+inverse aussi le sens. Une presse est un **nœud terminal** : elle prend la
+rotation mais ne la transmet pas, et n'usine que si le réseau tourne.
 
 ## Réseau cinétique
 
 - jusqu'à **4 096** nœuds par moteur ;
 - **8 SU** par arbre, clutch, gearshift, petit engrenage ou boîte ; **16 SU**
-  par grand engrenage ;
+  par grand engrenage ou presse ;
 - capacité **64 SU par RPM** ;
 - à 16 RPM : 1 024 SU ; au-delà, `overstressed` et **0 RPM** ;
 - un moteur arrêté est `idle`, pas surchargé ;
@@ -46,9 +48,12 @@ son NBT seulement quand la valeur change, puis le publie aux clients via
 Moteur : `rpm`, `status`, `shafts`, `cogs`, `gearboxes`, `usage`, `capacity`.
 
 Nœud : `kind` (`shaft`, `clutch`, `gearshift`, `cog_small`, `cog_large`,
-`gearbox`), `axis`, `powered` (0/1, clutch/gearshift), `direction` (-1/0/1),
-`status`, `rpm` (signé), `ratio_num`/`ratio_den`,
-`usage`, `capacity`, `source` (IntArray[3] ou vide), `distance`.
+`gearbox`, `press`), `axis`, `powered` (0/1, clutch/gearshift), `direction`
+(-1/0/1), `status`, `rpm` (signé), `ratio_num`/`ratio_den`, `usage`,
+`capacity`, `source` (IntArray[3] ou vide), `distance`.
+
+Presse en plus : `input` et `output` (compounds d'ItemStack, vides si aucun),
+`progress` (0–40), `crafted` (compteur).
 
 Les payloads version 1 du premier slice restent lisibles : un nœud sans `kind`
 est un arbre, un moteur sans `cogs`/`gearboxes` compte zéro. Ils sont réécrits
@@ -59,7 +64,12 @@ en version 2 au tick suivant.
 ```text
 /create info [<x> <y> <z>]
 /create setrpm <rpm> [<x> <y> <z>]
+/create press insert <item> <count> [<x> <y> <z>]
+/create press extract [<x> <y> <z>]
 ```
+
+Recettes de presse : cobblestone → stone, stone → stone_bricks, iron_ingot →
+iron_block, gold_ingot → gold_block, sand → sandstone. 40 ticks par pièce.
 
 `info` lit le moteur ou le nœud sous les pieds du joueur, ou aux coordonnées
 données. `setrpm` exige le niveau de permission 2 et ne cible qu'un moteur.
@@ -88,10 +98,10 @@ horizon-launcher native-build mods/create --version <nightly> \
 
 ## Validation du 20 novembre 2026
 
-- SDK `0b14f8a` : `check` 261 items d'API, **21 tests**, fmt, clippy, paquet
-  `create.hmod` 40 680 o, SHA-256 `cf44805a…`.
+- SDK `0b14f8a` : `check` **312 items d'API**, **23 tests**, fmt, clippy,
+  paquet `create.hmod` 47 244 o, SHA-256 `63747638…`.
 - Serveur jetable CT152, Horizon nightly `5ef7734` : même source recompilée
-  sans changement d'API, paquet 40 679 o, SHA-256 `f941fdb4…`.
+  sans changement d'API, paquet 47 241 o, SHA-256 `e370d13e…`.
 - En jeu : migration v1 → v2 d'un réseau existant ; petit → grand engrenage
   16 → 8 RPM (ratio 1/2) ; arbre après la boîte de vitesses à 8 RPM sur l'axe
   z ; surcharge 72 SU / 64 SU à 1 RPM → 0 RPM ; retrait des nœuds en trop →
@@ -102,6 +112,9 @@ horizon-launcher native-build mods/create --version <nightly> \
 - Gearshift : +16 en aval sans redstone ; redstone → -16 ; moteur à -16 +
   gearshift alimentée → +16 ; arrêt/redémarrage → `powered:true` et inversion
   conservés. Les RPM signés traversent aussi un maillage d'engrenages.
+- Presse : 3 cobblestone insérés, 4 s à 16 RPM → 2 stone, 1 cobblestone restant,
+  `crafted:2` ; moteur arrêté → `progress:0` et aucun usinage ; redémarrage →
+  entrée/sortie/progression conservées, `crafted:4`.
 - Non testé : deux clients, rendu animé, survie longue, autres machines.
 
 Détail et journaux : `reports/workstreams/create-mod-p0.md`.

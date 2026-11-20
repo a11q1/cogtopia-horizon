@@ -11,12 +11,12 @@ le tick, le NBT, les ratios et les commandes.
 |---|---|
 | Projet | `mods/create/` |
 | API | 0.2, SDK `0b14f8acfd97fa2c750e42795249dcc981178ca4` |
-| Blocs | `creative_motor`, `shaft`, `cogwheel`, `large_cogwheel`, `gearbox`, `clutch`, `gearshift` |
-| Tests | **21** (réseau, ratios, clutch, gearshift, NBT v1→v2, commandes) |
-| Paquet 0b14f8a | 40 680 o, SHA-256 `cf44805a2a9d9e168a9ba4b6d5eece16d8dde5a2a01cbaf76ef4590d56c1abef` |
-| Paquet 5ef7734 (validation) | 40 679 o, SHA-256 `f941fdb46ba07cba69f7bc2486fadb357c057ec6d95dfd1be6b8edd86095460e` |
+| Blocs | `creative_motor`, `shaft`, `cogwheel`, `large_cogwheel`, `gearbox`, `clutch`, `gearshift`, `mechanical_press` |
+| Tests | **23** (réseau, ratios, clutch, gearshift, presse, NBT, commandes) |
+| Paquet 0b14f8a | 47 244 o, SHA-256 `637476386776c84c5358ac4333cf42f5475997521dbfb8b139064457e7ff6e99` |
+| Paquet 5ef7734 (validation) | 47 241 o, SHA-256 `e370d13e4b86f616e55548c4a5de480e487c8c6d307214d2242265967bcf0c7b` |
 
-`cargo horizon-mod check` : **261 items d'API**, 3 Part kinds, 1 capacité,
+`cargo horizon-mod check` : **312 items d'API**, 3 Part kinds, 1 capacité,
 9 hooks, 61 champs/variantes, 82 méthodes, 17 traits, 70 types.
 
 ## Modèle
@@ -31,6 +31,9 @@ le tick, le NBT, les ratios et les commandes.
 - gearshift : transmet toujours, inverse le sens en aval quand elle est
   alimentée ; les RPM sont signés et un maillage d'engrenages inverse aussi le
   sens ;
+- presse : nœud terminal (16 SU), usine un item en 40 ticks quand le réseau
+  tourne ; recettes cobblestone → stone, stone → stone_bricks, fer → bloc de
+  fer, or → bloc d'or, sable → grès ;
 - 4 096 nœuds maximum ; 8 SU par arbre/clutch/gearshift/petit engrenage/boîte,
   16 SU par grand engrenage, 64 SU par RPM ;
 - surcharge → `overstressed`, RPM délivré 0 ; moteur arrêté → `idle` ;
@@ -62,11 +65,14 @@ le mod compilé (`native-build --server-output`, profil optimisé, 21 s).
 | Gearshift alimentée | -16 en aval |
 | Moteur -16 + gearshift alimentée | +16 en aval |
 | Redémarrage avec gearshift alimentée | `powered:true`, inversion conservée |
+| Presse à 16 RPM | 3 cobblestone → 2 stone en 4 s, `crafted:2` |
+| Moteur arrêté | `progress:0`, aucun usinage |
+| Redémarrage | entrée/sortie/progression conservées, `crafted:4` |
 
-Journaux : `s2-server.log`, `cl-server.log`, `gs-server.log` ; transcripts :
-`s2-transcript.txt`, `cl-transcript.txt`, `gs-transcript.txt` ; scripts de
-test : `s2-in-game-a.sh`, `-b.sh`, `-c.sh`, `cl-in-game.sh`, `gs-in-game-a.sh`,
-`gs-in-game-b.sh`.
+Journaux : `s2-server.log`, `cl-server.log`, `gs-server.log`, `pr-server.log` ;
+transcripts : `s2-transcript.txt`, `cl-transcript.txt`, `gs-transcript.txt`,
+`pr-transcript.txt` ; scripts de test : `s2-in-game-a.sh`, `-b.sh`, `-c.sh`,
+`cl-in-game.sh`, `gs-in-game-a.sh`, `gs-in-game-b.sh`, `pr-in-game.sh`.
 
 ## Preuves
 
@@ -79,6 +85,8 @@ test : `s2-in-game-a.sh`, `-b.sh`, `-c.sh`, `cl-in-game.sh`, `gs-in-game-a.sh`,
 | `reports/create-mod-p0/cl-server.log` | clutch ouverte/fermée et persistance |
 | `reports/create-mod-p0/gs-test.log` | 21 tests avec la gearshift |
 | `reports/create-mod-p0/gs-server.log` | inversion et persistance |
+| `reports/create-mod-p0/pr-test.log` | 23 tests avec la presse |
+| `reports/create-mod-p0/pr-server.log` | presse, arrêt et persistance |
 | `reports/create-mod-p0/s2-check.log` | `horizon-mod check`, 260 items |
 | `reports/create-mod-p0/s2-clippy.log` | clippy `-D warnings` |
 | `reports/create-mod-p0/s2-pkg-check.log` | `check` du paquet |
@@ -94,6 +102,8 @@ test : `s2-in-game-a.sh`, `-b.sh`, `-c.sh`, `cl-in-game.sh`, `gs-in-game-a.sh`,
 - Pas de test à deux clients ni de prédiction client.
 - Pas d'engrenages coniques verticaux ni d'axes verticaux complets ; la
   gearshift inverse un réseau existant mais ne change pas de rapport.
+- Pas de tapis ni de transfert automatique : la presse s'alimente par commande.
+  `/create press extract` n'est pas testé en jeu (il faut un joueur).
 - Le serveur de validation est un monde jetable sur CT152 ; le pin déployé
   `b99cab5` de CT137 n'a pas bougé.
 - Le paquet 0b14f8a n'a pas été lancé ; c'est la même source recompilée sans

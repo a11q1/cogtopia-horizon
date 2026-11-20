@@ -16,7 +16,7 @@
 | P0 — Sable ancre | `mods/sable` : block entity + NBT + commande | `check` + `build` + 8 tests | [`sable-p0.md`](sable-p0.md) |
 | P0 — Jade overlay | `mods/jade` : overlay client + `/jade` | `check` + `build` + 13 tests | [`jade-p0.md`](jade-p0.md) |
 | C1 — Create candidat | archive `4206494`, audit 114 injections, build natif legacy | 322 tests + build 15 min 8 s | [`create-candidate-4206494.md`](create-candidate-4206494.md) |
-| C2 — Create P0/P1 SDK | `mods/create` : moteur, arbre, engrenages, boîte de vitesses, clutch, gearshift, réseau RPM/stress, NBT, commandes | 21 tests + validation en jeu | [`create-mod-p0.md`](create-mod-p0.md) |
+| C2 — Create P0/P1 SDK | `mods/create` : moteur, arbre, engrenages, boîte de vitesses, clutch, gearshift, presse, réseau RPM/stress, NBT, commandes | 23 tests + validation en jeu | [`create-mod-p0.md`](create-mod-p0.md) |
 
 **Total : 279 tests verts** (`cargo test --workspace` sur CT 152), `cargo fmt
 --all --check` et `cargo clippy --workspace --all-targets -D warnings` propres.

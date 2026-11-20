@@ -5,5 +5,6 @@
   "block.create.large_cogwheel": "Large Cogwheel",
   "block.create.gearbox": "Gearbox",
   "block.create.clutch": "Clutch",
-  "block.create.gearshift": "Gearshift"
+  "block.create.gearshift": "Gearshift",
+  "block.create.mechanical_press": "Mechanical Press"
 }

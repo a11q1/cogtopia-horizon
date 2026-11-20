@@ -54,11 +54,12 @@ use std::collections::BTreeSet;
 use std::sync::OnceLock;
 
 use mod_api::{
-    self, AttachmentType, BlockEntityPart, BlockEntityTickEvent, BlockEntityTicksEvent,
-    BlockEntityTypeKey, BlockEntityUpdateTagEvent, BlockPart, Command, CommandArgumentValue,
-    CommandInvocation, CommandSource, Compound, Flow, Holder, Hooks, Host, HostSide, LevelRef,
-    LevelTickPreEvent, RegisterCommandsEvent, Registrar, RegistrationContext, RunModCommandEvent,
-    ServerHost, Tag, Text,
+    self, AttachmentType, BlockEntityPart, BlockEntityTickEvent, BlockEntityTickReply,
+    BlockEntityTicksEvent, BlockEntityTypeKey, BlockEntityUpdateTagEvent, BlockPart, Command,
+    CommandArgumentValue, CommandInvocation, CommandSource, Compound, Flow, Holder, Hooks, Host,
+    HostSide, HostTransaction, ItemPlace, ItemResource, ItemStack, LevelRef, LevelTickPreEvent,
+    RegisterCommandsEvent, Registrar, RegistrationContext, RunModCommandEvent, ServerHost, Tag,
+    Text,
 };
 
 mod kinetic;
@@ -74,6 +75,7 @@ const LARGE_COG_ID: &str = "create:large_cogwheel";
 const GEARBOX_ID: &str = "create:gearbox";
 const CLUTCH_ID: &str = "create:clutch";
 const GEARSHIFT_ID: &str = "create:gearshift";
+const PRESS_ID: &str = "create:mechanical_press";
 
 const MOTOR_PATH: &str = "creative_motor";
 const SHAFT_PATH: &str = "shaft";
@@ -82,6 +84,7 @@ const LARGE_COG_PATH: &str = "large_cogwheel";
 const GEARBOX_PATH: &str = "gearbox";
 const CLUTCH_PATH: &str = "clutch";
 const GEARSHIFT_PATH: &str = "gearshift";
+const PRESS_PATH: &str = "mechanical_press";
 
 /// NBT schema version written by this build.
 const SCHEMA_VERSION: i32 = 2;
@@ -98,6 +101,7 @@ static LARGE_COG_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
 static GEARBOX_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
 static CLUTCH_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
 static GEARSHIFT_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
+static PRESS_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
 
 /// The per-level session registry: which motors and driven nodes exist.
 static KINETIC: AttachmentType<Registry> = AttachmentType {
@@ -157,6 +161,7 @@ enum PartKind {
     Shaft,
     Clutch,
     Gearshift,
+    Press,
     SmallCog,
     LargeCog,
     Gearbox,
@@ -168,6 +173,7 @@ impl PartKind {
             Self::Shaft => "shaft",
             Self::Clutch => "clutch",
             Self::Gearshift => "gearshift",
+            Self::Press => "press",
             Self::SmallCog => "cog_small",
             Self::LargeCog => "cog_large",
             Self::Gearbox => "gearbox",
@@ -179,6 +185,7 @@ impl PartKind {
             "shaft" => Some(Self::Shaft),
             "clutch" => Some(Self::Clutch),
             "gearshift" => Some(Self::Gearshift),
+            "press" => Some(Self::Press),
             "cog_small" => Some(Self::SmallCog),
             "cog_large" => Some(Self::LargeCog),
             "gearbox" => Some(Self::Gearbox),
@@ -191,6 +198,7 @@ impl PartKind {
             kinetic::Kind::Shaft => Self::Shaft,
             kinetic::Kind::Clutch => Self::Clutch,
             kinetic::Kind::Gearshift => Self::Gearshift,
+            kinetic::Kind::Press => Self::Press,
             kinetic::Kind::Gearbox => Self::Gearbox,
             kinetic::Kind::Cog { size: 1 } => Self::SmallCog,
             kinetic::Kind::Cog { .. } => Self::LargeCog,
@@ -206,6 +214,7 @@ struct Motor {
     shafts: u32,
     cogs: u32,
     gearboxes: u32,
+    presses: u32,
     usage: u32,
     capacity: u32,
 }
@@ -218,6 +227,7 @@ impl Motor {
             shafts: 0,
             cogs: 0,
             gearboxes: 0,
+            presses: 0,
             usage: 0,
             capacity: 0,
         }
@@ -231,6 +241,7 @@ impl Motor {
         nbt.insert("shafts".into(), Tag::Int(count(self.shafts)));
         nbt.insert("cogs".into(), Tag::Int(count(self.cogs)));
         nbt.insert("gearboxes".into(), Tag::Int(count(self.gearboxes)));
+        nbt.insert("presses".into(), Tag::Int(count(self.presses)));
         nbt.insert("usage".into(), Tag::Int(count(self.usage)));
         nbt.insert("capacity".into(), Tag::Int(count(self.capacity)));
         nbt
@@ -256,12 +267,20 @@ impl Motor {
         } else {
             0
         };
+        let presses = match field(nbt, "presses") {
+            Some(Tag::Int(value)) => {
+                u32::try_from(*value).map_err(|_| "presses must not be negative".to_owned())?
+            }
+            Some(_) => return Err("presses must be an int".to_owned()),
+            None => 0,
+        };
         Ok(Self {
             rpm,
             status: read_status(nbt)?,
             shafts: read_count(nbt, "shafts")?,
             cogs,
             gearboxes,
+            presses,
             usage: read_count(nbt, "usage")?,
             capacity: read_count(nbt, "capacity")?,
         })
@@ -269,12 +288,13 @@ impl Motor {
 
     fn snbt(&self) -> String {
         format!(
-            "{{version:{SCHEMA_VERSION},rpm:{},status:{:?},shafts:{},cogs:{},gearboxes:{},usage:{},capacity:{}}}",
+            "{{version:{SCHEMA_VERSION},rpm:{},status:{:?},shafts:{},cogs:{},gearboxes:{},presses:{},usage:{},capacity:{}}}",
             self.rpm,
             self.status.as_str(),
             self.shafts,
             self.cogs,
             self.gearboxes,
+            self.presses,
             self.usage,
             self.capacity
         )
@@ -458,6 +478,257 @@ impl Part {
     }
 }
 
+/// Ticks one pressing operation at any nonzero network speed.
+const PRESS_TICKS: u32 = 40;
+/// Largest stack a press input or output slot holds.
+const PRESS_STACK: u32 = 64;
+
+/// A mechanical press: network fields plus one input, one output and progress.
+struct Press {
+    net: Part,
+    input: Option<ItemStack>,
+    output: Option<ItemStack>,
+    progress: u32,
+    crafted: u32,
+}
+
+impl Press {
+    fn new() -> Self {
+        Self {
+            net: Part::idle(PartKind::Press),
+            input: None,
+            output: None,
+            progress: 0,
+            crafted: 0,
+        }
+    }
+
+    fn decode(host: &dyn Host, nbt: &Compound) -> Result<Self, String> {
+        let net = Part::decode(nbt)?;
+        if net.kind != PartKind::Press {
+            return Err("kind is not press".to_owned());
+        }
+        // The motor may merge network fields into a fresh block entity before
+        // this Part's first tick, so a payload without machine fields is a
+        // press that has not run yet.
+        let progress = match field(nbt, "progress") {
+            Some(Tag::Int(value)) if *value >= 0 => (*value as u32).min(PRESS_TICKS),
+            Some(Tag::Int(_)) => return Err("progress must not be negative".to_owned()),
+            Some(_) => return Err("progress must be an int".to_owned()),
+            None => 0,
+        };
+        let crafted = match field(nbt, "crafted") {
+            Some(Tag::Int(value)) => {
+                u32::try_from(*value).map_err(|_| "crafted must not be negative".to_owned())?
+            }
+            Some(_) => return Err("crafted must be an int".to_owned()),
+            None => 0,
+        };
+        Ok(Self {
+            net,
+            input: decode_stack_field(host, nbt, "input")?,
+            output: decode_stack_field(host, nbt, "output")?,
+            progress,
+            crafted,
+        })
+    }
+
+    fn encode(&self, host: &dyn Host) -> Result<Compound, String> {
+        let mut nbt = self.net.encode();
+        nbt.insert(
+            "input".into(),
+            encode_stack_field(host, self.input.as_ref(), "input")?,
+        );
+        nbt.insert(
+            "output".into(),
+            encode_stack_field(host, self.output.as_ref(), "output")?,
+        );
+        nbt.insert("progress".into(), Tag::Int(count(self.progress)));
+        nbt.insert("crafted".into(), Tag::Int(count(self.crafted)));
+        Ok(nbt)
+    }
+
+    /// `true` when the payload changed and must be written back.
+    fn tick(&mut self, host: &dyn Host, powered: bool) -> bool {
+        if !powered {
+            if self.progress == 0 {
+                return false;
+            }
+            self.progress = 0;
+            return true;
+        }
+        let Some(input) = self.input.as_ref() else {
+            if self.progress == 0 {
+                return false;
+            }
+            self.progress = 0;
+            return true;
+        };
+        let Some(result) = press_result(host, input) else {
+            if self.progress == 0 {
+                return false;
+            }
+            self.progress = 0;
+            return true;
+        };
+        if !self.can_accept(&result) {
+            if self.progress == 0 {
+                return false;
+            }
+            self.progress = 0;
+            return true;
+        }
+        self.progress += 1;
+        if self.progress < PRESS_TICKS {
+            return true;
+        }
+        self.progress = 0;
+        self.crafted = self.crafted.saturating_add(1);
+        // Consume one input.
+        match self.input.as_mut() {
+            Some(stack) if stack.count() > 1 => {
+                let _ = stack.set_count(stack.count() - 1);
+            }
+            _ => self.input = None,
+        }
+        // Merge the result into the output.
+        match self.output.as_mut() {
+            Some(stack) if stack.is_stackable_with(&result) => {
+                let _ = stack.grow(result.count());
+            }
+            _ => self.output = Some(result),
+        }
+        true
+    }
+
+    fn can_accept(&self, result: &ItemStack) -> bool {
+        match self.output.as_ref() {
+            None => true,
+            Some(stack) if !stack.is_stackable_with(result) => false,
+            Some(stack) => stack.count().saturating_add(result.count()) <= PRESS_STACK,
+        }
+    }
+
+    fn snbt(&self, host: &dyn Host) -> String {
+        let show = |stack: &Option<ItemStack>| match stack {
+            Some(stack) => format!("{}x{}", stack.item().id(host), stack.count()),
+            None => "empty".to_owned(),
+        };
+        format!(
+            "{},input:{},output:{},progress:{}/{},crafted:{}",
+            self.net.snbt(),
+            show(&self.input),
+            show(&self.output),
+            self.progress,
+            PRESS_TICKS,
+            self.crafted
+        )
+    }
+}
+
+/// The pressing table. One input item becomes one output item.
+fn press_result(host: &dyn Host, input: &ItemStack) -> Option<ItemStack> {
+    let id = input.item().id(host);
+    let result = match id.as_str() {
+        "minecraft:cobblestone" => "minecraft:stone",
+        "minecraft:stone" => "minecraft:stone_bricks",
+        "minecraft:iron_ingot" => "minecraft:iron_block",
+        "minecraft:gold_ingot" => "minecraft:gold_block",
+        "minecraft:sand" => "minecraft:sandstone",
+        _ => return None,
+    };
+    let identifier = mod_api::Identifier::parse(result).ok()?;
+    let key = host.item_key(&identifier)?;
+    ItemStack::new(key, 1)
+}
+
+fn decode_stack_field(
+    host: &dyn Host,
+    nbt: &Compound,
+    key: &str,
+) -> Result<Option<ItemStack>, String> {
+    match field(nbt, key) {
+        Some(Tag::Compound(entry)) if entry.is_empty() => Ok(None),
+        Some(Tag::Compound(entry)) => ItemStack::from_nbt(host, entry)
+            .map(Some)
+            .ok_or_else(|| format!("{key} is not a valid item stack")),
+        Some(_) => Err(format!("{key} must be a compound")),
+        None => Ok(None),
+    }
+}
+
+fn encode_stack_field(
+    host: &dyn Host,
+    stack: Option<&ItemStack>,
+    key: &str,
+) -> Result<Tag, String> {
+    match stack {
+        None => Ok(Tag::Compound(Compound::new())),
+        Some(stack) => stack
+            .to_nbt(host)
+            .map(Tag::Compound)
+            .ok_or_else(|| format!("cannot encode {key}: the host cannot name its item")),
+    }
+}
+
+/// The press's Part.
+struct PressPart;
+
+#[mod_api::horizon_part]
+impl BlockPart for PressPart {}
+
+#[mod_api::horizon_part]
+impl BlockEntityPart for PressPart {
+    fn block_entity_ticks(&self, _host: &dyn Host, event: &mut BlockEntityTicksEvent<'_>) {
+        event.ticks = true;
+    }
+
+    fn block_entity_tick(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
+        if event.entity.nbt.is_empty() {
+            match Press::new().encode(&*host) {
+                Ok(nbt) => event.entity.nbt = nbt,
+                Err(error) => {
+                    eprintln!("create: cannot initialise the press: {error}");
+                    *event.reply = BlockEntityTickReply::Unchanged;
+                    return;
+                }
+            }
+        }
+        let mut press = match Press::decode(&*host, &event.entity.nbt) {
+            Ok(press) => press,
+            Err(error) => {
+                eprintln!(
+                    "create: invalid press NBT at {}: {error}",
+                    format_pos(event.pos)
+                );
+                *event.reply = BlockEntityTickReply::Unchanged;
+                return;
+            }
+        };
+        let powered = press.net.status == Status::Running && press.net.rpm != 0;
+        if press.tick(&*host, powered) {
+            match press.encode(&*host) {
+                Ok(nbt) => event.entity.nbt = nbt,
+                Err(error) => {
+                    eprintln!("create: cannot encode the press: {error}");
+                    *event.reply = BlockEntityTickReply::Unchanged;
+                }
+            }
+        } else {
+            *event.reply = BlockEntityTickReply::Unchanged;
+        }
+    }
+
+    fn block_entity_update_tag(
+        &self,
+        _event: &mut BlockEntityUpdateTagEvent<'_>,
+    ) -> Option<Compound> {
+        // Item stacks need a host to name their items; the client does not
+        // render the press's contents yet, so there is nothing to publish.
+        None
+    }
+}
+
 /// The motor's Part.
 struct MotorPart;
 
@@ -579,6 +850,7 @@ impl Hooks for Mod {
             .block_entity_type(GEARSHIFT_PATH)
             .blocks(&[GEARSHIFT_ID])
             .build();
+        let press = r.block_entity_type(PRESS_PATH).blocks(&[PRESS_ID]).build();
         let _ = MOTOR_KIND.set(motor);
         let _ = SHAFT_KIND.set(shaft);
         let _ = COG_KIND.set(cog);
@@ -586,6 +858,7 @@ impl Hooks for Mod {
         let _ = GEARBOX_KIND.set(gearbox);
         let _ = CLUTCH_KIND.set(clutch);
         let _ = GEARSHIFT_KIND.set(gearshift);
+        let _ = PRESS_KIND.set(press);
         if let Err(error) = r.block_entity_part(&motor, MotorPart) {
             eprintln!("create: cannot attach the motor Part: {error}");
         }
@@ -606,6 +879,9 @@ impl Hooks for Mod {
         }
         if let Err(error) = r.block_entity_part(&gearshift, GearshiftPart) {
             eprintln!("create: cannot attach the gearshift Part: {error}");
+        }
+        if let Err(error) = r.block_entity_part(&press, PressPart) {
+            eprintln!("create: cannot attach the press Part: {error}");
         }
     }
 
@@ -628,6 +904,19 @@ impl Hooks for Mod {
             "create setrpm <rpm:integer> <x:integer> <y:integer> <z:integer>",
             2,
         ));
+        event.commands.push(Command::op(
+            "create press insert <item:item> <count:integer>",
+            2,
+        ));
+        event.commands.push(Command::op(
+            "create press insert <item:item> <count:integer> <x:integer> <y:integer> <z:integer>",
+            2,
+        ));
+        event.commands.push(Command::op("create press extract", 2));
+        event.commands.push(Command::op(
+            "create press extract <x:integer> <y:integer> <z:integer>",
+            2,
+        ));
     }
 
     fn run_mod_command(
@@ -641,6 +930,13 @@ impl Hooks for Mod {
         let outcome = match event.command.literals.get(1).map(String::as_str) {
             Some("info") => info(host, event),
             Some("setrpm") => set_rpm(host, event),
+            Some("press") => match event.command.literals.get(2).map(String::as_str) {
+                Some("insert") => press_insert(host, event),
+                Some("extract") => press_extract(host, event),
+                _ => Err(
+                    "usage: /create press insert <item> <count> | /create press extract".to_owned(),
+                ),
+            },
             _ => Err(
                 "usage: /create info [<x> <y> <z>] | /create setrpm <rpm> [<x> <y> <z>]".to_owned(),
             ),
@@ -695,6 +991,7 @@ fn refresh(host: &mut dyn ServerHost, level: LevelRef) {
         let mut shafts = 0;
         let mut cogs = 0;
         let mut gearboxes = 0;
+        let mut presses = 0;
         for (_, node, _) in &parts {
             match node.kind {
                 kinetic::Kind::Shaft | kinetic::Kind::Clutch | kinetic::Kind::Gearshift => {
@@ -702,6 +999,7 @@ fn refresh(host: &mut dyn ServerHost, level: LevelRef) {
                 }
                 kinetic::Kind::Cog { .. } => cogs += 1,
                 kinetic::Kind::Gearbox => gearboxes += 1,
+                kinetic::Kind::Press => presses += 1,
             }
         }
         let updated = Motor {
@@ -710,6 +1008,7 @@ fn refresh(host: &mut dyn ServerHost, level: LevelRef) {
             shafts,
             cogs,
             gearboxes,
+            presses,
             usage: load.usage,
             capacity: load.capacity,
         };
@@ -774,6 +1073,7 @@ fn node_at(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<Node> {
             axis_at(host, level, pos)?,
             level.has_neighbor_signal(host, pos),
         )),
+        PRESS_ID => Some(Node::press()),
         _ => None,
     }
 }
@@ -792,6 +1092,7 @@ fn part_kind_at(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<PartK
         SHAFT_ID => Some(PartKind::Shaft),
         CLUTCH_ID => Some(PartKind::Clutch),
         GEARSHIFT_ID => Some(PartKind::Gearshift),
+        PRESS_ID => Some(PartKind::Press),
         COG_ID => Some(PartKind::SmallCog),
         LARGE_COG_ID => Some(PartKind::LargeCog),
         GEARBOX_ID => Some(PartKind::Gearbox),
@@ -864,6 +1165,17 @@ fn write_part(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], part: &
     let Some(entity) = host.block_entity(level, pos) else {
         return;
     };
+    // A press owns its input, output and progress in the same compound. The
+    // motor merges only the network fields so those survive every tick.
+    if part.kind == PartKind::Press {
+        if let Err(error) = entity.merge_data(host, part.encode()) {
+            eprintln!(
+                "create: cannot merge the press network at {}: {error:?}",
+                format_pos(pos)
+            );
+        }
+        return;
+    }
     let unchanged = entity
         .data(&*host)
         .and_then(|nbt| Part::decode(&nbt).ok())
@@ -915,6 +1227,19 @@ fn info(host: &mut dyn ServerHost, event: &RunModCommandEvent<'_>) -> Result<Str
             format_pos(pos)
         ));
     };
+    if kind == PartKind::Press {
+        let press = if nbt.is_empty() {
+            Press::new()
+        } else {
+            Press::decode(&*host, &nbt)
+                .map_err(|error| format!("invalid press NBT at {}: {error}", format_pos(pos)))?
+        };
+        return Ok(format!(
+            "press at {}: {}",
+            format_pos(pos),
+            press.snbt(&*host)
+        ));
+    }
     let part = if nbt.is_empty() {
         Part::idle(kind)
     } else {
@@ -981,6 +1306,142 @@ fn set_rpm(host: &mut dyn ServerHost, event: &RunModCommandEvent<'_>) -> Result<
     let suffix = if written { "" } else { " (already set)" };
     Ok(format!(
         "motor at {}: rpm {rpm}{suffix}; the network updates on the next tick",
+        format_pos(pos)
+    ))
+}
+
+/// `/create press insert <item> <count>`: put items in the press's input slot.
+fn press_insert(
+    host: &mut dyn ServerHost,
+    event: &RunModCommandEvent<'_>,
+) -> Result<String, String> {
+    let stack = match event.command.argument("item") {
+        Some(CommandArgumentValue::Item(stack)) => stack.clone(),
+        _ => return Err("missing item argument <item>".to_owned()),
+    };
+    let item_id = stack.item().id(&*host);
+    let count = match event.command.argument("count") {
+        Some(CommandArgumentValue::Integer(value)) if *value >= 1 => *value as u32,
+        _ => return Err("count must be at least 1".to_owned()),
+    };
+    if count > PRESS_STACK {
+        return Err(format!("count must be at most {PRESS_STACK}"));
+    }
+    let (level, pos) = target(&*host, event)?;
+    let Some(block) = level.block(&*host, pos) else {
+        return Err(format!("no loaded block at {}", format_pos(pos)));
+    };
+    if block.id(&*host) != PRESS_ID {
+        return Err(format!(
+            "{} is {}, not {PRESS_ID}",
+            format_pos(pos),
+            block.id(&*host)
+        ));
+    }
+    let Some(entity) = host.block_entity(level, pos) else {
+        return Err(format!("no press block entity at {}", format_pos(pos)));
+    };
+    let mut press = entity
+        .data(&*host)
+        .filter(|nbt| !nbt.is_empty())
+        .map(|nbt| {
+            Press::decode(&*host, &nbt)
+                .map_err(|error| format!("invalid press NBT at {}: {error}", format_pos(pos)))
+        })
+        .transpose()?
+        .unwrap_or_else(Press::new);
+    let inserted = match press.input.as_mut() {
+        None => {
+            let mut stack = stack;
+            let _ = stack.set_count(count);
+            press.input = Some(stack);
+            count
+        }
+        Some(current) if current.is_stackable_with(&stack) => {
+            let room = PRESS_STACK.saturating_sub(current.count());
+            let moved = room.min(count);
+            let _ = current.grow(moved);
+            moved
+        }
+        Some(_) => return Err("the press input already holds another item".to_owned()),
+    };
+    if inserted == 0 {
+        return Err("the press input is full".to_owned());
+    }
+    let nbt = press
+        .encode(&*host)
+        .map_err(|error| format!("cannot encode the press at {}: {error}", format_pos(pos)))?;
+    entity
+        .replace_data(host, nbt)
+        .map_err(|error| format!("cannot write the press at {}: {error:?}", format_pos(pos)))?;
+    Ok(format!(
+        "press at {}: inserted {inserted} x {item_id}; input {}",
+        format_pos(pos),
+        press.snbt(&*host)
+    ))
+}
+
+/// `/create press extract`: move the press's output into the player's inventory.
+fn press_extract(
+    host: &mut dyn ServerHost,
+    event: &RunModCommandEvent<'_>,
+) -> Result<String, String> {
+    let CommandSource::Player { player, .. } = event.source else {
+        return Err("run this as a player; extracted items go to your inventory".to_owned());
+    };
+    let player = *player;
+    let (level, pos) = target(&*host, event)?;
+    let Some(block) = level.block(&*host, pos) else {
+        return Err(format!("no loaded block at {}", format_pos(pos)));
+    };
+    if block.id(&*host) != PRESS_ID {
+        return Err(format!(
+            "{} is {}, not {PRESS_ID}",
+            format_pos(pos),
+            block.id(&*host)
+        ));
+    }
+    let Some(entity) = host.block_entity(level, pos) else {
+        return Err(format!("no press block entity at {}", format_pos(pos)));
+    };
+    let mut press = entity
+        .data(&*host)
+        .filter(|nbt| !nbt.is_empty())
+        .map(|nbt| {
+            Press::decode(&*host, &nbt)
+                .map_err(|error| format!("invalid press NBT at {}: {error}", format_pos(pos)))
+        })
+        .transpose()?
+        .unwrap_or_else(Press::new);
+    let Some(output) = press.output.clone() else {
+        return Err("the press has nothing to extract".to_owned());
+    };
+    let amount = output.count();
+    let item = output.item().id(&*host);
+    let resource = ItemResource::of(&output);
+    press.output = None;
+    let nbt = press
+        .encode(&*host)
+        .map_err(|error| format!("cannot encode the press at {}: {error}", format_pos(pos)))?;
+    host.transaction(|host, tx| -> Result<(), String> {
+        let moved = ItemPlace::PlayerSlot {
+            player: player.uuid(),
+            slot: 0,
+        }
+        .insert(host, tx, &resource, amount);
+        if moved < amount {
+            return Err(format!(
+                "your inventory took only {moved} of {amount}; nothing was extracted"
+            ));
+        }
+        match entity.replace_data(host, nbt.clone()) {
+            Ok(true) => Ok(()),
+            Ok(false) => Err("the press refused the write; nothing was extracted".to_owned()),
+            Err(error) => Err(format!("cannot write the press: {error:?}")),
+        }
+    })?;
+    Ok(format!(
+        "press at {}: extracted {amount} x {item}",
         format_pos(pos)
     ))
 }
@@ -1151,6 +1612,7 @@ mod tests {
             shafts: 4,
             cogs: 2,
             gearboxes: 1,
+            presses: 1,
             usage: 56,
             capacity: 8192,
         };
@@ -1178,6 +1640,18 @@ mod tests {
             );
             assert_eq!(Part::decode(&part.encode()), Ok(part));
         }
+    }
+
+    #[test]
+    fn press_nbt_round_trips_without_items() {
+        let host = FakeHost::new();
+        let press = Press::new();
+        let nbt = press.encode(&host).expect("empty press encodes");
+        let decoded = Press::decode(&host, &nbt).expect("empty press decodes");
+        assert_eq!(decoded.net.kind, PartKind::Press);
+        assert!(decoded.input.is_none());
+        assert!(decoded.output.is_none());
+        assert_eq!(decoded.progress, 0);
     }
 
     #[test]

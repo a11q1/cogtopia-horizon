@@ -1,0 +1,18 @@
+Create P0/P2 — mechanical press, CT152, Horizon 5ef7734, 2026-11-20
+
+# press connected to a running network (shaft + press)
+motor at 400 64 0: {version:2,rpm:16,status:"running",shafts:1,cogs:0,gearboxes:0,presses:1,usage:24,capacity:1024}
+press at 402 64 0: {version:2,kind:"press",axis:"",powered:false,direction:1,status:"running",rpm:16,ratio:1/1,usage:24,capacity:1024,source:[I;400,64,0],distance:2},input:empty,output:empty,progress:0/40,crafted:0
+
+# 3 cobblestone inserted, 4 s at 16 RPM
+press at 402 64 0: {version:2,kind:"press",axis:"",powered:false,direction:1,status:"running",rpm:16,ratio:1/1,usage:24,capacity:1024,source:[I;400,64,0],distance:2},input:minecraft:cobblestonex1,output:minecraft:stonex2,progress:1/40,crafted:2
+
+# motor stopped, one more cobblestone inserted: progress stays at 0
+press at 402 64 0: {version:2,kind:"press",axis:"",powered:false,direction:1,status:"idle",rpm:0,ratio:1/1,usage:24,capacity:0,source:[I;400,64,0],distance:2},input:minecraft:cobblestonex2,output:minecraft:stonex2,progress:0/40,crafted:2
+
+# motor running again
+press at 402 64 0: {version:2,kind:"press",axis:"",powered:false,direction:1,status:"running",rpm:16,ratio:1/1,usage:24,capacity:1024,source:[I;400,64,0],distance:2},input:minecraft:cobblestonex1,output:minecraft:stonex3,progress:21/40,crafted:3
+
+# stop/start: input, output, progress and crafted survive; network reconnects
+motor at 400 64 0: {version:2,rpm:16,status:"running",shafts:1,cogs:0,gearboxes:0,presses:1,usage:24,capacity:1024}
+press at 402 64 0: {version:2,kind:"press",axis:"",powered:false,direction:1,status:"running",rpm:16,ratio:1/1,usage:24,capacity:1024,source:[I;400,64,0],distance:2},input:empty,output:minecraft:stonex4,progress:0/40,crafted:4
