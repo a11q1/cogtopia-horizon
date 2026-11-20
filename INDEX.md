@@ -31,6 +31,7 @@ Le suivi du portage est rangé ici, dans le Vault Hermès.
 - [Manques de l'API Horizon](docs/horizon-api-gaps.md)
 - [Candidat Create 4206494 : archive, audit et build](reports/workstreams/create-candidate-4206494.md)
 - [Create P0 sur le SDK courant](reports/workstreams/create-mod-p0.md)
+- [Intégration des agents Create](reports/workstreams/create-agent-integration.md)
 - [Vérification d'intégrité Proxmox du 20 novembre](reports/proxmox-integrity-20261120.md)
 - [Crates véhicules](crates/README.md)
 - [Index des mods Horizon](mods/README.md)
