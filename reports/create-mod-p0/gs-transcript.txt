@@ -1,0 +1,24 @@
+Create P0/P1 — gearshift and signed RPM, CT152, Horizon 5ef7734, 2026-11-20
+
+# gearshift off, motor +16: everything turns the same way
+motor at 300 64 0: {version:2,rpm:16,status:"running",shafts:3,cogs:0,gearboxes:0,usage:24,capacity:1024}
+gearshift at 302 64 0: {version:2,kind:"gearshift",axis:"x",powered:false,direction:1,status:"running",rpm:16,ratio:1/1,usage:24,capacity:1024,source:[I;300,64,0],distance:2}
+shaft at 303 64 0: {version:2,kind:"shaft",axis:"x",powered:false,direction:1,status:"running",rpm:16,ratio:1/1,usage:24,capacity:1024,source:[I;300,64,0],distance:3}
+
+# redstone on the gearshift: downstream reverses
+gearshift at 302 64 0: {version:2,kind:"gearshift",axis:"x",powered:true,direction:1,status:"running",rpm:16,ratio:1/1,usage:24,capacity:1024,source:[I;300,64,0],distance:2}
+shaft at 303 64 0: {version:2,kind:"shaft",axis:"x",powered:false,direction:-1,status:"running",rpm:-16,ratio:1/1,usage:24,capacity:1024,source:[I;300,64,0],distance:3}
+
+# redstone off again
+shaft at 303 64 0: {version:2,kind:"shaft",axis:"x",powered:false,direction:1,status:"running",rpm:16,ratio:1/1,usage:24,capacity:1024,source:[I;300,64,0],distance:3}
+
+# motor reversed at -16, gearshift off
+motor at 300 64 0: {version:2,rpm:-16,status:"running",shafts:3,cogs:0,gearboxes:0,usage:24,capacity:1024}
+shaft at 303 64 0: {version:2,kind:"shaft",axis:"x",powered:false,direction:1,status:"running",rpm:-16,ratio:1/1,usage:24,capacity:1024,source:[I;300,64,0],distance:3}
+
+# motor reversed, gearshift on: downstream turns forward again
+shaft at 303 64 0: {version:2,kind:"shaft",axis:"x",powered:false,direction:-1,status:"running",rpm:16,ratio:1/1,usage:24,capacity:1024,source:[I;300,64,0],distance:3}
+
+# restart with the gearshift powered: powered flag and reversal survive
+gearshift at 302 64 0: {version:2,kind:"gearshift",axis:"x",powered:true,direction:1,status:"running",rpm:-16,ratio:1/1,usage:24,capacity:1024,source:[I;300,64,0],distance:2}
+shaft at 303 64 0: {version:2,kind:"shaft",axis:"x",powered:false,direction:-1,status:"running",rpm:16,ratio:1/1,usage:24,capacity:1024,source:[I;300,64,0],distance:3}

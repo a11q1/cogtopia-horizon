@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "axis=y": { "model": "create:block/gearshift" },
+    "axis=z": { "model": "create:block/gearshift_horizontal", "x": 90 },
+    "axis=x": { "model": "create:block/gearshift_horizontal", "x": 90, "y": 90 }
+  }
+}

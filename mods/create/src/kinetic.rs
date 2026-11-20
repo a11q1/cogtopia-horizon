@@ -86,6 +86,8 @@ pub enum Kind {
     Shaft,
     /// A clutch: transmits like a shaft while it is not powered.
     Clutch,
+    /// A gearshift: transmits like a shaft, reversing when powered.
+    Gearshift,
     /// A cogwheel; `size` is 1 for the small one and 2 for the large one.
     Cog {
         size: u32,
@@ -98,7 +100,7 @@ impl Kind {
     /// Stress this node uses.
     pub fn weight(self) -> u32 {
         match self {
-            Self::Shaft | Self::Clutch | Self::Gearbox => STRESS_PER_SHAFT,
+            Self::Shaft | Self::Clutch | Self::Gearshift | Self::Gearbox => STRESS_PER_SHAFT,
             Self::Cog { size: 1 } => STRESS_PER_SHAFT,
             Self::Cog { .. } => STRESS_LARGE_COG,
         }
@@ -123,6 +125,8 @@ pub struct Node {
     pub kind: Kind,
     /// `None` only for a gearbox, which has no rotation axis of its own.
     pub axis: Option<Axis>,
+    /// A gearshift reverses the network when this is true; other nodes ignore it.
+    pub reversed: bool,
 }
 
 impl Node {
@@ -130,6 +134,7 @@ impl Node {
         Self {
             kind: Kind::Shaft,
             axis: Some(axis),
+            reversed: false,
         }
     }
 
@@ -137,6 +142,7 @@ impl Node {
         Self {
             kind: Kind::Clutch,
             axis: Some(axis),
+            reversed: false,
         }
     }
 
@@ -144,6 +150,15 @@ impl Node {
         Self {
             kind: Kind::Cog { size },
             axis: Some(axis),
+            reversed: false,
+        }
+    }
+
+    pub fn gearshift(axis: Axis, reversed: bool) -> Self {
+        Self {
+            kind: Kind::Gearshift,
+            axis: Some(axis),
+            reversed,
         }
     }
 
@@ -151,6 +166,7 @@ impl Node {
         Self {
             kind: Kind::Gearbox,
             axis: None,
+            reversed: false,
         }
     }
 }
@@ -181,9 +197,8 @@ impl Ratio {
 
     /// The RPM this ratio delivers from `base`.
     pub fn rpm(self, base: i32) -> i32 {
-        let base = base.clamp(0, MAX_RPM) as u64;
-        let value = base * self.num as u64 / self.den as u64;
-        i32::try_from(value.min(MAX_RPM as u64)).unwrap_or(MAX_RPM)
+        let value = base as i64 * self.num as i64 / self.den as i64;
+        value.clamp(-(MAX_RPM as i64), MAX_RPM as i64) as i32
     }
 }
 
@@ -201,6 +216,9 @@ fn gcd(mut a: u32, mut b: u32) -> u32 {
 pub struct Reach {
     pub distance: i32,
     pub ratio: Ratio,
+    /// `1` for the motor's direction, `-1` after a cog mesh or a powered
+    /// gearshift.
+    pub direction: i8,
 }
 
 /// Walk every face of `motor` and return the nodes reachable from it.
@@ -226,6 +244,7 @@ pub fn collect(
         let reach = Reach {
             distance: 1,
             ratio: Ratio::ONE,
+            direction: 1,
         };
         if reached.insert(position, reach).is_none() {
             queue.push_back((position, node, reach));
@@ -246,9 +265,22 @@ pub fn collect(
             let Some(ratio) = edge.ratio(reach.ratio, node, neighbour) else {
                 continue;
             };
+            // A gearshift reverses everything downstream of it; a cog mesh
+            // reverses the driven cog.
+            let outgoing = if node.reversed {
+                -reach.direction
+            } else {
+                reach.direction
+            };
+            let direction = if edge == Edge::Radial {
+                -outgoing
+            } else {
+                outgoing
+            };
             let reach = Reach {
                 distance: reach.distance + 1,
                 ratio,
+                direction,
             };
             reached.insert(next, reach);
             queue.push_back((next, neighbour, reach));
@@ -293,7 +325,7 @@ fn edges(position: [i32; 3], node: Node) -> Vec<([i32; 3], Edge)> {
                 out.push((offset(position, direction), Edge::Any));
             }
         }
-        Kind::Shaft | Kind::Clutch | Kind::Cog { .. } => {
+        Kind::Shaft | Kind::Clutch | Kind::Gearshift | Kind::Cog { .. } => {
             let Some(axis) = node.axis else {
                 return out;
             };
@@ -354,14 +386,13 @@ pub struct Load {
 impl Load {
     /// Compute the delivered load for `usage` SU at `rpm`.
     pub fn new(rpm: i32, usage: u32) -> Self {
-        let rpm = rpm.clamp(0, MAX_RPM);
-        let capacity = u32::try_from(rpm)
-            .unwrap_or(u32::MAX)
-            .saturating_mul(CAPACITY_PER_RPM);
+        let rpm = rpm.clamp(-MAX_RPM, MAX_RPM);
+        let magnitude = rpm.unsigned_abs();
+        let capacity = magnitude.saturating_mul(CAPACITY_PER_RPM);
         // A stopped motor delivers nothing; it is idle, not overstressed,
         // even though its network would exceed a zero capacity.
-        let overstressed = rpm > 0 && usage > capacity;
-        let delivered = if overstressed || rpm == 0 { 0 } else { rpm };
+        let overstressed = magnitude > 0 && usage > capacity;
+        let delivered = if overstressed { 0 } else { rpm };
         Self {
             rpm: delivered,
             usage,
@@ -391,6 +422,31 @@ mod tests {
         move |[x, at_y, at_z]| {
             ((from..=to).contains(&x) && at_y == y && at_z == z).then_some(Node::shaft(Axis::X))
         }
+    }
+
+    #[test]
+    fn a_gearshift_reverses_the_network_when_powered() {
+        let network = collect([0, 0, 0], |[x, y, z]| match (x, y, z) {
+            (1, 0, 0) => Some(Node::gearshift(Axis::X, true)),
+            (2, 0, 0) => Some(Node::shaft(Axis::X)),
+            _ => None,
+        });
+        assert_eq!(network[&[1, 0, 0]].direction, 1);
+        assert_eq!(network[&[2, 0, 0]].direction, -1);
+    }
+
+    #[test]
+    fn a_cog_mesh_reverses_the_driven_cog() {
+        let network = collect([0, 0, 0], |[x, y, z]| match (x, y, z) {
+            (1, 0, 0) => Some(Node::cog(Axis::X, 1)),
+            (1, 0, 1) => Some(Node::cog(Axis::X, 2)),
+            _ => None,
+        });
+        assert_eq!(network[&[1, 0, 0]].direction, 1);
+        assert_eq!(network[&[1, 0, 1]].direction, -1);
+        // The ratio alone halves the magnitude; the mesh's direction flips
+        // the sign, which `Reach::direction` carries.
+        assert_eq!(network[&[1, 0, 1]].ratio.rpm(-16), -8);
     }
 
     #[test]
@@ -513,7 +569,7 @@ mod tests {
 
     #[test]
     fn rpm_is_clamped_to_the_accepted_range() {
-        assert_eq!(Load::new(-8, 1).capacity, 0);
+        assert_eq!(Load::new(-8, 1).capacity, 8 * CAPACITY_PER_RPM);
         assert_eq!(Load::new(9999, 1).capacity, 256 * CAPACITY_PER_RPM);
     }
 

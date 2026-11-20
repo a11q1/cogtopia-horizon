@@ -73,6 +73,7 @@ const COG_ID: &str = "create:cogwheel";
 const LARGE_COG_ID: &str = "create:large_cogwheel";
 const GEARBOX_ID: &str = "create:gearbox";
 const CLUTCH_ID: &str = "create:clutch";
+const GEARSHIFT_ID: &str = "create:gearshift";
 
 const MOTOR_PATH: &str = "creative_motor";
 const SHAFT_PATH: &str = "shaft";
@@ -80,6 +81,7 @@ const COG_PATH: &str = "cogwheel";
 const LARGE_COG_PATH: &str = "large_cogwheel";
 const GEARBOX_PATH: &str = "gearbox";
 const CLUTCH_PATH: &str = "clutch";
+const GEARSHIFT_PATH: &str = "gearshift";
 
 /// NBT schema version written by this build.
 const SCHEMA_VERSION: i32 = 2;
@@ -95,6 +97,7 @@ static COG_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
 static LARGE_COG_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
 static GEARBOX_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
 static CLUTCH_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
+static GEARSHIFT_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
 
 /// The per-level session registry: which motors and driven nodes exist.
 static KINETIC: AttachmentType<Registry> = AttachmentType {
@@ -153,6 +156,7 @@ impl Status {
 enum PartKind {
     Shaft,
     Clutch,
+    Gearshift,
     SmallCog,
     LargeCog,
     Gearbox,
@@ -163,6 +167,7 @@ impl PartKind {
         match self {
             Self::Shaft => "shaft",
             Self::Clutch => "clutch",
+            Self::Gearshift => "gearshift",
             Self::SmallCog => "cog_small",
             Self::LargeCog => "cog_large",
             Self::Gearbox => "gearbox",
@@ -173,6 +178,7 @@ impl PartKind {
         match value {
             "shaft" => Some(Self::Shaft),
             "clutch" => Some(Self::Clutch),
+            "gearshift" => Some(Self::Gearshift),
             "cog_small" => Some(Self::SmallCog),
             "cog_large" => Some(Self::LargeCog),
             "gearbox" => Some(Self::Gearbox),
@@ -184,6 +190,7 @@ impl PartKind {
         match node.kind {
             kinetic::Kind::Shaft => Self::Shaft,
             kinetic::Kind::Clutch => Self::Clutch,
+            kinetic::Kind::Gearshift => Self::Gearshift,
             kinetic::Kind::Gearbox => Self::Gearbox,
             kinetic::Kind::Cog { size: 1 } => Self::SmallCog,
             kinetic::Kind::Cog { .. } => Self::LargeCog,
@@ -235,8 +242,8 @@ impl Motor {
             return Err(format!("unsupported version {version}"));
         }
         let rpm = read_int(nbt, "rpm")?;
-        if !(0..=MAX_RPM).contains(&rpm) {
-            return Err(format!("rpm must be 0..={MAX_RPM}"));
+        if !(-MAX_RPM..=MAX_RPM).contains(&rpm) {
+            return Err(format!("rpm must be -{MAX_RPM}..={MAX_RPM}"));
         }
         // Version 1 had no cog or gearbox fields; a missing count is zero.
         let cogs = if version >= 2 {
@@ -279,8 +286,10 @@ impl Motor {
 struct Part {
     kind: PartKind,
     axis: String,
-    /// Only meaningful for a clutch: whether redstone currently opens it.
+    /// A clutch opens and a gearshift reverses when redstone powers them.
     powered: bool,
+    /// `1`, `-1`, or `0` when idle.
+    direction: i8,
     status: Status,
     rpm: i32,
     ratio: Ratio,
@@ -296,6 +305,7 @@ impl Part {
             kind,
             axis: String::new(),
             powered: false,
+            direction: 0,
             status: Status::Idle,
             rpm: 0,
             ratio: Ratio::ONE,
@@ -313,6 +323,7 @@ impl Part {
         load: Load,
         source: [i32; 3],
         distance: i32,
+        direction: i8,
     ) -> Self {
         Self {
             kind,
@@ -320,8 +331,9 @@ impl Part {
                 .map(|axis| axis.as_str().to_owned())
                 .unwrap_or_default(),
             powered: false,
+            direction,
             status: status_of(load),
-            rpm: ratio.rpm(load.rpm),
+            rpm: ratio.rpm(load.rpm).saturating_mul(i32::from(direction)),
             ratio,
             usage: load.usage,
             capacity: load.capacity,
@@ -336,6 +348,7 @@ impl Part {
         nbt.insert("kind".into(), Tag::String(self.kind.as_str().into()));
         nbt.insert("axis".into(), Tag::String(self.axis.as_str().into()));
         nbt.insert("powered".into(), Tag::Int(i32::from(self.powered)));
+        nbt.insert("direction".into(), Tag::Int(i32::from(self.direction)));
         nbt.insert("status".into(), Tag::String(self.status.as_str().into()));
         nbt.insert("rpm".into(), Tag::Int(self.rpm));
         nbt.insert("ratio_num".into(), Tag::Int(count(self.ratio.num)));
@@ -366,8 +379,8 @@ impl Part {
             return Err("axis must be x, y, z or empty".to_owned());
         }
         let rpm = read_int(nbt, "rpm")?;
-        if !(0..=MAX_RPM).contains(&rpm) {
-            return Err(format!("rpm must be 0..={MAX_RPM}"));
+        if !(-MAX_RPM..=MAX_RPM).contains(&rpm) {
+            return Err(format!("rpm must be -{MAX_RPM}..={MAX_RPM}"));
         }
         let ratio = if version >= 2 {
             let num = read_count(nbt, "ratio_num")?;
@@ -401,10 +414,17 @@ impl Part {
             Some(_) => return Err("powered must be an int".to_owned()),
             None => false,
         };
+        let direction = match field(nbt, "direction") {
+            Some(Tag::Int(value)) if (-1..=1).contains(value) => *value as i8,
+            Some(Tag::Int(_)) => return Err("direction must be -1, 0 or 1".to_owned()),
+            Some(_) => return Err("direction must be an int".to_owned()),
+            None => 0,
+        };
         Ok(Self {
             kind,
             axis,
             powered,
+            direction,
             status: read_status(nbt)?,
             rpm,
             ratio,
@@ -421,10 +441,11 @@ impl Part {
             None => "none".to_owned(),
         };
         format!(
-            "{{version:{SCHEMA_VERSION},kind:{:?},axis:{:?},powered:{},status:{:?},rpm:{},ratio:{}/{},usage:{},capacity:{},source:{},distance:{}}}",
+            "{{version:{SCHEMA_VERSION},kind:{:?},axis:{:?},powered:{},direction:{},status:{:?},rpm:{},ratio:{}/{},usage:{},capacity:{},source:{},distance:{}}}",
             self.kind.as_str(),
             self.axis,
             self.powered,
+            self.direction,
             self.status.as_str(),
             self.rpm,
             self.ratio.num,
@@ -515,6 +536,7 @@ driven_part!(CogPart, PartKind::SmallCog);
 driven_part!(LargeCogPart, PartKind::LargeCog);
 driven_part!(GearboxPart, PartKind::Gearbox);
 driven_part!(ClutchPart, PartKind::Clutch);
+driven_part!(GearshiftPart, PartKind::Gearshift);
 
 /// Add `pos` to the level registry, writing only when it was absent.
 fn register(host: &mut dyn ServerHost, pos: [i32; 3], motor: bool) {
@@ -553,12 +575,17 @@ impl Hooks for Mod {
             .block_entity_type(CLUTCH_PATH)
             .blocks(&[CLUTCH_ID])
             .build();
+        let gearshift = r
+            .block_entity_type(GEARSHIFT_PATH)
+            .blocks(&[GEARSHIFT_ID])
+            .build();
         let _ = MOTOR_KIND.set(motor);
         let _ = SHAFT_KIND.set(shaft);
         let _ = COG_KIND.set(cog);
         let _ = LARGE_COG_KIND.set(large);
         let _ = GEARBOX_KIND.set(gearbox);
         let _ = CLUTCH_KIND.set(clutch);
+        let _ = GEARSHIFT_KIND.set(gearshift);
         if let Err(error) = r.block_entity_part(&motor, MotorPart) {
             eprintln!("create: cannot attach the motor Part: {error}");
         }
@@ -576,6 +603,9 @@ impl Hooks for Mod {
         }
         if let Err(error) = r.block_entity_part(&clutch, ClutchPart) {
             eprintln!("create: cannot attach the clutch Part: {error}");
+        }
+        if let Err(error) = r.block_entity_part(&gearshift, GearshiftPart) {
+            eprintln!("create: cannot attach the gearshift Part: {error}");
         }
     }
 
@@ -667,7 +697,9 @@ fn refresh(host: &mut dyn ServerHost, level: LevelRef) {
         let mut gearboxes = 0;
         for (_, node, _) in &parts {
             match node.kind {
-                kinetic::Kind::Shaft | kinetic::Kind::Clutch => shafts += 1,
+                kinetic::Kind::Shaft | kinetic::Kind::Clutch | kinetic::Kind::Gearshift => {
+                    shafts += 1
+                }
                 kinetic::Kind::Cog { .. } => cogs += 1,
                 kinetic::Kind::Gearbox => gearboxes += 1,
             }
@@ -684,14 +716,18 @@ fn refresh(host: &mut dyn ServerHost, level: LevelRef) {
         write_motor(host, level, motor_pos, &updated);
         for (position, node, reach) in parts {
             claimed.insert(position);
-            let part = Part::driven(
+            let mut part = Part::driven(
                 PartKind::from_node(node),
                 node.axis,
                 reach.ratio,
                 load,
                 motor_pos,
                 reach.distance,
+                reach.direction,
             );
+            if matches!(node.kind, kinetic::Kind::Gearshift) {
+                part.powered = node.reversed;
+            }
             write_part(host, level, position, &part);
         }
     }
@@ -707,7 +743,7 @@ fn refresh(host: &mut dyn ServerHost, level: LevelRef) {
         idle.axis = axis_at(&*host, level, position)
             .map(|axis| axis.as_str().to_owned())
             .unwrap_or_default();
-        if kind == PartKind::Clutch {
+        if matches!(kind, PartKind::Clutch | PartKind::Gearshift) {
             idle.powered = level.has_neighbor_signal(&*host, position);
         }
         write_part(host, level, position, &idle);
@@ -734,6 +770,10 @@ fn node_at(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<Node> {
                 Some(Node::clutch(axis_at(host, level, pos)?))
             }
         }
+        GEARSHIFT_ID => Some(Node::gearshift(
+            axis_at(host, level, pos)?,
+            level.has_neighbor_signal(host, pos),
+        )),
         _ => None,
     }
 }
@@ -751,6 +791,7 @@ fn part_kind_at(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<PartK
     match block.id(host).as_str() {
         SHAFT_ID => Some(PartKind::Shaft),
         CLUTCH_ID => Some(PartKind::Clutch),
+        GEARSHIFT_ID => Some(PartKind::Gearshift),
         COG_ID => Some(PartKind::SmallCog),
         LARGE_COG_ID => Some(PartKind::LargeCog),
         GEARBOX_ID => Some(PartKind::Gearbox),
@@ -880,7 +921,7 @@ fn info(host: &mut dyn ServerHost, event: &RunModCommandEvent<'_>) -> Result<Str
         Part::decode(&nbt)
             .map_err(|error| format!("invalid part NBT at {}: {error}", format_pos(pos)))?
     };
-    let powered = if kind == PartKind::Clutch {
+    let powered = if matches!(kind, PartKind::Clutch | PartKind::Gearshift) {
         level.has_neighbor_signal(&*host, pos)
     } else {
         part.powered
@@ -907,8 +948,8 @@ fn set_rpm(host: &mut dyn ServerHost, event: &RunModCommandEvent<'_>) -> Result<
         Some(CommandArgumentValue::Integer(value)) => *value,
         _ => return Err("setrpm needs an integer <rpm>".to_owned()),
     };
-    if !(0..=MAX_RPM).contains(&rpm) {
-        return Err(format!("rpm must be 0..={MAX_RPM}"));
+    if !(-MAX_RPM..=MAX_RPM).contains(&rpm) {
+        return Err(format!("rpm must be -{MAX_RPM}..={MAX_RPM}"));
     }
     let (level, pos) = target(&*host, event)?;
     let Some(block) = level.block(&*host, pos) else {
@@ -1121,6 +1162,7 @@ mod tests {
         for kind in [
             PartKind::Shaft,
             PartKind::Clutch,
+            PartKind::Gearshift,
             PartKind::SmallCog,
             PartKind::LargeCog,
             PartKind::Gearbox,
@@ -1132,6 +1174,7 @@ mod tests {
                 Load::new(32, 56),
                 [10, 64, -4],
                 3,
+                -1,
             );
             assert_eq!(Part::decode(&part.encode()), Ok(part));
         }

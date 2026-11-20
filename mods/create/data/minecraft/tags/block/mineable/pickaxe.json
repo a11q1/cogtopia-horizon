@@ -6,6 +6,7 @@
     "create:cogwheel",
     "create:large_cogwheel",
     "create:gearbox",
-    "create:clutch"
+    "create:clutch",
+    "create:gearshift"
   ]
 }

@@ -61,16 +61,17 @@
       "create:cogwheel",
       "create:large_cogwheel",
       "create:gearbox",
-      "create:clutch"
+      "create:clutch",
+      "create:gearshift"
     ],
-    "tests": 19,
+    "tests": 21,
     "package_0b14f8a": {
-      "bytes": 37899,
-      "sha256": "e53f0f4a1a0d9a0ceface30a2d9cee53cf33107da003bf65c2680319fbe709cd"
+      "bytes": 40680,
+      "sha256": "cf44805a2a9d9e168a9ba4b6d5eece16d8dde5a2a01cbaf76ef4590d56c1abef"
     },
     "package_5ef7734": {
-      "bytes": 37898,
-      "sha256": "a439435025d2670393d381f7e3155480137b66a95fc8f68766373227fc5fdb08"
+      "bytes": 40679,
+      "sha256": "f941fdb46ba07cba69f7bc2486fadb357c057ec6d95dfd1be6b8edd86095460e"
     },
     "validated_on": {
       "host": "CT152",
@@ -88,7 +89,8 @@
       "ticked RPM/stress",
       "NBT v2 with v1 migration",
       "/create info and setrpm",
-      "redstone clutch"
+      "redstone clutch",
+      "redstone gearshift and signed RPM"
     ]
   },
   "create_build_launcher": "0.2.69-lab-only",

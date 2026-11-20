@@ -4,5 +4,6 @@
   "block.create.cogwheel": "Cogwheel",
   "block.create.large_cogwheel": "Large Cogwheel",
   "block.create.gearbox": "Gearbox",
-  "block.create.clutch": "Clutch"
+  "block.create.clutch": "Clutch",
+  "block.create.gearshift": "Gearshift"
 }
