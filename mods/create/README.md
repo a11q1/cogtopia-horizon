@@ -20,6 +20,7 @@ Create : ni tapis, ni machines, ni contraptions, ni rendu animé.
 | Belt | `create:belt` | tapis 8 slots, transfère vers un autre tapis ou un conteneur |
 | Mechanical Mixer | `create:mechanical_mixer` | nœud terminal, anime le bassin situé dessous |
 | Basin | `create:basin` | 6 entrées + 1 sortie, recettes de mélange en 60 ticks |
+| Mechanical Saw | `create:mechanical_saw` | nœud terminal : scie un item quand le réseau tourne |
 
 Le moteur entraîne les nœuds de ses six faces. Un arbre ou un engrenage
 continue le long de son `axis`. Deux engrenages de même axe se maillent
@@ -45,7 +46,7 @@ sortie).
 
 - jusqu'à **4 096** nœuds par moteur ;
 - **8 SU** par arbre, clutch, gearshift, petit engrenage ou boîte ; **16 SU**
-  par grand engrenage ou presse ;
+  par grand engrenage, presse, mixer ou scie ;
 - capacité **64 SU par RPM** ;
 - à 16 RPM : 1 024 SU ; au-delà, `overstressed` et **0 RPM** ;
 - un moteur arrêté est `idle`, pas surchargé ;
@@ -57,15 +58,20 @@ son NBT seulement quand la valeur change, puis le publie aux clients via
 
 ## NBT (version 2)
 
-Moteur : `rpm`, `status`, `shafts`, `cogs`, `gearboxes`, `usage`, `capacity`.
+Moteur : `rpm`, `status`, `shafts`, `cogs`, `gearboxes`, `presses`, `mixers`,
+`saws`, `usage`, `capacity`.
 
 Nœud : `kind` (`shaft`, `clutch`, `gearshift`, `cog_small`, `cog_large`,
-`gearbox`, `press`), `axis`, `powered` (0/1, clutch/gearshift), `direction`
-(-1/0/1), `status`, `rpm` (signé), `ratio_num`/`ratio_den`, `usage`,
-`capacity`, `source` (IntArray[3] ou vide), `distance`.
+`gearbox`, `press`, `mixer`, `saw`), `axis`, `powered` (0/1,
+clutch/gearshift), `direction` (-1/0/1), `status`, `rpm` (signé),
+`ratio_num`/`ratio_den`, `usage`, `capacity`, `source` (IntArray[3] ou vide),
+`distance`.
 
 Presse en plus : `input` et `output` (compounds d'ItemStack, vides si aucun),
 `progress` (0–40), `crafted` (compteur).
+
+Scie : payload version 1, réseau dans le compound imbriqué `net`, plus
+`input`/`output` (compounds d'ItemStack), `progress` (0–30) et `crafted`.
 
 Tapis : `facing` (`north`/`south`/`east`/`west`), `slots` (8 compounds
 d'ItemStack), `moved` (compteur). La phase de pas est en mémoire de session,
@@ -87,6 +93,9 @@ en version 2 au tick suivant.
 /create basin insert <item> <count> [<x> <y> <z>]
 /create basin info [<x> <y> <z>]
 /create basin extract [<x> <y> <z>]
+/create saw insert <item> <count> [<x> <y> <z>]
+/create saw info [<x> <y> <z>]
+/create saw extract [<x> <y> <z>]
 ```
 
 Recettes de presse : cobblestone → stone, stone → stone_bricks, iron_ingot →
@@ -95,6 +104,9 @@ iron_block, gold_ingot → gold_block, sand → sandstone. 40 ticks par pièce.
 Recettes de bassin (non ordonnées) : 3 wheat → bread, red + brown mushroom +
 bowl → mushroom_stew, gold_ingot + apple → golden_apple, 2 sand + gravel →
 2 sandstone, cobblestone + gravel → 2 stone. 60 ticks par lot.
+
+Recettes de scie : oak_log → 4 oak_planks, stone → stone_bricks, cobblestone
+→ stone. 30 ticks par pièce, une entrée et une sortie de 64.
 
 `info` lit le moteur ou le nœud sous les pieds du joueur, ou aux coordonnées
 données. `setrpm` exige le niveau de permission 2 et ne cible qu'un moteur.

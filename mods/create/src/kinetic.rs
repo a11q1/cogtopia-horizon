@@ -13,8 +13,9 @@
 //!
 //! Stress and the network cap stay the small explicit rules of the first
 //! slice: [`MAX_NETWORK_NODES`] nodes, [`STRESS_PER_SHAFT`] SU for a shaft,
-//! 8 SU for a small cog, 16 for a large one, 8 for a gearbox, and
-//! `rpm * CAPACITY_PER_RPM` SU supplied by the motor.
+//! 8 SU for a small cog, 16 for a large one, 8 for a gearbox, 16 for a terminal
+//! machine (press, mixer or saw), and `rpm * CAPACITY_PER_RPM` SU supplied by
+//! the motor.
 
 use std::collections::{BTreeMap, VecDeque};
 
@@ -98,6 +99,8 @@ pub enum Kind {
     Press,
     /// A mixer is a leaf, like a press.
     Mixer,
+    /// A saw is a leaf, like a press.
+    Saw,
 }
 
 impl Kind {
@@ -105,7 +108,7 @@ impl Kind {
     pub fn weight(self) -> u32 {
         match self {
             Self::Shaft | Self::Clutch | Self::Gearshift | Self::Gearbox => STRESS_PER_SHAFT,
-            Self::Press | Self::Mixer => STRESS_LARGE_COG,
+            Self::Press | Self::Mixer | Self::Saw => STRESS_LARGE_COG,
             Self::Cog { size: 1 } => STRESS_PER_SHAFT,
             Self::Cog { .. } => STRESS_LARGE_COG,
         }
@@ -186,6 +189,14 @@ impl Node {
     pub fn mixer() -> Self {
         Self {
             kind: Kind::Mixer,
+            axis: None,
+            reversed: false,
+        }
+    }
+
+    pub fn saw() -> Self {
+        Self {
+            kind: Kind::Saw,
             axis: None,
             reversed: false,
         }
@@ -328,7 +339,7 @@ impl Edge {
         match self {
             Self::Any => Some(ratio),
             Self::Axial => match (from.axis, to.axis, to.kind) {
-                (_, _, Kind::Gearbox | Kind::Press | Kind::Mixer) => Some(ratio),
+                (_, _, Kind::Gearbox | Kind::Press | Kind::Mixer | Kind::Saw) => Some(ratio),
                 (Some(a), Some(b), _) if a == b => Some(ratio),
                 _ => None,
             },
@@ -346,7 +357,7 @@ fn edges(position: [i32; 3], node: Node) -> Vec<([i32; 3], Edge)> {
                 out.push((offset(position, direction), Edge::Any));
             }
         }
-        Kind::Press | Kind::Mixer => {}
+        Kind::Press | Kind::Mixer | Kind::Saw => {}
         Kind::Shaft | Kind::Clutch | Kind::Gearshift | Kind::Cog { .. } => {
             let Some(axis) = node.axis else {
                 return out;
@@ -492,6 +503,40 @@ mod tests {
         });
         assert!(network.contains_key(&[1, 0, 0]));
         assert!(!network.contains_key(&[2, 0, 0]));
+    }
+
+    #[test]
+    fn a_saw_is_a_leaf_that_takes_rotation() {
+        let network = collect([0, 0, 0], |[x, y, z]| match (x, y, z) {
+            (1, 0, 0) => Some(Node::shaft(Axis::X)),
+            (2, 0, 0) => Some(Node::saw()),
+            (3, 0, 0) => Some(Node::shaft(Axis::X)),
+            _ => None,
+        });
+        assert!(network.contains_key(&[2, 0, 0]));
+        assert!(!network.contains_key(&[3, 0, 0]));
+    }
+
+    #[test]
+    fn a_saw_is_reached_from_an_adjacent_gearbox() {
+        let network = collect([0, 0, 0], |[x, y, z]| match (x, y, z) {
+            (1, 0, 0) => Some(Node::gearbox()),
+            (1, 1, 0) => Some(Node::saw()),
+            _ => None,
+        });
+        assert_eq!(network[&[1, 1, 0]].ratio, Ratio::ONE);
+        assert_eq!(network[&[1, 1, 0]].distance, 2);
+    }
+
+    #[test]
+    fn a_saw_is_reached_along_a_cog_axis() {
+        let network = collect([0, 0, 0], |[x, y, z]| match (x, y, z) {
+            (1, 0, 0) => Some(Node::cog(Axis::X, 1)),
+            (2, 0, 0) => Some(Node::saw()),
+            _ => None,
+        });
+        assert_eq!(network[&[2, 0, 0]].distance, 2);
+        assert_eq!(network[&[2, 0, 0]].ratio, Ratio::ONE);
     }
 
     #[test]
