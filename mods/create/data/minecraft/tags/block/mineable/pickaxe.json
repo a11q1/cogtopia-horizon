@@ -11,6 +11,7 @@
     "create:mechanical_press",
     "create:belt",
     "create:mechanical_mixer",
-    "create:basin"
+    "create:basin",
+    "create:encased_fan"
   ]
 }
