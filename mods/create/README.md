@@ -21,6 +21,7 @@ Create : ni tapis, ni machines, ni contraptions, ni rendu animé.
 | Mechanical Mixer | `create:mechanical_mixer` | nœud terminal, anime le bassin situé dessous |
 | Basin | `create:basin` | 6 entrées + 1 sortie, recettes de mélange en 60 ticks |
 | Mechanical Saw | `create:mechanical_saw` | nœud terminal : scie un item quand le réseau tourne |
+| Encased Fan | `create:encased_fan` | machine terminale, 1 entrée + 1 sortie, modes wash/smoke/blast |
 
 Le moteur entraîne les nœuds de ses six faces. Un arbre ou un engrenage
 continue le long de son `axis`. Deux engrenages de même axe se maillent
@@ -40,13 +41,17 @@ et livre au bloc devant (autre tapis ou conteneur vanilla). La puissance se
 propage le long de la ligne de tapis ; sans source, les tapis retiennent leurs
 items. Un bassin mélange si le mixer juste au-dessus est `running` : 6 slots
 d'entrée, 60 ticks par lot, capacité `ITEMS` de 7 slots (0–5 entrées, 6
-sortie).
+sortie). Un ventilateur encastré (`encased_fan`) est aussi un nœud terminal :
+il usine si son réseau est `running` à RPM non nul, avec un slot d'entrée, un
+slot de sortie (64 par slot), 40 ticks par pièce, et trois modes persistés
+(`wash`, `smoke`, `blast`). Sa capacité `ITEMS` expose 0 = entrée, 1 = sortie.
+Changer de mode remet la progression partielle à zéro.
 
 ## Réseau cinétique
 
 - jusqu'à **4 096** nœuds par moteur ;
 - **8 SU** par arbre, clutch, gearshift, petit engrenage ou boîte ; **16 SU**
-  par grand engrenage, presse, mixer ou scie ;
+  par grand engrenage, presse, mixer, scie ou ventilateur ;
 - capacité **64 SU par RPM** ;
 - à 16 RPM : 1 024 SU ; au-delà, `overstressed` et **0 RPM** ;
 - un moteur arrêté est `idle`, pas surchargé ;
@@ -62,7 +67,7 @@ Moteur : `rpm`, `status`, `shafts`, `cogs`, `gearboxes`, `presses`, `mixers`,
 `saws`, `usage`, `capacity`.
 
 Nœud : `kind` (`shaft`, `clutch`, `gearshift`, `cog_small`, `cog_large`,
-`gearbox`, `press`, `mixer`, `saw`), `axis`, `powered` (0/1,
+`gearbox`, `press`, `mixer`, `saw`, `fan`), `axis`, `powered` (0/1,
 clutch/gearshift), `direction` (-1/0/1), `status`, `rpm` (signé),
 `ratio_num`/`ratio_den`, `usage`, `capacity`, `source` (IntArray[3] ou vide),
 `distance`.
@@ -72,6 +77,11 @@ Presse en plus : `input` et `output` (compounds d'ItemStack, vides si aucun),
 
 Scie : payload version 1, réseau dans le compound imbriqué `net`, plus
 `input`/`output` (compounds d'ItemStack), `progress` (0–30) et `crafted`.
+
+Ventilateur en plus : `machine_version` (1), `mode` (`wash`, `smoke`,
+`blast`), `input` et `output` (compounds d'ItemStack), `progress` (0–40),
+`crafted` (compteur). Ces champs machine suivent leur propre schéma version 1,
+stockés à côté du nœud.
 
 Tapis : `facing` (`north`/`south`/`east`/`west`), `slots` (8 compounds
 d'ItemStack), `moved` (compteur). La phase de pas est en mémoire de session,
@@ -96,6 +106,10 @@ en version 2 au tick suivant.
 /create saw insert <item> <count> [<x> <y> <z>]
 /create saw info [<x> <y> <z>]
 /create saw extract [<x> <y> <z>]
+/create fan insert <item> <count> [<x> <y> <z>]
+/create fan info [<x> <y> <z>]
+/create fan extract [<x> <y> <z>]
+/create fan mode <wash|smoke|blast> [<x> <y> <z>]
 ```
 
 Recettes de presse : cobblestone → stone, stone → stone_bricks, iron_ingot →
@@ -107,6 +121,11 @@ bowl → mushroom_stew, gold_ingot + apple → golden_apple, 2 sand + gravel →
 
 Recettes de scie : oak_log → 4 oak_planks, stone → stone_bricks, cobblestone
 → stone. 30 ticks par pièce, une entrée et une sortie de 64.
+
+Recettes du ventilateur, 40 ticks par pièce :
+- `wash` : sand → clay_ball ;
+- `smoke` : beef → cooked_beef, porkchop → cooked_porkchop ;
+- `blast` : iron_ore → iron_ingot, gold_ore → gold_ingot, cobblestone → stone.
 
 `info` lit le moteur ou le nœud sous les pieds du joueur, ou aux coordonnées
 données. `setrpm` exige le niveau de permission 2 et ne cible qu'un moteur.
@@ -165,3 +184,10 @@ horizon-launcher native-build mods/create --version <nightly> \
 - Non testé : deux clients, rendu animé, survie longue, autres machines.
 
 Détail et journaux : `reports/workstreams/create-mod-p0.md`.
+
+## Validation du ventilateur (branche `agent/fan`)
+
+- SDK `0b14f8a` : `cargo horizon-mod check` **358 items d'API**, **35 tests**,
+  fmt, clippy et `cargo horizon-mod build` verts.
+- Paquet `create.hmod` : 67 800 o, SHA-256 `cc142e48…`.
+- Non testé en jeu sur cette branche : build et tests unitaires seulement.

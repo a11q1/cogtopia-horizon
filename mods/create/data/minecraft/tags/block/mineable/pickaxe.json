@@ -12,6 +12,7 @@
     "create:belt",
     "create:mechanical_mixer",
     "create:basin",
-    "create:mechanical_saw"
+    "create:mechanical_saw",
+    "create:encased_fan"
   ]
 }

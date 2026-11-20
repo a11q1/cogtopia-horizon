@@ -10,5 +10,6 @@
   "block.create.belt": "Belt",
   "block.create.mechanical_mixer": "Mechanical Mixer",
   "block.create.basin": "Basin",
-  "block.create.mechanical_saw": "Mechanical Saw"
+  "block.create.mechanical_saw": "Mechanical Saw",
+  "block.create.encased_fan": "Encased Fan"
 }

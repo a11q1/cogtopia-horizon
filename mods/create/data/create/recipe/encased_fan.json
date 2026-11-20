@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": ["minecraft:iron_block", "create:shaft", "create:cogwheel"],
+  "result": { "id": "create:encased_fan" }
+}
