@@ -50,6 +50,29 @@
     "deployed_pin": "b99cab50ffdccdcc827e54d547b39c81a53efe11",
     "deployed_pin_unchanged": true
   },
+  "create_mod_p0": {
+    "path": "mods/create",
+    "status": "built-and-in-game-validated",
+    "api": "0.2",
+    "sdk": "0b14f8acfd97fa2c750e42795249dcc981178ca4",
+    "blocks": ["create:creative_motor", "create:shaft"],
+    "tests": 13,
+    "package_0b14f8a": {
+      "bytes": 25393,
+      "sha256": "4d910c51a386a1c08bf1c86d279954546f350c977c06191bd93e49d90f7e2f81"
+    },
+    "package_5ef7734": {
+      "bytes": 25391,
+      "sha256": "942d86f0e254a7edec23a9e31ac2b0ef5eafd83ccbae8947d711d5a6cc28764b"
+    },
+    "validated_on": {
+      "host": "CT152",
+      "horizon": "5ef7734fdd854add5efd6817178be3c988d8d050",
+      "date": "2026-11-20",
+      "server": "disposable world on port 25577"
+    },
+    "report": "reports/workstreams/create-mod-p0.md"
+  },
   "create_build_launcher": "0.2.69-lab-only",
   "create_build_launcher_sha256": "386eb8ec50070accdd66a4cc7934061ff4a8f487e6ce8e22c6b9d01ed166393b",
   "desktop_workstation": {

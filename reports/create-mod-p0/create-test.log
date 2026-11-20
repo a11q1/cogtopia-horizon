@@ -1,0 +1,29 @@
+   Compiling horizon-mod-vocab v0.1.0 (/work/create/.horizon/sdk/api/crates/horizon-mod-vocab)
+   Compiling horizon-mod-api v0.1.0 (/work/create/.horizon/sdk/api/crates/horizon-mod-api)
+   Compiling mod-create v0.1.0 (/work/create)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.87s
+     Running unittests src/lib.rs (target/debug/build/mod-create/d891bc06cf76a89b/out/mod_create-d891bc06cf76a89b)
+
+running 13 tests
+test kinetic::tests::a_line_along_one_axis_is_fully_reached ... ok
+test kinetic::tests::a_perpendicular_shaft_stops_the_line ... ok
+test kinetic::tests::a_stopped_motor_delivers_nothing ... ok
+test kinetic::tests::rpm_is_clamped_to_the_accepted_range ... ok
+test kinetic::tests::each_face_of_the_motor_can_seed_a_line ... ok
+test kinetic::tests::stress_matches_the_documented_rule ... ok
+test tests::motor_nbt_round_trips ... ok
+test tests::invalid_payloads_are_refused ... ok
+test tests::update_tag_publishes_nothing_for_invalid_data ... ok
+test tests::setrpm_refuses_out_of_range_and_other_commands_pass_through ... ok
+test tests::shaft_nbt_round_trips_with_and_without_a_source ... ok
+test tests::update_tag_publishes_a_canonical_payload ... ok
+test kinetic::tests::the_network_cap_stops_the_walk ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests mod_create
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

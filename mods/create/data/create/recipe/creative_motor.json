@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": ["minecraft:iron_block", "minecraft:redstone", "create:shaft"],
+  "result": { "id": "create:creative_motor" }
+}

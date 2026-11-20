@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": ["minecraft:iron_ingot", "minecraft:oak_planks"],
+  "result": { "id": "create:shaft", "count": 4 }
+}
