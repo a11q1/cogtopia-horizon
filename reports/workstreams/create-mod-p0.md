@@ -11,12 +11,12 @@ le tick, le NBT, les ratios et les commandes.
 |---|---|
 | Projet | `mods/create/` |
 | API | 0.2, SDK `0b14f8acfd97fa2c750e42795249dcc981178ca4` |
-| Blocs | `creative_motor`, `shaft`, `cogwheel`, `large_cogwheel`, `gearbox`, `clutch`, `gearshift`, `mechanical_press` |
-| Tests | **23** (réseau, ratios, clutch, gearshift, presse, NBT, commandes) |
-| Paquet 0b14f8a | 47 244 o, SHA-256 `637476386776c84c5358ac4333cf42f5475997521dbfb8b139064457e7ff6e99` |
-| Paquet 5ef7734 (validation) | 47 241 o, SHA-256 `e370d13e4b86f616e55548c4a5de480e487c8c6d307214d2242265967bcf0c7b` |
+| Blocs | `creative_motor`, `shaft`, `cogwheel`, `large_cogwheel`, `gearbox`, `clutch`, `gearshift`, `mechanical_press`, `belt` |
+| Tests | **24** (réseau, ratios, clutch, gearshift, presse, tapis, NBT, commandes) |
+| Paquet 0b14f8a | 53 132 o, SHA-256 `0128403ab2349f0cd4be38d1dcc4de5630bbef2a2fd1befaf45a2580796062b1` |
+| Paquet 5ef7734 (validation) | 53 129 o, SHA-256 `4db47efc4212f0d6e3538121057b065fb0690685d21fee419574264ffc59fba2` |
 
-`cargo horizon-mod check` : **312 items d'API**, 3 Part kinds, 1 capacité,
+`cargo horizon-mod check` : **338 items d'API**, 3 Part kinds, 1 capacité,
 9 hooks, 61 champs/variantes, 82 méthodes, 17 traits, 70 types.
 
 ## Modèle
@@ -34,6 +34,9 @@ le tick, le NBT, les ratios et les commandes.
 - presse : nœud terminal (16 SU), usine un item en 40 ticks quand le réseau
   tourne ; recettes cobblestone → stone, stone → stone_bricks, fer → bloc de
   fer, or → bloc d'or, sable → grès ;
+- tapis : 8 slots, un pas toutes les 5 ticks, direction `facing`, transfert
+  vers un autre tapis ou un conteneur vanilla ; indépendant du réseau pour ce
+  slice ;
 - 4 096 nœuds maximum ; 8 SU par arbre/clutch/gearshift/petit engrenage/boîte,
   16 SU par grand engrenage, 64 SU par RPM ;
 - surcharge → `overstressed`, RPM délivré 0 ; moteur arrêté → `idle` ;
@@ -68,11 +71,14 @@ le mod compilé (`native-build --server-output`, profil optimisé, 21 s).
 | Presse à 16 RPM | 3 cobblestone → 2 stone en 4 s, `crafted:2` |
 | Moteur arrêté | `progress:0`, aucun usinage |
 | Redémarrage | entrée/sortie/progression conservées, `crafted:4` |
+| Tapis, 8 cobblestone | 2 s : second tapis chargé ; 10 s : coffre à 8 |
+| Redémarrage tapis | tapis vides, coffre intact |
 
-Journaux : `s2-server.log`, `cl-server.log`, `gs-server.log`, `pr-server.log` ;
-transcripts : `s2-transcript.txt`, `cl-transcript.txt`, `gs-transcript.txt`,
-`pr-transcript.txt` ; scripts de test : `s2-in-game-a.sh`, `-b.sh`, `-c.sh`,
-`cl-in-game.sh`, `gs-in-game-a.sh`, `gs-in-game-b.sh`, `pr-in-game.sh`.
+Journaux : `s2-server.log`, `cl-server.log`, `gs-server.log`, `pr-server.log`,
+`bt-server.log` ; transcripts : `s2-transcript.txt`, `cl-transcript.txt`,
+`gs-transcript.txt`, `pr-transcript.txt`, `bt-transcript.txt` ; scripts de
+test : `s2-in-game-a.sh`, `-b.sh`, `-c.sh`, `cl-in-game.sh`, `gs-in-game-a.sh`,
+`gs-in-game-b.sh`, `pr-in-game.sh`, `bt-in-game.sh`.
 
 ## Preuves
 
@@ -87,6 +93,8 @@ transcripts : `s2-transcript.txt`, `cl-transcript.txt`, `gs-transcript.txt`,
 | `reports/create-mod-p0/gs-server.log` | inversion et persistance |
 | `reports/create-mod-p0/pr-test.log` | 23 tests avec la presse |
 | `reports/create-mod-p0/pr-server.log` | presse, arrêt et persistance |
+| `reports/create-mod-p0/bt-test.log` | 24 tests avec le tapis |
+| `reports/create-mod-p0/bt-server.log` | tapis → tapis → coffre et persistance |
 | `reports/create-mod-p0/s2-check.log` | `horizon-mod check`, 260 items |
 | `reports/create-mod-p0/s2-clippy.log` | clippy `-D warnings` |
 | `reports/create-mod-p0/s2-pkg-check.log` | `check` du paquet |
@@ -102,8 +110,9 @@ transcripts : `s2-transcript.txt`, `cl-transcript.txt`, `gs-transcript.txt`,
 - Pas de test à deux clients ni de prédiction client.
 - Pas d'engrenages coniques verticaux ni d'axes verticaux complets ; la
   gearshift inverse un réseau existant mais ne change pas de rapport.
-- Pas de tapis ni de transfert automatique : la presse s'alimente par commande.
-  `/create press extract` n'est pas testé en jeu (il faut un joueur).
+- Les tapis ne sont pas encore alimentés par un réseau cinétique ni par un
+  hopper : l'insertion se fait par commande. Les items ne sont pas dessinés sur
+  le tapis. `/create press extract` n'est pas testé en jeu (il faut un joueur).
 - Le serveur de validation est un monde jetable sur CT152 ; le pin déployé
   `b99cab5` de CT137 n'a pas bougé.
 - Le paquet 0b14f8a n'a pas été lancé ; c'est la même source recompilée sans

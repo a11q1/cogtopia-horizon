@@ -8,6 +8,7 @@
     "create:gearbox",
     "create:clutch",
     "create:gearshift",
-    "create:mechanical_press"
+    "create:mechanical_press",
+    "create:belt"
   ]
 }

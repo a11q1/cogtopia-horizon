@@ -1,0 +1,19 @@
+Create P0/P2 — belt, CT152, Horizon 5ef7734, 2026-11-20
+
+# two belts facing east, a chest at the end; 8 cobblestone inserted at belt 500
+belt at 500 64 0: inserted 8 x minecraft:cobblestone; {version:1,facing:"east",moved:0,slots:[minecraft:cobblestonex8,empty,empty,empty,empty,empty,empty,empty]}
+
+# 2 s later: the first belt handed the stack to the second
+belt at 500 64 0: {version:1,facing:"east",moved:8,slots:[empty,empty,empty,empty,empty,empty,empty,empty]}
+belt at 501 64 0: {version:1,facing:"east",moved:0,slots:[empty,empty,minecraft:cobblestonex8,empty,empty,empty,empty,empty]}
+502 64 0 chest: []
+
+# 8 s later: every item is in the chest
+belt at 500 64 0: {version:1,facing:"east",moved:8,slots:[empty,empty,empty,empty,empty,empty,empty,empty]}
+belt at 501 64 0: {version:1,facing:"east",moved:8,slots:[empty,empty,empty,empty,empty,empty,empty,empty]}
+502 64 0 chest: [{count: 8, Slot: 0b, id: "minecraft:cobblestone"}]
+
+# stop/start: belts stay empty and the chest keeps its 8 cobblestone
+belt at 500 64 0: {version:1,facing:"east",moved:8,slots:[empty,empty,empty,empty,empty,empty,empty,empty]}
+belt at 501 64 0: {version:1,facing:"east",moved:8,slots:[empty,empty,empty,empty,empty,empty,empty,empty]}
+502 64 0 chest: [{count: 8, Slot: 0b, id: "minecraft:cobblestone"}]

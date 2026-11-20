@@ -1,0 +1,21 @@
+   Compiling horizon-mod-vocab v0.1.0 (/work/create/.horizon/sdk/api/crates/horizon-mod-vocab)
+   Compiling horizon-mod-api v0.1.0 (/work/create/.horizon/sdk/api/crates/horizon-mod-api)
+   Compiling horizon-mod-point-shape v0.1.0 (/work/create/.horizon/sdk/api/crates/horizon-mod-point-shape)
+    Checking horizon-core v0.1.0 (/work/create/.horizon/sdk/api/crates/horizon-core)
+   Compiling horizon-mod-api-macros v0.1.0 (/work/create/.horizon/sdk/api/crates/horizon-mod-api-macros)
+    Checking horizon-mod-runtime v0.1.0 (/work/create/.horizon/sdk/api/crates/horizon-mod-runtime)
+    Checking mod-create v0.1.0 (/work/create)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.66s
+   Compiling horizon-mod-vocab v0.1.0 (/work/create/.horizon/sdk/api/crates/horizon-mod-vocab)
+   Compiling horizon-mod-api v0.1.0 (/work/create/.horizon/sdk/api/crates/horizon-mod-api)
+   Compiling horizon-mod-point-shape v0.1.0 (/work/create/.horizon/sdk/api/crates/horizon-mod-point-shape)
+    Checking horizon-core v0.1.0 (/work/create/.horizon/sdk/api/crates/horizon-core)
+   Compiling horizon-mod-api-macros v0.1.0 (/work/create/.horizon/sdk/api/crates/horizon-mod-api-macros)
+    Checking horizon-mod-runtime v0.1.0 (/work/create/.horizon/sdk/api/crates/horizon-mod-runtime)
+    Checking mod-create v0.1.0 (/work/create)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.22s
+Create uses 338 items of the API (4 Part kinds, 2 capabilitys, 70 fields or variants, 9 hooks, 16 hook arguments, 2 macros, 125 methods, 23 traits, 87 types). Made for 0b14f8a.
+`AttachmentType`: built field by field (src/lib.rs:110). A new field in a later game build will break this line.
+`BlockEntityUpdateTagEvent`: built field by field (src/lib.rs:2219). A new field in a later game build will break this line.
+`Item`: built field by field (src/lib.rs:1768). A new field in a later game build will break this line.
+`RunModCommandEvent`: built field by field (src/lib.rs:2252). A new field in a later game build will break this line.

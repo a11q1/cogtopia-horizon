@@ -63,16 +63,17 @@
       "create:gearbox",
       "create:clutch",
       "create:gearshift",
-      "create:mechanical_press"
+      "create:mechanical_press",
+      "create:belt"
     ],
-    "tests": 23,
+    "tests": 24,
     "package_0b14f8a": {
-      "bytes": 47244,
-      "sha256": "637476386776c84c5358ac4333cf42f5475997521dbfb8b139064457e7ff6e99"
+      "bytes": 53132,
+      "sha256": "0128403ab2349f0cd4be38d1dcc4de5630bbef2a2fd1befaf45a2580796062b1"
     },
     "package_5ef7734": {
-      "bytes": 47241,
-      "sha256": "e370d13e4b86f616e55548c4a5de480e487c8c6d307214d2242265967bcf0c7b"
+      "bytes": 53129,
+      "sha256": "4db47efc4212f0d6e3538121057b065fb0690685d21fee419574264ffc59fba2"
     },
     "validated_on": {
       "host": "CT152",
@@ -92,7 +93,8 @@
       "/create info and setrpm",
       "redstone clutch",
       "redstone gearshift and signed RPM",
-      "mechanical press with input/output and pressing recipes"
+      "mechanical press with input/output and pressing recipes",
+      "belt with internal slots and container transfer"
     ]
   },
   "create_build_launcher": "0.2.69-lab-only",

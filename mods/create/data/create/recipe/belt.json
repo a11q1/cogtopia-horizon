@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": ["create:shaft", "minecraft:leather", "minecraft:leather"],
+  "result": { "id": "create:belt", "count": 3 }
+}

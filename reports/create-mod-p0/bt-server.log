@@ -1,0 +1,38 @@
+# server log (last 400 lines, 5ef7734 build)
+[14:05:48] [Server thread/INFO]: Horizon 0.1.0
+[14:05:48] [Server thread/INFO]: Open file limit raised from Some(1024) to Some(524288)
+[14:05:48] [Server thread/INFO]: Horizon: content from 1 mod(s) in /work/create-run/.horizon-cache/mod-content/f263d89abe5a2c1a
+[14:05:48] [Server thread/WARN]: Horizon: ignoring minecraft:ambient_entity_effect: no such vanilla particle in this version
+[14:05:49] [Server thread/INFO]: load core tables: 0.87s
+[14:05:49] [Server thread/INFO]: load pack tables: 1.04s
+[14:05:49] [load-items/INFO]: load items: 1.29s
+[14:05:49] [Server thread/INFO]: Horizon: resources loaded in 1.4s; 35745 block states, 1667 items, 67 biomes; 7 worker threads
+[14:05:49] [Server thread/INFO]: Horizon: control socket /work/create-run/.horizon/engine.json
+[14:05:49] [Server thread/INFO]: Starting minecraft server version 26.3
+[14:05:49] [Server thread/INFO]: Loading properties
+[14:05:49] [Server thread/INFO]: Default game type: SURVIVAL
+[14:05:49] [Server thread/INFO]: Generating keypair
+[14:05:49] [Server thread/INFO]: Starting Minecraft server on *:25577
+[14:05:49] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[14:05:49] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[14:05:49] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[14:05:49] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[14:05:49] [Server thread/INFO]: Preparing level "create-test"
+[14:05:50] [Server thread/INFO]: Horizon: worldgen data loaded in 373.596735ms
+[14:05:50] [Server thread/INFO]: Horizon: live features ready in 455.903045ms
+[14:05:52] [Server thread/INFO]: Anticheat on (server.toml [anticheat]; enabled = false turns it off)
+[14:05:52] [Server thread/INFO]: Chat filter on: 45 words (server.toml [chat_filter]; enabled = false turns it off)
+[14:05:52] [Server thread/INFO]: Done (3.804s)! For help, type "help"
+[14:05:52] [Server thread/INFO]: Saving chunks for level 'ServerLevel[create-test]'/minecraft:overworld
+[14:05:52] [Server thread/INFO]: Saving chunks for level 'ServerLevel[create-test]'/minecraft:the_nether
+[14:05:52] [Server thread/INFO]: Saving chunks for level 'ServerLevel[create-test]'/minecraft:the_end
+[14:06:10] [Server thread/INFO]: System chat: belt at 500 64 0: {version:1,facing:"east",moved:8,slots:[empty,empty,empty,empty,empty,empty,empty,empty]}
+[14:06:10] [Server thread/INFO]: System chat: belt at 501 64 0: {version:1,facing:"east",moved:8,slots:[empty,empty,empty,empty,empty,empty,empty,empty]}
+[14:06:10] [Server thread/INFO]: System chat: 502, 64, 0 has the following block data: [{count: 8, Slot: 0b, id: "minecraft:cobblestone"}]
+[14:06:10] [Server thread/INFO]: System chat: Stopping the server
+[14:06:10] [Server thread/INFO]: Stopping server
+[14:06:10] [Server thread/INFO]: Saving players
+[14:06:10] [Server thread/INFO]: Saving worlds
+[14:06:10] [Server thread/INFO]: Saving chunks for level 'ServerLevel[create-test]'/minecraft:overworld
+[14:06:10] [Server thread/INFO]: Saving chunks for level 'ServerLevel[create-test]'/minecraft:the_nether
+[14:06:10] [Server thread/INFO]: Saving chunks for level 'ServerLevel[create-test]'/minecraft:the_end

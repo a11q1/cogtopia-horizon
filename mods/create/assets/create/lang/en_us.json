@@ -6,5 +6,6 @@
   "block.create.gearbox": "Gearbox",
   "block.create.clutch": "Clutch",
   "block.create.gearshift": "Gearshift",
-  "block.create.mechanical_press": "Mechanical Press"
+  "block.create.mechanical_press": "Mechanical Press",
+  "block.create.belt": "Belt"
 }

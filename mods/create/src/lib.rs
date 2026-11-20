@@ -50,16 +50,16 @@
 //! bevel gears, contraptions, client animation and rendering of the moving
 //! parts, and client-side prediction.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
 
 use mod_api::{
     self, AttachmentType, BlockEntityPart, BlockEntityTickEvent, BlockEntityTickReply,
     BlockEntityTicksEvent, BlockEntityTypeKey, BlockEntityUpdateTagEvent, BlockPart, Command,
     CommandArgumentValue, CommandInvocation, CommandSource, Compound, Flow, Holder, Hooks, Host,
-    HostSide, HostTransaction, ItemPlace, ItemResource, ItemStack, LevelRef, LevelTickPreEvent,
-    RegisterCommandsEvent, Registrar, RegistrationContext, RunModCommandEvent, ServerHost, Tag,
-    Text,
+    HostSide, HostTransaction, ITEMS, ItemPlace, ItemResource, ItemStack, LevelRef,
+    LevelTickPreEvent, RegisterCommandsEvent, Registrar, RegistrationContext, RunModCommandEvent,
+    ServerHost, Tag, Text,
 };
 
 mod kinetic;
@@ -85,6 +85,8 @@ const GEARBOX_PATH: &str = "gearbox";
 const CLUTCH_PATH: &str = "clutch";
 const GEARSHIFT_PATH: &str = "gearshift";
 const PRESS_PATH: &str = "mechanical_press";
+const BELT_ID: &str = "create:belt";
+const BELT_PATH: &str = "belt";
 
 /// NBT schema version written by this build.
 const SCHEMA_VERSION: i32 = 2;
@@ -102,12 +104,34 @@ static GEARBOX_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
 static CLUTCH_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
 static GEARSHIFT_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
 static PRESS_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
+static BELT_KIND: OnceLock<BlockEntityTypeKey> = OnceLock::new();
 
 /// The per-level session registry: which motors and driven nodes exist.
 static KINETIC: AttachmentType<Registry> = AttachmentType {
     namespace: "create",
     name: "kinetics",
     default: Registry::new,
+    codec: None,
+    copy_on_death: false,
+    sync: false,
+};
+
+/// Which belt block entities exist in a level, registered by their ticks.
+static BELTS: AttachmentType<BTreeSet<[i32; 3]>> = AttachmentType {
+    namespace: "create",
+    name: "belts",
+    default: BTreeSet::new,
+    codec: None,
+    copy_on_death: false,
+    sync: false,
+};
+
+/// Belt step phase per position, session only: a belt advances one slot every
+/// [`BELT_STEP_TICKS`] ticks without dirtying its chunk each tick.
+static BELT_CLOCK: AttachmentType<BTreeMap<[i32; 3], u32>> = AttachmentType {
+    namespace: "create",
+    name: "belt_clock",
+    default: BTreeMap::new,
     codec: None,
     copy_on_death: false,
     sync: false,
@@ -729,6 +753,378 @@ impl BlockEntityPart for PressPart {
     }
 }
 
+/// Slots along one belt block, input at 0 and output at 7.
+const BELT_SLOTS: usize = 8;
+/// Ticks between two belt steps.
+const BELT_STEP_TICKS: u32 = 5;
+/// Largest stack a belt slot holds.
+const BELT_STACK: u32 = 64;
+
+/// A belt: facing, slots and how many items it has delivered.
+struct Belt {
+    facing: String,
+    slots: [Option<ItemStack>; BELT_SLOTS],
+    moved: u32,
+}
+
+impl Belt {
+    fn new() -> Self {
+        Self {
+            facing: "north".to_owned(),
+            slots: std::array::from_fn(|_| None),
+            moved: 0,
+        }
+    }
+
+    fn decode(host: &dyn Host, nbt: &Compound) -> Result<Self, String> {
+        let version = read_int(nbt, "version")?;
+        if version != 1 {
+            return Err(format!("unsupported version {version}"));
+        }
+        let facing = read_string(nbt, "facing")?;
+        if !matches!(facing.as_str(), "north" | "south" | "east" | "west") {
+            return Err("facing must be north, south, east or west".to_owned());
+        }
+        let moved = read_count(nbt, "moved")?;
+        let mut slots: [Option<ItemStack>; BELT_SLOTS] = std::array::from_fn(|_| None);
+        match field(nbt, "slots") {
+            Some(Tag::List(entries)) => {
+                if entries.len() > BELT_SLOTS {
+                    return Err(format!(
+                        "slots holds {} entries; the limit is {BELT_SLOTS}",
+                        entries.len()
+                    ));
+                }
+                for (index, entry) in entries.iter().enumerate() {
+                    let Tag::Compound(entry) = entry else {
+                        return Err(format!("slots[{index}] must be a compound"));
+                    };
+                    if entry.is_empty() {
+                        continue;
+                    }
+                    let stack = ItemStack::from_nbt(host, entry)
+                        .ok_or_else(|| format!("slots[{index}] is not a valid item stack"))?;
+                    if stack.count() == 0 || stack.count() > BELT_STACK {
+                        return Err(format!("slots[{index}] count is outside 1..={BELT_STACK}"));
+                    }
+                    slots[index] = Some(stack);
+                }
+            }
+            Some(_) => return Err("slots must be a list".to_owned()),
+            None => return Err("missing slots".to_owned()),
+        }
+        Ok(Self {
+            facing,
+            slots,
+            moved,
+        })
+    }
+
+    fn encode(&self, host: &dyn Host) -> Result<Compound, String> {
+        let mut entries = Vec::with_capacity(BELT_SLOTS);
+        for (index, slot) in self.slots.iter().enumerate() {
+            let tag = match slot {
+                None => Compound::new(),
+                Some(stack) => stack.to_nbt(host).ok_or_else(|| {
+                    format!("cannot encode slots[{index}]: the host cannot name its item")
+                })?,
+            };
+            entries.push(Tag::Compound(tag));
+        }
+        let mut nbt = Compound::new();
+        nbt.insert("version".into(), Tag::Int(1));
+        nbt.insert("facing".into(), Tag::String(self.facing.as_str().into()));
+        nbt.insert("slots".into(), Tag::List(entries));
+        nbt.insert("moved".into(), Tag::Int(count(self.moved)));
+        Ok(nbt)
+    }
+
+    /// Insert up to `count` items from `stack`, input side first.
+    fn insert(&mut self, stack: &ItemStack, count: u32) -> u32 {
+        let mut left = count;
+        for slot in &mut self.slots {
+            if left == 0 {
+                break;
+            }
+            match slot {
+                Some(held) if held.is_stackable_with(stack) => {
+                    let room = BELT_STACK.saturating_sub(held.count());
+                    let moved = room.min(left);
+                    if moved > 0 {
+                        let _ = held.grow(moved);
+                        left -= moved;
+                    }
+                }
+                None => {
+                    let moved = left.min(BELT_STACK);
+                    if let Some(made) = ItemStack::new(stack.item(), moved) {
+                        *slot = Some(made);
+                        left -= moved;
+                    }
+                }
+                Some(_) => {}
+            }
+        }
+        count - left
+    }
+
+    /// Move each stack one slot toward the output when the next slot is free.
+    fn shift(&mut self) -> bool {
+        let mut changed = false;
+        for index in (1..BELT_SLOTS).rev() {
+            if self.slots[index].is_none()
+                && let Some(stack) = self.slots[index - 1].take()
+            {
+                self.slots[index] = Some(stack);
+                changed = true;
+            }
+        }
+        changed
+    }
+
+    /// Advance the belt once and try to deliver the output slot.
+    fn step(
+        &mut self,
+        host: &mut dyn ServerHost,
+        level: LevelRef,
+        pos: [i32; 3],
+    ) -> Result<bool, String> {
+        let mut changed = false;
+        if let Some(facing) = level.block_property(&*host, pos, "facing")
+            && facing != self.facing
+        {
+            self.facing = facing;
+            changed = true;
+        }
+        if self.shift() {
+            changed = true;
+        }
+        let Some(stack) = self.slots[BELT_SLOTS - 1].take() else {
+            return Ok(changed);
+        };
+        let front = belt_front(pos, &self.facing);
+        let front_is_belt = level
+            .block(&*host, front)
+            .map(|block| block.id(&*host) == BELT_ID)
+            .unwrap_or(false);
+        if front_is_belt {
+            let Some(entity) = host.block_entity(level, front) else {
+                self.slots[BELT_SLOTS - 1] = Some(stack);
+                return Ok(changed);
+            };
+            let Some(nbt) = entity.data(&*host) else {
+                self.slots[BELT_SLOTS - 1] = Some(stack);
+                return Ok(changed);
+            };
+            let mut target = match Belt::decode(&*host, &nbt) {
+                Ok(target) => target,
+                Err(error) => {
+                    eprintln!("create: invalid belt NBT at {}: {error}", format_pos(front));
+                    self.slots[BELT_SLOTS - 1] = Some(stack);
+                    return Ok(changed);
+                }
+            };
+            let moved = target.insert(&stack, stack.count());
+            if moved == 0 {
+                self.slots[BELT_SLOTS - 1] = Some(stack);
+                return Ok(changed);
+            }
+            let target_nbt = target.encode(&*host)?;
+            entity.replace_data(host, target_nbt).map_err(|error| {
+                format!("cannot write the belt at {}: {error:?}", format_pos(front))
+            })?;
+            let left = stack.count() - moved;
+            if left > 0 {
+                let mut rest = stack;
+                let _ = rest.set_count(left);
+                self.slots[BELT_SLOTS - 1] = Some(rest);
+            }
+            self.moved = self.moved.saturating_add(moved);
+            return Ok(true);
+        }
+
+        let Some(capability) = level.capability(host, &ITEMS, front, None) else {
+            self.slots[BELT_SLOTS - 1] = Some(stack);
+            return Ok(changed);
+        };
+        let resource = ItemResource::of(&stack);
+        // Move one item per step; a partial insert then leaves the rest in place.
+        let mut rest = stack.clone();
+        let remaining = rest.count() - 1;
+        if remaining == 0 {
+            self.slots[BELT_SLOTS - 1] = None;
+        } else {
+            let _ = rest.set_count(remaining);
+            self.slots[BELT_SLOTS - 1] = Some(rest);
+        }
+        let nbt = self.encode(&*host)?;
+        let moved = host.transaction(|host, tx| -> Result<u32, String> {
+            let moved = capability.insert_any(host, tx, &resource, 1);
+            if moved == 0 {
+                return Ok(0);
+            }
+            entity_write_belt(host, level, pos, nbt.clone())?;
+            Ok(moved)
+        })?;
+        if moved == 0 {
+            self.slots[BELT_SLOTS - 1] = Some(stack);
+        } else {
+            self.moved = self.moved.saturating_add(moved);
+        }
+        Ok(true)
+    }
+
+    fn snbt(&self, host: &dyn Host) -> String {
+        let slots = self
+            .slots
+            .iter()
+            .map(|slot| match slot {
+                Some(stack) => format!("{}x{}", stack.item().id(host), stack.count()),
+                None => "empty".to_owned(),
+            })
+            .collect::<Vec<_>>()
+            .join(",");
+        format!(
+            "{{version:1,facing:{:?},moved:{},slots:[{}]}}",
+            self.facing, self.moved, slots
+        )
+    }
+}
+
+fn entity_write_belt(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    pos: [i32; 3],
+    nbt: Compound,
+) -> Result<(), String> {
+    let Some(entity) = host.block_entity(level, pos) else {
+        return Err(format!("no belt block entity at {}", format_pos(pos)));
+    };
+    entity
+        .replace_data(host, nbt)
+        .map(|_| ())
+        .map_err(|error| format!("cannot write the belt at {}: {error:?}", format_pos(pos)))
+}
+
+fn belt_front([x, y, z]: [i32; 3], facing: &str) -> [i32; 3] {
+    match facing {
+        "north" => [x, y, z - 1],
+        "south" => [x, y, z + 1],
+        "east" => [x + 1, y, z],
+        _ => [x - 1, y, z],
+    }
+}
+
+/// The belt's Part: initialise its payload and register it for the level tick.
+struct BeltPart;
+
+#[mod_api::horizon_part]
+impl BlockPart for BeltPart {}
+
+#[mod_api::horizon_part]
+impl BlockEntityPart for BeltPart {
+    fn block_entity_ticks(&self, _host: &dyn Host, event: &mut BlockEntityTicksEvent<'_>) {
+        event.ticks = true;
+    }
+
+    fn block_entity_tick(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
+        if event.entity.nbt.is_empty() {
+            match Belt::new().encode(&*host) {
+                Ok(nbt) => event.entity.nbt = nbt,
+                Err(error) => eprintln!("create: cannot initialise the belt: {error}"),
+            }
+        }
+        let mut registry = match BELTS.get(host, Holder::Level) {
+            Ok(registry) => registry,
+            Err(error) => {
+                eprintln!("create: cannot read the belt registry: {error:?}");
+                return;
+            }
+        };
+        if registry.insert(event.pos)
+            && let Err(error) = BELTS.set(host, Holder::Level, registry)
+        {
+            eprintln!("create: cannot write the belt registry: {error:?}");
+        }
+    }
+
+    fn block_entity_update_tag(
+        &self,
+        _event: &mut BlockEntityUpdateTagEvent<'_>,
+    ) -> Option<Compound> {
+        // Item stacks need a host to name their items, and the client does not
+        // render belt contents yet.
+        None
+    }
+}
+
+/// Advance every belt of the level once per [`BELT_STEP_TICKS`] ticks.
+fn tick_belts(host: &mut dyn ServerHost, level: LevelRef) {
+    let mut belts = match BELTS.get(host, Holder::Level) {
+        Ok(belts) => belts,
+        Err(error) => {
+            eprintln!("create: cannot read the belt registry: {error:?}");
+            return;
+        }
+    };
+    let live: Vec<[i32; 3]> = belts
+        .iter()
+        .copied()
+        .filter(|pos| {
+            level
+                .block(&*host, *pos)
+                .map(|block| block.id(&*host) == BELT_ID)
+                .unwrap_or(false)
+        })
+        .collect();
+    if live.len() != belts.len() {
+        belts = live.iter().copied().collect();
+        if let Err(error) = BELTS.set(host, Holder::Level, belts) {
+            eprintln!("create: cannot write the belt registry: {error:?}");
+        }
+    }
+    let mut clock = match BELT_CLOCK.get(host, Holder::Level) {
+        Ok(clock) => clock,
+        Err(error) => {
+            eprintln!("create: cannot read the belt clock: {error:?}");
+            return;
+        }
+    };
+    for pos in live {
+        let phase = clock.entry(pos).or_insert(0);
+        *phase += 1;
+        if *phase < BELT_STEP_TICKS {
+            continue;
+        }
+        *phase = 0;
+        let Some(entity) = host.block_entity(level, pos) else {
+            continue;
+        };
+        let Some(nbt) = entity.data(&*host) else {
+            continue;
+        };
+        let mut belt = match Belt::decode(&*host, &nbt) {
+            Ok(belt) => belt,
+            Err(error) => {
+                eprintln!("create: invalid belt NBT at {}: {error}", format_pos(pos));
+                continue;
+            }
+        };
+        match belt.step(host, level, pos) {
+            Ok(true) => {
+                if let Ok(nbt) = belt.encode(&*host) {
+                    let _ = entity.replace_data(host, nbt);
+                }
+            }
+            Ok(false) => {}
+            Err(error) => eprintln!("create: belt at {}: {error}", format_pos(pos)),
+        }
+    }
+    if let Err(error) = BELT_CLOCK.set(host, Holder::Level, clock) {
+        eprintln!("create: cannot write the belt clock: {error:?}");
+    }
+}
+
 /// The motor's Part.
 struct MotorPart;
 
@@ -851,6 +1247,7 @@ impl Hooks for Mod {
             .blocks(&[GEARSHIFT_ID])
             .build();
         let press = r.block_entity_type(PRESS_PATH).blocks(&[PRESS_ID]).build();
+        let belt = r.block_entity_type(BELT_PATH).blocks(&[BELT_ID]).build();
         let _ = MOTOR_KIND.set(motor);
         let _ = SHAFT_KIND.set(shaft);
         let _ = COG_KIND.set(cog);
@@ -859,6 +1256,7 @@ impl Hooks for Mod {
         let _ = CLUTCH_KIND.set(clutch);
         let _ = GEARSHIFT_KIND.set(gearshift);
         let _ = PRESS_KIND.set(press);
+        let _ = BELT_KIND.set(belt);
         if let Err(error) = r.block_entity_part(&motor, MotorPart) {
             eprintln!("create: cannot attach the motor Part: {error}");
         }
@@ -883,6 +1281,9 @@ impl Hooks for Mod {
         if let Err(error) = r.block_entity_part(&press, PressPart) {
             eprintln!("create: cannot attach the press Part: {error}");
         }
+        if let Err(error) = r.block_entity_part(&belt, BeltPart) {
+            eprintln!("create: cannot attach the belt Part: {error}");
+        }
     }
 
     fn level_tick_pre(&self, host: HostSide<'_>, event: &mut LevelTickPreEvent) {
@@ -890,6 +1291,7 @@ impl Hooks for Mod {
             return;
         };
         refresh(host, event.level);
+        tick_belts(host, event.level);
     }
 
     fn register_commands(&self, _host: &mut dyn ServerHost, event: &mut RegisterCommandsEvent<'_>) {
@@ -912,6 +1314,18 @@ impl Hooks for Mod {
             "create press insert <item:item> <count:integer> <x:integer> <y:integer> <z:integer>",
             2,
         ));
+        event.commands.push(Command::op(
+            "create belt insert <item:item> <count:integer>",
+            2,
+        ));
+        event.commands.push(Command::op(
+            "create belt insert <item:item> <count:integer> <x:integer> <y:integer> <z:integer>",
+            2,
+        ));
+        event.commands.push(Command::new("create belt info"));
+        event.commands.push(Command::new(
+            "create belt info <x:integer> <y:integer> <z:integer>",
+        ));
         event.commands.push(Command::op("create press extract", 2));
         event.commands.push(Command::op(
             "create press extract <x:integer> <y:integer> <z:integer>",
@@ -930,6 +1344,13 @@ impl Hooks for Mod {
         let outcome = match event.command.literals.get(1).map(String::as_str) {
             Some("info") => info(host, event),
             Some("setrpm") => set_rpm(host, event),
+            Some("belt") => match event.command.literals.get(2).map(String::as_str) {
+                Some("insert") => belt_insert(host, event),
+                Some("info") => belt_info(host, event),
+                _ => {
+                    Err("usage: /create belt insert <item> <count> | /create belt info".to_owned())
+                }
+            },
             Some("press") => match event.command.literals.get(2).map(String::as_str) {
                 Some("insert") => press_insert(host, event),
                 Some("extract") => press_extract(host, event),
@@ -1310,6 +1731,88 @@ fn set_rpm(host: &mut dyn ServerHost, event: &RunModCommandEvent<'_>) -> Result<
     ))
 }
 
+/// `/create belt info`: print the belt's slots and delivery count.
+fn belt_info(host: &mut dyn ServerHost, event: &RunModCommandEvent<'_>) -> Result<String, String> {
+    let (level, pos) = target(&*host, event)?;
+    let Some(block) = level.block(&*host, pos) else {
+        return Err(format!("no loaded block at {}", format_pos(pos)));
+    };
+    if block.id(&*host) != BELT_ID {
+        return Err(format!(
+            "{} is {}, not {BELT_ID}",
+            format_pos(pos),
+            block.id(&*host)
+        ));
+    }
+    let Some(entity) = host.block_entity(level, pos) else {
+        return Err(format!("no belt block entity at {}", format_pos(pos)));
+    };
+    let belt = match entity.data(&*host) {
+        Some(nbt) if !nbt.is_empty() => Belt::decode(&*host, &nbt)
+            .map_err(|error| format!("invalid belt NBT at {}: {error}", format_pos(pos)))?,
+        _ => Belt::new(),
+    };
+    Ok(format!(
+        "belt at {}: {}",
+        format_pos(pos),
+        belt.snbt(&*host)
+    ))
+}
+
+/// `/create belt insert <item> <count>`: put items at the belt's input side.
+fn belt_insert(
+    host: &mut dyn ServerHost,
+    event: &RunModCommandEvent<'_>,
+) -> Result<String, String> {
+    let stack = match event.command.argument("item") {
+        Some(CommandArgumentValue::Item(stack)) => stack.clone(),
+        _ => return Err("missing item argument <item>".to_owned()),
+    };
+    let count = match event.command.argument("count") {
+        Some(CommandArgumentValue::Integer(value)) if *value >= 1 => *value as u32,
+        _ => return Err("count must be at least 1".to_owned()),
+    };
+    if count > BELT_STACK {
+        return Err(format!("count must be at most {BELT_STACK}"));
+    }
+    let item = stack.item().id(&*host);
+    let (level, pos) = target(&*host, event)?;
+    let Some(block) = level.block(&*host, pos) else {
+        return Err(format!("no loaded block at {}", format_pos(pos)));
+    };
+    if block.id(&*host) != BELT_ID {
+        return Err(format!(
+            "{} is {}, not {BELT_ID}",
+            format_pos(pos),
+            block.id(&*host)
+        ));
+    }
+    let Some(entity) = host.block_entity(level, pos) else {
+        return Err(format!("no belt block entity at {}", format_pos(pos)));
+    };
+    let mut belt = match entity.data(&*host) {
+        Some(nbt) if !nbt.is_empty() => Belt::decode(&*host, &nbt)
+            .map_err(|error| format!("invalid belt NBT at {}: {error}", format_pos(pos)))?,
+        _ => Belt::new(),
+    };
+    let moved = belt.insert(&stack, count);
+    if moved == 0 {
+        return Err("the belt input is full".to_owned());
+    }
+    let nbt = belt
+        .encode(&*host)
+        .map_err(|error| format!("cannot encode the belt at {}: {error}", format_pos(pos)))?;
+    entity
+        .replace_data(host, nbt)
+        .map(|_| ())
+        .map_err(|error| format!("cannot write the belt at {}: {error:?}", format_pos(pos)))?;
+    Ok(format!(
+        "belt at {}: inserted {moved} x {item}; {}",
+        format_pos(pos),
+        belt.snbt(&*host)
+    ))
+}
+
 /// `/create press insert <item> <count>`: put items in the press's input slot.
 fn press_insert(
     host: &mut dyn ServerHost,
@@ -1640,6 +2143,17 @@ mod tests {
             );
             assert_eq!(Part::decode(&part.encode()), Ok(part));
         }
+    }
+
+    #[test]
+    fn belt_nbt_round_trips_when_empty() {
+        let host = FakeHost::new();
+        let belt = Belt::new();
+        let nbt = belt.encode(&host).expect("empty belt encodes");
+        let decoded = Belt::decode(&host, &nbt).expect("empty belt decodes");
+        assert_eq!(decoded.facing, "north");
+        assert_eq!(decoded.moved, 0);
+        assert!(decoded.slots.iter().all(Option::is_none));
     }
 
     #[test]

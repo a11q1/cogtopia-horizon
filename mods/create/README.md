@@ -17,6 +17,7 @@ Create : ni tapis, ni machines, ni contraptions, ni rendu animé.
 | Clutch | `create:clutch` | transmet tant qu'elle n'est pas alimentée en redstone |
 | Gearshift | `create:gearshift` | inverse le sens du réseau quand elle est alimentée |
 | Mechanical Press | `create:mechanical_press` | machine terminale : presse un item quand le réseau tourne |
+| Belt | `create:belt` | tapis 8 slots, transfère vers un autre tapis ou un conteneur |
 
 Le moteur entraîne les nœuds de ses six faces. Un arbre ou un engrenage
 continue le long de son `axis`. Deux engrenages de même axe se maillent
@@ -27,7 +28,10 @@ ne l'alimente ; alimentée, elle ouvre le réseau (les nœuds en aval tombent en
 `idle`). Une gearshift transmet toujours, mais inverse le sens de rotation en
 aval quand elle est alimentée. Les RPM sont signés : un maillage d'engrenages
 inverse aussi le sens. Une presse est un **nœud terminal** : elle prend la
-rotation mais ne la transmet pas, et n'usine que si le réseau tourne.
+rotation mais ne la transmet pas, et n'usine que si le réseau tourne. Un tapis
+est indépendant du réseau pour ce slice : il avance d'un slot toutes les
+5 ticks, dans sa direction `facing`, et livre au bloc devant (autre tapis ou
+conteneur vanilla).
 
 ## Réseau cinétique
 
@@ -55,6 +59,10 @@ Nœud : `kind` (`shaft`, `clutch`, `gearshift`, `cog_small`, `cog_large`,
 Presse en plus : `input` et `output` (compounds d'ItemStack, vides si aucun),
 `progress` (0–40), `crafted` (compteur).
 
+Tapis : `facing` (`north`/`south`/`east`/`west`), `slots` (8 compounds
+d'ItemStack), `moved` (compteur). La phase de pas est en mémoire de session,
+pas dans le NBT.
+
 Les payloads version 1 du premier slice restent lisibles : un nœud sans `kind`
 est un arbre, un moteur sans `cogs`/`gearboxes` compte zéro. Ils sont réécrits
 en version 2 au tick suivant.
@@ -66,6 +74,8 @@ en version 2 au tick suivant.
 /create setrpm <rpm> [<x> <y> <z>]
 /create press insert <item> <count> [<x> <y> <z>]
 /create press extract [<x> <y> <z>]
+/create belt insert <item> <count> [<x> <y> <z>]
+/create belt info [<x> <y> <z>]
 ```
 
 Recettes de presse : cobblestone → stone, stone → stone_bricks, iron_ingot →
@@ -98,10 +108,10 @@ horizon-launcher native-build mods/create --version <nightly> \
 
 ## Validation du 20 novembre 2026
 
-- SDK `0b14f8a` : `check` **312 items d'API**, **23 tests**, fmt, clippy,
-  paquet `create.hmod` 47 244 o, SHA-256 `63747638…`.
+- SDK `0b14f8a` : `check` **338 items d'API**, **24 tests**, fmt, clippy,
+  paquet `create.hmod` 53 132 o, SHA-256 `0128403a…`.
 - Serveur jetable CT152, Horizon nightly `5ef7734` : même source recompilée
-  sans changement d'API, paquet 47 241 o, SHA-256 `e370d13e…`.
+  sans changement d'API, paquet 53 129 o, SHA-256 `4db47efc…`.
 - En jeu : migration v1 → v2 d'un réseau existant ; petit → grand engrenage
   16 → 8 RPM (ratio 1/2) ; arbre après la boîte de vitesses à 8 RPM sur l'axe
   z ; surcharge 72 SU / 64 SU à 1 RPM → 0 RPM ; retrait des nœuds en trop →
@@ -115,6 +125,9 @@ horizon-launcher native-build mods/create --version <nightly> \
 - Presse : 3 cobblestone insérés, 4 s à 16 RPM → 2 stone, 1 cobblestone restant,
   `crafted:2` ; moteur arrêté → `progress:0` et aucun usinage ; redémarrage →
   entrée/sortie/progression conservées, `crafted:4`.
+- Tapis : 8 cobblestone insérés dans le premier tapis ; 2 s plus tard le second
+  tapis les porte ; 10 s plus tard le coffre contient les 8 ; redémarrage →
+  tapis vides et coffre intact.
 - Non testé : deux clients, rendu animé, survie longue, autres machines.
 
 Détail et journaux : `reports/workstreams/create-mod-p0.md`.
