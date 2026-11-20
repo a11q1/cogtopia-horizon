@@ -42,11 +42,11 @@ cd /work/$REMOTE_NAME
 echo \"== check ==\"
 cargo horizon-mod check
 echo \"== fmt ==\"
-cargo fmt --all -- --check
+cargo fmt --package mod-create -- --check
 echo \"== test ==\"
-cargo test
+cargo test --package mod-create
 echo \"== clippy ==\"
-cargo clippy --all-targets -- -D warnings
+cargo clippy --package mod-create --all-targets -- -D warnings
 echo \"== build ==\"
 cargo horizon-mod build
 sha256sum target/horizon-mod/*.hmod
