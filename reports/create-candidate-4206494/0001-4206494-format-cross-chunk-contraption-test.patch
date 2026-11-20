@@ -1,0 +1,32 @@
+From 420649435f9081a518cc2e911762123be83461d8 Mon Sep 17 00:00:00 2001
+From: a11q1 <204094741+a11q1@users.noreply.github.com>
+Date: Fri, 20 Nov 2026 07:29:18 +0000
+Subject: [PATCH] Format cross-chunk contraption test
+
+---
+ mixins/create/engine/src/core/contraption/tests.rs | 9 +++++++--
+ 1 file changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/mixins/create/engine/src/core/contraption/tests.rs b/mixins/create/engine/src/core/contraption/tests.rs
+index 3dba36d..8e5c820 100644
+--- a/mixins/create/engine/src/core/contraption/tests.rs
++++ b/mixins/create/engine/src/core/contraption/tests.rs
+@@ -128,8 +128,13 @@ fn default_capacity_counts_payload_across_chunk_boundaries() {
+     assert_eq!(assembly.blocks().len(), 2048);
+     let destination = [32, 64, 32];
+     let turn = Rotation::new(destination, Axis::Y, 90.0).unwrap().snapped();
+-    let landing = assembly.landing(destination, turn, |block, _| Some(*block), |_, _| true).unwrap();
+-    let columns = landing.iter().map(|([x, _, z], _)| (x >> 4, z >> 4)).collect::<std::collections::HashSet<_>>();
++    let landing = assembly
++        .landing(destination, turn, |block, _| Some(*block), |_, _| true)
++        .unwrap();
++    let columns = landing
++        .iter()
++        .map(|([x, _, z], _)| (x >> 4, z >> 4))
++        .collect::<std::collections::HashSet<_>>();
+     assert!(columns.len() > 1);
+ 
+     scene.insert([16, 64, -2], Block::Plain);
+-- 
+2.39.5
+

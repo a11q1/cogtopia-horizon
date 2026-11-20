@@ -20,6 +20,36 @@
   "create_rust_version": "0.9.0",
   "create_rust_repository": "https://github.com/Delete228/create-horizon",
   "create_rust_revision": "b99cab50ffdccdcc827e54d547b39c81a53efe11",
+  "create_rust_candidate": {
+    "status": "built-native-legacy-not-deployed",
+    "branch": "cogtopia-create-current-20261120",
+    "base_revision": "afbe607f5bb7f476f4662005190644b0bd7bccf8",
+    "revision": "420649435f9081a518cc2e911762123be83461d8",
+    "tree": "79a7c926d3dcd5d32ed95a77ad8efb2376499432",
+    "patch": "reports/create-candidate-4206494/0001-4206494-format-cross-chunk-contraption-test.patch",
+    "patch_sha256": "d78142c7cbdbf958b7a7471fa2329dcaf3e88b59e65e07b0b05a59316271d630",
+    "gameplay_change": false,
+    "native_build": {
+      "target": "server-engine",
+      "profile": "performance",
+      "seconds": 908,
+      "horizon": "9f42064c11efe7ef3e5ed2baad7ddc2a3b36eea0",
+      "mixins": "5a64af938ec86b00d53d16a408aabc0038fb3e57",
+      "engine_sha256": "d86e8b8eadb23bd0b53196fd217ea1b48299bf1bfcda21d486d57ce7d929260c",
+      "mod_digest_sha256": "1b58604df70da9a09bcca8c2940488311582186014a371eb1802cfa5ddd3cab6"
+    },
+    "tests": 322,
+    "injection_audit": {
+      "report": "reports/create-candidate-4206494/create-injections.md",
+      "sdk_build": "0b14f8acfd97fa2c750e42795249dcc981178ca4",
+      "public_api_direct": 71,
+      "renamed": 16,
+      "architectural": 16,
+      "engine_gap": 11
+    },
+    "deployed_pin": "b99cab50ffdccdcc827e54d547b39c81a53efe11",
+    "deployed_pin_unchanged": true
+  },
   "create_build_launcher": "0.2.69-lab-only",
   "create_build_launcher_sha256": "386eb8ec50070accdd66a4cc7934061ff4a8f487e6ce8e22c6b9d01ed166393b",
   "desktop_workstation": {

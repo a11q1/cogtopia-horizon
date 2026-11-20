@@ -1,0 +1,1518 @@
+{
+  "schema": 1,
+  "generated_by": "tools/audit_create_injections.py",
+  "manifest": "reports/create-candidate-4206494/horizon-mixin.toml",
+  "manifest_sha256": "efd39cc94b6266f4cdae61c752cf08487c1bc992e0ed437d94120178c41ff7a3",
+  "surface_hash": "72aaa95c202eab29e6ae1de93f8179fc",
+  "sdk_build": {
+    "commit": "0b14f8acfd97fa2c750e42795249dcc981178ca4",
+    "game": "26.3",
+    "date": "2026-11-18"
+  },
+  "sdk_mixins": {
+    "rev": "e59da9094f0c2fdda6c627fe9eff22dec6a906f0",
+    "patch": "52eaeef7cac10d894066635dc46b12f76d877416317f06eaf385f176de5e1c35"
+  },
+  "counts": {
+    "modules": 77,
+    "injections": 114,
+    "named_hooks": 68,
+    "unique_named_hooks": 58,
+    "direct_targets": 46,
+    "unique_direct_targets": 40,
+    "bridges": 2,
+    "by_category": {
+      "architectural": 16,
+      "engine-gap": 11,
+      "public-api-direct": 71,
+      "renamed": 16
+    }
+  },
+  "injections": [
+    {
+      "id": "create-register-configs",
+      "kind": "HEAD",
+      "helper": "server_config_register.rs",
+      "hook": "register_configs",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:register_configs"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "create-load-config",
+      "kind": "HEAD",
+      "helper": "server_config_read.rs",
+      "hook": "config_loading",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:config_loading"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "create-reload-config",
+      "kind": "HEAD",
+      "helper": "server_config_read.rs",
+      "hook": "config_reloading",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:config_reloading"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "create-unload-config",
+      "kind": "HEAD",
+      "helper": "server_config_unload.rs",
+      "hook": "config_unloading",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:config_unloading"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "sandpaper-duration",
+      "kind": "HEAD",
+      "helper": "sandpaper_duration.rs",
+      "hook": "use_duration",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:use_duration"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "sandpaper-animation",
+      "kind": "HEAD",
+      "helper": "sandpaper_animation.rs",
+      "hook": "use_animation",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:use_animation"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "sandpaper-start",
+      "kind": "RETURN",
+      "helper": "sandpaper_start.rs",
+      "hook": "living_entity_use_item_start",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:living_entity_use_item_start"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "sandpaper-finish",
+      "kind": "HEAD",
+      "helper": "sandpaper_finish.rs",
+      "hook": "living_entity_use_item_finish",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:living_entity_use_item_finish"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "sandpaper-release",
+      "kind": "HEAD",
+      "helper": "sandpaper_release.rs",
+      "hook": "release_using",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:release_using"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "sandpaper-effects",
+      "kind": "HEAD",
+      "helper": "sandpaper_effects.rs",
+      "hook": "on_use_tick",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:on_use_tick"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "sandpaper-component",
+      "kind": "HEAD",
+      "helper": "sandpaper_component.rs",
+      "hook": "component_types",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:component_types"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "sandpaper-sync",
+      "kind": "HEAD",
+      "helper": "sandpaper_sync.rs",
+      "hook": "datapack_sync",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:datapack_sync"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "chain-update-shape",
+      "kind": "HEAD",
+      "helper": "chain_shape.rs",
+      "hook": "update_shape",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:update_shape"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "schematic-register",
+      "kind": "HEAD",
+      "helper": "schematic_register.rs",
+      "hook": "register_commands",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:register_commands"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "schematic-command",
+      "kind": "HEAD",
+      "helper": "schematic_command.rs",
+      "hook": "perform_command",
+      "target": null,
+      "category": "renamed",
+      "replacements": [
+        "hook:run_mod_command"
+      ],
+      "note": "Exécution de commande de mod après permissions et arguments.",
+      "confidence": "medium"
+    },
+    {
+      "id": "bundled-content",
+      "kind": "HEAD",
+      "helper": "content_paths.rs",
+      "hook": null,
+      "target": "horizon_client::game::mods::content_root",
+      "category": "architectural",
+      "replacements": [
+        "hook:add_pack_finders",
+        "hook:data_pack_files"
+      ],
+      "note": "Le contenu est déclaré via l'API de contenu 0.2 et les packs natifs, plus par dépaquetage manuel.",
+      "confidence": "medium"
+    },
+    {
+      "id": "local-assets",
+      "kind": "RETURN",
+      "helper": "assets_root.rs",
+      "hook": null,
+      "target": "horizon_client::game::mods::content_root",
+      "category": "architectural",
+      "replacements": [
+        "hook:add_pack_finders",
+        "hook:data_pack_files"
+      ],
+      "note": "Le contenu est déclaré via l'API de contenu 0.2 et les packs natifs, plus par dépaquetage manuel.",
+      "confidence": "medium"
+    },
+    {
+      "id": "entity",
+      "kind": "HEAD",
+      "helper": "entity.rs",
+      "hook": "block_entity",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:block_entity"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "ticks",
+      "kind": "HEAD",
+      "helper": "ticks.rs",
+      "hook": "block_entity_ticks",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:block_entity_ticks"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "tick",
+      "kind": "HEAD",
+      "helper": "tick.rs",
+      "hook": "block_entity_tick",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:block_entity_tick"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "update-tag",
+      "kind": "HEAD",
+      "helper": "update_tag.rs",
+      "hook": "block_entity_update_tag",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:block_entity_update_tag"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "container",
+      "kind": "HEAD",
+      "helper": "container.rs",
+      "hook": "block_entity_container",
+      "target": null,
+      "category": "architectural",
+      "replacements": [
+        "capability:horizon:items"
+      ],
+      "note": "Les conteneurs passent par la capacité ITEMS ; plus de hook de conteneur de block entity.",
+      "confidence": "medium"
+    },
+    {
+      "id": "models",
+      "kind": "HEAD",
+      "helper": "models.rs",
+      "hook": "standalone_models",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:standalone_models"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "draw",
+      "kind": "HEAD",
+      "helper": "draw.rs",
+      "hook": "block_entity_submit",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:block_entity_submit"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "use-on",
+      "kind": "HEAD",
+      "helper": "use_on.rs",
+      "hook": "use_item_on",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:use_item_on"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "super-glue-placement-prediction",
+      "kind": "RETURN",
+      "helper": "super_glue_prediction.rs",
+      "hook": null,
+      "target": "horizon_client::game::remote::Game<'_>::remote_can_place",
+      "category": "engine-gap",
+      "replacements": [],
+      "note": "Aucun hook de prédiction client du placement ; client_mining_predict ne couvre que le minage.",
+      "confidence": "medium"
+    },
+    {
+      "id": "placed",
+      "kind": "HEAD",
+      "helper": "placed.rs",
+      "hook": "place_block",
+      "target": null,
+      "category": "renamed",
+      "replacements": [
+        "hook:entity_place",
+        "hook:on_block_placed_by"
+      ],
+      "note": "entity_place avant écriture, on_block_placed_by après placement final.",
+      "confidence": "medium"
+    },
+    {
+      "id": "fluid-tank-place-layer",
+      "kind": "HEAD",
+      "helper": "fluid_tank_place_layer.rs",
+      "hook": "place_block",
+      "target": null,
+      "category": "renamed",
+      "replacements": [
+        "hook:entity_place",
+        "hook:on_block_placed_by"
+      ],
+      "note": "entity_place avant écriture, on_block_placed_by après placement final.",
+      "confidence": "medium"
+    },
+    {
+      "id": "fluid-tank-layer-click",
+      "kind": "HEAD",
+      "helper": "fluid_tank_layer_click.rs",
+      "hook": "right_click_block",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:right_click_block"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "right-click",
+      "kind": "HEAD",
+      "helper": "right_click.rs",
+      "hook": "right_click_block",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:right_click_block"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "super-glue-player-tick",
+      "kind": "HEAD",
+      "helper": "super_glue_tick.rs",
+      "hook": "player_tick",
+      "target": null,
+      "category": "renamed",
+      "replacements": [
+        "hook:player_tick_pre",
+        "hook:player_tick_post"
+      ],
+      "note": "Tick joueur scindé avant/après.",
+      "confidence": "medium"
+    },
+    {
+      "id": "super-glue-outlines",
+      "kind": "HEAD",
+      "helper": "super_glue_outlines.rs",
+      "hook": null,
+      "target": "horizon_client::game::native_hooks::Game<'_>::native_world_primitives",
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:submit_custom_geometry"
+      ],
+      "note": "Géométrie non éclairée soumise par le mod ; convient aux contours du Super Glue.",
+      "confidence": "medium"
+    },
+    {
+      "id": "super-glue-attack",
+      "kind": "HEAD",
+      "helper": "super_glue_attack.rs",
+      "hook": "left_click_block",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:left_click_block"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "super-glue-attack-input",
+      "kind": "HEAD",
+      "helper": "super_glue_attack_input.rs",
+      "hook": "interaction_key",
+      "target": null,
+      "category": "renamed",
+      "replacements": [
+        "hook:interaction_key_mapping_triggered"
+      ],
+      "note": "Le mapping d'interaction déclenché remplace interaction_key.",
+      "confidence": "medium"
+    },
+    {
+      "id": "super-glue-attack-packet",
+      "kind": "HEAD",
+      "helper": "super_glue_packet.rs",
+      "hook": "net_from_client",
+      "target": null,
+      "category": "architectural",
+      "replacements": [
+        "type:PayloadRegistrar",
+        "hook:client_packet"
+      ],
+      "note": "Les canaux maison passent par l'API de payloads typés ; client_packet voit tous les paquets de jeu.",
+      "confidence": "medium"
+    },
+    {
+      "id": "depot-prediction",
+      "kind": "HEAD",
+      "helper": "depot_prediction.rs",
+      "hook": null,
+      "target": "horizon_client::game::remote::Game<'_>::remote_block_reacts",
+      "category": "engine-gap",
+      "replacements": [],
+      "note": "Aucun hook de réaction de bloc prédite côté client.",
+      "confidence": "medium"
+    },
+    {
+      "id": "motor-world-display",
+      "kind": "HEAD",
+      "helper": "motor_world.rs",
+      "hook": null,
+      "target": "horizon_client::game::native_hooks::Game<'_>::native_world_submit",
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:world_drawn"
+      ],
+      "note": "Le dessin du monde expose désormais son contexte de rendu.",
+      "confidence": "medium"
+    },
+    {
+      "id": "motor-world-reset",
+      "kind": "HEAD",
+      "helper": "motor_world_reset.rs",
+      "hook": "client_level_unload",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:client_level_unload"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "motor-value-client-tick",
+      "kind": "HEAD",
+      "helper": "motor_tick.rs",
+      "hook": "tick",
+      "target": null,
+      "category": "renamed",
+      "replacements": [
+        "hook:level_tick_pre",
+        "hook:level_tick_post",
+        "hook:client_tick_pre",
+        "hook:client_tick_post"
+      ],
+      "note": "Le tick générique est scindé par côté et par niveau.",
+      "confidence": "medium"
+    },
+    {
+      "id": "motor-open",
+      "kind": "HEAD",
+      "helper": "motor_open.rs",
+      "hook": "interaction_key",
+      "target": null,
+      "category": "renamed",
+      "replacements": [
+        "hook:interaction_key_mapping_triggered"
+      ],
+      "note": "Le mapping d'interaction déclenché remplace interaction_key.",
+      "confidence": "medium"
+    },
+    {
+      "id": "motor-frame",
+      "kind": "HEAD",
+      "helper": "motor_frame.rs",
+      "hook": "frame",
+      "target": null,
+      "category": "renamed",
+      "replacements": [
+        "hook:render_frame_pre",
+        "hook:render_frame_post"
+      ],
+      "note": "Deux hooks remplacent l'ancien point unique frame.",
+      "confidence": "medium"
+    },
+    {
+      "id": "motor-packet",
+      "kind": "HEAD",
+      "helper": "motor_packet.rs",
+      "hook": "net_from_client",
+      "target": null,
+      "category": "architectural",
+      "replacements": [
+        "type:PayloadRegistrar",
+        "hook:client_packet"
+      ],
+      "note": "Les canaux maison passent par l'API de payloads typés ; client_packet voit tous les paquets de jeu.",
+      "confidence": "medium"
+    },
+    {
+      "id": "motor-level",
+      "kind": "HEAD",
+      "helper": "motor_level.rs",
+      "hook": "level_tick_pre",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:level_tick_pre"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "motor-draw",
+      "kind": "HEAD",
+      "helper": "motor_draw.rs",
+      "hook": "screen_render_post",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:screen_render_post"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "motor-click",
+      "kind": "HEAD",
+      "helper": "motor_click.rs",
+      "hook": "screen_mouse_button_pressed_pre",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:screen_mouse_button_pressed_pre"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "motor-drag",
+      "kind": "HEAD",
+      "helper": "motor_drag.rs",
+      "hook": "screen_mouse_dragged_pre",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:screen_mouse_dragged_pre"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "motor-release",
+      "kind": "HEAD",
+      "helper": "motor_release.rs",
+      "hook": "screen_mouse_button_released_pre",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:screen_mouse_button_released_pre"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "motor-key-release",
+      "kind": "HEAD",
+      "helper": "motor_key_release.rs",
+      "hook": "screen_key_released_pre",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:screen_key_released_pre"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "motor-board-scroll",
+      "kind": "HEAD",
+      "helper": "motor_scroll.rs",
+      "hook": "screen_mouse_scrolled_pre",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:screen_mouse_scrolled_pre"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "motor-hud",
+      "kind": "HEAD",
+      "helper": "motor_hud.rs",
+      "hook": "hud",
+      "target": null,
+      "category": "renamed",
+      "replacements": [
+        "hook:render_gui_post",
+        "hook:gui_layer_draw"
+      ],
+      "note": "HUD dessiné via les couches GUI ou render_gui_post.",
+      "confidence": "medium"
+    },
+    {
+      "id": "depot-automation-insert",
+      "kind": "HEAD",
+      "helper": "depot_automation.rs",
+      "hook": null,
+      "target": "horizon_client::game::machines::Containers<'_>::can_place",
+      "category": "architectural",
+      "replacements": [
+        "capability:horizon:items",
+        "hook:inventory_move_item"
+      ],
+      "note": "Les règles d'insertion passent par la capacité ITEMS ; inventory_move_item couvre les transferts de hopper.",
+      "confidence": "medium"
+    },
+    {
+      "id": "crusher-client-be-particles",
+      "kind": "HEAD",
+      "helper": "crusher_particle_tick.rs",
+      "hook": null,
+      "target": "horizon_client::game::block_entity_anims::Game<'_>::tick_block_entity_anims",
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:block_entity_client_tick"
+      ],
+      "note": "Tick client par block entity.",
+      "confidence": "medium"
+    },
+    {
+      "id": "crusher-random-animate-tick",
+      "kind": "HEAD",
+      "helper": "crusher_animate.rs",
+      "hook": null,
+      "target": "horizon_client_lib::animate_tick::block_animate_tick",
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:block_entity_client_tick"
+      ],
+      "note": "L'animation se fait dans le tick client de la block entity.",
+      "confidence": "medium"
+    },
+    {
+      "id": "chute-item-landing",
+      "kind": "HEAD",
+      "helper": "chute_landing.rs",
+      "hook": null,
+      "target": "horizon_client::game::native_hooks::Game<'_>::native_item_after_vertical_collision",
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:item_after_vertical_collision"
+      ],
+      "note": "Hook public du même nom, désormais sans préfixe native_.",
+      "confidence": "medium"
+    },
+    {
+      "id": "saw-processing-landing",
+      "kind": "HEAD",
+      "helper": "saw_landing.rs",
+      "hook": null,
+      "target": "horizon_client::game::native_hooks::Game<'_>::native_item_after_vertical_collision",
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:item_after_vertical_collision"
+      ],
+      "note": "Hook public du même nom, désormais sans préfixe native_.",
+      "confidence": "medium"
+    },
+    {
+      "id": "basin-mixer-survival",
+      "kind": "HEAD",
+      "helper": "basin_survival.rs",
+      "hook": "can_survive",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:can_survive"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "server-data",
+      "kind": "HEAD",
+      "helper": "server_data.rs",
+      "hook": "server_data_loaded",
+      "target": null,
+      "category": "architectural",
+      "replacements": [
+        "hook:data_pack_files",
+        "hook:datapack_sync",
+        "hook:add_server_reload_listeners"
+      ],
+      "note": "Les données serveur passent par les packs de données et les hooks de rechargement.",
+      "confidence": "medium"
+    },
+    {
+      "id": "block-changed",
+      "kind": "HEAD",
+      "helper": "block_changed.rs",
+      "hook": "block_changed",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:block_changed"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "fluid-tank-command-replacement",
+      "kind": "HEAD",
+      "helper": "fluid_tank_command_replacement.rs",
+      "hook": null,
+      "target": "horizon_client::game::commands::Game<'_>::place_state",
+      "category": "engine-gap",
+      "replacements": [],
+      "note": "Aucun hook avant remplacement de bloc par commande ; block_changed arrive après coup.",
+      "confidence": "medium"
+    },
+    {
+      "id": "fluid-tank-before-save",
+      "kind": "HEAD",
+      "helper": "fluid_tank_before_save.rs",
+      "hook": null,
+      "target": "horizon_client::game::saving::Game<'_>::save_level",
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:level_save"
+      ],
+      "note": "Sauvegarde de niveau exposée.",
+      "confidence": "medium"
+    },
+    {
+      "id": "depot-transported-identity",
+      "kind": "HEAD",
+      "helper": "depot_changed.rs",
+      "hook": null,
+      "target": "horizon_client::game::machines::Game<'_>::container_changed",
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:contents_changed"
+      ],
+      "note": "Notification de contenu changé, côté serveur.",
+      "confidence": "medium"
+    },
+    {
+      "id": "particle-events-received",
+      "kind": "HEAD",
+      "helper": "particles_packet.rs",
+      "hook": "net_from_server",
+      "target": null,
+      "category": "architectural",
+      "replacements": [
+        "type:PayloadRegistrar",
+        "type:PayloadDeclaration"
+      ],
+      "note": "Les canaux maison passent par l'API de payloads typés côté serveur.",
+      "confidence": "medium"
+    },
+    {
+      "id": "belt-processing-flush",
+      "kind": "HEAD",
+      "helper": "belt_flush.rs",
+      "hook": null,
+      "target": "horizon_client::game::lan::Game<'_>::tick_lan",
+      "category": "architectural",
+      "replacements": [
+        "hook:client_tick_post"
+      ],
+      "note": "L'hôte LAN n'est plus un point d'extension ; le travail doit passer par le tick client.",
+      "confidence": "medium"
+    },
+    {
+      "id": "particle-events-flush",
+      "kind": "HEAD",
+      "helper": "particles_flush.rs",
+      "hook": "level_tick_post",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:level_tick_post"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "belt-component-types",
+      "kind": "HEAD",
+      "helper": "belt_components.rs",
+      "hook": "component_types",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:component_types"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "client-visual-tick",
+      "kind": "HEAD",
+      "helper": "visual_tick.rs",
+      "hook": "tick",
+      "target": null,
+      "category": "renamed",
+      "replacements": [
+        "hook:level_tick_pre",
+        "hook:level_tick_post",
+        "hook:client_tick_pre",
+        "hook:client_tick_post"
+      ],
+      "note": "Le tick générique est scindé par côté et par niveau.",
+      "confidence": "medium"
+    },
+    {
+      "id": "gauge-has-analog",
+      "kind": "HEAD",
+      "helper": "gauge_has_analog.rs",
+      "hook": "has_analog_output",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:has_analog_output"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "gauge-analog",
+      "kind": "HEAD",
+      "helper": "gauge_analog.rs",
+      "hook": "analog_output",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:analog_output"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "render-pose-trace",
+      "kind": "HEAD",
+      "helper": "render_trace.rs",
+      "hook": null,
+      "target": "horizon_client::game::native_block_entity_draw::Game<'_>::native_draw_model",
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:block_entity_submit"
+      ],
+      "note": "Renderer de block entity enregistré ; plus de dessin de modèle intercepté.",
+      "confidence": "medium"
+    },
+    {
+      "id": "placement-state",
+      "kind": "HEAD",
+      "helper": "placement_state.rs",
+      "hook": "state_for_placement",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:state_for_placement"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "crank-survival",
+      "kind": "HEAD",
+      "helper": "crank_survival.rs",
+      "hook": "can_survive",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:can_survive"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "fluid-pipe-shape",
+      "kind": "HEAD",
+      "helper": "fluid_pipe_shape.rs",
+      "hook": "update_shape",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:update_shape"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "crank-shape",
+      "kind": "HEAD",
+      "helper": "crank_shape.rs",
+      "hook": "update_shape",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:update_shape"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "destroy-structure",
+      "kind": "HEAD",
+      "helper": "destroy.rs",
+      "hook": "destroy_block",
+      "target": null,
+      "category": "renamed",
+      "replacements": [
+        "hook:break_block",
+        "hook:remove_block"
+      ],
+      "note": "break_block pour l'autorisation de casse, remove_block pour l'état laissé.",
+      "confidence": "medium"
+    },
+    {
+      "id": "wheel-render-bounds",
+      "kind": "HEAD",
+      "helper": "render_bounds.rs",
+      "hook": "block_entity_render_bounding_box",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:block_entity_render_bounding_box"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "crank-client-data",
+      "kind": "HEAD",
+      "helper": "crank_packet.rs",
+      "hook": null,
+      "target": "horizon_client::game::remote::Game<'_>::remote_block_entity_data",
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:block_entity_data_received"
+      ],
+      "note": "Données de block entity reçues et fusionnées côté client.",
+      "confidence": "medium"
+    },
+    {
+      "id": "basin-custom-block-fluids",
+      "kind": "HEAD",
+      "helper": "fluid-custom_block_fluids.rs",
+      "hook": null,
+      "target": "horizon_client::game::native_hooks::Game<'_>::native_custom_block_fluids",
+      "category": "architectural",
+      "replacements": [
+        "capability:horizon:fluids"
+      ],
+      "note": "Les fluides sont des capacités de bloc, plus un hook de fluides maison.",
+      "confidence": "medium"
+    },
+    {
+      "id": "basin-custom-fluid-tanks",
+      "kind": "HEAD",
+      "helper": "fluid-custom_fluid_tanks.rs",
+      "hook": null,
+      "target": "horizon_client::game::native_hooks::Game<'_>::native_custom_fluid_tanks",
+      "category": "architectural",
+      "replacements": [
+        "capability:horizon:fluids"
+      ],
+      "note": "Réservoirs exposés par la capacité FLUIDS.",
+      "confidence": "medium"
+    },
+    {
+      "id": "basin-custom-fluid-fill",
+      "kind": "HEAD",
+      "helper": "fluid-custom_fluid_fill.rs",
+      "hook": null,
+      "target": "horizon_client::game::native_hooks::Game<'_>::native_custom_fluid_fill",
+      "category": "architectural",
+      "replacements": [
+        "capability:horizon:fluids"
+      ],
+      "note": "Remplissage par la capacité FLUIDS.",
+      "confidence": "medium"
+    },
+    {
+      "id": "basin-custom-fluid-drain",
+      "kind": "HEAD",
+      "helper": "fluid-custom_fluid_drain.rs",
+      "hook": null,
+      "target": "horizon_client::game::native_hooks::Game<'_>::native_custom_fluid_drain",
+      "category": "architectural",
+      "replacements": [
+        "capability:horizon:fluids"
+      ],
+      "note": "Vidage par la capacité FLUIDS.",
+      "confidence": "medium"
+    },
+    {
+      "id": "burner-stateful-entity",
+      "kind": "HEAD",
+      "helper": "burner_stateful.rs",
+      "hook": null,
+      "target": "horizon_client::game::native_hooks::Game<'_>::native_stateful_block_entity",
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:stateful_block_entity"
+      ],
+      "note": "Création de block entity sensible à l'état.",
+      "confidence": "medium"
+    },
+    {
+      "id": "burner-entity-from-state",
+      "kind": "HEAD",
+      "helper": "burner_entity.rs",
+      "hook": null,
+      "target": "horizon_client::game::native_hooks::GameLevel<'_>::native_block_entity_from_state",
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:block_entity"
+      ],
+      "note": "Données initiales de la block entity créée avec son état.",
+      "confidence": "medium"
+    },
+    {
+      "id": "burner-data-map-types",
+      "kind": "HEAD",
+      "helper": "burner_data_maps.rs",
+      "hook": "data_map_types",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:data_map_types"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "burner-server-entity",
+      "kind": "HEAD",
+      "helper": "burner_interact_entity.rs",
+      "hook": null,
+      "target": "horizon_client::game::native_hooks::Game<'_>::native_item_interact_mob",
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:item_interact_mob"
+      ],
+      "note": "Interaction item vers mob exposée.",
+      "confidence": "medium"
+    },
+    {
+      "id": "burner-client-block",
+      "kind": "HEAD",
+      "helper": "burner_predict_block.rs",
+      "hook": null,
+      "target": "horizon_client::game::remote::Game<'_>::remote_use_item_on",
+      "category": "engine-gap",
+      "replacements": [],
+      "note": "Aucun hook de prédiction client d'utilisation d'item sur bloc.",
+      "confidence": "medium"
+    },
+    {
+      "id": "burner-client-entity",
+      "kind": "HEAD",
+      "helper": "burner_predict_entity.rs",
+      "hook": null,
+      "target": "horizon_client::game::remote::Game<'_>::remote_use_entity",
+      "category": "engine-gap",
+      "replacements": [],
+      "note": "Aucun hook de prédiction client d'utilisation d'item sur entité.",
+      "confidence": "medium"
+    },
+    {
+      "id": "burner-hand-operated",
+      "kind": "HEAD",
+      "helper": "burner_hand_operated.rs",
+      "hook": null,
+      "target": "horizon_client::game::remote::hand_operated",
+      "category": "renamed",
+      "replacements": [
+        "hook:use_item_on"
+      ],
+      "note": "Le comportement du bloc répond lui-même à l'utilisation à main nue.",
+      "confidence": "medium"
+    },
+    {
+      "id": "burner-random-animate-tick",
+      "kind": "HEAD",
+      "helper": "burner_animate.rs",
+      "hook": null,
+      "target": "horizon_client_lib::animate_tick::block_animate_tick",
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:block_entity_client_tick"
+      ],
+      "note": "L'animation se fait dans le tick client de la block entity.",
+      "confidence": "medium"
+    },
+    {
+      "id": "burner-client-be-particles",
+      "kind": "HEAD",
+      "helper": "burner_particle_tick.rs",
+      "hook": null,
+      "target": "horizon_client::game::block_entity_anims::Game<'_>::tick_block_entity_anims",
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:block_entity_client_tick"
+      ],
+      "note": "Tick client par block entity.",
+      "confidence": "medium"
+    },
+    {
+      "id": "burner-clone-item",
+      "kind": "HEAD",
+      "helper": "burner_clone_item.rs",
+      "hook": null,
+      "target": "horizon_client::game::native_hooks::Game<'_>::native_block_clone_item",
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:clone_item_stack"
+      ],
+      "note": "Copie de l'item de bloc pour le pick-block.",
+      "confidence": "medium"
+    },
+    {
+      "id": "burner-visual-resources-reloaded",
+      "kind": "HEAD",
+      "helper": "burner_resources.rs",
+      "hook": "client_resources_reloaded",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:client_resources_reloaded"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "burner-pack-files",
+      "kind": "HEAD",
+      "helper": "burner_pack_files.rs",
+      "hook": "data_pack_files",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:data_pack_files"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "burner-sync-login",
+      "kind": "HEAD",
+      "helper": "burner_sync_login.rs",
+      "hook": "player_logged_in",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:player_logged_in"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "burner-sync-logout",
+      "kind": "HEAD",
+      "helper": "burner_sync_logout.rs",
+      "hook": "player_logged_out",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:player_logged_out"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "burner-sync-world",
+      "kind": "HEAD",
+      "helper": "burner_sync_world.rs",
+      "hook": "world_lifecycle",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:world_lifecycle"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "inventory-decode",
+      "kind": "HEAD",
+      "helper": "inventory_decode.rs",
+      "hook": null,
+      "target": "horizon_client_lib::save::decode_mod_block_entity",
+      "category": "architectural",
+      "replacements": [
+        "hook:block_entity_on_load",
+        "hook:block_entity"
+      ],
+      "note": "Les données sauvegardées sont déclaratives ; on_load reçoit le block entity déjà restauré.",
+      "confidence": "medium"
+    },
+    {
+      "id": "item-after-vertical-collision",
+      "kind": "HEAD",
+      "helper": "item_after_vertical_collision.rs",
+      "hook": null,
+      "target": "horizon_client::game::native_hooks::Game<'_>::native_item_after_vertical_collision",
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:item_after_vertical_collision"
+      ],
+      "note": "Hook public du même nom, désormais sans préfixe native_.",
+      "confidence": "medium"
+    },
+    {
+      "id": "transmission-neighbor",
+      "kind": "HEAD",
+      "helper": "transmission_neighbor.rs",
+      "hook": "neighbor_changed",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:neighbor_changed"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "transmission-events",
+      "kind": "HEAD",
+      "helper": "transmission_events.rs",
+      "hook": null,
+      "target": "horizon_client::game::Game<'_>::process_level_events",
+      "category": "architectural",
+      "replacements": [
+        "hook:level_tick_post"
+      ],
+      "note": "Pas de hook d'événements de niveau ; rafraîchir en fin de tick de niveau.",
+      "confidence": "medium"
+    },
+    {
+      "id": "transmission-next-tick",
+      "kind": "HEAD",
+      "helper": "transmission_tick.rs",
+      "hook": null,
+      "target": "horizon_client::game::block_ticks::Game<'_>::tick_blocks",
+      "category": "renamed",
+      "replacements": [
+        "hook:level_tick_pre"
+      ],
+      "note": "Pré-passe avant le tick du niveau et de ses blocs.",
+      "confidence": "medium"
+    },
+    {
+      "id": "crafter-linked-hopper",
+      "kind": "HEAD",
+      "helper": "crafter_linked_hopper.rs",
+      "hook": null,
+      "target": "horizon_client::game::machines::Game<'_>::hopper_eject_with_state",
+      "category": "renamed",
+      "replacements": [
+        "hook:prepare_hopper_transfer",
+        "hook:hopper_inventory_search",
+        "hook:inventory_move_item"
+      ],
+      "note": "Transferts de hopper exposés par trois hooks complémentaires.",
+      "confidence": "medium"
+    },
+    {
+      "id": "portable-storage-hopper",
+      "kind": "HEAD",
+      "helper": "portable_storage_hopper.rs",
+      "hook": null,
+      "target": "horizon_client::game::machines::Game<'_>::hopper_suck",
+      "category": "renamed",
+      "replacements": [
+        "hook:prepare_hopper_transfer",
+        "hook:hopper_inventory_search"
+      ],
+      "note": "Aspiration de hopper couverte par prepare_hopper_transfer et hopper_inventory_search.",
+      "confidence": "medium"
+    },
+    {
+      "id": "contraption-menu-click",
+      "kind": "HEAD",
+      "helper": "contraption_menu_click_hook.rs",
+      "hook": null,
+      "target": "horizon_client::game::lan_actions::Game<'_>::lan_guest_packet",
+      "category": "engine-gap",
+      "replacements": [],
+      "note": "Aucun point d'extension pour intercepter un paquet d'invité LAN côté hôte.",
+      "confidence": "medium"
+    },
+    {
+      "id": "contraption-menu-close",
+      "kind": "HEAD",
+      "helper": "contraption_menu_close_hook.rs",
+      "hook": "menu_closed",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:menu_closed"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    },
+    {
+      "id": "contraption-draw",
+      "kind": "HEAD",
+      "helper": "contraption_draw_hook.rs",
+      "hook": null,
+      "target": "horizon_client::game::native_hooks::Game<'_>::native_world_submit",
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:world_drawn"
+      ],
+      "note": "Le dessin du monde expose désormais son contexte de rendu.",
+      "confidence": "medium"
+    },
+    {
+      "id": "contraption-client-sync",
+      "kind": "HEAD",
+      "helper": "contraption_sync_hook.rs",
+      "hook": null,
+      "target": "horizon_client::game::attachment_sync::Game<'_>::remote_attachment_sync",
+      "category": "architectural",
+      "replacements": [
+        "type:PayloadRegistrar",
+        "type:ToClient"
+      ],
+      "note": "Les données de contraption doivent passer par un payload typé du mod.",
+      "confidence": "medium"
+    },
+    {
+      "id": "contraption-contact-tick",
+      "kind": "HEAD",
+      "helper": "contraption_contact_tick.rs",
+      "hook": null,
+      "target": "horizon_client::game::remote::Game<'_>::tick_remote_level",
+      "category": "renamed",
+      "replacements": [
+        "hook:level_tick_pre"
+      ],
+      "note": "Tick du niveau distant, avant la passe de tick.",
+      "confidence": "medium"
+    },
+    {
+      "id": "sticker-client-state",
+      "kind": "HEAD",
+      "helper": "sticker_client_state.rs",
+      "hook": null,
+      "target": "horizon_client::game::remote::Game<'_>::sync_block_entity",
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:block_entity_data_received"
+      ],
+      "note": "Synchronisation de block entity reçue.",
+      "confidence": "medium"
+    },
+    {
+      "id": "contraption-client-column-replacement",
+      "kind": "HEAD",
+      "helper": "contraption_chunk_hook.rs",
+      "hook": null,
+      "target": "horizon_client_render::streaming::take_resent_column",
+      "category": "engine-gap",
+      "replacements": [],
+      "note": "Le streaming de colonnes n'expose aucun point de remplacement.",
+      "confidence": "medium"
+    },
+    {
+      "id": "contraption-unlit-column-replacement",
+      "kind": "WRAP_OPERATION",
+      "helper": "contraption_unlit_chunk_hook.rs",
+      "hook": null,
+      "target": "horizon_client_render::streaming::Streaming::replace_remote",
+      "category": "engine-gap",
+      "replacements": [],
+      "note": "Remplacement de colonne distante non exposé ; dépend du streaming.",
+      "confidence": "medium"
+    },
+    {
+      "id": "contraption-collision",
+      "kind": "RETURN",
+      "helper": "contraption_player_collision_hook.rs",
+      "hook": null,
+      "target": "horizon_client::game::ghasts::Game<'_>::player_entity_collisions",
+      "category": "engine-gap",
+      "replacements": [],
+      "note": "Aucun hook de collision joueur contre géométrie transformée ; entity_size ne règle qu'une AABB.",
+      "confidence": "medium"
+    },
+    {
+      "id": "contraption-item-collision",
+      "kind": "RETURN",
+      "helper": "contraption_collision_hook.rs",
+      "hook": null,
+      "target": "horizon_client::game::ghasts::Game<'_>::item_entity_collisions",
+      "category": "engine-gap",
+      "replacements": [],
+      "note": "Aucun hook de collision d'item contre géométrie transformée.",
+      "confidence": "medium"
+    },
+    {
+      "id": "contraption-item-motion-tick",
+      "kind": "WRAP_OPERATION",
+      "helper": "contraption_item_motion_hook.rs",
+      "hook": null,
+      "target": "horizon_client::game::item_entities::Game<'_>::tick_items",
+      "category": "engine-gap",
+      "replacements": [],
+      "note": "Aucun tick d'entité item exposé pour le mouvement sur structure mobile.",
+      "confidence": "medium"
+    },
+    {
+      "id": "contraption-item-motion-post",
+      "kind": "HEAD",
+      "helper": "contraption_item_motion_post.rs",
+      "hook": "level_tick_post",
+      "target": null,
+      "category": "public-api-direct",
+      "replacements": [
+        "hook:level_tick_post"
+      ],
+      "note": "Le hook existe sous le même nom dans la surface courante.",
+      "confidence": "high"
+    }
+  ]
+}

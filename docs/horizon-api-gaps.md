@@ -82,6 +82,31 @@ Demande : `mod API: validate content ids in native packages`.
 d'une version ou d'une aide de sous-commande. L'identité se lit dans le log
 d'installation. Gêne la reproductibilité des rapports, pas le jeu.
 
+## 7. Create : ce que l'audit des 114 injections ajoute
+
+Audit du **2026-11-20** sur le candidat `4206494`, surface SDK `0b14f8a`
+(rapport `reports/workstreams/create-candidate-4206494.md`) : 71 injections
+tombent sur l'API publique directe, 16 sur un hook renommé, 16 sur un
+remplacement architectural et **11 restent des manques moteur**, regroupés en
+trois causes :
+
+1. **Prédiction client exacte** — `remote_can_place`, `remote_block_reacts`,
+   `remote_use_item_on`, `remote_use_entity` : aucun point d'extension avant
+   l'envoi au serveur.
+2. **Streaming de colonnes** — `take_resent_column`, `Streaming::replace_remote` :
+   une scène mobile ne peut pas remplacer une colonne distante.
+3. **Collision et mouvement contre géométrie transformée** —
+   `player_entity_collisions`, `item_entity_collisions`, `tick_items` : les
+   entités ne collisionnent pas une contraption et les items n'y circulent pas.
+
+S'y ajoutent deux cas isolés : `place_state` (aucun hook avant un remplacement
+de bloc par commande) et `lan_guest_packet` (aucune interception d'un paquet
+d'invité LAN côté hôte).
+
+Ces manques recoupent les demandes #18407, #18408 et #18409. La demande
+« attach a block set to a moving body (contraption) » reste à ouvrir
+séparément.
+
 ## Ce qui existe et suffit
 
 - tick serveur : `server_tick`, `level_tick_pre/post`, `general_entity_tick` ;

@@ -1,4 +1,4 @@
-# État du chantier — 19 novembre 2026
+# État du chantier — 20 novembre 2026
 
 **Le pack complet n'est pas fonctionnel dans Horizon Rust. Aucune réouverture ni bascule du serveur public n'a été effectuée.**
 
@@ -69,6 +69,7 @@
 | Labo Java CT153 | Conteneur `cogtopia-java-oracle` (`10.10.10.61`, 4 vCPU, 12 Gio) : NeoForge 21.1.234, 112 mods, Sable 2.0.3, bundle Aeronautics 1.3.0, port 25568. Serveur démarré et arrêté proprement, monde conservé. Les commandes `/sable assemble area`, `/sable spawn platform` et `/sable info` fonctionnent sans joueur |
 | Oracle Java Sable | Mesures réelles : gravité **10,951 m/s²** (pas 32), amortissement **0,08962 s⁻¹**, pierre **2,0 unités/bloc**, inertie et COM exacts au modèle cube + Huygens, μ ≈ 0,64, repos 2,51 mm, dérive 0,12 mm sur 600 ticks. 1 504 blocs résolus pour les propriétés physiques |
 | Spike SDK Horizon | Projet natif `mods/sable-spike` sur le build `0b14f8a` : commande serveur + bloc `sable:subworld_anchor`, `cargo horizon-mod check` et `build` verts (82 items d'API, paquet 7 873 octets). Trois manques amont bloquants documentés : spawn programmatique d'entité générale, colliders composés/joints/CCD, transformation client et interpolation. Détail : `docs/horizon-api-gaps.md` |
+| Create candidat 4206494 | Base publique `afbe607` + rustfmt `4206494` archivés dans `reports/create-candidate-4206494/` (patch SHA-256 `d78142c7…`, arbre `79a7c926…`). Audit des **114 injections** contre la surface SDK `0b14f8a` : **71** API publique directe, **16** hooks renommés, **16** remplacements architecturaux, **11** manques moteur, 0 non classé. Build natif legacy `9f42064` réussi en **15 min 8 s** (`horizon-engine` 131 485 080 o, SHA-256 `d86e8b8e…`). **322 tests**, fmt, clippy, distribution verts. Pin déployé `b99cab5` inchangé. Détail : `reports/workstreams/create-candidate-4206494.md` |
 
 ## Non réalisé
 
@@ -79,6 +80,9 @@
 - Addons, stockage, protections, quêtes, économie, authentification, scripts et fonctionnalités client du pack complet.
 - Migration de Create et des nouveaux ports depuis le format natif de labo vers
   le SDK Horizon courant, puis production d'un pack client Cogtopia versionné.
+- Réécriture des 16 remplacements architecturaux de Create et contournement des
+  11 manques moteur ; le candidat `4206494` compile en legacy mais n'est pas
+  migré vers le SDK courant.
 - Parité avec une instance Java de référence et validation réseau de l'ensemble.
 - Validation complète en jeu de la copie Earth + Create, puis déploiement comme monde d'exploitation.
 - Validation réelle du wrap avec joueur, bateau, minecart puis véhicules Create/Aeronautics.

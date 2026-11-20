@@ -1,6 +1,6 @@
 # Workstreams véhicules — index des rapports
 
-État au **2026-11-19**. Tous les chiffres viennent des rapports détaillés et ont
+État au **2026-11-20**. Tous les chiffres viennent des rapports détaillés et ont
 été revalidés ensemble sur le nœud CT 152.
 
 | Workstream | Livrable | Tests | Rapport |
@@ -15,6 +15,7 @@
 | K1 — SDK spike | `mods/sable-spike` | `check` + `build` | [`sdk-spike.md`](sdk-spike.md) |
 | P0 — Sable ancre | `mods/sable` : block entity + NBT + commande | `check` + `build` + 8 tests | [`sable-p0.md`](sable-p0.md) |
 | P0 — Jade overlay | `mods/jade` : overlay client + `/jade` | `check` + `build` + 13 tests | [`jade-p0.md`](jade-p0.md) |
+| C1 — Create candidat | archive `4206494`, audit 114 injections, build natif legacy | 322 tests + build 15 min 8 s | [`create-candidate-4206494.md`](create-candidate-4206494.md) |
 
 **Total : 279 tests verts** (`cargo test --workspace` sur CT 152), `cargo fmt
 --all --check` et `cargo clippy --workspace --all-targets -D warnings` propres.

@@ -1,0 +1,1797 @@
+[mod]
+id = "create"
+version = "0.9.0"
+
+[compatibility]
+horizon_revision = "9f42064c11efe7ef3e5ed2baad7ddc2a3b36eea0"
+
+[[crate]]
+id = "engine"
+path = "engine"
+
+[[crate]]
+id = "assets"
+path = "assets"
+
+[[crate]]
+id = "schematics"
+path = "schematics"
+
+[[module]]
+id = "runtime"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port"
+source = "runtime.rs"
+
+[[module]]
+id = "server-config"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_server_config"
+source = "server_config.rs"
+
+[[injection]]
+id = "create-register-configs"
+hook = "register_configs"
+hook_version = 1
+kind = "HEAD"
+helper = "server_config_register.rs"
+bindings = [{ name = "configs", ty = "&mut Vec<crate::game::NativeConfig>", value = "&mut *configs" }]
+
+[[injection]]
+id = "create-load-config"
+hook = "config_loading"
+hook_version = 1
+kind = "HEAD"
+helper = "server_config_read.rs"
+bindings = [{ name = "config", ty = "&crate::game::NativeConfigFile", value = "config" }]
+
+[[injection]]
+id = "create-reload-config"
+hook = "config_reloading"
+hook_version = 1
+kind = "HEAD"
+helper = "server_config_read.rs"
+bindings = [{ name = "config", ty = "&crate::game::NativeConfigFile", value = "config" }]
+
+[[injection]]
+id = "create-unload-config"
+hook = "config_unloading"
+hook_version = 1
+kind = "HEAD"
+helper = "server_config_unload.rs"
+bindings = [{ name = "config", ty = "&crate::game::NativeConfigFile", value = "config" }]
+
+[[module]]
+id = "sandpaper-runtime"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_sandpaper"
+source = "sandpaper_runtime.rs"
+
+[[injection]]
+id = "sandpaper-duration"
+hook = "use_duration"
+hook_version = 1
+kind = "HEAD"
+helper = "sandpaper_duration.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "stack", ty = "&crate::items::ItemStack", value = "stack" },
+  { name = "duration", ty = "&mut i32", value = "&mut *duration" },
+]
+
+[[injection]]
+id = "sandpaper-animation"
+hook = "use_animation"
+hook_version = 1
+kind = "HEAD"
+helper = "sandpaper_animation.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "stack", ty = "&crate::items::ItemStack", value = "stack" },
+  { name = "animation", ty = "&mut horizon_world::consumable::UseAnimation", value = "&mut *animation" },
+]
+
+[[injection]]
+id = "sandpaper-start"
+hook = "living_entity_use_item_start"
+hook_version = 1
+kind = "RETURN"
+helper = "sandpaper_start.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "stack", ty = "&crate::items::ItemStack", value = "stack" },
+  { name = "hand", ty = "horizon_client::first_person::Hand", value = "hand" },
+  { name = "duration", ty = "&i32", value = "&*duration" },
+  { name = "canceled", ty = "&mut bool", value = "&mut *canceled" },
+  { name = "_value", ty = "()", value = "$value" },
+]
+
+[[injection]]
+id = "sandpaper-finish"
+hook = "living_entity_use_item_finish"
+hook_version = 1
+kind = "HEAD"
+helper = "sandpaper_finish.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "stack", ty = "&crate::items::ItemStack", value = "stack" },
+  { name = "hand", ty = "horizon_client::first_person::Hand", value = "hand" },
+  { name = "result", ty = "&mut Option<crate::items::ItemStack>", value = "&mut *result" },
+]
+
+[[injection]]
+id = "sandpaper-release"
+hook = "release_using"
+hook_version = 1
+kind = "HEAD"
+helper = "sandpaper_release.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "stack", ty = "&crate::items::ItemStack", value = "stack" },
+]
+
+[[injection]]
+id = "sandpaper-effects"
+hook = "on_use_tick"
+hook_version = 1
+kind = "HEAD"
+helper = "sandpaper_effects.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "stack", ty = "&crate::items::ItemStack", value = "stack" },
+  { name = "remaining", ty = "i32", value = "remaining" },
+]
+
+[[injection]]
+id = "sandpaper-component"
+hook = "component_types"
+hook_version = 1
+kind = "HEAD"
+helper = "sandpaper_component.rs"
+bindings = [
+  { name = "types", ty = "&mut Vec<String>", value = "&mut *types" },
+]
+
+[[injection]]
+id = "sandpaper-sync"
+hook = "datapack_sync"
+hook_version = 1
+kind = "HEAD"
+helper = "sandpaper_sync.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "recipe_types", ty = "&mut Vec<String>", value = "&mut *recipe_types" },
+]
+
+[[module]]
+id = "chain-drive"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_chain"
+source = "chain_runtime.rs"
+
+[[injection]]
+id = "chain-update-shape"
+hook = "update_shape"
+hook_version = 1
+kind = "HEAD"
+helper = "chain_shape.rs"
+bindings = [
+ {name="game",ty="&crate::game::GameLevel<'_>",value="self"},
+ {name="state",ty="horizon_world::registry::BlockStateId",value="state"},
+ {name="direction",ty="horizon_core::geometry::Direction",value="direction"},
+ {name="neighbour",ty="horizon_world::registry::BlockStateId",value="neighbour"},
+ {name="new",ty="&mut Option<horizon_world::registry::BlockStateId>",value="&mut *new"},
+]
+
+[[module]]
+id = "schematic-runtime"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_schematic_runtime"
+source = "schematic_runtime.rs"
+
+[[injection]]
+id = "schematic-register"
+hook = "register_commands"
+hook_version = 1
+kind = "HEAD"
+helper = "schematic_register.rs"
+bindings = [
+ {name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"},
+ {name="commands",ty="&mut Vec<crate::mod_api::NativeCommand>",value="&mut *commands"},
+]
+
+[[injection]]
+id = "schematic-command"
+hook = "perform_command"
+hook_version = 1
+kind = "HEAD"
+helper = "schematic_command.rs"
+bindings = [
+ {name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"},
+ {name="player",ty="&crate::mod_api::NativeServerPlayer",value="player"},
+ {name="command",ty="&str",value="command"},
+ {name="ran",ty="&mut bool",value="&mut *ran"},
+]
+
+[[injection]]
+id = "bundled-content"
+target = "horizon_client::game::mods::content_root"
+kind = "HEAD"
+helper = "content_paths.rs"
+bindings = [
+  { name = "enabled", ty = "&std::collections::BTreeSet<String>", value = "enabled" },
+]
+
+[[injection]]
+id = "local-assets"
+target = "horizon_client::game::mods::content_root"
+kind = "RETURN"
+helper = "assets_root.rs"
+bindings = [
+  { name = "root", ty = "std::path::PathBuf", value = "$value" },
+]
+
+[[injection]]
+id = "entity"
+hook = "block_entity"
+hook_version = 1
+kind = "HEAD"
+helper = "entity.rs"
+bindings = [
+  { name = "block", ty = "&str", value = "block" },
+  { name = "entity", ty = "&mut Option<(String, horizon_world::nbt::Compound)>", value = "&mut *entity" },
+]
+
+[[injection]]
+id = "ticks"
+hook = "block_entity_ticks"
+hook_version = 1
+kind = "HEAD"
+helper = "ticks.rs"
+bindings = [
+  { name = "block", ty = "&str", value = "block" },
+  { name = "ticks", ty = "&mut bool", value = "&mut *ticks" },
+]
+
+[[injection]]
+id = "tick"
+hook = "block_entity_tick"
+hook_version = 1
+kind = "HEAD"
+helper = "tick.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "pos", ty = "[i32; 3]", value = "pos" },
+  { name = "entity", ty = "&mut crate::containers::ModBlockEntity", value = "&mut *entity" },
+]
+
+[[injection]]
+id = "update-tag"
+hook = "block_entity_update_tag"
+hook_version = 1
+kind = "HEAD"
+helper = "update_tag.rs"
+bindings = [
+  { name = "entity", ty = "&crate::containers::ModBlockEntity", value = "entity" },
+  { name = "tag", ty = "&mut Option<horizon_world::nbt::Compound>", value = "&mut *tag" },
+]
+
+[[injection]]
+id = "container"
+hook = "block_entity_container"
+hook_version = 1
+kind = "HEAD"
+helper = "container.rs"
+bindings = [
+  { name = "block", ty = "&str", value = "block" },
+  { name = "container", ty = "&mut Option<crate::containers::ModContainer>", value = "&mut *container" },
+]
+
+[[injection]]
+id = "models"
+hook = "standalone_models"
+hook_version = 1
+kind = "HEAD"
+helper = "models.rs"
+bindings = [{ name = "models", ty = "&mut Vec<String>", value = "&mut *models" }]
+
+[[injection]]
+id = "draw"
+hook = "block_entity_submit"
+hook_version = 1
+kind = "HEAD"
+helper = "draw.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "pos", ty = "[i32; 3]", value = "pos" },
+  { name = "block", ty = "&str", value = "block" },
+  { name = "state", ty = "horizon_world::registry::BlockStateId", value = "state" },
+  { name = "entity", ty = "&crate::containers::ModBlockEntity", value = "entity" },
+  { name = "draw", ty = "&mut crate::game::native_block_entity_draw::BlockEntityDraw", value = "&mut *draw" },
+]
+
+[[injection]]
+id = "use-on"
+hook = "use_item_on"
+hook_version = 1
+kind = "HEAD"
+helper = "use_on.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "stack", ty = "&crate::items::ItemStack", value = "stack" },
+  { name = "pos", ty = "[i32; 3]", value = "pos" },
+  { name = "face", ty = "[i32; 3]", value = "face" },
+  { name = "claimed", ty = "&mut bool", value = "&mut *claimed" },
+]
+
+[[module]]
+id = "super-glue-placement-preview"
+file = "crates/horizon-client/src/game/remote.rs"
+name = "create_port_glue_placement_preview"
+source = "super_glue_placement_preview.rs"
+
+[[injection]]
+id = "super-glue-placement-prediction"
+target = "horizon_client::game::remote::Game<'_>::remote_can_place"
+kind = "RETURN"
+helper = "super_glue_prediction.rs"
+bindings = [
+  { name = "result", ty = "Option<DryPlace>", value = "$value" },
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "stack", ty = "&crate::items::ItemStack", value = "stack" },
+]
+
+[[injection]]
+id = "placed"
+hook = "place_block"
+hook_version = 1
+kind = "HEAD"
+helper = "placed.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "stack", ty = "&crate::items::ItemStack", value = "stack" },
+  { name = "pos", ty = "[i32; 3]", value = "pos" },
+]
+
+[[injection]]
+id = "fluid-tank-place-layer"
+hook = "place_block"
+hook_version = 1
+kind = "HEAD"
+helper = "fluid_tank_place_layer.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "pos", ty = "[i32; 3]", value = "pos" },
+  { name = "stack", ty = "&crate::items::ItemStack", value = "stack" },
+]
+
+[[injection]]
+id = "fluid-tank-layer-click"
+hook = "right_click_block"
+hook_version = 1
+kind = "HEAD"
+helper = "fluid_tank_layer_click.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "pos", ty = "[i32; 3]", value = "pos" },
+  { name = "face", ty = "[i32; 3]", value = "face" },
+]
+
+[[injection]]
+id = "right-click"
+hook = "right_click_block"
+hook_version = 1
+kind = "HEAD"
+helper = "right_click.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "pos", ty = "[i32; 3]", value = "pos" },
+  { name = "face", ty = "[i32; 3]", value = "face" },
+  { name = "canceled", ty = "&mut bool", value = "&mut *canceled" },
+]
+
+[[module]]
+id = "super-glue-runtime"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_super_glue"
+source = "super_glue_runtime.rs"
+
+[[module]]
+id = "super-glue-transfer"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_glue_transfer"
+source = "super_glue_transfer.rs"
+
+[[injection]]
+id = "super-glue-player-tick"
+hook = "player_tick"
+hook_version = 1
+kind = "HEAD"
+helper = "super_glue_tick.rs"
+bindings = [{ name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" }]
+
+[[injection]]
+id = "super-glue-outlines"
+target = "horizon_client::game::native_hooks::Game<'_>::native_world_primitives"
+kind = "HEAD"
+helper = "super_glue_outlines.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "primitives", ty = "&mut horizon_client::world_primitives::WorldPrimitives", value = "&mut *primitives" },
+]
+
+[[injection]]
+id = "super-glue-attack"
+hook = "left_click_block"
+hook_version = 1
+kind = "HEAD"
+helper = "super_glue_attack.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "canceled", ty = "&mut bool", value = "&mut *canceled" },
+]
+
+[[injection]]
+id = "super-glue-attack-input"
+hook = "interaction_key"
+hook_version = 1
+kind = "HEAD"
+helper = "super_glue_attack_input.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "button", ty = "i32", value = "button" },
+  { name = "swing", ty = "&mut bool", value = "&mut *swing_hand" },
+  { name = "canceled", ty = "&mut bool", value = "&mut *canceled" },
+]
+
+[[injection]]
+id = "super-glue-attack-packet"
+hook = "net_from_client"
+hook_version = 1
+kind = "HEAD"
+helper = "super_glue_packet.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "player", ty = "u128", value = "player" },
+  { name = "channel", ty = "&str", value = "channel" },
+  { name = "data", ty = "&[u8]", value = "data" },
+]
+
+# API 359 has a server right-click hook but no block client-result hook.
+# Pin this one prediction boundary; do not duplicate inventory logic on clients.
+[[injection]]
+id = "depot-prediction"
+target = "horizon_client::game::remote::Game<'_>::remote_block_reacts"
+kind = "HEAD"
+cancellable = true
+helper = "depot_prediction.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "hit", ty = "&crate::game::Hit", value = "hit" },
+  { name = "held", ty = "Option<&crate::items::ItemStack>", value = "held" },
+]
+
+[[module]]
+id = "inventory"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_inventory"
+source = "inventory.rs"
+
+[[module]]
+id = "kinetic_runtime"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_kinetic_runtime"
+source = "kinetic_runtime.rs"
+
+[[module]]
+id = "sounds"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_sounds"
+source = "sounds.rs"
+
+[[module]]
+id = "interactions"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_interactions"
+source = "interactions.rs"
+
+[[module]]
+id = "motor-control"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_motor_control"
+source = "motor_control.rs"
+
+[[module]]
+id = "motor-value-ui"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_motor_value_ui"
+source = "motor_value_ui.rs"
+
+[[module]]
+id = "motor-value-world"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_motor_value_world"
+source = "motor_value_world.rs"
+
+[[injection]]
+id = "motor-world-display"
+# world_canvas is pending upstream API stamping; exact source pin above applies.
+target = "horizon_client::game::native_hooks::Game<'_>::native_world_submit"
+kind = "HEAD"
+helper = "motor_world.rs"
+bindings = [
+  {name="game",ty="&crate::game::Game<'_>",value="self"},
+  {name="draw",ty="&mut crate::game::native_world_draw::NativeWorldDraw",value="&mut *draw"},
+]
+
+[[injection]]
+id = "motor-world-reset"
+hook = "client_level_unload"
+hook_version = 1
+kind = "HEAD"
+helper = "motor_world_reset.rs"
+bindings = [{name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"}]
+
+[[injection]]
+id = "motor-value-client-tick"
+hook = "tick"
+hook_version = 1
+kind = "HEAD"
+helper = "motor_tick.rs"
+bindings = [{ name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" }]
+
+[[injection]]
+id = "motor-open"
+hook = "interaction_key"
+hook_version = 1
+kind = "HEAD"
+helper = "motor_open.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "button", ty = "i32", value = "button" },
+  { name = "hand", ty = "horizon_client::first_person::Hand", value = "hand" },
+  { name = "swing", ty = "&mut bool", value = "&mut *swing_hand" },
+  { name = "canceled", ty = "&mut bool", value = "&mut *canceled" },
+]
+
+[[injection]]
+id = "motor-frame"
+hook = "frame"
+hook_version = 1
+kind = "HEAD"
+helper = "motor_frame.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+]
+
+[[injection]]
+id = "motor-packet"
+hook = "net_from_client"
+hook_version = 1
+kind = "HEAD"
+helper = "motor_packet.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "player", ty = "u128", value = "player" },
+  { name = "channel", ty = "&str", value = "channel" },
+  { name = "data", ty = "&[u8]", value = "data" },
+]
+
+[[injection]]
+id = "motor-level"
+hook = "level_tick_pre"
+hook_version = 1
+kind = "HEAD"
+helper = "motor_level.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+]
+
+[[injection]]
+id = "motor-draw"
+hook = "screen_render_post"
+hook_version = 1
+kind = "HEAD"
+helper = "motor_draw.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "batch", ty = "&mut horizon_client::hud::HudBatch", value = "&mut *batch" },
+  { name = "screen", ty = "&crate::mod_api::NativeScreenView<'_>", value = "screen" },
+]
+
+[[injection]]
+id = "motor-click"
+hook = "screen_mouse_button_pressed_pre"
+hook_version = 1
+kind = "HEAD"
+helper = "motor_click.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "screen", ty = "&crate::mod_api::NativeScreenView<'_>", value = "screen" },
+  { name = "button", ty = "i32", value = "button" },
+  { name = "canceled", ty = "&mut bool", value = "&mut *canceled" },
+]
+
+[[injection]]
+id = "motor-drag"
+hook = "screen_mouse_dragged_pre"
+hook_version = 1
+kind = "HEAD"
+helper = "motor_drag.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "screen", ty = "&crate::mod_api::NativeScreenView<'_>", value = "screen" },
+  { name = "button", ty = "i32", value = "button" },
+  { name = "canceled", ty = "&mut bool", value = "&mut *canceled" },
+]
+
+[[injection]]
+id = "motor-release"
+hook = "screen_mouse_button_released_pre"
+hook_version = 1
+kind = "HEAD"
+helper = "motor_release.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "screen", ty = "&crate::mod_api::NativeScreenView<'_>", value = "screen" },
+  { name = "button", ty = "i32", value = "button" },
+  { name = "canceled", ty = "&mut bool", value = "&mut *canceled" },
+]
+
+[[injection]]
+id = "motor-key-release"
+hook = "screen_key_released_pre"
+hook_version = 1
+kind = "HEAD"
+helper = "motor_key_release.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "screen", ty = "&crate::mod_api::NativeScreenView<'_>", value = "screen" },
+  { name = "key", ty = "&str", value = "key" },
+  { name = "canceled", ty = "&mut bool", value = "&mut *canceled" },
+]
+
+[[injection]]
+id = "motor-board-scroll"
+hook = "screen_mouse_scrolled_pre"
+hook_version = 1
+kind = "HEAD"
+helper = "motor_scroll.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "screen", ty = "&crate::mod_api::NativeScreenView<'_>", value = "screen" },
+  { name = "scroll", ty = "[f64; 2]", value = "scroll" },
+  { name = "modifiers", ty = "u32", value = "modifiers" },
+  { name = "canceled", ty = "&mut bool", value = "&mut *canceled" },
+]
+
+[[injection]]
+id = "motor-hud"
+hook = "hud"
+hook_version = 1
+kind = "HEAD"
+helper = "motor_hud.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "batch", ty = "&mut horizon_client::hud::HudBatch", value = "&mut *batch" },
+]
+
+# The named container declaration has no dynamic insertion predicate at API 359.
+# Preserve DepotItemHandler's no-merging rule at the inventory query boundary.
+[[injection]]
+id = "depot-automation-insert"
+target = "horizon_client::game::machines::Containers<'_>::can_place"
+kind = "HEAD"
+cancellable = true
+helper = "depot_automation.rs"
+bindings = [
+  { name = "containers", ty = "&crate::game::machines::Containers<'_>", value = "self" },
+  { name = "view", ty = "&crate::game::machines::View", value = "view" },
+  { name = "slot", ty = "usize", value = "slot" },
+  { name = "stack", ty = "&crate::items::ItemStack", value = "stack" },
+]
+
+[[module]]
+id = "belt"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_belt"
+source = "belt.rs"
+
+[[module]]
+id = "saw-processing"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_saw_processing"
+source = "saw_processing_runtime.rs"
+
+[[module]]
+id = "crusher-client"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_crusher_client"
+source = "crusher_client.rs"
+
+[[injection]]
+id = "crusher-client-be-particles"
+target = "horizon_client::game::block_entity_anims::Game<'_>::tick_block_entity_anims"
+kind = "HEAD"
+helper = "crusher_particle_tick.rs"
+bindings = [{name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"}]
+
+[[injection]]
+id = "crusher-random-animate-tick"
+target = "horizon_client_lib::animate_tick::block_animate_tick"
+kind = "HEAD"
+helper = "crusher_animate.rs"
+bindings = [
+  {name="engine",ty="&mut crate::particles::ParticleEngine",value="&mut *engine"},
+  {name="ctx",ty="&crate::animate_tick::AnimateContext<'_>",value="ctx"},
+  {name="state",ty="horizon_world::registry::BlockStateId",value="state"},
+  {name="controller",ty="[i32;3]",value="pos"},
+]
+
+[[module]]
+id = "saw-filter"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_saw_filter"
+source = "saw_filter_runtime.rs"
+
+[[module]]
+id = "chute-runtime"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_chute"
+source = "chute_runtime.rs"
+
+[[module]]
+id = "chute-container-bridge"
+file = "crates/horizon-client/src/game/machines.rs"
+name = "create_chute_items"
+source = "chute_container_bridge.rs"
+
+[[injection]]
+id = "chute-item-landing"
+target = "horizon_client::game::native_hooks::Game<'_>::native_item_after_vertical_collision"
+kind = "HEAD"
+helper = "chute_landing.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "client", ty = "bool", value = "client" },
+  { name = "pos", ty = "[i32; 3]", value = "block_pos" },
+  { name = "item_pos", ty = "[f64; 3]", value = "item_pos" },
+  { name = "stack", ty = "&mut crate::items::ItemStack", value = "&mut *stack" },
+  { name = "discard", ty = "&mut bool", value = "&mut *discard" },
+]
+
+[[injection]]
+id = "saw-processing-landing"
+target = "horizon_client::game::native_hooks::Game<'_>::native_item_after_vertical_collision"
+kind = "HEAD"
+helper = "saw_landing.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "client", ty = "bool", value = "client" },
+  { name = "pos", ty = "[i32; 3]", value = "block_pos" },
+  { name = "item_pos", ty = "[f64; 3]", value = "item_pos" },
+  { name = "stack", ty = "&mut crate::items::ItemStack", value = "&mut *stack" },
+  { name = "discard", ty = "&mut bool", value = "&mut *discard" },
+]
+
+[[module]]
+id = "belt-press"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_belt_press"
+source = "belt_press.rs"
+
+[[module]]
+id = "millstone"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_millstone"
+source = "millstone.rs"
+
+[[module]]
+id = "fluid-tank"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_fluid_tank"
+source = "fluid_tank.rs"
+
+[[module]]
+id = "basin"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_basin"
+source = "basin.rs"
+
+[[module]]
+id = "fluid-open-end"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_fluid_open_end"
+source = "fluid_open_end.rs"
+
+[[module]]
+id = "fluid-open-effects"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_fluid_open_effects"
+source = "fluid_open_effects.rs"
+
+[[module]]
+id = "fluid-render"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_fluid_render"
+source = "fluid_render.rs"
+
+[[module]]
+id = "fluid-jet-particle"
+file = "crates/horizon-client-render/src/particles.rs"
+name = "create_fluid_jet"
+source = "fluid_jet_render.rs"
+visibility = "pub"
+
+[[module]]
+id = "basin-filter"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_basin_filter"
+source = "basin_filter.rs"
+
+[[module]]
+id = "basin-recipes"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_basin_recipes"
+source = "basin_recipes.rs"
+
+[[module]]
+id = "press-basin"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_press_basin"
+source = "press_basin.rs"
+
+[[module]]
+id = "mixer"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_mixer"
+source = "mixer.rs"
+
+[[injection]]
+id = "basin-mixer-survival"
+hook = "can_survive"
+hook_version = 1
+kind = "HEAD"
+helper = "basin_survival.rs"
+bindings = [
+ {name="game",ty="&crate::game::GameLevel<'_>",value="self"},
+ {name="pos",ty="horizon_core::position::BlockPos",value="pos"},
+ {name="state",ty="horizon_world::registry::BlockStateId",value="state"},
+ {name="survives",ty="&mut Option<bool>",value="&mut *survives"},
+]
+
+[[module]]
+id = "fan"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_fan"
+source = "fan.rs"
+
+[[module]]
+id = "fan-entities"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_fan_entities"
+source = "fan_entities.rs"
+
+[[module]]
+id = "drill"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_drill"
+source = "drill.rs"
+
+[[injection]]
+id = "server-data"
+hook = "server_data_loaded"
+hook_version = 1
+kind = "HEAD"
+helper = "server_data.rs"
+bindings = [
+ {name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"},
+ {name="reload",ty="bool",value="reload"},
+]
+
+[[injection]]
+id = "block-changed"
+hook = "block_changed"
+hook_version = 1
+kind = "HEAD"
+helper = "block_changed.rs"
+bindings = [
+ {name="level",ty="&crate::game::GameLevel<'_>",value="self"},
+ {name="dimension",ty="horizon_world::level::Dimension",value="dimension"},
+ {name="pos",ty="horizon_core::position::BlockPos",value="pos"},
+ {name="old",ty="horizon_world::registry::BlockStateId",value="old"},
+ {name="new",ty="horizon_world::registry::BlockStateId",value="new"},
+]
+
+# The pinned command path removes the previous entity before block_changed.
+[[injection]]
+id = "fluid-tank-command-replacement"
+target = "horizon_client::game::commands::Game<'_>::place_state"
+kind = "HEAD"
+helper = "fluid_tank_command_replacement.rs"
+bindings = [
+ {name="game",ty="&crate::game::Game<'_>",value="&*self"},
+ {name="pos",ty="[i32;3]",value="pos"},
+ {name="state",ty="horizon_world::registry::BlockStateId",value="state"},
+]
+
+# Include tank edits from this tick in the normal level attachment save.
+[[injection]]
+id = "fluid-tank-before-save"
+target = "horizon_client::game::saving::Game<'_>::save_level"
+kind = "HEAD"
+helper = "fluid_tank_before_save.rs"
+bindings = [{name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"}]
+
+[[injection]]
+id = "depot-transported-identity"
+target = "horizon_client::game::machines::Game<'_>::container_changed"
+kind = "HEAD"
+helper = "depot_changed.rs"
+bindings = [
+ {name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"},
+ {name="pos",ty="(i32,i32,i32)",value="pos"},
+]
+
+[[module]]
+id = "world-items"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_world_items"
+source = "world_items.rs"
+
+[[module]]
+id = "particles"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_particles"
+source = "particles.rs"
+
+[[injection]]
+id = "particle-events-received"
+hook = "net_from_server"
+hook_version = 1
+kind = "HEAD"
+helper = "particles_packet.rs"
+bindings = [
+ {name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"},
+ {name="channel",ty="&str",value="channel"},
+ {name="data",ty="&[u8]",value="data"},
+]
+
+[[injection]]
+id = "belt-processing-flush"
+target = "horizon_client::game::lan::Game<'_>::tick_lan"
+kind = "HEAD"
+helper = "belt_flush.rs"
+bindings = [{name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"}]
+
+[[injection]]
+id = "particle-events-flush"
+hook = "level_tick_post"
+hook_version = 1
+kind = "HEAD"
+helper = "particles_flush.rs"
+bindings = [
+ {name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"},
+ {name="dimension",ty="&str",value="dimension"},
+]
+
+[[module]]
+id = "presentation"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_presentation"
+source = "presentation.rs"
+
+[[module]]
+id = "goggles"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_goggles"
+source = "goggles.rs"
+
+[[module]]
+id = "instruments"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_instruments"
+source = "instruments.rs"
+
+[[module]]
+id = "generators"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_generators"
+source = "generators.rs"
+
+[[injection]]
+id = "belt-component-types"
+hook = "component_types"
+hook_version = 1
+kind = "HEAD"
+helper = "belt_components.rs"
+bindings = [{ name = "types", ty = "&mut Vec<String>", value = "&mut *types" }]
+
+[[injection]]
+id = "client-visual-tick"
+hook = "tick"
+hook_version = 1
+kind = "HEAD"
+helper = "visual_tick.rs"
+bindings = [{ name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" }]
+
+[[injection]]
+id = "gauge-has-analog"
+hook = "has_analog_output"
+hook_version = 1
+kind = "HEAD"
+helper = "gauge_has_analog.rs"
+bindings = [
+ {name="game",ty="&crate::game::GameLevel<'_>",value="self"},
+ {name="state",ty="horizon_world::registry::BlockStateId",value="state"},
+ {name="output",ty="&mut bool",value="&mut *output"},
+]
+
+[[injection]]
+id = "gauge-analog"
+hook = "analog_output"
+hook_version = 1
+kind = "HEAD"
+helper = "gauge_analog.rs"
+bindings = [
+ {name="game",ty="&crate::game::GameLevel<'_>",value="self"},
+ {name="pos",ty="horizon_core::position::BlockPos",value="pos"},
+ {name="state",ty="horizon_world::registry::BlockStateId",value="state"},
+ {name="output",ty="&mut i32",value="&mut *output"},
+]
+
+# Opt-in observations of the real renderer, for regression tests of angular direction.
+[[injection]]
+id = "render-pose-trace"
+target = "horizon_client::game::native_block_entity_draw::Game<'_>::native_draw_model"
+kind = "HEAD"
+helper = "render_trace.rs"
+bindings = [
+ {name="draw",ty="&crate::game::native_block_entity_draw::BlockEntityDraw",value="&*draw"},
+ {name="model",ty="&str",value="model"},
+]
+
+[[module]]
+id = "placement-runtime"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_placement"
+source = "placement_runtime.rs"
+
+[[injection]]
+id = "placement-state"
+hook = "state_for_placement"
+hook_version = 1
+kind = "HEAD"
+helper = "placement_state.rs"
+bindings = [
+ {name="game",ty="&crate::game::GameLevel<'_>",value="self"},
+ {name="state",ty="horizon_world::registry::BlockStateId",value="state"},
+ {name="context",ty="&horizon_world::level::PlacementContext",value="context"},
+ {name="fluid",ty="horizon_world::fluid::FluidState",value="fluid"},
+ {name="answer",ty="&mut Option<Option<horizon_world::registry::BlockStateId>>",value="&mut *answer"},
+]
+
+[[injection]]
+id = "crank-survival"
+hook = "can_survive"
+hook_version = 1
+kind = "HEAD"
+helper = "crank_survival.rs"
+bindings = [
+ {name="game",ty="&crate::game::GameLevel<'_>",value="self"},
+ {name="pos",ty="horizon_core::position::BlockPos",value="pos"},
+ {name="state",ty="horizon_world::registry::BlockStateId",value="state"},
+ {name="survives",ty="&mut Option<bool>",value="&mut *survives"},
+]
+
+[[injection]]
+id = "fluid-pipe-shape"
+hook = "update_shape"
+hook_version = 1
+kind = "HEAD"
+helper = "fluid_pipe_shape.rs"
+bindings = [
+ {name="level",ty="&crate::game::GameLevel<'_>",value="self"},
+ {name="ticks",ty="&mut horizon_world::level::Ticks",value="&mut *ticks"},
+ {name="pos",ty="horizon_core::position::BlockPos",value="pos"},
+ {name="state",ty="horizon_world::registry::BlockStateId",value="state"},
+ {name="direction",ty="horizon_core::geometry::Direction",value="direction"},
+ {name="new",ty="&mut Option<horizon_world::registry::BlockStateId>",value="&mut *new"},
+]
+
+[[injection]]
+id = "crank-shape"
+hook = "update_shape"
+hook_version = 1
+kind = "HEAD"
+helper = "crank_shape.rs"
+bindings = [
+ {name="game",ty="&crate::game::GameLevel<'_>",value="self"},
+ {name="ticks",ty="&mut horizon_world::level::Ticks",value="&mut *ticks"},
+ {name="pos",ty="horizon_core::position::BlockPos",value="pos"},
+ {name="state",ty="horizon_world::registry::BlockStateId",value="state"},
+ {name="direction",ty="horizon_core::geometry::Direction",value="direction"},
+ {name="neighbour_pos",ty="horizon_core::position::BlockPos",value="neighbour_pos"},
+ {name="new",ty="&mut Option<horizon_world::registry::BlockStateId>",value="&mut *new"},
+]
+
+[[injection]]
+id = "destroy-structure"
+hook = "destroy_block"
+hook_version = 1
+kind = "HEAD"
+helper = "destroy.rs"
+bindings = [
+ {name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"},
+ {name="pos",ty="[i32;3]",value="pos"},
+ {name="canceled",ty="&mut bool",value="&mut *canceled"},
+]
+
+[[injection]]
+id = "wheel-render-bounds"
+hook = "block_entity_render_bounding_box"
+hook_version = 1
+kind = "HEAD"
+helper = "render_bounds.rs"
+bindings = [
+ {name="game",ty="&crate::game::Game<'_>",value="self"},
+ {name="pos",ty="[i32;3]",value="pos"},
+ {name="block",ty="&str",value="block"},
+ {name="entity",ty="&crate::containers::ModBlockEntity",value="entity"},
+ {name="bounds",ty="&mut [f32;6]",value="&mut *bounds"},
+]
+
+[[module]]
+id = "native-audio"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_nativeaudio"
+source = "nativeaudio.rs"
+
+[[module]]
+id = "press-client"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_press_client"
+source = "press_client.rs"
+
+[[injection]]
+id = "crank-client-data"
+target = "horizon_client::game::remote::Game<'_>::remote_block_entity_data"
+kind = "HEAD"
+helper = "crank_packet.rs"
+bindings = [
+ {name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"},
+ {name="pos",ty="[i32;3]",value="pos"},
+ {name="kind",ty="i32",value="kind"},
+ {name="tag",ty="&horizon_world::nbt::Tag",value="tag"},
+]
+
+[[module]]
+id = "fluid-codec"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_fluid_codec"
+source = "fluid_codec.rs"
+
+[[injection]]
+id = "basin-custom-block-fluids"
+target = "horizon_client::game::native_hooks::Game<'_>::native_custom_block_fluids"
+kind = "HEAD"
+helper = "fluid-custom_block_fluids.rs"
+bindings = [
+ {name="block",ty="&str",value="block"},
+ {name="custom",ty="&mut bool",value="&mut *custom"},
+]
+
+[[injection]]
+id = "basin-custom-fluid-tanks"
+target = "horizon_client::game::native_hooks::Game<'_>::native_custom_fluid_tanks"
+kind = "HEAD"
+helper = "fluid-custom_fluid_tanks.rs"
+bindings = [
+ {name="game",ty="&crate::game::Game<'_>",value="self"},
+ {name="pos",ty="[i32; 3]",value="pos"},
+ {name="side",ty="Option<horizon_core::geometry::Direction>",value="side"},
+ {name="out",ty="&mut Option<Vec<crate::mod_api::NativeFluidTankView>>",value="&mut *out"},
+]
+
+[[injection]]
+id = "basin-custom-fluid-fill"
+target = "horizon_client::game::native_hooks::Game<'_>::native_custom_fluid_fill"
+kind = "HEAD"
+helper = "fluid-custom_fluid_fill.rs"
+bindings = [
+ {name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"},
+ {name="pos",ty="[i32; 3]",value="pos"},
+ {name="side",ty="Option<horizon_core::geometry::Direction>",value="side"},
+ {name="resource",ty="&crate::mod_api::NativeFluidStack",value="resource"},
+ {name="action",ty="crate::mod_api::NativeFluidAction",value="action"},
+ {name="out",ty="&mut Option<i32>",value="&mut *out"},
+]
+
+[[injection]]
+id = "basin-custom-fluid-drain"
+target = "horizon_client::game::native_hooks::Game<'_>::native_custom_fluid_drain"
+kind = "HEAD"
+helper = "fluid-custom_fluid_drain.rs"
+bindings = [
+ {name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"},
+ {name="pos",ty="[i32; 3]",value="pos"},
+ {name="side",ty="Option<horizon_core::geometry::Direction>",value="side"},
+ {name="request",ty="&crate::mod_api::NativeFluidDrain",value="request"},
+ {name="action",ty="crate::mod_api::NativeFluidAction",value="action"},
+ {name="out",ty="&mut Option<crate::mod_api::NativeFluidStack>",value="&mut *out"},
+]
+
+[[module]]
+id = "burner"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_burner"
+source = "burner.rs"
+
+[[module]]
+id = "burner-presentation"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_burner_presentation"
+source = "burner_presentation.rs"
+
+[[bridge]]
+id = "block-entity-identity"
+kind = "GET"
+target = "horizon_client_render::chunk::block_entity::ModRevision"
+member = "born"
+
+[[module]]
+id = "block-entity-revision"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_block_entity_revision"
+source = "block_entity_revision.rs"
+
+[[bridge]]
+id = "apply-block-entity-pose"
+kind = "INVOKE"
+target = "horizon_client::game::native_block_entity_draw::BlockEntityDraw::apply"
+
+[[injection]]
+id = "burner-stateful-entity"
+target = "horizon_client::game::native_hooks::Game<'_>::native_stateful_block_entity"
+kind = "HEAD"
+helper = "burner_stateful.rs"
+bindings = [
+ {name="block",ty="&str",value="block"},
+ {name="stateful",ty="&mut bool",value="&mut *stateful"},
+]
+
+[[injection]]
+id = "burner-entity-from-state"
+target = "horizon_client::game::native_hooks::GameLevel<'_>::native_block_entity_from_state"
+kind = "HEAD"
+helper = "burner_entity.rs"
+bindings = [
+ {name="block",ty="&str",value="block"},
+ {name="properties",ty="&crate::mod_api::BlockProperties",value="properties"},
+ {name="entity",ty="&mut Option<(String,horizon_world::nbt::Compound)>",value="&mut *entity"},
+]
+
+[[injection]]
+id = "burner-data-map-types"
+hook = "data_map_types"
+hook_version = 1
+kind = "HEAD"
+helper = "burner_data_maps.rs"
+bindings = [
+ {name="types",ty="&mut Vec<crate::mod_api::NativeDataMapType>",value="&mut *types"},
+]
+
+[[module]]
+id = "basin-tooltip"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_basin_tooltip"
+source = "basin_tooltip.rs"
+
+[[module]]
+id="burner-interactions"
+file="crates/horizon-client/src/game.rs"
+name="create_port_burner_interactions"
+source="burner_interactions.rs"
+
+[[module]]
+id="burner-prediction"
+file="crates/horizon-client/src/game/remote.rs"
+name="create_port_burner_prediction"
+source="burner_prediction.rs"
+
+[[injection]]
+id="burner-server-entity"
+target="horizon_client::game::native_hooks::Game<'_>::native_item_interact_mob"
+kind="HEAD"
+helper="burner_interact_entity.rs"
+bindings=[
+ {name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"},
+ {name="entity",ty="i32",value="entity"},
+ {name="kind",ty="&str",value="kind"},
+ {name="swing",ty="&mut Option<bool>",value="&mut *swing"},
+]
+
+[[injection]]
+id="burner-client-block"
+target="horizon_client::game::remote::Game<'_>::remote_use_item_on"
+kind="HEAD"
+cancellable=true
+helper="burner_predict_block.rs"
+bindings=[{name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"},{name="hand",ty="crate::game::Hand",value="hand"}]
+
+[[injection]]
+id="burner-client-entity"
+target="horizon_client::game::remote::Game<'_>::remote_use_entity"
+kind="HEAD"
+cancellable=true
+helper="burner_predict_entity.rs"
+bindings=[{name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"},{name="hand",ty="crate::game::Hand",value="hand"}]
+
+[[injection]]
+id="burner-hand-operated"
+target="horizon_client::game::remote::hand_operated"
+kind="HEAD"
+cancellable=true
+helper="burner_hand_operated.rs"
+bindings=[{name="name",ty="&str",value="name"}]
+
+
+[[injection]]
+id="burner-random-animate-tick"
+target="horizon_client_lib::animate_tick::block_animate_tick"
+kind="HEAD"
+helper="burner_animate.rs"
+bindings=[
+{name="engine",ty="&mut crate::particles::ParticleEngine",value="&mut *engine"},
+{name="ctx",ty="&crate::animate_tick::AnimateContext<'_>",value="ctx"},
+{name="state",ty="horizon_world::registry::BlockStateId",value="state"},
+{name="pos",ty="[i32;3]",value="pos"},
+]
+
+[[injection]]
+id="burner-client-be-particles"
+target="horizon_client::game::block_entity_anims::Game<'_>::tick_block_entity_anims"
+kind="HEAD"
+helper="burner_particle_tick.rs"
+bindings=[{name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"}]
+
+[[injection]]
+id = "burner-clone-item"
+target = "horizon_client::game::native_hooks::Game<'_>::native_block_clone_item"
+kind = "HEAD"
+helper = "burner_clone_item.rs"
+bindings = [
+ {name="game",ty="&crate::game::Game<'_>",value="self"},
+ {name="pos",ty="[i32; 3]",value="pos"},
+ {name="stack",ty="&mut Option<crate::items::ItemStack>",value="&mut *stack"},
+]
+
+[[injection]]
+id="burner-visual-resources-reloaded"
+hook="client_resources_reloaded"
+hook_version=1
+kind="HEAD"
+helper="burner_resources.rs"
+bindings=[{name="game",ty="&crate::game::Game<'_>",value="self"}]
+
+[[module]]
+id="burner-sync"
+file="crates/horizon-client/src/game.rs"
+name="create_port_burner_sync"
+source="burner_sync.rs"
+
+[[module]]
+id="burner-sync-protocol"
+file="crates/horizon-client/src/game.rs"
+name="create_port_burner_sync_protocol"
+source="burner_sync_protocol.rs"
+
+[[injection]]
+id="burner-pack-files"
+hook="data_pack_files"
+hook_version=1
+kind="HEAD"
+helper="burner_pack_files.rs"
+bindings=[
+ {name="files",ty="&mut Vec<(String, Vec<u8>)>",value="&mut *files"},
+]
+
+[[injection]]
+id="burner-sync-login"
+hook="player_logged_in"
+hook_version=1
+kind="HEAD"
+helper="burner_sync_login.rs"
+bindings=[
+ {name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"},
+ {name="player",ty="u128",value="player"},
+]
+
+[[injection]]
+id="burner-sync-logout"
+hook="player_logged_out"
+hook_version=1
+kind="HEAD"
+helper="burner_sync_logout.rs"
+bindings=[
+ {name="game",ty="&crate::game::Game<'_>",value="self"},
+ {name="player",ty="u128",value="player"},
+]
+
+[[injection]]
+id="burner-sync-world"
+hook="world_lifecycle"
+hook_version=1
+kind="HEAD"
+helper="burner_sync_world.rs"
+bindings=[
+ {name="game",ty="&crate::game::Game<'_>",value="self"},
+ {name="phase",ty="crate::mod_api::WorldPhase",value="phase"},
+]
+
+# Shared save/client codec lives below gameplay, avoiding a client-lib -> Game edge.
+[[module]]
+id = "inventory-codec"
+file = "crates/horizon-client/src/save.rs"
+name = "create_inventory_codec"
+source = "inventory_codec.rs"
+visibility = "pub"
+
+[[module]]
+id = "inventory-packet"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_inventory_packet"
+source = "inventory_packet.rs"
+
+# Canonical Create inventories must load before same-tick inventory observers.
+[[injection]]
+id = "inventory-decode"
+target = "horizon_client_lib::save::decode_mod_block_entity"
+kind = "HEAD"
+cancellable = true
+helper = "inventory_decode.rs"
+bindings = [
+ { name = "id", ty = "&str", value = "&id" },
+ { name = "tag", ty = "&horizon_world::nbt::Tag", value = "tag" },
+]
+
+
+# Real movement-phase intake; exact-pinned while this native fragment is pending.
+[[module]]
+id = "item-contact"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_item_contact"
+source = "item_contact.rs"
+
+[[injection]]
+id = "item-after-vertical-collision"
+target = "horizon_client::game::native_hooks::Game<'_>::native_item_after_vertical_collision"
+kind = "HEAD"
+helper = "item_after_vertical_collision.rs"
+bindings = [
+ {name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"},
+ {name="dimension",ty="&str",value="dimension"},
+ {name="client",ty="bool",value="client"},
+ {name="state",ty="horizon_world::registry::BlockStateId",value="state"},
+ {name="item_pos",ty="[f64; 3]",value="item_pos"},
+ {name="stack",ty="&mut crate::items::ItemStack",value="&mut *stack"},
+ {name="discard",ty="&mut bool",value="&mut *discard"},
+]
+
+[[injection]]
+id = "transmission-neighbor"
+hook = "neighbor_changed"
+hook_version = 1
+kind = "HEAD"
+helper = "transmission_neighbor.rs"
+bindings = [
+  { name = "level", ty = "&crate::game::GameLevel<'_>", value = "self" },
+  { name = "dimension", ty = "horizon_world::level::Dimension", value = "dimension" },
+  { name = "pos", ty = "horizon_core::position::BlockPos", value = "pos" },
+  { name = "state", ty = "horizon_world::registry::BlockStateId", value = "state" },
+]
+
+# The neighbour observer has no Game borrow. Publish after the block-behaviour
+# update cascade and before its caller observes block entities again.
+[[injection]]
+id = "transmission-events"
+target = "horizon_client::game::Game<'_>::process_level_events"
+kind = "HEAD"
+helper = "transmission_events.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+]
+
+[[injection]]
+id = "transmission-next-tick"
+target = "horizon_client::game::block_ticks::Game<'_>::tick_blocks"
+kind = "HEAD"
+helper = "transmission_tick.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+]
+
+[[module]]
+id = "contraption-attachment"
+file = "crates/horizon-world/src/attachments.rs"
+name = "create_contraption_attachment"
+source = "contraption_attachment.rs"
+visibility = "pub"
+
+[[module]]
+id = "contraption-scene"
+file = "crates/horizon-client-render/src/lib.rs"
+name = "create_contraption_scene"
+source = "contraption_scene.rs"
+visibility = "pub"
+
+[[module]]
+id = "contraption-chest-draw"
+file = "crates/horizon-client-render/src/block_entity_render.rs"
+name = "create_contraption_chest"
+source = "contraption_chest_draw.rs"
+visibility = "pub"
+
+[[module]]
+id = "contraption-runtime"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_contraption"
+source = "contraption_runtime.rs"
+
+[[module]]
+id = "sticker-runtime"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_sticker"
+source = "sticker_runtime.rs"
+
+[[module]]
+id = "contraption-deployer-runtime"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_deployer"
+source = "contraption_deployer_runtime.rs"
+
+[[module]]
+id = "contraption-chassis-runtime"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_chassis"
+source = "contraption_chassis_runtime.rs"
+
+[[module]]
+id = "portable-storage-runtime"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_portable_storage"
+source = "portable_storage_runtime.rs"
+
+# Connected Crafter inputs choose one physical slot before vanilla ejectItems.
+[[injection]]
+id = "crafter-linked-hopper"
+target = "horizon_client::game::machines::Game<'_>::hopper_eject_with_state"
+kind = "HEAD"
+cancellable = true
+helper = "crafter_linked_hopper.rs"
+bindings = [
+ {name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"},
+ {name="pos",ty="(i32,i32,i32)",value="pos"},
+ {name="state",ty="horizon_world::registry::BlockStateId",value="state"},
+ {name="hopper",ty="&crate::game::machines::View",value="hopper"},
+]
+
+# A dynamic item interface is not a fixed block entity slot container.
+[[injection]]
+id = "portable-storage-hopper"
+target = "horizon_client::game::machines::Game<'_>::hopper_suck"
+kind = "HEAD"
+cancellable = true
+helper = "portable_storage_hopper.rs"
+bindings = [
+ {name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"},
+ {name="pos",ty="(i32,i32,i32)",value="pos"},
+]
+
+[[module]]
+id = "sail-runtime"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_sail"
+source = "sail_runtime.rs"
+
+[[module]]
+id = "contraption-piston-runtime"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_piston"
+source = "contraption_piston_runtime.rs"
+
+[[module]]
+id = "pulley-runtime"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_pulley"
+source = "contraption_pulley_runtime.rs"
+
+[[module]]
+id = "gantry-runtime"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_gantry"
+source = "contraption_gantry_runtime.rs"
+
+[[module]]
+id = "contraption-clockwork-runtime"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_clockwork"
+source = "contraption_clockwork_runtime.rs"
+
+[[module]]
+id = "contraption-actors-runtime"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_contraption_actors"
+source = "contraption_actors_runtime.rs"
+
+[[module]]
+id = "contraption-contact-runtime"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_contraption_contact"
+source = "contraption_contact_runtime.rs"
+
+[[module]]
+id = "contraption-storage-runtime"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_contraption_storage"
+source = "contraption_storage_runtime.rs"
+
+[[module]]
+id = "contraption-tank-runtime"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_contraption_tank"
+source = "contraption_tank_runtime.rs"
+
+[[module]]
+id = "contraption-menu-runtime"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_contraption_menu"
+source = "contraption_menu_runtime.rs"
+
+[[injection]]
+id = "contraption-menu-click"
+# A click on mounted storage must commit before a later close in the same packet batch.
+target = "horizon_client::game::lan_actions::Game<'_>::lan_guest_packet"
+kind = "HEAD"
+cancellable = true
+helper = "contraption_menu_click_hook.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "host", ty = "&mut crate::game::lan::LanHost", value = "&mut *host" },
+  { name = "conn", ty = "u32", value = "conn" },
+  { name = "packet", ty = "&horizon_protocol::packets::play::Serverbound", value = "&packet" },
+]
+
+[[injection]]
+id = "contraption-menu-close"
+hook = "menu_closed"
+hook_version = 1
+kind = "HEAD"
+helper = "contraption_menu_close_hook.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "player", ty = "u128", value = "uuid" },
+  { name = "window", ty = "i32", value = "window" },
+]
+
+[[injection]]
+id = "contraption-draw"
+target = "horizon_client::game::native_hooks::Game<'_>::native_world_submit"
+kind = "HEAD"
+helper = "contraption_draw_hook.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "draw", ty = "&mut crate::game::native_world_draw::NativeWorldDraw", value = "&mut *draw" },
+]
+
+[[injection]]
+id = "contraption-client-sync"
+target = "horizon_client::game::attachment_sync::Game<'_>::remote_attachment_sync"
+kind = "HEAD"
+helper = "contraption_sync_hook.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "data", ty = "&[u8]", value = "data" },
+]
+
+[[injection]]
+id = "contraption-contact-tick"
+target = "horizon_client::game::remote::Game<'_>::tick_remote_level"
+kind = "HEAD"
+helper = "contraption_contact_tick.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+]
+
+[[injection]]
+id = "sticker-client-state"
+target = "horizon_client::game::remote::Game<'_>::sync_block_entity"
+kind = "HEAD"
+helper = "sticker_client_state.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "pos", ty = "(i32, i32, i32)", value = "pos" },
+  { name = "previous", ty = "Option<horizon_world::registry::BlockStateId>", value = "previous" },
+  { name = "state", ty = "horizon_world::registry::BlockStateId", value = "state" },
+]
+
+[[injection]]
+id = "contraption-client-column-replacement"
+target = "horizon_client_render::streaming::take_resent_column"
+kind = "HEAD"
+helper = "contraption_chunk_hook.rs"
+bindings = [
+  { name = "world", ty = "&crate::world::World", value = "&*world" },
+  { name = "chunk", ty = "&mut crate::chunk::Chunk", value = "&mut chunk" },
+]
+
+[[module]]
+id = "contraption-column-attachments"
+file = "crates/horizon-client-render/src/streaming.rs"
+name = "create_contraption_column_attachments"
+source = "contraption_column_attachments.rs"
+
+[[injection]]
+id = "contraption-unlit-column-replacement"
+target = "horizon_client_render::streaming::Streaming::replace_remote"
+kind = "WRAP_OPERATION"
+selector = "self.insert_remote"
+ordinal = 1
+require = 2
+helper = "contraption_unlit_chunk_hook.rs"
+bindings = [
+  { name = "streaming", ty = "&mut Streaming", value = "$receiver" },
+  { name = "world", ty = "&mut crate::world::World", value = "$arg0" },
+  { name = "chunk", ty = "crate::chunk::Chunk", value = "$arg1" },
+  { name = "original", ty = "impl FnOnce(&mut Streaming, &mut crate::world::World, crate::chunk::Chunk) -> ()", value = "$operation" },
+]
+
+[[injection]]
+id = "contraption-collision"
+target = "horizon_client::game::ghasts::Game<'_>::player_entity_collisions"
+kind = "RETURN"
+helper = "contraption_player_collision_hook.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "result", ty = "Vec<Aabb>", value = "$value" },
+]
+
+[[injection]]
+id = "contraption-item-collision"
+target = "horizon_client::game::ghasts::Game<'_>::item_entity_collisions"
+kind = "RETURN"
+helper = "contraption_collision_hook.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "result", ty = "Vec<Aabb>", value = "$value" },
+]
+
+[[module]]
+id = "contraption-item-motion"
+file = "crates/horizon-client/src/game.rs"
+name = "create_port_contraption_item_motion"
+source = "contraption_item_motion.rs"
+
+[[injection]]
+id = "contraption-item-motion-tick"
+target = "horizon_client::game::item_entities::Game<'_>::tick_items"
+kind = "WRAP_OPERATION"
+selector = "self.tick_dropped_items"
+ordinal = 0
+require = 1
+helper = "contraption_item_motion_hook.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "$receiver" },
+  { name = "round", ty = "&mut native_ticks::TickRound", value = "$arg0" },
+  { name = "original", ty = "impl FnOnce(&mut Game<'_>, &mut native_ticks::TickRound) -> ()", value = "$operation" },
+]
+
+[[injection]]
+id = "contraption-item-motion-post"
+hook = "level_tick_post"
+hook_version = 1
+kind = "HEAD"
+helper = "contraption_item_motion_post.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+]

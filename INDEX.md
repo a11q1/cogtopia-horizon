@@ -2,7 +2,7 @@
 type: project
 status: active
 tags: [cogtopia, horizon, rust, minecraft, portage]
-updated: 2026-11-19
+updated: 2026-11-20
 ---
 
 # Cogtopia Horizon
@@ -29,6 +29,7 @@ Le suivi du portage est rangé ici, dans le Vault Hermès.
 - [Unités Sable mesurées et profils Rust](docs/sable-units.md)
 - [Rapport du labo Java](reports/workstreams/java-oracle.md)
 - [Manques de l'API Horizon](docs/horizon-api-gaps.md)
+- [Candidat Create 4206494 : archive, audit et build](reports/workstreams/create-candidate-4206494.md)
 - [Crates véhicules](crates/README.md)
 - [Index des mods Horizon](mods/README.md)
 - [Queue des mods](mods/QUEUE.md)

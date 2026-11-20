@@ -25,7 +25,7 @@ matrice de tous les mods retenus, se trouve dans [`PORTING_PLAN.md`](PORTING_PLA
 - Rapport automatique Horizon : `~/.local/share/horizon/ports/cogtopia-aeronautics/coverage.md`.
 - Import de données réalisé pour `mr_auth`, `createcasing`, `mr_storage_drawerscreatecompat` et `terralith`. Le résultat reste **partiel** ; aucune équivalence de gameplay n'est établie. Certaines données sont ignorées et des dépendances manquent.
 - Les packs Fresh Animations/Fresh Moves ont été copiés dans le profil d'audit ; leur rendu n'est pas validé et ils ne sont pas activés.
-- Tests unitaires du socle Create : **321 réussis**, journal `reports/create-core-tests.log`. Cela ne prouve ni la parité complète, ni le fonctionnement en multijoueur.
+- Tests unitaires du socle Create : **322 réussis** sur le candidat `4206494` (24 assets, 275 moteur, 23 schématiques), journal `reports/create-candidate-4206494/candidate-tests.log`. Cela ne prouve ni la parité complète, ni le fonctionnement en multijoueur.
 - Serveur natif Create compilé : `build/create-server/horizon-engine`.
 - Client natif Create compilé et associé à **Cogtopia Rust Lab** : `native-9f42064-6294dad86912`. Le profil de labo utilise 8 chunks, simulation 4, 60 FPS maximum et un worker ; Create y est activé avec ses ressources originales vérifiées.
 - Vérification d'intégration sans rendu réussie sur les **deux binaires**, avant et après un arrêt/redémarrage réel : moteur 16 RPM, arbre entraîné et bassin 18 emplacements. Journaux : `reports/create-native-smoke.json` et `reports/create-client-native-smoke.json`.

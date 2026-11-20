@@ -1,0 +1,706 @@
+[ 0:55] First build: the whole game (several minutes) (performance)
+[ 0:55] Downloading Rust 1.99.1 (once): 0%
+[ 0:55] Downloading Rust 1.99.1 (once): 1%
+[ 0:55] Downloading Rust 1.99.1 (once): 2%
+[ 0:55] Downloading Rust 1.99.1 (once): 3%
+[ 0:55] Downloading Rust 1.99.1 (once): 4%
+[ 0:55] Downloading Rust 1.99.1 (once): 5%
+[ 0:55] Downloading Rust 1.99.1 (once): 6%
+[ 0:55] Downloading Rust 1.99.1 (once): 7%
+[ 0:55] Downloading Rust 1.99.1 (once): 8%
+[ 0:55] Downloading Rust 1.99.1 (once): 9%
+[ 0:55] Downloading Rust 1.99.1 (once): 10%
+[ 0:55] Downloading Rust 1.99.1 (once): 11%
+[ 0:55] Downloading Rust 1.99.1 (once): 12%
+[ 0:55] Downloading Rust 1.99.1 (once): 13%
+[ 0:55] Downloading Rust 1.99.1 (once): 14%
+[ 0:55] Downloading Rust 1.99.1 (once): 15%
+[ 0:55] Downloading Rust 1.99.1 (once): 16%
+[ 0:55] Downloading Rust 1.99.1 (once): 17%
+[ 0:56] Downloading Rust 1.99.1 (once): 17%
+[ 0:56] Downloading Rust 1.99.1 (once): 18%
+[ 0:56] Downloading Rust 1.99.1 (once): 19%
+[ 0:56] Downloading Rust 1.99.1 (once): 20%
+[ 0:56] Downloading Rust 1.99.1 (once): 21%
+[ 0:56] Downloading Rust 1.99.1 (once): 22%
+[ 0:56] Downloading Rust 1.99.1 (once): 23%
+[ 0:56] Downloading Rust 1.99.1 (once): 24%
+[ 0:56] Downloading Rust 1.99.1 (once): 25%
+[ 0:56] Downloading Rust 1.99.1 (once): 26%
+[ 0:56] Downloading Rust 1.99.1 (once): 27%
+[ 0:56] Downloading Rust 1.99.1 (once): 28%
+[ 0:56] Downloading Rust 1.99.1 (once): 29%
+[ 0:56] Downloading Rust 1.99.1 (once): 30%
+[ 0:58] Downloading Rust 1.99.1 (once): 33%
+[ 0:58] Downloading Rust 1.99.1 (once): 34%
+[ 0:58] Downloading Rust 1.99.1 (once): 35%
+[ 0:58] Downloading Rust 1.99.1 (once): 36%
+[ 0:58] Downloading Rust 1.99.1 (once): 37%
+[ 0:58] Downloading Rust 1.99.1 (once): 38%
+[ 0:58] Downloading Rust 1.99.1 (once): 39%
+[ 0:58] Downloading Rust 1.99.1 (once): 40%
+[ 0:58] Downloading Rust 1.99.1 (once): 41%
+[ 0:58] Downloading Rust 1.99.1 (once): 42%
+[ 0:58] Downloading Rust 1.99.1 (once): 43%
+[ 0:58] Downloading Rust 1.99.1 (once): 44%
+[ 0:58] Downloading Rust 1.99.1 (once): 45%
+[ 0:58] Downloading Rust 1.99.1 (once): 46%
+[ 0:58] Downloading Rust 1.99.1 (once): 47%
+[ 0:58] Downloading Rust 1.99.1 (once): 48%
+[ 0:58] Downloading Rust 1.99.1 (once): 49%
+[ 0:58] Downloading Rust 1.99.1 (once): 50%
+[ 0:58] Downloading Rust 1.99.1 (once): 51%
+[ 0:58] Downloading Rust 1.99.1 (once): 52%
+[ 0:58] Downloading Rust 1.99.1 (once): 53%
+[ 0:58] Downloading Rust 1.99.1 (once): 54%
+[ 0:58] Downloading Rust 1.99.1 (once): 55%
+[ 0:58] Downloading Rust 1.99.1 (once): 56%
+[ 0:58] Downloading Rust 1.99.1 (once): 57%
+[ 0:58] Downloading Rust 1.99.1 (once): 58%
+[ 0:58] Downloading Rust 1.99.1 (once): 59%
+[ 0:58] Downloading Rust 1.99.1 (once): 60%
+[ 0:58] Downloading Rust 1.99.1 (once): 61%
+[ 0:58] Downloading Rust 1.99.1 (once): 62%
+[ 0:58] Downloading Rust 1.99.1 (once): 63%
+[ 0:58] Downloading Rust 1.99.1 (once): 67%
+[ 0:58] Downloading Rust 1.99.1 (once): 68%
+[ 0:58] Downloading Rust 1.99.1 (once): 69%
+[ 0:58] Downloading Rust 1.99.1 (once): 70%
+[ 0:58] Downloading Rust 1.99.1 (once): 71%
+[ 0:58] Downloading Rust 1.99.1 (once): 72%
+[ 0:58] Downloading Rust 1.99.1 (once): 73%
+[ 0:58] Downloading Rust 1.99.1 (once): 74%
+[ 0:58] Downloading Rust 1.99.1 (once): 75%
+[ 0:58] Downloading Rust 1.99.1 (once): 76%
+[ 0:58] Downloading Rust 1.99.1 (once): 77%
+[ 0:58] Downloading Rust 1.99.1 (once): 78%
+[ 0:58] Downloading Rust 1.99.1 (once): 79%
+[ 0:58] Downloading Rust 1.99.1 (once): 80%
+[ 0:58] Downloading Rust 1.99.1 (once): 81%
+[ 0:58] Downloading Rust 1.99.1 (once): 82%
+[ 0:58] Downloading Rust 1.99.1 (once): 83%
+[ 0:58] Downloading Rust 1.99.1 (once): 84%
+[ 0:58] Downloading Rust 1.99.1 (once): 85%
+[ 0:58] Downloading Rust 1.99.1 (once): 86%
+[ 0:58] Downloading Rust 1.99.1 (once): 87%
+[ 0:58] Downloading Rust 1.99.1 (once): 88%
+[ 0:58] Downloading Rust 1.99.1 (once): 89%
+[ 0:58] Downloading Rust 1.99.1 (once): 90%
+[ 0:58] Downloading Rust 1.99.1 (once): 91%
+[ 0:58] Downloading Rust 1.99.1 (once): 92%
+[ 0:58] Downloading Rust 1.99.1 (once): 93%
+[ 0:58] Downloading Rust 1.99.1 (once): 94%
+[ 0:58] Downloading Rust 1.99.1 (once): 95%
+[ 0:58] Downloading Rust 1.99.1 (once): 96%
+[ 0:58] Downloading Rust 1.99.1 (once): 97%
+[ 0:59] Downloading Rust 1.99.1 (once): 100%
+[ 0:59] Downloading Horizon's source at 9f42064
+[ 1:03] Building horizon-mixins (once)
+[ 2:16] Applying the mixins
+[ 2:42] Checking the mods' crates against Horizon's Cargo.lock
+[ 2:46] Compiling the game (performance): 1 crates, now proc-macro2
+[ 2:46] Compiling the game (performance): 2 crates, now quote
+[ 2:46] Compiling the game (performance): 3 crates, now unicode-ident
+[ 2:46] Compiling the game (performance): 4 crates, now cfg-if
+[ 2:46] Compiling the game (performance): 5 crates, now serde_core
+[ 2:46] Compiling the game (performance): 6 crates, now log
+[ 2:46] Compiling the game (performance): 6 of 467 crates, now log
+[ 2:46] Compiling the game (performance): 7 of 467 crates, now libc
+[ 2:46] Compiling the game (performance): 8 of 467 crates, now find-msvc-tools
+[ 2:46] Compiling the game (performance): 9 of 467 crates, now shlex
+[ 2:46] Compiling the game (performance): 10 of 467 crates, now bitflags
+[ 2:46] Compiling the game (performance): 11 of 467 crates, now cc
+[ 2:46] Compiling the game (performance): 12 of 467 crates, now thiserror
+[ 2:46] Compiling the game (performance): 13 of 467 crates, now once_cell
+[ 2:46] Compiling the game (performance): 14 of 467 crates, now once_cell
+[ 2:46] Compiling the game (performance): 15 of 467 crates, now memchr
+[ 2:46] Compiling the game (performance): 16 of 467 crates, now arrayvec
+[ 2:47] Compiling the game (performance): 16 of 467 crates, now arrayvec
+[ 2:47] Compiling the game (performance): 17 of 467 crates, now arrayvec
+[ 2:47] Compiling the game (performance): 18 of 467 crates, now version_check
+[ 2:47] Compiling the game (performance): 19 of 467 crates, now syn
+[ 2:47] Compiling the game (performance): 20 of 467 crates, now syn
+[ 2:48] Compiling the game (performance): 20 of 467 crates, now syn
+[ 2:48] Compiling the game (performance): 21 of 467 crates, now libm
+[ 2:48] Compiling the game (performance): 22 of 467 crates, now smallvec
+[ 2:48] Compiling the game (performance): 23 of 467 crates, now smallvec
+[ 2:48] Compiling the game (performance): 24 of 467 crates, now smallvec
+[ 2:48] Compiling the game (performance): 25 of 467 crates, now libloading
+[ 2:49] Compiling the game (performance): 25 of 467 crates, now libloading
+[ 2:49] Compiling the game (performance): 26 of 467 crates, now libloading
+[ 2:49] Compiling the game (performance): 27 of 467 crates, now zmij
+[ 2:49] Compiling the game (performance): 28 of 467 crates, now zmij
+[ 2:49] Compiling the game (performance): 29 of 467 crates, now pkg-config
+[ 2:49] Compiling the game (performance): 30 of 467 crates, now foldhash
+[ 2:49] Compiling the game (performance): 31 of 467 crates, now simd-adler32
+[ 2:49] Compiling the game (performance): 32 of 467 crates, now equivalent
+[ 2:49] Compiling the game (performance): 33 of 467 crates, now crc32fast
+[ 2:50] Compiling the game (performance): 33 of 467 crates, now crc32fast
+[ 2:50] Compiling the game (performance): 34 of 467 crates, now crc32fast
+[ 2:50] Compiling the game (performance): 35 of 467 crates, now cfg_aliases
+[ 2:50] Compiling the game (performance): 36 of 467 crates, now rustix
+[ 2:50] Compiling the game (performance): 37 of 467 crates, now adler2
+[ 2:50] Compiling the game (performance): 38 of 467 crates, now adler2
+[ 2:50] Compiling the game (performance): 39 of 467 crates, now wayland-sys
+[ 2:50] Compiling the game (performance): 40 of 467 crates, now wayland-sys
+[ 2:50] Compiling the game (performance): 41 of 467 crates, now hashbrown
+[ 2:50] Compiling the game (performance): 42 of 467 crates, now dlib
+[ 2:50] Compiling the game (performance): 43 of 467 crates, now generic-array
+[ 2:50] Compiling the game (performance): 44 of 467 crates, now linux-raw-sys
+[ 2:50] Compiling the game (performance): 45 of 467 crates, now linux-raw-sys
+[ 2:50] Compiling the game (performance): 46 of 467 crates, now linux-raw-sys
+[ 2:50] Compiling the game (performance): 47 of 467 crates, now synstructure
+[ 2:50] Compiling the game (performance): 48 of 467 crates, now miniz_oxide
+[ 2:51] Compiling the game (performance): 48 of 467 crates, now miniz_oxide
+[ 2:51] Compiling the game (performance): 49 of 467 crates, now indexmap
+[ 2:51] Compiling the game (performance): 50 of 467 crates, now indexmap
+[ 2:51] Compiling the game (performance): 51 of 467 crates, now serde
+[ 2:51] Compiling the game (performance): 52 of 467 crates, now zlib-rs
+[ 2:52] Compiling the game (performance): 52 of 467 crates, now zlib-rs
+[ 2:52] Compiling the game (performance): 53 of 467 crates, now typenum
+[ 2:53] Compiling the game (performance): 53 of 467 crates, now typenum
+[ 2:53] Compiling the game (performance): 54 of 467 crates, now typenum
+[ 2:53] Compiling the game (performance): 55 of 467 crates, now serde_json
+[ 2:53] Compiling the game (performance): 56 of 467 crates, now serde_json
+[ 2:53] Compiling the game (performance): 57 of 467 crates, now serde_json
+[ 2:53] Compiling the game (performance): 58 of 467 crates, now serde_json
+[ 2:53] Compiling the game (performance): 59 of 467 crates, now serde_json
+[ 2:53] Compiling the game (performance): 60 of 467 crates, now serde_json
+[ 2:53] Compiling the game (performance): 61 of 467 crates, now itoa
+[ 2:54] Compiling the game (performance): 61 of 467 crates, now itoa
+[ 2:54] Compiling the game (performance): 62 of 467 crates, now flate2
+[ 2:55] Compiling the game (performance): 62 of 467 crates, now flate2
+[ 2:55] Compiling the game (performance): 63 of 467 crates, now flate2
+[ 2:55] Compiling the game (performance): 64 of 467 crates, now stable_deref_trait
+[ 2:55] Compiling the game (performance): 65 of 467 crates, now regex-syntax
+[ 2:57] Compiling the game (performance): 65 of 467 crates, now regex-syntax
+[ 2:57] Compiling the game (performance): 66 of 467 crates, now crypto-common
+[ 2:57] Compiling the game (performance): 67 of 467 crates, now wayland-backend
+[ 2:58] Compiling the game (performance): 67 of 467 crates, now wayland-backend
+[ 2:58] Compiling the game (performance): 68 of 467 crates, now zerocopy
+[ 2:58] Compiling the game (performance): 69 of 467 crates, now autocfg
+[ 2:58] Compiling the game (performance): 70 of 467 crates, now autocfg
+[ 2:58] Compiling the game (performance): 71 of 467 crates, now autocfg
+[ 2:58] Compiling the game (performance): 72 of 467 crates, now anyhow
+[ 2:58] Compiling the game (performance): 73 of 467 crates, now downcast-rs
+[ 2:59] Compiling the game (performance): 73 of 467 crates, now downcast-rs
+[ 2:59] Compiling the game (performance): 74 of 467 crates, now scopeguard
+[ 2:59] Compiling the game (performance): 75 of 467 crates, now num-traits
+[ 2:59] Compiling the game (performance): 76 of 467 crates, now scoped-tls
+[ 2:59] Compiling the game (performance): 77 of 467 crates, now scoped-tls
+[ 2:59] Compiling the game (performance): 78 of 467 crates, now scoped-tls
+[ 2:59] Compiling the game (performance): 79 of 467 crates, now block-buffer
+[ 2:59] Compiling the game (performance): 80 of 467 crates, now block-buffer
+[ 2:59] Compiling the game (performance): 81 of 467 crates, now quick-xml
+[ 2:59] Compiling the game (performance): 82 of 467 crates, now cpufeatures
+[ 2:59] Compiling the game (performance): 83 of 467 crates, now either
+[ 2:59] Compiling the game (performance): 84 of 467 crates, now fnv
+[ 2:59] Compiling the game (performance): 85 of 467 crates, now wayland-client
+[ 2:59] Compiling the game (performance): 86 of 467 crates, now wayland-client
+[ 2:59] Compiling the game (performance): 87 of 467 crates, now itertools
+[ 3:00] Compiling the game (performance): 87 of 467 crates, now itertools
+[ 3:00] Compiling the game (performance): 88 of 467 crates, now wayland-scanner
+[ 3:01] Compiling the game (performance): 88 of 467 crates, now wayland-scanner
+[ 3:01] Compiling the game (performance): 89 of 467 crates, now wayland-scanner
+[ 3:01] Compiling the game (performance): 90 of 467 crates, now digest
+[ 3:02] Compiling the game (performance): 90 of 467 crates, now digest
+[ 3:02] Compiling the game (performance): 91 of 467 crates, now digest
+[ 3:02] Compiling the game (performance): 92 of 467 crates, now horizon-core
+[ 3:02] Compiling the game (performance): 93 of 467 crates, now aho-corasick
+[ 3:02] Compiling the game (performance): 94 of 467 crates, now semver
+[ 3:02] Compiling the game (performance): 95 of 467 crates, now rustc_version
+[ 3:03] Compiling the game (performance): 95 of 467 crates, now rustc_version
+[ 3:03] Compiling the game (performance): 96 of 467 crates, now rustc_version
+[ 3:03] Compiling the game (performance): 97 of 467 crates, now regex-automata
+[ 3:04] Compiling the game (performance): 97 of 467 crates, now regex-automata
+[ 3:04] Compiling the game (performance): 98 of 467 crates, now libmimalloc-sys
+[ 3:04] Compiling the game (performance): 99 of 467 crates, now memmap2
+[ 3:04] Compiling the game (performance): 100 of 467 crates, now rustc-hash
+[ 3:07] Compiling the game (performance): 100 of 467 crates, now rustc-hash
+[ 3:07] Compiling the game (performance): 101 of 467 crates, now rustc-hash
+[ 3:07] Compiling the game (performance): 102 of 467 crates, now thiserror-impl
+[ 3:08] Compiling the game (performance): 102 of 467 crates, now thiserror-impl
+[ 3:08] Compiling the game (performance): 103 of 467 crates, now serde_derive
+[ 3:09] Compiling the game (performance): 103 of 467 crates, now serde_derive
+[ 3:09] Compiling the game (performance): 104 of 467 crates, now serde_derive
+[ 3:09] Compiling the game (performance): 105 of 467 crates, now bytemuck_derive
+[ 3:09] Compiling the game (performance): 106 of 467 crates, now zerofrom-derive
+[ 3:10] Compiling the game (performance): 106 of 467 crates, now zerofrom-derive
+[ 3:10] Compiling the game (performance): 107 of 467 crates, now zerofrom
+[ 3:10] Compiling the game (performance): 108 of 467 crates, now yoke-derive
+[ 3:10] Compiling the game (performance): 109 of 467 crates, now bytemuck
+[ 3:11] Compiling the game (performance): 109 of 467 crates, now bytemuck
+[ 3:11] Compiling the game (performance): 110 of 467 crates, now zerovec-derive
+[ 3:11] Compiling the game (performance): 111 of 467 crates, now yoke
+[ 3:11] Compiling the game (performance): 112 of 467 crates, now displaydoc
+[ 3:11] Compiling the game (performance): 113 of 467 crates, now naga-types
+[ 3:12] Compiling the game (performance): 113 of 467 crates, now naga-types
+[ 3:12] Compiling the game (performance): 114 of 467 crates, now logos-codegen
+[ 3:12] Compiling the game (performance): 115 of 467 crates, now sha2
+[ 3:12] Compiling the game (performance): 116 of 467 crates, now sha2
+[ 3:12] Compiling the game (performance): 117 of 467 crates, now zerovec
+[ 3:12] Compiling the game (performance): 118 of 467 crates, now naga
+[ 3:12] Compiling the game (performance): 119 of 467 crates, now bit-vec
+[ 3:13] Compiling the game (performance): 119 of 467 crates, now bit-vec
+[ 3:13] Compiling the game (performance): 120 of 467 crates, now bytes
+[ 3:13] Compiling the game (performance): 121 of 467 crates, now tinystr
+[ 3:13] Compiling the game (performance): 122 of 467 crates, now cty
+[ 3:13] Compiling the game (performance): 123 of 467 crates, now gimli
+[ 3:13] Compiling the game (performance): 124 of 467 crates, now unicode-width
+[ 3:13] Compiling the game (performance): 125 of 467 crates, now object
+[ 3:13] Compiling the game (performance): 126 of 467 crates, now unicode-xid
+[ 3:14] Compiling the game (performance): 126 of 467 crates, now unicode-xid
+[ 3:14] Compiling the game (performance): 127 of 467 crates, now writeable
+[ 3:14] Compiling the game (performance): 128 of 467 crates, now termcolor
+[ 3:14] Compiling the game (performance): 129 of 467 crates, now litemap
+[ 3:14] Compiling the game (performance): 130 of 467 crates, now icu_locale_core
+[ 3:14] Compiling the game (performance): 131 of 467 crates, now codespan-reporting
+[ 3:14] Compiling the game (performance): 132 of 467 crates, now codespan-reporting
+[ 3:14] Compiling the game (performance): 133 of 467 crates, now pp-rs
+[ 3:15] Compiling the game (performance): 133 of 467 crates, now pp-rs
+[ 3:15] Compiling the game (performance): 134 of 467 crates, now pp-rs
+[ 3:15] Compiling the game (performance): 135 of 467 crates, now bit-set
+[ 3:15] Compiling the game (performance): 136 of 467 crates, now potential_utf
+[ 3:16] Compiling the game (performance): 136 of 467 crates, now potential_utf
+[ 3:16] Compiling the game (performance): 137 of 467 crates, now potential_utf
+[ 3:16] Compiling the game (performance): 138 of 467 crates, now zerotrie
+[ 3:16] Compiling the game (performance): 139 of 467 crates, now zerotrie
+[ 3:16] Compiling the game (performance): 140 of 467 crates, now spirv
+[ 3:17] Compiling the game (performance): 140 of 467 crates, now spirv
+[ 3:17] Compiling the game (performance): 141 of 467 crates, now icu_properties_data
+[ 3:17] Compiling the game (performance): 142 of 467 crates, now icu_normalizer_data
+[ 3:17] Compiling the game (performance): 143 of 467 crates, now utf8_iter
+[ 3:17] Compiling the game (performance): 144 of 467 crates, now fallible-iterator
+[ 3:17] Compiling the game (performance): 145 of 467 crates, now rustversion
+[ 3:17] Compiling the game (performance): 146 of 467 crates, now beef
+[ 3:17] Compiling the game (performance): 147 of 467 crates, now getrandom
+[ 3:17] Compiling the game (performance): 148 of 467 crates, now lazy_static
+[ 3:18] Compiling the game (performance): 148 of 467 crates, now lazy_static
+[ 3:18] Compiling the game (performance): 149 of 467 crates, now lazy_static
+[ 3:18] Compiling the game (performance): 150 of 467 crates, now parking_lot_core
+[ 3:18] Compiling the game (performance): 151 of 467 crates, now parking_lot_core
+[ 3:18] Compiling the game (performance): 152 of 467 crates, now parking_lot_core
+[ 3:18] Compiling the game (performance): 153 of 467 crates, now parking_lot_core
+[ 3:18] Compiling the game (performance): 154 of 467 crates, now parking_lot_core
+[ 3:18] Compiling the game (performance): 155 of 467 crates, now framehop
+[ 3:18] Compiling the game (performance): 156 of 467 crates, now icu_collections
+[ 3:19] Compiling the game (performance): 156 of 467 crates, now icu_collections
+[ 3:19] Compiling the game (performance): 157 of 467 crates, now icu_collections
+[ 3:19] Compiling the game (performance): 158 of 467 crates, now icu_collections
+[ 3:19] Compiling the game (performance): 159 of 467 crates, now addr2line
+[ 3:19] Compiling the game (performance): 160 of 467 crates, now icu_provider
+[ 3:19] Compiling the game (performance): 161 of 467 crates, now mimalloc
+[ 3:19] Compiling the game (performance): 162 of 467 crates, now mimalloc
+[ 3:19] Compiling the game (performance): 163 of 467 crates, now cobs
+[ 3:20] Compiling the game (performance): 163 of 467 crates, now cobs
+[ 3:20] Compiling the game (performance): 164 of 467 crates, now logos-codegen
+[ 3:20] Compiling the game (performance): 165 of 467 crates, now wayland-protocols
+[ 3:20] Compiling the game (performance): 166 of 467 crates, now ring
+[ 3:20] Compiling the game (performance): 167 of 467 crates, now zeroize
+[ 3:21] Compiling the game (performance): 167 of 467 crates, now zeroize
+[ 3:21] Compiling the game (performance): 168 of 467 crates, now zeroize
+[ 3:21] Compiling the game (performance): 169 of 467 crates, now unicode-width
+[ 3:21] Compiling the game (performance): 170 of 467 crates, now rustc-demangle
+[ 3:21] Compiling the game (performance): 171 of 467 crates, now rustc-demangle
+[ 3:21] Compiling the game (performance): 172 of 467 crates, now horizon-world
+[ 3:22] Compiling the game (performance): 172 of 467 crates, now horizon-world
+[ 3:22] Compiling the game (performance): 173 of 467 crates, now percent-encoding
+[ 3:22] Compiling the game (performance): 174 of 467 crates, now raw-window-handle
+[ 3:22] Compiling the game (performance): 175 of 467 crates, now heck
+[ 3:22] Compiling the game (performance): 176 of 467 crates, now heck
+[ 3:22] Compiling the game (performance): 177 of 467 crates, now horizon-threads
+[ 3:22] Compiling the game (performance): 178 of 467 crates, now horizon-threads
+[ 3:22] Compiling the game (performance): 179 of 467 crates, now rustls-pki-types
+[ 3:22] Compiling the game (performance): 180 of 467 crates, now rustls-pki-types
+[ 3:22] Compiling the game (performance): 181 of 467 crates, now postcard
+[ 3:24] Compiling the game (performance): 181 of 467 crates, now postcard
+[ 3:24] Compiling the game (performance): 182 of 467 crates, now postcard
+[ 3:24] Compiling the game (performance): 183 of 467 crates, now postcard
+[ 3:24] Compiling the game (performance): 184 of 467 crates, now postcard
+[ 3:24] Compiling the game (performance): 185 of 467 crates, now postcard
+[ 3:24] Compiling the game (performance): 186 of 467 crates, now postcard
+[ 3:24] Compiling the game (performance): 187 of 467 crates, now lock_api
+[ 3:24] Compiling the game (performance): 188 of 467 crates, now lock_api
+[ 3:24] Compiling the game (performance): 189 of 467 crates, now lock_api
+[ 3:24] Compiling the game (performance): 190 of 467 crates, now foldhash
+[ 3:24] Compiling the game (performance): 191 of 467 crates, now foldhash
+[ 3:24] Compiling the game (performance): 192 of 467 crates, now lz4_flex
+[ 3:25] Compiling the game (performance): 192 of 467 crates, now lz4_flex
+[ 3:25] Compiling the game (performance): 193 of 467 crates, now prettyplease
+[ 3:25] Compiling the game (performance): 194 of 467 crates, now ash
+[ 3:25] Compiling the game (performance): 195 of 467 crates, now zerocopy-derive
+[ 3:25] Compiling the game (performance): 196 of 467 crates, now prost-derive
+[ 3:25] Compiling the game (performance): 197 of 467 crates, now miette-derive
+[ 3:26] Compiling the game (performance): 197 of 467 crates, now miette-derive
+[ 3:26] Compiling the game (performance): 198 of 467 crates, now miette
+[ 3:27] Compiling the game (performance): 198 of 467 crates, now miette
+[ 3:27] Compiling the game (performance): 199 of 467 crates, now prost
+[ 3:27] Compiling the game (performance): 200 of 467 crates, now logos-derive
+[ 3:27] Compiling the game (performance): 201 of 467 crates, now prost-types
+[ 3:27] Compiling the game (performance): 202 of 467 crates, now logos-derive
+[ 3:27] Compiling the game (performance): 203 of 467 crates, now logos-derive
+[ 3:27] Compiling the game (performance): 204 of 467 crates, now xxhash-rust
+[ 3:28] Compiling the game (performance): 204 of 467 crates, now xxhash-rust
+[ 3:28] Compiling the game (performance): 205 of 467 crates, now rustix
+[ 3:29] Compiling the game (performance): 205 of 467 crates, now rustix
+[ 3:29] Compiling the game (performance): 206 of 467 crates, now rustix
+[ 3:29] Compiling the game (performance): 207 of 467 crates, now thiserror
+[ 3:31] Compiling the game (performance): 207 of 467 crates, now thiserror
+[ 3:31] Compiling the game (performance): 208 of 467 crates, now thiserror
+[ 3:31] Compiling the game (performance): 209 of 467 crates, now thiserror
+[ 3:31] Compiling the game (performance): 210 of 467 crates, now thiserror
+[ 3:31] Compiling the game (performance): 211 of 467 crates, now thiserror
+[ 3:31] Compiling the game (performance): 212 of 467 crates, now thiserror
+[ 3:31] Compiling the game (performance): 213 of 467 crates, now thiserror
+[ 3:31] Compiling the game (performance): 214 of 467 crates, now thiserror
+[ 3:31] Compiling the game (performance): 215 of 467 crates, now logos
+[ 3:32] Compiling the game (performance): 215 of 467 crates, now logos
+[ 3:32] Compiling the game (performance): 216 of 467 crates, now logos
+[ 3:32] Compiling the game (performance): 217 of 467 crates, now logos
+[ 3:32] Compiling the game (performance): 218 of 467 crates, now logos
+[ 3:32] Compiling the game (performance): 219 of 467 crates, now thiserror-impl
+[ 3:32] Compiling the game (performance): 220 of 467 crates, now half
+[ 3:33] Compiling the game (performance): 220 of 467 crates, now half
+[ 3:33] Compiling the game (performance): 221 of 467 crates, now half
+[ 3:33] Compiling the game (performance): 222 of 467 crates, now hashbrown
+[ 3:34] Compiling the game (performance): 222 of 467 crates, now hashbrown
+[ 3:34] Compiling the game (performance): 223 of 467 crates, now parking_lot
+[ 3:35] Compiling the game (performance): 223 of 467 crates, now parking_lot
+[ 3:35] Compiling the game (performance): 224 of 467 crates, now parking_lot
+[ 3:35] Compiling the game (performance): 225 of 467 crates, now parking_lot
+[ 3:35] Compiling the game (performance): 226 of 467 crates, now encoding_rs
+[ 3:35] Compiling the game (performance): 227 of 467 crates, now icu_normalizer
+[ 3:37] Compiling the game (performance): 227 of 467 crates, now icu_normalizer
+[ 3:37] Compiling the game (performance): 228 of 467 crates, now icu_properties
+[ 3:37] Compiling the game (performance): 229 of 467 crates, now getrandom
+[ 3:37] Compiling the game (performance): 230 of 467 crates, now linux-raw-sys
+[ 3:38] Compiling the game (performance): 230 of 467 crates, now linux-raw-sys
+[ 3:38] Compiling the game (performance): 231 of 467 crates, now allocator-api2
+[ 3:38] Compiling the game (performance): 232 of 467 crates, now khronos-egl
+[ 3:38] Compiling the game (performance): 233 of 467 crates, now static_assertions
+[ 3:38] Compiling the game (performance): 234 of 467 crates, now static_assertions
+[ 3:38] Compiling the game (performance): 235 of 467 crates, now fixedbitset
+[ 3:39] Compiling the game (performance): 235 of 467 crates, now fixedbitset
+[ 3:39] Compiling the game (performance): 236 of 467 crates, now untrusted
+[ 3:39] Compiling the game (performance): 237 of 467 crates, now fastrand
+[ 3:39] Compiling the game (performance): 238 of 467 crates, now getrandom
+[ 3:39] Compiling the game (performance): 239 of 467 crates, now getrandom
+[ 3:39] Compiling the game (performance): 240 of 467 crates, now tempfile
+[ 3:39] Compiling the game (performance): 241 of 467 crates, now tempfile
+[ 3:39] Compiling the game (performance): 242 of 467 crates, now petgraph
+[ 3:40] Compiling the game (performance): 242 of 467 crates, now petgraph
+[ 3:40] Compiling the game (performance): 243 of 467 crates, now wgpu-types
+[ 3:41] Compiling the game (performance): 243 of 467 crates, now wgpu-types
+[ 3:41] Compiling the game (performance): 244 of 467 crates, now wgpu-types
+[ 3:41] Compiling the game (performance): 245 of 467 crates, now hashbrown
+[ 3:42] Compiling the game (performance): 245 of 467 crates, now hashbrown
+[ 3:42] Compiling the game (performance): 246 of 467 crates, now idna_adapter
+[ 3:46] Compiling the game (performance): 246 of 467 crates, now idna_adapter
+[ 3:46] Compiling the game (performance): 247 of 467 crates, now idna_adapter
+[ 3:46] Compiling the game (performance): 248 of 467 crates, now idna_adapter
+[ 3:46] Compiling the game (performance): 249 of 467 crates, now protox-parse
+[ 3:48] Compiling the game (performance): 249 of 467 crates, now protox-parse
+[ 3:48] Compiling the game (performance): 250 of 467 crates, now protox-parse
+[ 3:48] Compiling the game (performance): 251 of 467 crates, now protox-parse
+[ 3:48] Compiling the game (performance): 252 of 467 crates, now protox-parse
+[ 3:48] Compiling the game (performance): 253 of 467 crates, now prost-reflect
+[ 3:48] Compiling the game (performance): 254 of 467 crates, now wayland-protocols-wlr
+[ 3:52] Compiling the game (performance): 254 of 467 crates, now wayland-protocols-wlr
+[ 3:52] Compiling the game (performance): 255 of 467 crates, now regex
+[ 3:52] Compiling the game (performance): 256 of 467 crates, now polling
+[ 3:52] Compiling the game (performance): 257 of 467 crates, now inout
+[ 3:52] Compiling the game (performance): 258 of 467 crates, now miniz_oxide
+[ 3:53] Compiling the game (performance): 258 of 467 crates, now miniz_oxide
+[ 3:53] Compiling the game (performance): 259 of 467 crates, now wgpu-hal
+[ 3:53] Compiling the game (performance): 260 of 467 crates, now fdeflate
+[ 3:53] Compiling the game (performance): 261 of 467 crates, now bumpalo
+[ 3:54] Compiling the game (performance): 261 of 467 crates, now bumpalo
+[ 3:54] Compiling the game (performance): 262 of 467 crates, now multiversion_no_op
+[ 3:54] Compiling the game (performance): 263 of 467 crates, now simdutf8
+[ 3:54] Compiling the game (performance): 264 of 467 crates, now presser
+[ 3:54] Compiling the game (performance): 265 of 467 crates, now winnow
+[ 3:55] Compiling the game (performance): 265 of 467 crates, now winnow
+[ 3:55] Compiling the game (performance): 266 of 467 crates, now winnow
+[ 3:55] Compiling the game (performance): 267 of 467 crates, now core_detect
+[ 3:55] Compiling the game (performance): 268 of 467 crates, now bitflags
+[ 3:55] Compiling the game (performance): 269 of 467 crates, now multimap
+[ 3:55] Compiling the game (performance): 270 of 467 crates, now rustls
+[ 3:55] Compiling the game (performance): 271 of 467 crates, now rustls
+[ 3:55] Compiling the game (performance): 272 of 467 crates, now slab
+[ 3:55] Compiling the game (performance): 273 of 467 crates, now slab
+[ 3:55] Compiling the game (performance): 274 of 467 crates, now calloop
+[ 3:55] Compiling the game (performance): 275 of 467 crates, now calloop
+[ 3:55] Compiling the game (performance): 276 of 467 crates, now calloop
+[ 3:55] Compiling the game (performance): 277 of 467 crates, now prost-build
+[ 3:57] Compiling the game (performance): 277 of 467 crates, now prost-build
+[ 3:57] Compiling the game (performance): 278 of 467 crates, now prost-build
+[ 3:57] Compiling the game (performance): 279 of 467 crates, now toml_parser
+[ 3:57] Compiling the game (performance): 280 of 467 crates, now symphonia-core
+[ 3:59] Compiling the game (performance): 280 of 467 crates, now symphonia-core
+[ 3:59] Compiling the game (performance): 281 of 467 crates, now zopfli
+[ 4:00] Compiling the game (performance): 281 of 467 crates, now zopfli
+[ 4:00] Compiling the game (performance): 282 of 467 crates, now png
+[ 4:02] Compiling the game (performance): 282 of 467 crates, now png
+[ 4:02] Compiling the game (performance): 283 of 467 crates, now gpu-allocator
+[ 4:04] Compiling the game (performance): 283 of 467 crates, now gpu-allocator
+[ 4:04] Compiling the game (performance): 284 of 467 crates, now gpu-allocator
+[ 4:04] Compiling the game (performance): 285 of 467 crates, now cipher
+[ 4:04] Compiling the game (performance): 286 of 467 crates, now wgpu-naga-bridge
+[ 4:04] Compiling the game (performance): 287 of 467 crates, now protox
+[ 4:04] Compiling the game (performance): 288 of 467 crates, now idna
+[ 4:04] Compiling the game (performance): 289 of 467 crates, now rustls-webpki
+[ 4:05] Compiling the game (performance): 289 of 467 crates, now rustls-webpki
+[ 4:05] Compiling the game (performance): 290 of 467 crates, now rustls-webpki
+[ 4:05] Compiling the game (performance): 291 of 467 crates, now rustls-webpki
+[ 4:05] Compiling the game (performance): 292 of 467 crates, now webpki-roots
+[ 4:05] Compiling the game (performance): 293 of 467 crates, now form_urlencoded
+[ 4:05] Compiling the game (performance): 294 of 467 crates, now ordered-float
+[ 4:05] Compiling the game (performance): 295 of 467 crates, now toml_datetime
+[ 4:05] Compiling the game (performance): 296 of 467 crates, now serde_spanned
+[ 4:06] Compiling the game (performance): 296 of 467 crates, now serde_spanned
+[ 4:06] Compiling the game (performance): 297 of 467 crates, now subtle
+[ 4:06] Compiling the game (performance): 298 of 467 crates, now cursor-icon
+[ 4:06] Compiling the game (performance): 299 of 467 crates, now xkeysym
+[ 4:06] Compiling the game (performance): 300 of 467 crates, now crossbeam-utils
+[ 4:06] Compiling the game (performance): 301 of 467 crates, now arrayref
+[ 4:06] Compiling the game (performance): 302 of 467 crates, now glow
+[ 4:07] Compiling the game (performance): 302 of 467 crates, now glow
+[ 4:07] Compiling the game (performance): 303 of 467 crates, now typed-path
+[ 4:07] Compiling the game (performance): 304 of 467 crates, now strict-num
+[ 4:07] Compiling the game (performance): 305 of 467 crates, now ttf-parser
+[ 4:08] Compiling the game (performance): 305 of 467 crates, now ttf-parser
+[ 4:08] Compiling the game (performance): 306 of 467 crates, now ttf-parser
+[ 4:08] Compiling the game (performance): 307 of 467 crates, now renderdoc-sys
+[ 4:09] Compiling the game (performance): 307 of 467 crates, now renderdoc-sys
+[ 4:09] Compiling the game (performance): 308 of 467 crates, now xcursor
+[ 4:10] Compiling the game (performance): 308 of 467 crates, now xcursor
+[ 4:10] Compiling the game (performance): 309 of 467 crates, now profiling
+[ 4:10] Compiling the game (performance): 310 of 467 crates, now smithay-client-toolkit
+[ 4:11] Compiling the game (performance): 310 of 467 crates, now smithay-client-toolkit
+[ 4:11] Compiling the game (performance): 311 of 467 crates, now toml_writer
+[ 4:11] Compiling the game (performance): 312 of 467 crates, now toml
+[ 4:11] Compiling the game (performance): 313 of 467 crates, now owned_ttf_parser
+[ 4:12] Compiling the game (performance): 313 of 467 crates, now owned_ttf_parser
+[ 4:12] Compiling the game (performance): 314 of 467 crates, now owned_ttf_parser
+[ 4:12] Compiling the game (performance): 315 of 467 crates, now owned_ttf_parser
+[ 4:12] Compiling the game (performance): 316 of 467 crates, now wayland-cursor
+[ 4:13] Compiling the game (performance): 316 of 467 crates, now wayland-cursor
+[ 4:13] Compiling the game (performance): 317 of 467 crates, now zip
+[ 4:17] Compiling the game (performance): 317 of 467 crates, now zip
+[ 4:17] Compiling the game (performance): 318 of 467 crates, now zip
+[ 4:17] Compiling the game (performance): 319 of 467 crates, now tiny-skia-path
+[ 4:19] Compiling the game (performance): 319 of 467 crates, now tiny-skia-path
+[ 4:19] Compiling the game (performance): 320 of 467 crates, now tiny-skia-path
+[ 4:19] Compiling the game (performance): 321 of 467 crates, now wayland-csd-frame
+[ 4:20] Compiling the game (performance): 321 of 467 crates, now wayland-csd-frame
+[ 4:20] Compiling the game (performance): 322 of 467 crates, now wayland-csd-frame
+[ 4:20] Compiling the game (performance): 323 of 467 crates, now url
+[ 4:21] Compiling the game (performance): 323 of 467 crates, now url
+[ 4:21] Compiling the game (performance): 324 of 467 crates, now webpki-roots
+[ 4:21] Compiling the game (performance): 325 of 467 crates, now horizon-perf-format
+[ 4:22] Compiling the game (performance): 325 of 467 crates, now horizon-perf-format
+[ 4:22] Compiling the game (performance): 326 of 467 crates, now aes
+[ 4:23] Compiling the game (performance): 326 of 467 crates, now aes
+[ 4:23] Compiling the game (performance): 327 of 467 crates, now symphonia-metadata
+[ 4:24] Compiling the game (performance): 327 of 467 crates, now symphonia-metadata
+[ 4:24] Compiling the game (performance): 328 of 467 crates, now calloop-wayland-source
+[ 4:24] Compiling the game (performance): 329 of 467 crates, now sha1
+[ 4:25] Compiling the game (performance): 329 of 467 crates, now sha1
+[ 4:25] Compiling the game (performance): 330 of 467 crates, now gethostname
+[ 4:25] Compiling the game (performance): 331 of 467 crates, now wgpu-core
+[ 4:25] Compiling the game (performance): 332 of 467 crates, now x11-dl
+[ 4:26] Compiling the game (performance): 332 of 467 crates, now x11-dl
+[ 4:26] Compiling the game (performance): 333 of 467 crates, now nom
+[ 4:26] Compiling the game (performance): 334 of 467 crates, now socket2
+[ 4:30] Compiling the game (performance): 334 of 467 crates, now socket2
+[ 4:30] Compiling the game (performance): 335 of 467 crates, now ahash
+[ 4:30] Compiling the game (performance): 336 of 467 crates, now crossbeam-epoch
+[ 4:30] Compiling the game (performance): 337 of 467 crates, now ab_glyph_rasterizer
+[ 4:30] Compiling the game (performance): 338 of 467 crates, now x11rb-protocol
+[ 4:32] Compiling the game (performance): 338 of 467 crates, now x11rb-protocol
+[ 4:32] Compiling the game (performance): 339 of 467 crates, now x11rb-protocol
+[ 4:32] Compiling the game (performance): 340 of 467 crates, now litrs
+[ 4:33] Compiling the game (performance): 340 of 467 crates, now litrs
+[ 4:33] Compiling the game (performance): 341 of 467 crates, now base64
+[ 4:33] Compiling the game (performance): 342 of 467 crates, now as-raw-xcb-connection
+[ 4:44] Compiling the game (performance): 342 of 467 crates, now as-raw-xcb-connection
+[ 4:44] Compiling the game (performance): 343 of 467 crates, now as-raw-xcb-connection
+[ 4:44] Compiling the game (performance): 344 of 467 crates, now as-raw-xcb-connection
+[ 4:44] Compiling the game (performance): 345 of 467 crates, now ureq
+[ 4:47] Compiling the game (performance): 345 of 467 crates, now ureq
+[ 4:47] Compiling the game (performance): 346 of 467 crates, now x11rb
+[ 4:47] Compiling the game (performance): 347 of 467 crates, now document-features
+[ 4:48] Compiling the game (performance): 347 of 467 crates, now document-features
+[ 4:48] Compiling the game (performance): 348 of 467 crates, now document-features
+[ 4:48] Compiling the game (performance): 349 of 467 crates, now tree_magic_mini
+[ 4:51] Compiling the game (performance): 349 of 467 crates, now tree_magic_mini
+[ 4:51] Compiling the game (performance): 350 of 467 crates, now ab_glyph
+[ 4:51] Compiling the game (performance): 351 of 467 crates, now ab_glyph
+[ 4:51] Compiling the game (performance): 352 of 467 crates, now ab_glyph
+[ 4:51] Compiling the game (performance): 353 of 467 crates, now horizon-protocol
+[ 4:52] Compiling the game (performance): 353 of 467 crates, now horizon-protocol
+[ 4:52] Compiling the game (performance): 354 of 467 crates, now horizon-protocol
+[ 4:52] Compiling the game (performance): 355 of 467 crates, now horizon-protocol
+[ 4:52] Compiling the game (performance): 356 of 467 crates, now symphonia-utils-xiph
+[ 4:53] Compiling the game (performance): 356 of 467 crates, now symphonia-utils-xiph
+[ 4:53] Compiling the game (performance): 357 of 467 crates, now symphonia-utils-xiph
+[ 4:53] Compiling the game (performance): 358 of 467 crates, now symphonia-utils-xiph
+[ 4:53] Compiling the game (performance): 359 of 467 crates, now symphonia-utils-xiph
+[ 4:53] Compiling the game (performance): 360 of 467 crates, now tiny-skia
+[ 4:54] Compiling the game (performance): 360 of 467 crates, now tiny-skia
+[ 4:54] Compiling the game (performance): 361 of 467 crates, now wgpu-core-deps-windows-linux-android
+[ 4:54] Compiling the game (performance): 362 of 467 crates, now horizon-client-core
+[ 4:57] Compiling the game (performance): 362 of 467 crates, now horizon-client-core
+[ 4:57] Compiling the game (performance): 363 of 467 crates, now winit
+[ 4:58] Compiling the game (performance): 363 of 467 crates, now winit
+[ 4:58] Compiling the game (performance): 364 of 467 crates, now wgpu
+[ 4:58] Compiling the game (performance): 365 of 467 crates, now wgpu
+[ 4:58] Compiling the game (performance): 366 of 467 crates, now os_pipe
+[ 4:59] Compiling the game (performance): 366 of 467 crates, now os_pipe
+[ 4:59] Compiling the game (performance): 367 of 467 crates, now crossbeam-deque
+[ 4:59] Compiling the game (performance): 368 of 467 crates, now tracing-core
+[ 5:00] Compiling the game (performance): 368 of 467 crates, now tracing-core
+[ 5:00] Compiling the game (performance): 369 of 467 crates, now horizon-system
+[ 5:00] Compiling the game (performance): 370 of 467 crates, now pin-project-lite
+[ 5:02] Compiling the game (performance): 370 of 467 crates, now pin-project-lite
+[ 5:02] Compiling the game (performance): 371 of 467 crates, now pin-project-lite
+[ 5:02] Compiling the game (performance): 372 of 467 crates, now pin-project-lite
+[ 5:02] Compiling the game (performance): 373 of 467 crates, now pin-project-lite
+[ 5:02] Compiling the game (performance): 374 of 467 crates, now pin-project-lite
+[ 5:02] Compiling the game (performance): 375 of 467 crates, now pin-project-lite
+[ 5:02] Compiling the game (performance): 376 of 467 crates, now pin-project-lite
+[ 5:02] Compiling the game (performance): 377 of 467 crates, now tracing
+[ 5:02] Compiling the game (performance): 378 of 467 crates, now tracing
+[ 5:02] Compiling the game (performance): 379 of 467 crates, now wl-clipboard-rs
+[ 5:04] Compiling the game (performance): 379 of 467 crates, now wl-clipboard-rs
+[ 5:04] Compiling the game (performance): 380 of 467 crates, now wl-clipboard-rs
+[ 5:04] Compiling the game (performance): 381 of 467 crates, now wl-clipboard-rs
+[ 5:04] Compiling the game (performance): 382 of 467 crates, now wl-clipboard-rs
+[ 5:04] Compiling the game (performance): 383 of 467 crates, now sctk-adwaita
+[ 5:23] Compiling the game (performance): 383 of 467 crates, now sctk-adwaita
+[ 5:23] Compiling the game (performance): 384 of 467 crates, now sctk-adwaita
+[ 5:23] Compiling the game (performance): 385 of 467 crates, now sctk-adwaita
+[ 5:23] Compiling the game (performance): 386 of 467 crates, now sctk-adwaita
+[ 5:23] Compiling the game (performance): 387 of 467 crates, now sctk-adwaita
+[ 5:23] Compiling the game (performance): 388 of 467 crates, now sctk-adwaita
+[ 5:23] Compiling the game (performance): 389 of 467 crates, now sctk-adwaita
+[ 5:23] Compiling the game (performance): 390 of 467 crates, now xkbcommon-dl
+[ 5:23] Compiling the game (performance): 391 of 467 crates, now xkbcommon-dl
+[ 5:23] Compiling the game (performance): 392 of 467 crates, now xkbcommon-dl
+[ 5:23] Compiling the game (performance): 393 of 467 crates, now wayland-protocols-plasma
+[ 5:24] Compiling the game (performance): 393 of 467 crates, now wayland-protocols-plasma
+[ 5:24] Compiling the game (performance): 394 of 467 crates, now rayon-core
+[ 5:24] Compiling the game (performance): 395 of 467 crates, now smol_str
+[ 5:25] Compiling the game (performance): 395 of 467 crates, now smol_str
+[ 5:25] Compiling the game (performance): 396 of 467 crates, now horizon-hooks
+[ 5:27] Compiling the game (performance): 396 of 467 crates, now horizon-hooks
+[ 5:27] Compiling the game (performance): 397 of 467 crates, now dpi
+[ 5:35] Compiling the game (performance): 397 of 467 crates, now dpi
+[ 5:35] Compiling the game (performance): 398 of 467 crates, now dpi
+[ 5:35] Compiling the game (performance): 399 of 467 crates, now dpi
+[ 5:35] Compiling the game (performance): 400 of 467 crates, now dpi
+[ 5:35] Compiling the game (performance): 401 of 467 crates, now dpi
+[ 5:35] Compiling the game (performance): 402 of 467 crates, now dpi
+[ 5:35] Compiling the game (performance): 403 of 467 crates, now dpi
+[ 5:35] Compiling the game (performance): 404 of 467 crates, now dpi
+[ 5:35] Compiling the game (performance): 405 of 467 crates, now arboard
+[ 5:40] Compiling the game (performance): 405 of 467 crates, now arboard
+[ 5:40] Compiling the game (performance): 406 of 467 crates, now arboard
+[ 5:40] Compiling the game (performance): 407 of 467 crates, now horizon-bench
+[ 5:43] Compiling the game (performance): 407 of 467 crates, now horizon-bench
+[ 5:43] Compiling the game (performance): 408 of 467 crates, now symphonia-codec-vorbis
+[ 5:45] Compiling the game (performance): 408 of 467 crates, now symphonia-codec-vorbis
+[ 5:45] Compiling the game (performance): 409 of 467 crates, now symphonia-format-ogg
+[ 5:48] Compiling the game (performance): 409 of 467 crates, now symphonia-format-ogg
+[ 5:48] Compiling the game (performance): 410 of 467 crates, now horizon-shader-api
+[ 5:48] Compiling the game (performance): 411 of 467 crates, now twox-hash
+[ 5:48] Compiling the game (performance): 412 of 467 crates, now zune-core
+[ 5:49] Compiling the game (performance): 412 of 467 crates, now zune-core
+[ 5:49] Compiling the game (performance): 413 of 467 crates, now iana-time-zone
+[ 5:49] Compiling the game (performance): 414 of 467 crates, now quick-error
+[ 5:49] Compiling the game (performance): 415 of 467 crates, now byteorder-lite
+[ 5:50] Compiling the game (performance): 415 of 467 crates, now byteorder-lite
+[ 5:50] Compiling the game (performance): 416 of 467 crates, now horizon-addresses
+[ 5:50] Compiling the game (performance): 417 of 467 crates, now glam
+[ 5:51] Compiling the game (performance): 417 of 467 crates, now glam
+[ 5:51] Compiling the game (performance): 418 of 467 crates, now glam
+[ 5:51] Compiling the game (performance): 419 of 467 crates, now wasmparser
+[ 5:51] Compiling the game (performance): 420 of 467 crates, now image-webp
+[ 5:56] Compiling the game (performance): 420 of 467 crates, now image-webp
+[ 5:56] Compiling the game (performance): 421 of 467 crates, now chrono
+[ 6:00] Compiling the game (performance): 421 of 467 crates, now chrono
+[ 6:00] Compiling the game (performance): 422 of 467 crates, now zune-jpeg
+[ 6:00] Compiling the game (performance): 423 of 467 crates, now ruzstd
+[ 6:02] Compiling the game (performance): 423 of 467 crates, now ruzstd
+[ 6:02] Compiling the game (performance): 424 of 467 crates, now symphonia
+[ 6:02] Compiling the game (performance): 425 of 467 crates, now horizon-platform
+[ 6:02] Compiling the game (performance): 426 of 467 crates, now horizon-mod-api-gen
+[ 6:02] Compiling the game (performance): 427 of 467 crates, now horizon-client-input
+[ 6:07] Compiling the game (performance): 427 of 467 crates, now horizon-client-input
+[ 6:07] Compiling the game (performance): 428 of 467 crates, now horizon-client-input
+[ 6:07] Compiling the game (performance): 429 of 467 crates, now horizon-hdr
+[ 6:12] Compiling the game (performance): 429 of 467 crates, now horizon-hdr
+[ 6:12] Compiling the game (performance): 430 of 467 crates, now winresource
+[ 6:13] Compiling the game (performance): 430 of 467 crates, now winresource
+[ 6:13] Compiling the game (performance): 431 of 467 crates, now horizon-optifine
+[ 6:14] Compiling the game (performance): 431 of 467 crates, now horizon-optifine
+[ 6:14] Compiling the game (performance): 432 of 467 crates, now horizon-polytone
+[ 6:17] Compiling the game (performance): 432 of 467 crates, now horizon-polytone
+[ 6:17] Compiling the game (performance): 433 of 467 crates, now horizon-server-files
+[ 6:22] Compiling the game (performance): 433 of 467 crates, now horizon-server-files
+[ 6:22] Compiling the game (performance): 434 of 467 crates, now horizon-command
+[ 6:26] Compiling the game (performance): 434 of 467 crates, now horizon-command
+[ 6:26] Compiling the game (performance): 435 of 467 crates, now horizon-items
+[ 6:28] Compiling the game (performance): 435 of 467 crates, now horizon-items
+[ 6:28] Compiling the game (performance): 436 of 467 crates, now horizon-shaders
+[ 6:30] Compiling the game (performance): 436 of 467 crates, now horizon-shaders
+[ 6:30] Compiling the game (performance): 437 of 467 crates, now horizon-assets
+[ 6:30] Compiling the game (performance): 438 of 467 crates, now horizon-narrator
+[ 6:33] Compiling the game (performance): 438 of 467 crates, now horizon-narrator
+[ 6:33] Compiling the game (performance): 439 of 467 crates, now horizon-narrator
+[ 6:33] Compiling the game (performance): 440 of 467 crates, now minisign-verify
+[ 6:36] Compiling the game (performance): 440 of 467 crates, now minisign-verify
+[ 6:36] Compiling the game (performance): 441 of 467 crates, now pollster
+[ 6:36] Compiling the game (performance): 442 of 467 crates, now unicode-bidi
+[ 6:38] Compiling the game (performance): 442 of 467 crates, now unicode-bidi
+[ 6:38] Compiling the game (performance): 443 of 467 crates, now horizon-client-render
+[ 6:41] Compiling the game (performance): 443 of 467 crates, now horizon-client-render
+[ 6:41] Compiling the game (performance): 444 of 467 crates, now horizon-mods
+[ 6:51] Compiling the game (performance): 444 of 467 crates, now horizon-mods
+[ 6:51] Compiling the game (performance): 445 of 467 crates, now rayon
+[ 6:55] Compiling the game (performance): 445 of 467 crates, now rayon
+[ 6:55] Compiling the game (performance): 446 of 467 crates, now horizon-client
+[ 6:55] Compiling the game (performance): 447 of 467 crates, now horizon-telemetry
+[ 6:55] Compiling the game (performance): 448 of 467 crates, now horizon-anticheat
+[ 7:00] Compiling the game (performance): 448 of 467 crates, now horizon-anticheat
+[ 7:00] Compiling the game (performance): 449 of 467 crates, now fs4
+[ 7:00] Compiling the game (performance): 450 of 467 crates, now horizon-mcp
+[ 7:02] Compiling the game (performance): 450 of 467 crates, now horizon-mcp
+[ 7:02] Compiling the game (performance): 451 of 467 crates, now mio
+[ 7:06] Compiling the game (performance): 451 of 467 crates, now mio
+[ 7:06] Compiling the game (performance): 452 of 467 crates, now mio
+[ 7:06] Compiling the game (performance): 453 of 467 crates, now horizon-chat-filter
+[ 7:07] Compiling the game (performance): 453 of 467 crates, now horizon-chat-filter
+[ 7:07] Compiling the game (performance): 454 of 467 crates, now horizon-cosmetics
+[ 7:12] Compiling the game (performance): 454 of 467 crates, now horizon-cosmetics
+[ 7:12] Compiling the game (performance): 455 of 467 crates, now create-assets
+[ 7:17] Compiling the game (performance): 455 of 467 crates, now create-assets
+[ 7:17] Compiling the game (performance): 456 of 467 crates, now create-schematics
+[ 7:21] Compiling the game (performance): 456 of 467 crates, now create-schematics
+[ 7:21] Compiling the game (performance): 457 of 467 crates, now horizon-theme
+[ 7:22] Compiling the game (performance): 457 of 467 crates, now horizon-theme
+[ 7:22] Compiling the game (performance): 458 of 467 crates, now create-engine
+[ 7:24] Compiling the game (performance): 458 of 467 crates, now create-engine
+[ 7:24] Compiling the game (performance): 459 of 467 crates, now create-engine
+[ 7:24] Compiling the game (performance): 460 of 467 crates, now create-engine
+[ 7:24] Compiling the game (performance): 461 of 467 crates, now create-engine
+[ 7:24] Compiling the game (performance): 462 of 467 crates, now horizon-client-lib
+[14:10] Compiling the game (performance): 462 of 467 crates, now horizon-client-lib
+[14:10] Compiling the game (performance): 463 of 467 crates, now horizon-client-lib
+[14:10] Compiling the game (performance): 464 of 467 crates, now horizon-client-lib
+[14:10] Compiling the game (performance): 465 of 467 crates, now horizon-client-lib
+[14:10] Compiling the game (performance): 466 of 467 crates, now horizon-client-lib
+[14:11] Installing the build
+[15:20] Built in 15 min 8 s (performance, first build)
+Built the server engine: /tmp/user/0/opencode/create-native-server-4206494/horizon-engine
+Point the server at it: set engine.path to this file in the server's server.toml (docs/hosting.md); the launcher writes nothing itself.

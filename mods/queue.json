@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-19",
+  "updated": "2026-11-20",
   "policy": "P0 = persistence/content; P1/P2 = behaviour; no playable claim without in-game validation",
   "items": [
     {
@@ -122,7 +122,7 @@
       "status": "partial",
       "depends_on": [],
       "license": "MIT",
-      "notes": "Finish trains, UI, machines; prerequisite for addons"
+      "notes": "Legacy 0.9.0 core; candidate 4206494 built natively on Horizon 9f42064 (322 tests); 114-injection audit: 71 direct API, 16 renamed, 16 architectural, 11 engine gaps; current-SDK vertical slice not started; trains, UI, many machines pending"
     },
     {
       "id": "railways",
