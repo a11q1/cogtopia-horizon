@@ -30,6 +30,7 @@ Le suivi du portage est rangé ici, dans le Vault Hermès.
 - [Rapport du labo Java](reports/workstreams/java-oracle.md)
 - [Manques de l'API Horizon](docs/horizon-api-gaps.md)
 - [Candidat Create 4206494 : archive, audit et build](reports/workstreams/create-candidate-4206494.md)
+- [Vérification d'intégrité Proxmox du 20 novembre](reports/proxmox-integrity-20261120.md)
 - [Crates véhicules](crates/README.md)
 - [Index des mods Horizon](mods/README.md)
 - [Queue des mods](mods/QUEUE.md)
