@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "minecraft:block/redstone_block",
+    "side": "minecraft:block/iron_block"
+  }
+}

@@ -1,0 +1,33 @@
+   Compiling mod-create v0.1.0 (/work/create)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.95s
+     Running unittests src/lib.rs (target/debug/build/mod-create/d891bc06cf76a89b/out/mod_create-d891bc06cf76a89b)
+
+running 19 tests
+test kinetic::tests::a_gearbox_turns_the_network_through_a_right_angle ... ok
+test kinetic::tests::a_clutch_transmits_like_a_shaft ... ok
+test kinetic::tests::a_large_cog_driving_a_small_one_doubles_the_speed ... ok
+test kinetic::tests::a_line_along_one_axis_is_fully_reached ... ok
+test kinetic::tests::a_perpendicular_shaft_stops_the_line ... ok
+test kinetic::tests::a_ratio_stops_growing_past_its_term_cap ... ok
+test kinetic::tests::a_small_cog_driving_a_large_one_halves_the_speed ... ok
+test kinetic::tests::a_stopped_motor_delivers_nothing ... ok
+test kinetic::tests::cogs_with_different_axes_do_not_mesh ... ok
+test kinetic::tests::rpm_is_clamped_to_the_accepted_range ... ok
+test kinetic::tests::stress_matches_the_documented_rule ... ok
+test tests::motor_nbt_round_trips ... ok
+test tests::invalid_payloads_are_refused ... ok
+test tests::update_tag_publishes_a_canonical_payload ... ok
+test tests::part_nbt_round_trips_for_every_kind ... ok
+test tests::update_tag_publishes_nothing_for_invalid_data ... ok
+test tests::setrpm_refuses_out_of_range_and_other_commands_pass_through ... ok
+test tests::version_one_payloads_are_migrated ... ok
+test kinetic::tests::the_network_cap_stops_the_walk ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests mod_create
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

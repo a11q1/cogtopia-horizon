@@ -1,0 +1,12 @@
+   Compiling horizon-mod-vocab v0.1.0 (/work/create/.horizon/sdk/api/crates/horizon-mod-vocab)
+   Compiling horizon-mod-api v0.1.0 (/work/create/.horizon/sdk/api/crates/horizon-mod-api)
+    Checking mod-create v0.1.0 (/work/create)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.02s
+   Compiling horizon-mod-vocab v0.1.0 (/work/create/.horizon/sdk/api/crates/horizon-mod-vocab)
+   Compiling horizon-mod-api v0.1.0 (/work/create/.horizon/sdk/api/crates/horizon-mod-api)
+    Checking mod-create v0.1.0 (/work/create)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.90s
+Create uses 261 items of the API (3 Part kinds, 1 capability, 61 fields or variants, 9 hooks, 15 hook arguments, 2 macros, 83 methods, 17 traits, 70 types). Made for 0b14f8a.
+`AttachmentType`: built field by field (src/lib.rs:100). A new field in a later game build will break this line.
+`BlockEntityUpdateTagEvent`: built field by field (src/lib.rs:1184). A new field in a later game build will break this line.
+`RunModCommandEvent`: built field by field (src/lib.rs:1217). A new field in a later game build will break this line.

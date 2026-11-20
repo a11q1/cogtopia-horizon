@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "axis=y": { "model": "create:block/clutch" },
+    "axis=z": { "model": "create:block/clutch_horizontal", "x": 90 },
+    "axis=x": { "model": "create:block/clutch_horizontal", "x": 90, "y": 90 }
+  }
+}

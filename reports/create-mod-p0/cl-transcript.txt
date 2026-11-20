@@ -1,0 +1,21 @@
+Create P0/P1 — clutch in-game transcript, CT152, Horizon 5ef7734, 2026-11-20
+
+# clutch closed (no redstone): the clutch transmits like a shaft
+motor at 200 64 0: {version:2,rpm:16,status:"running",shafts:3,cogs:0,gearboxes:0,usage:24,capacity:1024}
+clutch at 202 64 0: {version:2,kind:"clutch",axis:"x",powered:false,status:"running",rpm:16,ratio:1/1,usage:24,capacity:1024,source:[I;200,64,0],distance:2} (redstone off)
+shaft at 203 64 0: {version:2,kind:"shaft",axis:"x",powered:false,status:"running",rpm:16,ratio:1/1,usage:24,capacity:1024,source:[I;200,64,0],distance:3}
+
+# redstone block above the clutch: the network opens
+motor at 200 64 0: {version:2,rpm:16,status:"running",shafts:1,cogs:0,gearboxes:0,usage:8,capacity:1024}
+clutch at 202 64 0: {version:2,kind:"clutch",axis:"x",powered:true,status:"idle",rpm:0,ratio:1/1,usage:0,capacity:0,source:none,distance:0} (redstone on)
+shaft at 203 64 0: {version:2,kind:"shaft",axis:"x",powered:false,status:"idle",rpm:0,ratio:1/1,usage:0,capacity:0,source:none,distance:0}
+
+# redstone removed: the network is whole again
+motor at 200 64 0: {version:2,rpm:16,status:"running",shafts:3,cogs:0,gearboxes:0,usage:24,capacity:1024}
+clutch at 202 64 0: {version:2,kind:"clutch",axis:"x",powered:false,status:"running",rpm:16,ratio:1/1,usage:24,capacity:1024,source:[I;200,64,0],distance:2} (redstone off)
+shaft at 203 64 0: {version:2,kind:"shaft",axis:"x",powered:false,status:"running",rpm:16,ratio:1/1,usage:24,capacity:1024,source:[I;200,64,0],distance:3}
+
+# stop/start with the redstone still on: the clutch stays open
+motor at 200 64 0: {version:2,rpm:16,status:"running",shafts:1,cogs:0,gearboxes:0,usage:8,capacity:1024}
+clutch at 202 64 0: {version:2,kind:"clutch",axis:"x",powered:true,status:"idle",rpm:0,ratio:1/1,usage:0,capacity:0,source:none,distance:0} (redstone on)
+shaft at 203 64 0: {version:2,kind:"shaft",axis:"x",powered:false,status:"idle",rpm:0,ratio:1/1,usage:0,capacity:0,source:none,distance:0}

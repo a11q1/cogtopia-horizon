@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": ["create:shaft", "minecraft:lever"],
+  "result": { "id": "create:clutch" }
+}

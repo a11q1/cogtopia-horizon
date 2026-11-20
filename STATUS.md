@@ -70,7 +70,7 @@
 | Oracle Java Sable | Mesures réelles : gravité **10,951 m/s²** (pas 32), amortissement **0,08962 s⁻¹**, pierre **2,0 unités/bloc**, inertie et COM exacts au modèle cube + Huygens, μ ≈ 0,64, repos 2,51 mm, dérive 0,12 mm sur 600 ticks. 1 504 blocs résolus pour les propriétés physiques |
 | Spike SDK Horizon | Projet natif `mods/sable-spike` sur le build `0b14f8a` : commande serveur + bloc `sable:subworld_anchor`, `cargo horizon-mod check` et `build` verts (82 items d'API, paquet 7 873 octets). Trois manques amont bloquants documentés : spawn programmatique d'entité générale, colliders composés/joints/CCD, transformation client et interpolation. Détail : `docs/horizon-api-gaps.md` |
 | Create candidat 4206494 | Base publique `afbe607` + rustfmt `4206494` archivés dans `reports/create-candidate-4206494/` (patch SHA-256 `d78142c7…`, arbre `79a7c926…`). Audit des **114 injections** contre la surface SDK `0b14f8a` : **71** API publique directe, **16** hooks renommés, **16** remplacements architecturaux, **11** manques moteur, 0 non classé. Build natif legacy `9f42064` réussi en **15 min 8 s** (`horizon-engine` 131 485 080 o, SHA-256 `d86e8b8e…`). **322 tests**, fmt, clippy, distribution verts. Pin déployé `b99cab5` inchangé. Détail : `reports/workstreams/create-candidate-4206494.md` |
-| Create P0/P1 SDK courant | `mods/create` : `creative_motor`, `shaft`, `cogwheel`, `large_cogwheel`, `gearbox`, réseau RPM/stress tické (8 SU/nœud, 16 SU/grand engrenage, 64 SU/RPM, surcharge → 0 RPM), rapports 2:1, virage 90°, NBT v2 avec migration v1, `/create info\|setrpm`. **18 tests**, fmt, clippy, `check` 260 items, paquet 35 267 o SHA-256 `ec09decc…`. Validé **en jeu** sur CT152 (Horizon `5ef7734`) : ratio 16→8 RPM, boîte de vitesses, surcharge 72/64 SU, reprise après redémarrage. Détail : `reports/workstreams/create-mod-p0.md` |
+| Create P0/P1 SDK courant | `mods/create` : `creative_motor`, `shaft`, `cogwheel`, `large_cogwheel`, `gearbox`, `clutch`, réseau RPM/stress tické (8 SU/nœud, 16 SU/grand engrenage, 64 SU/RPM, surcharge → 0 RPM), rapports 2:1, virage 90°, clutch redstone, NBT v2 avec migration v1, `/create info\|setrpm`. **19 tests**, fmt, clippy, `check` 261 items, paquet 37 899 o SHA-256 `e53f0f4a…`. Validé **en jeu** sur CT152 (Horizon `5ef7734`) : ratio 16→8 RPM, boîte de vitesses, surcharge 72/64 SU, clutch ouverte/fermée, reprise après redémarrage. Détail : `reports/workstreams/create-mod-p0.md` |
 
 ## Non réalisé
 
@@ -84,7 +84,7 @@
 - Réécriture des 16 remplacements architecturaux de Create et contournement des
   11 manques moteur ; le candidat `4206494` compile en legacy mais n'est pas
   migré vers le SDK courant.
-- Étendre le slice `mods/create` (P0/P1) aux tapis, machines, clutch/gearshift,
+- Étendre le slice `mods/create` (P0/P1) aux tapis, machines, gearshift,
   rendu animé et validation à deux clients.
 - Parité avec une instance Java de référence et validation réseau de l'ensemble.
 - Validation complète en jeu de la copie Earth + Create, puis déploiement comme monde d'exploitation.

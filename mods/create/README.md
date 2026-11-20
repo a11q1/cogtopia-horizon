@@ -14,17 +14,21 @@ Create : ni tapis, ni machines, ni contraptions, ni rendu animé.
 | Cogwheel | `create:cogwheel` | petit engrenage (taille 1) |
 | Large Cogwheel | `create:large_cogwheel` | grand engrenage (taille 2) |
 | Gearbox | `create:gearbox` | couple deux faces à 1:1, virage 90° |
+| Clutch | `create:clutch` | transmet tant qu'elle n'est pas alimentée en redstone |
 
 Le moteur entraîne les nœuds de ses six faces. Un arbre ou un engrenage
 continue le long de son `axis`. Deux engrenages de même axe se maillent
 latéralement, avec un rapport `taille_moteur / taille_menée` : petit → grand
 divise par 2, grand → petit double. Un virage à 90° exige une boîte de
-vitesses.
+vitesses. Une clutch se comporte comme un arbre tant qu'aucun signal redstone
+ne l'alimente ; alimentée, elle ouvre le réseau (les nœuds en aval tombent en
+`idle`).
 
 ## Réseau cinétique
 
 - jusqu'à **4 096** nœuds par moteur ;
-- **8 SU** par arbre, petit engrenage ou boîte ; **16 SU** par grand engrenage ;
+- **8 SU** par arbre, clutch, petit engrenage ou boîte ; **16 SU** par grand
+  engrenage ;
 - capacité **64 SU par RPM** ;
 - à 16 RPM : 1 024 SU ; au-delà, `overstressed` et **0 RPM** ;
 - un moteur arrêté est `idle`, pas surchargé ;
@@ -38,9 +42,9 @@ son NBT seulement quand la valeur change, puis le publie aux clients via
 
 Moteur : `rpm`, `status`, `shafts`, `cogs`, `gearboxes`, `usage`, `capacity`.
 
-Nœud : `kind` (`shaft`, `cog_small`, `cog_large`, `gearbox`), `axis`,
-`status`, `rpm`, `ratio_num`/`ratio_den`, `usage`, `capacity`,
-`source` (IntArray[3] ou vide), `distance`.
+Nœud : `kind` (`shaft`, `clutch`, `cog_small`, `cog_large`, `gearbox`),
+`axis`, `powered` (0/1, clutch), `status`, `rpm`, `ratio_num`/`ratio_den`,
+`usage`, `capacity`, `source` (IntArray[3] ou vide), `distance`.
 
 Les payloads version 1 du premier slice restent lisibles : un nœud sans `kind`
 est un arbre, un moteur sans `cogs`/`gearboxes` compte zéro. Ils sont réécrits
@@ -80,14 +84,17 @@ horizon-launcher native-build mods/create --version <nightly> \
 
 ## Validation du 20 novembre 2026
 
-- SDK `0b14f8a` : `check` 260 items d'API, **18 tests**, fmt, clippy, paquet
-  `create.hmod` 35 267 o, SHA-256 `ec09decc…`.
+- SDK `0b14f8a` : `check` 261 items d'API, **19 tests**, fmt, clippy, paquet
+  `create.hmod` 37 899 o, SHA-256 `e53f0f4a…`.
 - Serveur jetable CT152, Horizon nightly `5ef7734` : même source recompilée
-  sans changement d'API, paquet 35 266 o, SHA-256 `01e37115…`.
+  sans changement d'API, paquet 37 898 o, SHA-256 `a4394350…`.
 - En jeu : migration v1 → v2 d'un réseau existant ; petit → grand engrenage
   16 → 8 RPM (ratio 1/2) ; arbre après la boîte de vitesses à 8 RPM sur l'axe
   z ; surcharge 72 SU / 64 SU à 1 RPM → 0 RPM ; retrait des nœuds en trop →
   `running` ; arrêt/redémarrage à 32 RPM → ratio et virage conservés.
+- Clutch : réseau complet à 3 arbres (24 SU) sans redstone ; redstone dessus →
+  moteur seul (8 SU), clutch `powered:true` et aval `idle` ; retrait → réseau
+  restauré ; arrêt/redémarrage avec redstone → toujours ouvert.
 - Non testé : deux clients, rendu animé, survie longue, autres machines.
 
 Détail et journaux : `reports/workstreams/create-mod-p0.md`.

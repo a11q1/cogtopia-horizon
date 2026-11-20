@@ -84,6 +84,8 @@ impl Axis {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
     Shaft,
+    /// A clutch: transmits like a shaft while it is not powered.
+    Clutch,
     /// A cogwheel; `size` is 1 for the small one and 2 for the large one.
     Cog {
         size: u32,
@@ -96,7 +98,7 @@ impl Kind {
     /// Stress this node uses.
     pub fn weight(self) -> u32 {
         match self {
-            Self::Shaft | Self::Gearbox => STRESS_PER_SHAFT,
+            Self::Shaft | Self::Clutch | Self::Gearbox => STRESS_PER_SHAFT,
             Self::Cog { size: 1 } => STRESS_PER_SHAFT,
             Self::Cog { .. } => STRESS_LARGE_COG,
         }
@@ -127,6 +129,13 @@ impl Node {
     pub fn shaft(axis: Axis) -> Self {
         Self {
             kind: Kind::Shaft,
+            axis: Some(axis),
+        }
+    }
+
+    pub fn clutch(axis: Axis) -> Self {
+        Self {
+            kind: Kind::Clutch,
             axis: Some(axis),
         }
     }
@@ -284,7 +293,7 @@ fn edges(position: [i32; 3], node: Node) -> Vec<([i32; 3], Edge)> {
                 out.push((offset(position, direction), Edge::Any));
             }
         }
-        Kind::Shaft | Kind::Cog { .. } => {
+        Kind::Shaft | Kind::Clutch | Kind::Cog { .. } => {
             let Some(axis) = node.axis else {
                 return out;
             };
@@ -382,6 +391,17 @@ mod tests {
         move |[x, at_y, at_z]| {
             ((from..=to).contains(&x) && at_y == y && at_z == z).then_some(Node::shaft(Axis::X))
         }
+    }
+
+    #[test]
+    fn a_clutch_transmits_like_a_shaft() {
+        let network = collect([0, 0, 0], |[x, y, z]| match (x, y, z) {
+            (1, 0, 0) => Some(Node::clutch(Axis::X)),
+            (2, 0, 0) => Some(Node::shaft(Axis::X)),
+            _ => None,
+        });
+        assert_eq!(network[&[1, 0, 0]].ratio, Ratio::ONE);
+        assert_eq!(network[&[2, 0, 0]].distance, 2);
     }
 
     #[test]
